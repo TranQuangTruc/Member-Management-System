@@ -1,0 +1,60 @@
+.action-button {
+  width: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  border: none;
+  background: #ffffff;
+  cursor: pointer;
+  box-sizing: border-box;
+  color: #ff7506;
+}
+
+.action-button__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.action-button__text {
+  text-align: center;
+  font-family: "Roboto", sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 120%;
+  color: inherit;
+  white-space: normal;
+}
+
+.action-button--add {
+  border-radius: 8px 0 0 0;
+}
+
+.action-button--upload .action-button__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.action-button--export .action-button__icon {
+  width: 20px;
+  height: 20px;
+}
+
+.action-button--delete {
+  border-radius: 0 0 0 8px;
+  color: #fd6161;
+}
+
+.action-button--delete .action-button__icon {
+  width: 18px;
+  height: 20px;
+}
+.action-test {
+  border: 2px solid blue;
+}
