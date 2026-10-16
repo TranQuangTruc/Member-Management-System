@@ -1,0 +1,55 @@
+.status {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 8px;
+  border: 1px solid;
+  box-sizing: border-box;
+}
+
+/* Icon */
+.status__icon {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+/* Text */
+.status__text {
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 120%;
+
+  white-space: nowrap;
+  color: inherit;
+}
+
+/* Success -  Hoàn thành */
+.status--success {
+  color: #0bda06;
+  border-color: #0bda06;
+  background: #e1ffe4;
+
+  border-radius: 39px;
+}
+
+/* Warning - Chưa hoàn thành */
+.status--warning {
+  color: #ffb800;
+  border-color: #ffb800;
+  background: #ffeedf;
+
+  border-radius: 54px;
+}
+
+/* Error - Ngưng hoạt động */
+.status--error {
+  color: #fd5959;
+  border-color: #fd5959;
+  background: #ffe6e1;
+
+  border-radius: 40px;
+}
