@@ -1,0 +1,61 @@
+.filter-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2); /* gap = 8px theo biến --sp-2 (0.8rem) */
+}
+
+.filter-label {
+  color: var(--orange-600, #BF5805);
+
+  /* 16/16 Medium */
+  font-family: var(--font);
+  font-size: var(--fs-md); /* 16px */
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.filter-select-wrapper {
+  position: relative;
+  width: 178px;
+  height: 44px;
+}
+
+.filter-select {
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--sp-5) 0 var(--sp-3); 
+  
+  border-radius: var(--r-md); /* 8px */
+  border: 1px solid var(--gray-gray-100, #E0E0E0);
+  background: var(--White, #FFF);
+
+  color: var(--gray-gray-500, #666);
+  font-family: var(--font);
+  font-size: var(--fs-md); /* 16px */
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.filter-select:focus {
+  border-color: #FF7506; /* Viền cam khi focus */
+}
+
+.filter-icon {
+  position: absolute;
+  right: var(--sp-3); /* 12px */
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  
+  pointer-events: none; 
+  flex-shrink: 0;
+}
