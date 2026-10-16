@@ -139,8 +139,3 @@
     transition: none;
   }
 }
-/* Test prop className */
-.custom-input .input-element {
-  border: 2px solid blue;
-  background-color: #fefefe;
-}
