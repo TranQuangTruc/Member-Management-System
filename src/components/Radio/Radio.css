@@ -1,0 +1,113 @@
+.radio-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 1rem;
+  font-family: var(--font);
+  box-sizing: border-box;
+}
+
+/* Label của nhóm */
+.radio-label {
+  flex: 0 0 15rem;
+  width: 15rem;
+  color: #4d4d4d;
+  font-family: var(--font);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.radio-required {
+  color: #ff0000;
+  font-weight: 500;
+}
+
+/* Danh sách lựa chọn */
+.radio-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+  gap: 2.4rem;
+}
+
+/* Một lựa chọn */
+.radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2.4rem;
+  color: #4d4d4d;
+  font-family: var(--font);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Ẩn input mặc định nhưng vẫn giữ khả năng tương tác */
+.radio-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Vòng tròn radio */
+.radio-circle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid #ff7506;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease;
+}
+
+/* Trạng thái được chọn */
+.radio-input:checked + .radio-circle::after {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background-color: #ff7506;
+  content: "";
+}
+
+/* Focus bằng bàn phím */
+.radio-input:focus-visible + .radio-circle {
+  outline: 2px solid #ff7506;
+  outline-offset: 3px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .radio-field {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .radio-label {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .radio-options {
+    gap: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-circle {
+    transition: none;
+  }
+}
