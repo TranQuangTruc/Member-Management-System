@@ -12,7 +12,7 @@ type ButtonProps = {
 const Button = ({
   text,
   onClick,
-  primary = false,
+  primary = true,
   className = "",
   hover = false,
 }: ButtonProps) => {
