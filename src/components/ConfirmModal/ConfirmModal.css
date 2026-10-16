@@ -1,0 +1,95 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+}
+
+.confirm-modal {
+  width: 466px;
+
+  border-radius: 16px;
+  overflow: hidden;
+
+  background: #FFF;
+}
+
+/* HEADER */
+
+.modal-header {
+  width: 100%;
+  height: 172px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-header.warning {
+  background: var(--orange-500, #FF7506);
+}
+
+.modal-header.danger {
+  background: #EF0000;
+}
+
+/* SVG */
+
+.modal-icon {
+  width: 94.266px;
+  height: 87.186px;
+}
+
+/* BODY */
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 28px;
+
+  padding: 32px;
+}
+
+.modal-message {
+  margin: 0;
+
+  text-align: center;
+
+  font-family: var(--font);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+
+  color: #333;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+
+/* --- MẶC ĐỊNH (WARNING) --- */
+.button.modal-cancel-button {
+  background: #FFF;
+  border: 1.5px solid var(--orange-500, #FF7506);
+  color: var(--orange-500, #FF7506);
+}
+
+.button.modal-danger-button {
+  background: #EF0000;
+  border: none;
+  color: #FFF;
+}
+
+/* --- DẠNG DANGER  --- */
+.confirm-modal:has(.modal-header.danger) .button.modal-cancel-button {
+  border: 1.5px solid #EF0000;
+  color: #EF0000;
+}
