@@ -1,0 +1,146 @@
+.input-field {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  gap: 1rem;
+  font-family: var(--font);
+}
+
+.input-position-left {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.input-position-top {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Label */
+.input-label {
+  flex-shrink: 0;
+  color: #4d4d4d;
+  font-family: var(--font);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.input-position-left .input-label {
+  flex: 0 0 15rem;
+  width: 15rem;
+  padding-top: 1.2rem;
+}
+
+.input-position-top .input-label {
+  width: 100%;
+}
+
+.input-required {
+  color: #ff0000;
+  font-weight: 500;
+}
+
+/* Input container */
+.input-control {
+  flex: 0 1 45.8rem;
+  width: 45.8rem;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Input */
+.input-element {
+  display: block;
+  width: 100%;
+  height: 4rem;
+  padding: 1rem 27rem 1rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  background-color: #ffffff;
+  color: #666666;
+  font-family: var(--font);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  transition: border-color 0.2s ease;
+}
+
+.input-element::placeholder {
+  color: #b5b5b5;
+  opacity: 1;
+}
+
+/* Focus */
+.input-element:focus {
+  border-color: #ff7506;
+}
+
+/* Read only */
+.input-element:read-only {
+  background-color: #f0f0f0;
+  color: #777777;
+  cursor: default;
+}
+
+.input-element.input-filled {
+  background-color: #f0f0f0;
+}
+
+/* Disabled */
+.input-element:disabled {
+  background-color: #f0f0f0;
+  color: #999999;
+  cursor: not-allowed;
+}
+
+/* Error */
+.input-element.input-error {
+  border-color: #dc2626;
+}
+
+.input-element.input-error:focus {
+  border-color: #dc2626;
+}
+
+.input-error-message {
+  display: block;
+  margin-top: 0.4rem;
+  color: #dc2626;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .input-position-left {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .input-position-left .input-label {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .input-control {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .input-element {
+    padding-right: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input-element {
+    transition: none;
+  }
+}
+/* Test prop className */
+.custom-input .input-element {
+  border: 2px solid blue;
+  background-color: #fefefe;
+}
