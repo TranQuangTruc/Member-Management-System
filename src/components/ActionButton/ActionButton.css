@@ -1,11 +1,11 @@
 .action-button {
-  width: 80px;
+  width: calc(var(--sp-40) + var(--sp-40)); /* 80px */
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  padding: 16px;
+  gap: var(--sp-04);
+  padding: var(--sp-16);
   border: none;
   background: #ffffff;
   cursor: pointer;
@@ -14,8 +14,8 @@
 }
 
 .action-button__icon {
-  width: 24px;
-  height: 24px;
+  width: var(--sp-24);
+  height: var(--sp-24);
   flex-shrink: 0;
   display: block;
   object-fit: contain;
@@ -23,38 +23,86 @@
 
 .action-button__text {
   text-align: center;
-  font-family: "Roboto", sans-serif;
-  font-size: 12px;
+  font-family: var(--font);
+  font-size: var(--fs-12);
   font-style: normal;
-  font-weight: 500;
+  font-weight: var(--fw-500);
   line-height: 120%;
   color: inherit;
   white-space: normal;
 }
 
 .action-button--add {
-  border-radius: 8px 0 0 0;
+  border-radius: var(--r-08) 0 0 0;
 }
 
 .action-button--upload .action-button__icon {
-  width: 18px;
-  height: 18px;
+  width: var(--sp-18);
+  height: var(--sp-18);
 }
 
 .action-button--export .action-button__icon {
-  width: 20px;
-  height: 20px;
+  width: var(--sp-20);
+  height: var(--sp-20);
 }
 
 .action-button--delete {
-  border-radius: 0 0 0 8px;
+  border-radius: 0 0 0 var(--r-08);
   color: #fd6161;
 }
 
 .action-button--delete .action-button__icon {
-  width: 18px;
-  height: 20px;
+  width: var(--sp-18);
+  height: var(--sp-20);
 }
-.action-test {
-  border: 2px solid blue;
+.action-button-group {
+  position: absolute;
+  top: var(--sp-16);
+  right: var(--sp-16);
+  width: calc(var(--sp-40) + var(--sp-40));
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: var(--r-08) 0 0 var(--r-08);
+  overflow: hidden;
+}
+/* Giữ kích thước Figma khi variables.css giảm còn 80% */
+@media screen and (max-width: 1599px) {
+  .action-button {
+    width: calc(
+      var(--sp-40) + var(--sp-40) + var(--sp-20)
+    ); /* 32 + 32 + 16 = 80px */
+
+    padding: var(--sp-20); /* 16px */
+    gap: var(--sp-05); /* 4px */
+  }
+
+  .action-button__icon {
+    width: var(--sp-30); /* 24px */
+    height: var(--sp-30);
+  }
+
+  .action-button__text {
+    font-size: var(--fs-14); /* 12px */
+  }
+
+  .action-button--upload .action-button__icon {
+    width: var(--sp-22); /* khoảng 17.6px */
+    height: var(--sp-22);
+  }
+
+  .action-button--export .action-button__icon {
+    width: var(--sp-25); /* 20px */
+    height: var(--sp-25);
+  }
+
+  .action-button--delete .action-button__icon {
+    width: var(--sp-22);
+    height: var(--sp-25);
+  }
+  .action-button-group {
+    top: var(--sp-24);
+    right: var(--sp-24);
+    width: calc(var(--sp-40) + var(--sp-40) + var(--sp-20));
+  }
 }
