@@ -1,11 +1,8 @@
 import React from "react";
-import './Home.css'
-import Button from "../../components/Button/Button";
+import "./Home.css";
 
 const Home = () => {
-  return <div>
-    <Button text="Không"/>
-  </div>;
+  return <div>Home</div>;
 };
 
 export default Home;
