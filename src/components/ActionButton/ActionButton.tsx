@@ -58,17 +58,13 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       fileInputRef.current?.click();
       return;
     }
-
     onClick?.();
   };
-
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
     if (file) {
       onFileSelect?.(file);
     }
-
     event.target.value = "";
   };
   return (
