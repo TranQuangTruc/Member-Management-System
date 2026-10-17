@@ -16,8 +16,8 @@
 
 .filter-select-wrapper {
   position: relative;
-  width: 178px;
-  height: 44px;
+  width: calc(178px * var(--s));
+  height: calc(44px * var(--s));
 }
 
 .filter-select {
@@ -51,8 +51,8 @@
   position: absolute;
   right: var(--sp-03);
   top: 50%;
-  width: 24px;
-  height: 24px;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
   transform: translateY(-50%);
 
   pointer-events: none;
