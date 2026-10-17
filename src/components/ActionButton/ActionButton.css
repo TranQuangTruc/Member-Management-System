@@ -1,0 +1,56 @@
+.action-button {
+  width: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-04);
+  padding: var(--sp-16);
+  background: #ffffff;
+  cursor: pointer;
+  color: #ff7506;
+}
+
+.action-button__icon {
+  width: 24px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.action-button__text {
+  width: 55px;
+  text-align: center;
+  font-family: var(--font);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-500);
+  line-height: 120%;
+  color: inherit;
+}
+
+.action-button--add {
+  border-radius: var(--r-08) 0 0 0;
+}
+
+.action-button--upload .action-button__icon {
+  padding: 0 var(--sp-02) var(--sp-06) var(--sp-03);
+}
+
+.action-button--delete {
+  border-radius: 0 0 0 var(--r-08);
+  color: #fd6161;
+}
+.action-button--logout {
+  color: #c93c45;
+  border-radius: 0 0 0 var(--r-08);
+}
+
+@media screen and (max-width: 1599px) {
+  .action-button {
+    width: 64px;
+  }
+  .action-button__icon {
+    width: 19.2px;
+  }
+}
