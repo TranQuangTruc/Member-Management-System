@@ -16,7 +16,7 @@
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
-  line-height: 1;
+  line-height: normal; /* từ normal thành 1 */
 }
 
 .select-required {
@@ -45,9 +45,9 @@
   background-color: #ffffff;
   color: #4d4d4d;
   font-family: var(--font);
-  font-size: var(--fs-14);
-  font-weight: var(--fs-400);
-  line-height: 1.5;
+  font-size: var(--fs-16); /* 14 -> 16 */
+  font-weight: var(--fw-400); /* fs-400 -> fw-400 */
+  line-height: normal; /* 1.5 -> normal */
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease;
@@ -67,7 +67,7 @@
 }
 
 .select-placeholder {
-  color: #b5b5b5;
+  color: #c2c2c2;
 }
 
 .select-arrow {
@@ -124,7 +124,7 @@
   color: #4d4d4d;
   font-family: var(--font);
   font-size: var(--fs-14);
-  font-weight: var(--fw-400)
+  font-weight: var(--fw-400);
   text-align: left;
   cursor: pointer;
 }
