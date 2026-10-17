@@ -4,7 +4,6 @@
   flex: 1;
   background: var(--orange-50, #fff2e7);
   overflow: hidden;
-  height: 1000px;
 }
 
 .background-shape {
@@ -12,7 +11,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 110%;
+  height: 150%;
   pointer-events: none;
   object-fit: cover;
   z-index: 0;
@@ -35,4 +34,19 @@
 
 .main-content {
   position: relative;
+  width: 100%;
+  height: 100%;
+  margin-left: var(--sp-32);
+}
+
+.header {
+  height: 89px;
+  width: 100%;
+  background-color: aqua;
+}
+
+@media screen and (max-width: 1599px) {
+  .header {
+    height: 71px;
+  }
 }
