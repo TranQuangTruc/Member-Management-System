@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 16%;
+  width: calc(291px * var(--s));
   min-height: 100vh;
   padding: var(--sp-24) var(--sp-23) var(--sp-40) var(--sp-16);
   background: var(--white, #ffffff);
@@ -20,8 +20,8 @@
 
 .sidebar-logo img {
   display: block;
-  width: 80px;
-  height: 97px;
+  width: calc(80px * var(--s));
+  height: auto;
   object-fit: contain;
 }
 
@@ -71,8 +71,8 @@
 
 /* Icon Cài đặt */
 .settings-chevron {
-  width: 16px;
-  height: 16px;
+  width: calc(16px * var(--s));
+  aspect-ratio: 1;
   object-fit: contain;
   transition: transform 0.2s ease;
   transform: rotate(0deg);
@@ -118,11 +118,4 @@
   font-weight: var(--fw-300);
   line-height: var(--lh-tight, 1.2);
   color: var(--gray-gray-500, #666);
-}
-
-@media screen and (max-width: 1599px) {
-  .sidebar-logo img {
-    width: 63px;
-    height: 77px;
-  }
 }
