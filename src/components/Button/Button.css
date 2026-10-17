@@ -1,25 +1,20 @@
+
 .button {
   display: flex;
   width: 140px;
   height: 48px;
-
-  padding: 10px 24px;
-
+  padding: var(--sp-10) var(--sp-24);
   justify-content: center;
   align-items: center;
-  gap: 8px;
-
+  gap: var(--sp-08);
   border: none;
-  border-radius: var(--r-md);
-
+  border-radius: var(--r-08);
   font-family: var(--font);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-18);
   font-style: normal;
-  font-weight: 700;
+  font-weight: var(--fw-700);
   line-height: normal;
-
   cursor: pointer;
-
   box-shadow: 0 0 6px 0 #E7E9F2;
 }
 
@@ -27,14 +22,14 @@
 .button-primary {
   border: none;
   background: #FF7506;
-  color: #ffffff;
+  color: var(--white, #ffffff);
 }
 
 /* Hủy */
 .button-outline {
   background: transparent;
   border: 1.5px solid #FF7506;
-  color: #ff7506;
+  color: #FF7506;
 }
 
 .button-hover:hover {
