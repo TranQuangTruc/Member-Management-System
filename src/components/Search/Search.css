@@ -1,7 +1,7 @@
 .search {
   display: flex;
-  width: 350px;
-  height: 44px;
+  width: calc(350px * var(--s));
+  height: calc(44px * var(--s));
 
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
 
@@ -35,7 +35,7 @@
 }
 
 .search_icon {
-  width: 20px;
+  width: calc(20px * var(--s));
   aspect-ratio: 1;
   flex-shrink: 0;
 }
