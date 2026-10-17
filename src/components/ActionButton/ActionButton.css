@@ -41,11 +41,15 @@
   border-radius: 0 0 0 var(--r-08);
   color: #fd6161;
 }
+.action-button--edit {
+  color: #ff7506;
+  border-radius: var(--r-08) 0 0 0;
+}
+
 .action-button--logout {
   color: #c93c45;
   border-radius: 0 0 0 var(--r-08);
 }
-
 @media screen and (max-width: 1599px) {
   .action-button {
     width: 64px;
