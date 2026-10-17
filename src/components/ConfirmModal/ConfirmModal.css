@@ -13,7 +13,7 @@
 .confirm-modal {
   width: 466px;
 
-  border-radius: 16px;
+  border-radius: var(--r-12);
   overflow: hidden;
 
   background: #FFF;
@@ -31,7 +31,7 @@
 }
 
 .modal-header.warning {
-  background: var(--orange-500, #FF7506);
+  background: #FF7506;
 }
 
 .modal-header.danger {
@@ -52,9 +52,9 @@
   flex-direction: column;
   align-items: center;
 
-  gap: 28px;
+  gap: var(--sp-28);
 
-  padding: 32px;
+  padding: var(--sp-32);
 }
 
 .modal-message {
@@ -63,8 +63,8 @@
   text-align: center;
 
   font-family: var(--font);
-  font-size: var(--fs-lg);
-  font-weight: 700;
+  font-size: var(--fs-20);
+  font-weight: var(--fw-700);
 
   color: #333;
 }
@@ -72,14 +72,14 @@
 .modal-actions {
   display: flex;
   justify-content: center;
-  gap: var(--sp-3);
+  gap: var(--sp-30);
 }
 
 /* --- MẶC ĐỊNH (WARNING) --- */
 .button.modal-cancel-button {
   background: #FFF;
-  border: 1.5px solid var(--orange-500, #FF7506);
-  color: var(--orange-500, #FF7506);
+  border: 1.5px solid #FF7506;
+  color: #FF7506;
 }
 
 .button.modal-danger-button {
@@ -88,7 +88,7 @@
   color: #FFF;
 }
 
-/* --- DẠNG DANGER  --- */
+/* --- DẠNG DANGER --- */
 .confirm-modal:has(.modal-header.danger) .button.modal-cancel-button {
   border: 1.5px solid #EF0000;
   color: #EF0000;
