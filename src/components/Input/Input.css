@@ -2,7 +2,7 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  gap: 1rem;
+  gap:var(--sp-10);
   font-family: var(--font);
 }
 
@@ -21,8 +21,8 @@
   flex-shrink: 0;
   color: #4d4d4d;
   font-family: var(--font);
-  font-size: 1.6rem;
-  font-weight: 500;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -39,7 +39,7 @@
 
 .input-required {
   color: #ff0000;
-  font-weight: 500;
+  font-weight: var(--fw-500);
 }
 
 /* Input container */
@@ -57,12 +57,12 @@
   height: 4rem;
   padding: 1rem 27rem 1rem 1.2rem;
   border: 1px solid transparent;
-  border-radius: 0.8rem;
+  border-radius: var(--r-08);
   background-color: #ffffff;
   color: #666666;
   font-family: var(--font);
-  font-size: var(--fs-sm);
-  font-weight: 400;
+  font-size: var(--fs-14);
+  font-weight: var(--fs-400);
   line-height: 1.5;
   transition: border-color 0.2s ease;
 }
@@ -106,9 +106,9 @@
 
 .input-error-message {
   display: block;
-  margin-top: 0.4rem;
+  margin-top: var(--sp-04);
   color: #dc2626;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-14);
   line-height: 1.5;
 }
 
