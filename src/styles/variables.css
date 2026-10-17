@@ -66,12 +66,18 @@
   --r-08: 0.8rem;
   --r-12: 1.2rem;
 
+  /* SCALE */
+  --s: 1;
+
   /* COLORS */
 }
 
 /* Màn hình dưới 1600px */
 @media screen and (max-width: 1599px) {
   :root {
+    /* SCALE */
+    --s: 0.8;
+
     /* FONT SIZE */
     --fs-12: 1rem;
     --fs-14: 1.2rem;
@@ -80,6 +86,7 @@
     --fs-20: 1.6rem;
     --fs-22: 1.76rem;
     --fs-24: 1.92rem;
+
     /* SPACING: giảm còn 80% */
     --sp-01: 0.08rem;
     --sp-02: 0.16rem;
