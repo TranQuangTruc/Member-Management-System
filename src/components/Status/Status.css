@@ -2,53 +2,54 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
+
   padding: var(--sp-06) var(--sp-12);
-  gap: var(--s-08);
+  gap: var(--sp-08);
   border: 1px solid;
-  box-sizing: border-box;
 }
 
-/* Icon */
 .status__icon {
-  width: var(--s-08);
-  height: var(--s-08);
+  width: 8px;
+  aspect-ratio: 1;
   flex-shrink: 0;
 }
 
-/* Text */
 .status__text {
   font-family: var(--font);
   font-size: var(--fs-14);
-  font-style: normal;
   font-weight: var(--fw-400);
   line-height: 120%;
+
   white-space: nowrap;
   color: inherit;
 }
 
-/* Success -  Hoàn thành */
+/* Hoàn thành / Đang hoạt động */
 .status--success {
-  color: #0bda06;
-  border-color: #0bda06;
-  background: #e1ffe4;
-
+  color: #00c853;
+  border-color: #00c853;
+  background: #effff0;
   border-radius: 39px;
 }
 
-/* Warning - Chưa hoàn thành */
+/* Chưa hoàn thành */
 .status--warning {
-  color: #ffb800;
-  border-color: #ffb800;
-  background: #ffeedf;
-
+  color: #ffa000;
+  border-color: #ffa000;
+  background: #fff8e8;
   border-radius: 54px;
 }
 
-/* Error - Ngưng hoạt động */
+/* Ngưng hoạt động */
 .status--error {
-  color: #fd5959;
-  border-color: #fd5959;
-  background: #ffe6e1;
-
+  color: #ff5252;
+  border-color: #ff5252;
+  background: #fff1ef;
   border-radius: 40px;
+}
+
+@media screen and (max-width: 1599px) {
+  .status__icon {
+    width: 6.4px;
+  }
 }
