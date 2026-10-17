@@ -3,7 +3,7 @@
   align-items: center;
   width: 100%;
   min-width: 0;
-  gap: 1rem;
+  gap: var(--sp-10);
   font-family: var(--font);
   box-sizing: border-box;
 }
@@ -14,14 +14,14 @@
   width: 15rem;
   color: #4d4d4d;
   font-family: var(--font);
-  font-size: 1.6rem;
-  font-weight: 500;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
   line-height: 1;
 }
 
 .radio-required {
   color: #ff0000;
-  font-weight: 500;
+  font-weight: var(--fw-500);
 }
 
 /* Danh sách lựa chọn */
@@ -31,19 +31,19 @@
   flex-wrap: wrap;
   flex: 1;
   min-width: 0;
-  gap: 2.4rem;
+  gap: var(--sp-24);
 }
 
 /* Một lựa chọn */
 .radio-option {
   display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
-  min-height: 2.4rem;
+  gap: var(--sp-08);
+  min-height: var(--sp-24);
   color: #4d4d4d;
   font-family: var(--font);
-  font-size: 1.6rem;
-  font-weight: 400;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
   line-height: 1;
   cursor: pointer;
 }
@@ -66,8 +66,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--sp-20);
+  height: var(--sp-20);
   border: 1.5px solid #ff7506;
   border-radius: 50%;
   background-color: #ffffff;
@@ -76,8 +76,8 @@
 
 /* Trạng thái được chọn */
 .radio-input:checked + .radio-circle::after {
-  width: 1rem;
-  height: 1rem;
+  width: var(--sp-10);
+  height: var(--sp-10);
   border-radius: 50%;
   background-color: #ff7506;
   content: "";
@@ -102,7 +102,7 @@
   }
 
   .radio-options {
-    gap: 1.6rem;
+    gap: var(--sp-16);
   }
 }
 
