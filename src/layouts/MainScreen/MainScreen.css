@@ -20,7 +20,7 @@
 .sidebar {
   position: relative;
   z-index: 1;
-  width: 250px;
+  width: calc(250px * var(--s));
   flex-shrink: 0;
 }
 
@@ -40,13 +40,7 @@
 }
 
 .header {
-  height: 89px;
+  height: calc(89px * var(--s));
   width: 100%;
   background-color: aqua;
-}
-
-@media screen and (max-width: 1599px) {
-  .header {
-    height: 71px;
-  }
 }
