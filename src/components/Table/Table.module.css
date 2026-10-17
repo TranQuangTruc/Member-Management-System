@@ -16,7 +16,7 @@
 
 .th {
   padding: var(--sp-08) var(--sp-16) var(--sp-08) var(--sp-08);
-  height: 3.2rem;
+  height: calc(32px * var(--s));
   background: #ffe3cd;
   color: #803b03;
   font-size: var(--fs-16);
@@ -27,7 +27,7 @@
 }
 
 .td {
-  height: 3.2rem;
+  height: calc(32px * var(--s));
   padding: 0 var(--sp-16) 0 var(--sp-08);
   border-bottom: 1px solid #f0f0f0;
   white-space: nowrap;
