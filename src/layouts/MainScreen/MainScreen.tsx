@@ -2,7 +2,7 @@ import React from "react";
 import "./MainScreen.css";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
-import Header from "../../components/Header/Header";
+// import Header from "../../components/Header/Header";
 import BG from "../../assets/icons/BG.svg";
 
 const MainScreen = () => {
@@ -11,7 +11,7 @@ const MainScreen = () => {
       <img src={BG} alt="b-r" className="background-shape" />
       <Sidebar />
       <div className="main-right">
-      <Header />
+        <header className="header"></header>
         <main className="main-content">
           <Outlet />
         </main>
