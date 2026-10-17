@@ -17,8 +17,8 @@
 
 /* Mỗi tab */
 .tab-item {
-  width: 206px;
-  height: 38px;
+  width: calc(206px * var(--s));
+  height: calc(38px * var(--s));
 
   display: flex;
   justify-content: center;

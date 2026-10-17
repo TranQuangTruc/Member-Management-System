@@ -1,24 +1,24 @@
 .breadcrumb {
   display: inline-flex;
-  padding: var(--sp-02); /* 2px */
+  padding: var(--sp-02);
   justify-content: center;
   align-items: center;
-  gap: var(--sp-04); /* 4px */
+  gap: var(--sp-04);
 }
 
 .breadcrumb-item {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-04); /* 4px giữa icon và chữ */
+  gap: var(--sp-04);
 }
 
 .breadcrumb-link {
   color: #5D5D5D;
   font-family: var(--font);
-  font-size: var(--fs-20); /* 20px */
+  font-size: var(--fs-20);
   font-style: normal;
-  font-weight: var(--fw-500); /* Medium 500 */
-  line-height: 120%; /* 24px */
+  font-weight: var(--fw-500);
+  line-height: 120%;
   text-decoration: none;
 }
 
@@ -29,15 +29,15 @@
 .breadcrumb-current {
   color: var(--orange-500, #FF7506);
   font-family: var(--font);
-  font-size: var(--fs-24); /* 24px */
+  font-size: var(--fs-24);
   font-style: normal;
-  font-weight: var(--fw-700); /* Bold 700 */
-  line-height: 120%; /* 28.8px */
+  font-weight: var(--fw-700);
+  line-height: 120%;
 }
 
 /* Icon chevron-right */
 .breadcrumb-icon {
-  width: var(--sp-24); /* 24px */
-  height: var(--sp-24); /* 24px */
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
   flex-shrink: 0;
 }

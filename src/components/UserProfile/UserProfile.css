@@ -2,15 +2,15 @@
   display: inline-flex;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--sp-12); /* 12px */
+  gap: var(--sp-12);
 
   cursor: pointer;
 }
 
 /* Avatar */
 .user-avatar {
-  width: 48px;
-  height: 48px;
+  width: calc(48px * var(--s));
+  height: calc(48px * var(--s));
 
   border-radius: 30px;
 
@@ -23,7 +23,7 @@
   flex-direction: column;
   align-items: flex-start;
 
-  gap: var(--sp-04); /* 4px */
+  gap: var(--sp-04);
 }
 
 /* Name */
