@@ -9,7 +9,7 @@
 }
 
 .status__icon {
-  width: 8px;
+  width: calc(8px * var(--s));
   aspect-ratio: 1;
   flex-shrink: 0;
 }
@@ -46,10 +46,4 @@
   border-color: #ff5252;
   background: #fff1ef;
   border-radius: 40px;
-}
-
-@media screen and (max-width: 1599px) {
-  .status__icon {
-    width: 6.4px;
-  }
 }
