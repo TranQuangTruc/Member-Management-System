@@ -67,6 +67,19 @@
   --r-12: 1.2rem;
 
   /* COLORS */
+  --color-orange-100: #ffe3cd;
+  --color-orange-200: #ffc89b;
+  --color-orange-500: #ff7506;
+  --color-orange-600: #bf5805;
+
+  --color-gray-500: #666666;
+  --color-gray-600: #4d4d4d;
+  --color-gray-700: #666666;
+
+  --color-white: #ffffff;
+
+  /* 404 PAGE */
+  --color-background-404: var(--color-orange-100);
 }
 
 /* Màn hình dưới 1600px */
