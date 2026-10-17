@@ -16,19 +16,19 @@
 
 .th {
   padding: var(--sp-08) var(--sp-16) var(--sp-08) var(--sp-08);
-  height: 4.8rem;
+  height: 3.2rem;
   background: #ffe3cd;
   color: #803b03;
   font-size: var(--fs-16);
-  font-weight: 700;
+  font-weight: var(--fw-700);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .td {
-  height: 4.8rem;
-  padding: 0 var(--sp-16) 0 var(--sp-8);
+  height: 3.2rem;
+  padding: 0 var(--sp-16) 0 var(--sp-08);
   border-bottom: 1px solid #f0f0f0;
   white-space: nowrap;
   overflow: hidden;
