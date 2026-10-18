@@ -15,6 +15,11 @@ import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
 
+import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
+import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
+import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
+
+
 const requireAuth = () => {
   const token = localStorage.getItem("token");
 
@@ -46,6 +51,18 @@ export const router = createBrowserRouter([
       {
         path: "customers",
         element: <Member />,
+      },
+      {
+        path: "customers/partners/create",
+        element: <PartnerCreate />,
+      },
+      {
+        path: "customers/partners/create-individual",
+        element: <PartnerCreateIndividual />,
+      },
+      {
+        path: "customers/partners/:id/sponsor-history",
+        element: <MemberCommitteeDonationHistory />,
       },
       {
         path: "activities",
