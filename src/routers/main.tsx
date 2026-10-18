@@ -2,7 +2,6 @@ import { createBrowserRouter } from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
-
 import Home from "../pages/Home/Home";
 import Member from "../pages/CustomerLayout/Member/Member";
 import Calendar from "../pages/Calendar/Calendar";
@@ -14,6 +13,10 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import EnterpriseCreate from "../pages/Enterprise/EnterpriseCreate";
+import EnterpriseDetail from "../pages/Enterprise/EnterpriseDetail";
+import EnterpriseEdit from "../pages/Enterprise/EnterpriseEdit";
+import IndividualCreate from "../pages/Individual/IndividualCreate";
 import CommitteeMemberDetail from "../pages/CommitteeMemberDetail/CommitteeMemberDetail";
 import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitteeMember";
 import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
@@ -25,7 +28,6 @@ import BusinessCustomer from "../pages/CustomerLayout/BusinessCustomer/BusinessC
 import IndividualCustomer from "../pages/CustomerLayout/IndividualCustomer/IndividualCustomer";
 import Partner from "../pages/CustomerLayout/Partner/Partner";
 import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
-
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
@@ -117,6 +119,12 @@ export const router = createBrowserRouter([
         path: "customers/partners/:id/sponsor-history",
         element: <MemberCommitteeDonationHistory />,
       },
+
+      { path: "customers/enterprise/new", element: <EnterpriseCreate /> },
+      { path: "customers/enterprise/:id", element: <EnterpriseDetail /> },
+      { path: "customers/enterprise/:id/edit", element: <EnterpriseEdit /> },
+      { path: "customers/individual/new", element: <IndividualCreate /> },
+
       {
         path: "activities",
         element: <Activity />,
