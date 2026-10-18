@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import "./TabNavigation.css";
 
 interface Tab {
@@ -7,31 +8,34 @@ interface Tab {
 
 interface TabNavigationProps {
   tabs: Tab[];
-  activeTab: string;
-  onTabChange: (value: string) => void;
+  basePath: string;
   className?: string;
 }
 
 const TabNavigation = ({
   tabs,
-  activeTab,
-  onTabChange,
+  basePath,
   className,
 }: TabNavigationProps) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const currentTab = location.pathname
+    .split("/")
+    .filter(Boolean)
+    .pop();
+
   return (
     <div className={`tab-navigation ${className ?? ""}`}>
-
       <div className="tab-list">
         {tabs.map((tab) => {
-          const isActive = tab.value === activeTab;
+          const isActive = tab.value === currentTab;
 
           return (
             <button
               key={tab.value}
-              className={`tab-item ${
-                isActive ? "active" : ""
-              }`}
-              onClick={() => onTabChange(tab.value)}
+              className={`tab-item ${isActive ? "active" : ""}`}
+              onClick={() => navigate(`${basePath}/${tab.value}`)}
             >
               {tab.label}
             </button>
@@ -40,7 +44,6 @@ const TabNavigation = ({
       </div>
 
       <div className="tab-line" />
-
     </div>
   );
 };
