@@ -14,6 +14,10 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import CommitteeMemberDetail from "../pages/CommitteeMemberDetail/CommitteeMemberDetail";
+import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitteeMember";
+import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
+import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -46,6 +50,22 @@ export const router = createBrowserRouter([
       {
         path: "customers",
         element: <Member />,
+      },
+      {
+        path: "customers/committee-members/create",
+        element: <CreateCommitteeMember />,
+      },
+      {
+        path: "customers/committee-members/:id/sponsor-history",
+        element: <CommitteeMemberSponsorHistory />,
+      },
+      {
+        path: "customers/committee-members/:id/edit",
+        element: <EditCommitteeMember />,
+      },
+      {
+        path: "customers/committee-members/:id",
+        element: <CommitteeMemberDetail />,
       },
       {
         path: "activities",
