@@ -14,6 +14,10 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import EnterpriseCreate from "../pages/Enterprise/EnterpriseCreate";
+import EnterpriseDetail from "../pages/Enterprise/EnterpriseDetail";
+import EnterpriseEdit from "../pages/Enterprise/EnterpriseEdit";
+import IndividualCreate from "../pages/Individual/IndividualCreate";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -41,12 +45,18 @@ export const router = createBrowserRouter([
       },
       {
         path: "clubs",
-        element: <Club/>,
+        element: <Club />,
       },
       {
         path: "customers",
         element: <Member />,
       },
+
+      { path: "customers/enterprise/new", element: <EnterpriseCreate /> },
+      { path: "customers/enterprise/:id", element: <EnterpriseDetail /> },
+      { path: "customers/enterprise/:id/edit", element: <EnterpriseEdit /> },
+      { path: "customers/individual/new", element: <IndividualCreate /> },
+
       {
         path: "activities",
         element: <Activity />,
