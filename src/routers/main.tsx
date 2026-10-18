@@ -14,6 +14,7 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import Profile from "../pages/Profile/Profile";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -33,7 +34,6 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainScreen />,
-    // loader: requireAuth,
     children: [
       {
         index: true,
@@ -41,7 +41,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "clubs",
-        element: <Club/>,
+        element: <Club />,
       },
       {
         path: "customers",
@@ -80,5 +80,10 @@ export const router = createBrowserRouter([
         element: <Categorie />,
       },
     ],
+  },
+
+  {
+    path: "/profile",
+    element: <Profile />,
   },
 ]);

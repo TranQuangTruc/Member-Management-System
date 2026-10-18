@@ -10,19 +10,27 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
   const location = useLocation();
 
   // Lấy danh sách các path từ URL
-  const paths = location.pathname
-    .split("/")
-    .filter((path) => path);
+  const paths = location.pathname.split("/").filter((path) => path);
 
   // Ánh xạ đường dẫn sang tên hiển thị Tiếng Việt
   const breadcrumbNameMap: Record<string, string> = {
     customers: "Khách hàng và đối tác",
     business: "Khách hàng doanh nghiệp",
     create: "Thêm mới",
+    profile: "Thông tin cơ bản",
   };
 
   return (
-   <div className={`breadcrumb${className ? ` ${className}` : ""}`}>
+    <div className={`breadcrumb${className ? ` ${className}` : ""}`}>
+      {location.pathname === "/profile" && (
+        <div className="breadcrumb-item">
+          <Link to="/" className="breadcrumb-link">
+            Trang chủ
+          </Link>
+
+          <img src={ChevronRight} alt="" className="breadcrumb-icon" />
+        </div>
+      )}
       {paths.map((path, index) => {
         const route = "/" + paths.slice(0, index + 1).join("/");
         const isLast = index === paths.length - 1;
