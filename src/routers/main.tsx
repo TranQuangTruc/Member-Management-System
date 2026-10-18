@@ -26,6 +26,11 @@ import IndividualCustomer from "../pages/CustomerLayout/IndividualCustomer/Indiv
 import Partner from "../pages/CustomerLayout/Partner/Partner";
 import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 
+import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
+import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
+import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
+
+
 const requireAuth = () => {
   const token = localStorage.getItem("token");
 
@@ -99,6 +104,18 @@ export const router = createBrowserRouter([
       {
         path: "customers/committee-members/:id",
         element: <CommitteeMemberDetail />,
+      },
+      {
+        path: "customers/partners/create",
+        element: <PartnerCreate />,
+      },
+      {
+        path: "customers/partners/create-individual",
+        element: <PartnerCreateIndividual />,
+      },
+      {
+        path: "customers/partners/:id/sponsor-history",
+        element: <MemberCommitteeDonationHistory />,
       },
       {
         path: "activities",
