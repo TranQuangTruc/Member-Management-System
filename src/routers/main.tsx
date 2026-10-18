@@ -4,7 +4,7 @@ import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
 
 import Home from "../pages/Home/Home";
-import Member from "../pages/Member/Member";
+import Member from "../pages/CustomerLayout/Member/Member";
 import Calendar from "../pages/Calendar/Calendar";
 import MembershipFee from "../pages/MembershipFee/MembershipFee";
 import Sponsor from "../pages/Sponsor/Sponsor";
@@ -18,6 +18,13 @@ import CommitteeMemberDetail from "../pages/CommitteeMemberDetail/CommitteeMembe
 import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitteeMember";
 import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
 import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
+import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
+import Oops from "../pages/Oops/Oops";
+import CustomerLayout from "../pages/CustomerLayout/CustomerLayout";
+import BusinessCustomer from "../pages/CustomerLayout/BusinessCustomer/BusinessCustomer";
+import IndividualCustomer from "../pages/CustomerLayout/IndividualCustomer/IndividualCustomer";
+import Partner from "../pages/CustomerLayout/Partner/Partner";
+import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -35,6 +42,10 @@ export const router = createBrowserRouter([
     element: <LoginScreen />,
   },
   {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
+  },
+  {
     path: "/",
     element: <MainScreen />,
     // loader: requireAuth,
@@ -45,11 +56,33 @@ export const router = createBrowserRouter([
       },
       {
         path: "clubs",
-        element: <Club/>,
+        element: <Club />,
       },
       {
         path: "customers",
-        element: <Member />,
+        element: <CustomerLayout />,
+        children: [
+          {
+            index: true,
+            element: <Member />,
+          },
+          {
+            path: "business",
+            element: <BusinessCustomer />,
+          },
+          {
+            path: "individual",
+            element: <IndividualCustomer />,
+          },
+          {
+            path: "partners",
+            element: <Partner />,
+          },
+        ],
+      },
+      {
+        path: "customers/individual/:id",
+        element: <CommitteeDetail />,
       },
       {
         path: "customers/committee-members/create",
@@ -100,5 +133,9 @@ export const router = createBrowserRouter([
         element: <Categorie />,
       },
     ],
+  },
+  {
+    path: "*",
+    element: <Oops />,
   },
 ]);
