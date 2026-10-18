@@ -5,8 +5,15 @@ import addIcon from "../../assets/icons/u_plus.svg";
 import uploadIcon from "../../assets/icons/Vector.svg";
 import exportIcon from "../../assets/icons/Component2.svg";
 import deleteIcon from "../../assets/icons/material-symbols_delete-outline.svg";
-
-export type ActionType = "add" | "upload" | "export" | "delete";
+import logoutIcon from "../../assets/icons/Component3.svg";
+import editIcon from "../../assets/icons/fi_edit.svg";
+export type ActionType =
+  | "add"
+  | "upload"
+  | "export"
+  | "delete"
+  | "edit"
+  | "logout";
 
 type ActionButtonProps = {
   type: ActionType;
@@ -41,6 +48,15 @@ const actionConfig: Record<
   delete: {
     icon: deleteIcon,
     text: "Xóa",
+  },
+  edit: {
+    icon: editIcon,
+    text: "Chỉnh sửa",
+  },
+
+  logout: {
+    icon: logoutIcon,
+    text: "Đăng xuất",
   },
 };
 
