@@ -14,6 +14,10 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import CommitteeMemberDetail from "../pages/CommitteeMemberDetail/CommitteeMemberDetail";
+import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitteeMember";
+import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
+import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
 import CustomerLayout from "../pages/CustomerLayout/CustomerLayout";
@@ -79,6 +83,22 @@ export const router = createBrowserRouter([
       {
         path: "customers/individual/:id",
         element: <CommitteeDetail />,
+      },
+      {
+        path: "customers/committee-members/create",
+        element: <CreateCommitteeMember />,
+      },
+      {
+        path: "customers/committee-members/:id/sponsor-history",
+        element: <CommitteeMemberSponsorHistory />,
+      },
+      {
+        path: "customers/committee-members/:id/edit",
+        element: <EditCommitteeMember />,
+      },
+      {
+        path: "customers/committee-members/:id",
+        element: <CommitteeMemberDetail />,
       },
       {
         path: "activities",
