@@ -1,0 +1,135 @@
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
+import ActionMenuItem from "./ActionMenuItem";
+import "./ActionMenu.css";
+
+export type ActionMenuOption = {
+  key: string;
+  label: string;
+  path?: string;
+  danger?: boolean;
+};
+
+type ActionMenuProps = {
+  items: ActionMenuOption[];
+  variant?: "primary" | "secondary";
+  onSelect?: (key: string) => void;
+  className?: string;
+};
+
+const ActionMenu: React.FC<ActionMenuProps> = ({
+  items,
+  variant = "primary",
+  onSelect,
+  className = "",
+}) => {
+  const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+  const [position, setPosition] = useState({ top: 0, right: 0 });
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const handleToggle = (event: React.MouseEvent) => {
+    event.stopPropagation();
+
+    if (!isOpen && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+
+      setPosition({
+        top: rect.bottom + 4,
+        right: Math.max(8, window.innerWidth - rect.right),
+      });
+    }
+
+    setIsOpen((prev) => !prev);
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (
+        !triggerRef.current?.contains(target) &&
+        !dropdownRef.current?.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    const closeMenu = () => setIsOpen(false);
+
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    window.addEventListener("scroll", closeMenu, true);
+    window.addEventListener("resize", closeMenu);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("resize", closeMenu);
+    };
+  }, [isOpen]);
+
+  const handleSelect = (item: ActionMenuOption) => {
+    setIsOpen(false);
+    onSelect?.(item.key);
+
+    if (item.path) {
+      navigate(item.path);
+    }
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={`action-menu__trigger ${className}`}
+        aria-label="Mở menu hành động"
+        aria-expanded={isOpen}
+        onClick={handleToggle}
+      >
+        ⋮
+      </button>
+
+      {isOpen &&
+        createPortal(
+          <div
+            ref={dropdownRef}
+            className="action-menu"
+            style={{
+              position: "fixed",
+              top: position.top,
+              right: position.right,
+              zIndex: 1000,
+            }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {items.map((item) => (
+              <ActionMenuItem
+                key={item.key}
+                label={item.label}
+                variant={variant}
+                danger={item.danger}
+                onClick={() => handleSelect(item)}
+              />
+            ))}
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+};
+
+export default ActionMenu;
