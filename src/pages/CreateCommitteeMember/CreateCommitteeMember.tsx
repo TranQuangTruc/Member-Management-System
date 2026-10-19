@@ -7,21 +7,17 @@ import Select from "../../components/Select/Select";
 import Button from "../../components/Button/Button";
 import cameraPlus from "../../assets/icons/u_camera-plus.svg";
 import deleteIcon from "../../assets/icons/material-symbols_delete-outline.svg";
+import {
+  committeeMemberAttendanceOptions as attendanceOptions,
+  committeeMemberGenderOptions as genderOptions,
+  committeeMemberTermOptions as termOptions,
+  emptyCommitteeMemberForm as initialForm,
+  committeeMemberMockMembers,
+  type CommitteeMemberFormState,
+} from "../../data/committee-member-form.mock";
+import { memberRecords } from "../../data/customer-member.mock";
 
-type FormState = {
-  loginCode: string;
-  cardCode: string;
-  fullName: string;
-  dateOfBirth: string;
-  gender: string;
-  phone: string;
-  email: string;
-  organisationName: string;
-  organisationRole: string;
-  position: string;
-  terms: string[];
-  attendanceRight: string;
-};
+type FormState = CommitteeMemberFormState;
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
@@ -60,37 +56,6 @@ const REQUIRED_MESSAGES: Record<string, string> = {
   email: "Vui lòng nhập địa chỉ email",
   position: "Vui lòng nhập chức danh",
   terms: "Vui lòng chọn nhiệm kỳ",
-};
-
-/* Danh sách nhiệm kỳ chưa có API — tạm lấy từ giá trị mẫu ở trang Chi tiết */
-const termOptions = [
-  { label: "NK 1", value: "NK 1" },
-  { label: "NK 2", value: "NK 2" },
-];
-
-const genderOptions = [
-  { label: "Nam", value: "male" },
-  { label: "Nữ", value: "female" },
-];
-
-const attendanceOptions = [
-  { label: "Có", value: "yes" },
-  { label: "Không", value: "no" },
-];
-
-const initialForm: FormState = {
-  loginCode: "",
-  cardCode: "",
-  fullName: "",
-  dateOfBirth: "",
-  gender: "",
-  phone: "",
-  email: "",
-  organisationName: "",
-  organisationRole: "",
-  position: "",
-  terms: [],
-  attendanceRight: "",
 };
 
 const validate = (values: FormState): FieldErrors => {
@@ -173,8 +138,30 @@ const CreateCommitteeMember: React.FC = () => {
   };
 
   const handleSubmit = () => {
-    setErrors(validate(form));
-    /* TODO: gọi API tạo hội viên khi có backend — chưa khẳng định lưu thành công */
+    const nextErrors = validate(form);
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) return;
+
+    const id = `created-${Date.now()}`;
+
+    memberRecords.push({
+      id,
+      code: form.loginCode,
+      name: form.fullName,
+      email: form.email,
+      organisation: form.organisationName,
+      position: form.position,
+      status: form.activityStatus === "inactive" ? "inactive" : "active",
+    });
+
+    committeeMemberMockMembers[id] = {
+      ...form,
+      terms: [...form.terms],
+      avatar: avatarPreview,
+    };
+
+    navigate("/customers");
   };
 
   return (

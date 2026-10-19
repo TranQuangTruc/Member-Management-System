@@ -61,7 +61,7 @@ const Sidebar = () => {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <img src={Logo} alt="AITA Software" />
+        <img src={Logo} alt="Alta Software" />
       </div>
       <nav className="sidebar-nav">
         {menuItems.map((item) => (
@@ -106,7 +106,7 @@ const Sidebar = () => {
           </div>
         )}
       </nav>
-      <div className="sidebar-copyright">Copyright © 2020 Aita Software</div>
+      <div className="sidebar-copyright">Copyright © 2020 Alta Software</div>
     </aside>
   );
 };

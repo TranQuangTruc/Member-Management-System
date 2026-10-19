@@ -1,0 +1,121 @@
+@import "../../../styles/var-member.css";
+
+.member-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding-right: var(--sp-24);
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
+}
+
+.member-card {
+  width: 100%;
+  max-width: min(var(--member-card-max-w), 100%);
+  min-height: 0;
+  padding: var(--sp-24);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background: var(--color-white);
+}
+
+.member-filters {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-24);
+  margin-top: 0;
+}
+
+.member-status-filter {
+  width: var(--member-filter-w);
+}
+
+.member-status-filter .filter-label {
+  display: block;
+  margin-bottom: 0;
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-600);
+}
+
+.member-status-filter .filter-select-wrapper {
+  height: var(--member-control-h);
+}
+
+.member-status-filter .filter-select {
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--sp-12);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--r-08);
+  background: var(--color-white);
+  color: var(--color-gray-600);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+}
+
+.member-search {
+  flex: 0 1 var(--member-search-w);
+}
+
+.member-table {
+  margin-top: var(--sp-16);
+  min-width: 0;
+}
+
+.member-table th,
+.member-table td {
+  height: var(--member-row-h);
+}
+
+.member-table td {
+  color: var(--color-gray-500);
+}
+
+.member-table td:nth-child(7) {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.member-table .status {
+  width: max-content;
+}
+
+.member-table .action-menu__trigger {
+  min-width: calc(24px * var(--s));
+  min-height: calc(24px * var(--s));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-orange-500);
+  font-size: var(--fs-24);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.member-pagination {
+  justify-content: center;
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+@media screen and (max-width: 1024px) {
+  .member-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .member-status-filter,
+  .member-search {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .member-card {
+    padding: var(--sp-16);
+  }
+
+}

@@ -33,6 +33,7 @@ import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistor
 
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
+import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/CommitteeMemberFeeHistory";
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
 
@@ -123,6 +124,10 @@ export const router = createBrowserRouter([
             { label: "Lịch sử tài trợ" },
           ],
         },
+      },
+      {
+        path: "customers/committee-members/:id/fee-history",
+        element: <CommitteeMemberFeeHistory />,
       },
       {
         path: "customers/committee-members/:id/edit",

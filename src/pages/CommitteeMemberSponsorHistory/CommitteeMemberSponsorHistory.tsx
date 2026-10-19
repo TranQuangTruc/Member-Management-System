@@ -6,115 +6,10 @@ import Search from "../../components/Search/Search";
 import Button from "../../components/Button/Button";
 import sponsorTotalIcon from "../../assets/icons/sponsor-total.svg";
 import arrowRight from "../../assets/icons/arrow-right.svg";
-
-type SponsorRecord = {
-  id: string;
-  date: string;
-  content: string;
-  product: string;
-  unit: string;
-  quantity: number;
-  amount: number;
-  recipient: string;
-  note: string;
-};
-
-/* Project chưa có API — dữ liệu mẫu theo id hội viên để kiểm thử giao diện,
-   giá trị bám theo frame Figma "Lịch sử tài trợ". */
-const SPONSOR_RECORDS: Record<string, SponsorRecord[]> = {
-  "1": [
-    {
-      id: "1-1",
-      date: "2022-01-14",
-      content: "Ủng hộ ABC Corporation",
-      product: "Hiện kim",
-      unit: "VNĐ",
-      quantity: 1,
-      amount: 50000000,
-      recipient: "Người dùng 1",
-      note: "Xem file đính kèm",
-    },
-    {
-      id: "1-2",
-      date: "2021-10-12",
-      content: "Ủng hộ ABC Corporation",
-      product: "Khẩu trang",
-      unit: "Hộp",
-      quantity: 136,
-      amount: 50000000,
-      recipient: "Người dùng 2",
-      note: "Xem file đính kèm",
-    },
-    {
-      id: "1-3",
-      date: "2021-10-14",
-      content: "Ủng hộ XYZ Company",
-      product: "Khẩu trang",
-      unit: "Hộp",
-      quantity: 136,
-      amount: 50000000,
-      recipient: "Người dùng 2",
-      note: "Xem file đính kèm",
-    },
-    {
-      id: "1-4",
-      date: "2021-10-15",
-      content: "Ủng hộ XYZ Company",
-      product: "Khẩu trang",
-      unit: "Hộp",
-      quantity: 136,
-      amount: 50000000,
-      recipient: "Người dùng 2",
-      note: "Xem file đính kèm",
-    },
-    {
-      id: "1-5",
-      date: "2021-10-18",
-      content: "Ủng hộ DEF JSC",
-      product: "Khẩu trang",
-      unit: "Hộp",
-      quantity: 136,
-      amount: 50000000,
-      recipient: "Người dùng 2",
-      note: "Xem file đính kèm",
-    },
-    {
-      id: "1-6",
-      date: "2022-01-14",
-      content: "Ủng hộ GHI Limited",
-      product: "Gạo",
-      unit: "Kg",
-      quantity: 150,
-      amount: 50000000,
-      recipient: "Người dùng",
-      note: "Xem file đính kèm",
-    },
-  ],
-  "2": [
-    {
-      id: "2-1",
-      date: "2021-09-05",
-      content: "Ủng hộ ABC Corporation",
-      product: "Bút",
-      unit: "Cây",
-      quantity: 500,
-      amount: 12500000,
-      recipient: "Người dùng 3",
-      note: "Xem file đính kèm",
-    },
-    {
-      id: "2-2",
-      date: "2021-09-20",
-      content: "Ủng hộ XYZ Company",
-      product: "Sách",
-      unit: "Bộ",
-      quantity: 80,
-      amount: 24000000,
-      recipient: "Người dùng 4",
-      note: "Xem file đính kèm",
-    },
-  ],
-};
+import {
+  sponsorRecords as SPONSOR_RECORDS,
+  type SponsorRecord,
+} from "../../data/committee-member-sponsor-history.mock";
 
 /* Các trường được đối chiếu từ khóa tìm kiếm */
 const SEARCH_FIELDS: Array<keyof SponsorRecord> = [
@@ -122,10 +17,17 @@ const SEARCH_FIELDS: Array<keyof SponsorRecord> = [
   "product",
   "unit",
   "recipient",
+  "quantity",
+  "amount",
 ];
 
 /* Bỏ khoảng trắng thừa và không phân biệt hoa/thường khi so khớp */
-const normalize = (value: string) => value.trim().toLocaleLowerCase("vi-VN");
+const normalize = (value: string) =>
+  value
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase();
 
 const matchesKeyword = (record: SponsorRecord, keyword: string) => {
   const query = normalize(keyword);

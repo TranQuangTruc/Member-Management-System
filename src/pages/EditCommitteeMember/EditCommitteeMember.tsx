@@ -8,25 +8,18 @@ import Button from "../../components/Button/Button";
 import cameraPlus from "../../assets/icons/u_camera-plus.svg";
 import cameraWhite from "../../assets/icons/camera-white.svg";
 import deleteIcon from "../../assets/icons/material-symbols_delete-outline.svg";
-import defaultAvatar from "../../assets/images/committee-member-avatar.png";
+import {
+  committeeMemberActivityOptions as activityOptions,
+  committeeMemberAttendanceOptions as attendanceOptions,
+  committeeMemberGenderOptions as genderOptions,
+  committeeMemberMockMembers as MOCK_MEMBERS,
+  committeeMemberTermOptions as termOptions,
+  emptyCommitteeMemberForm as emptyForm,
+  type CommitteeMemberFormState,
+} from "../../data/committee-member-form.mock";
+import { memberRecords } from "../../data/customer-member.mock";
 
-type FormState = {
-  loginCode: string;
-  cardCode: string;
-  fullName: string;
-  dateOfBirth: string;
-  gender: string;
-  phone: string;
-  email: string;
-  organisationName: string;
-  organisationRole: string;
-  position: string;
-  terms: string[];
-  attendanceRight: string;
-  loginInfo: string;
-  activityStatus: string;
-  avatar: string;
-};
+type FormState = CommitteeMemberFormState;
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
@@ -51,45 +44,6 @@ const Section: React.FC<SectionProps> = ({
   </section>
 );
 
-/* Project chưa có API/backend. Dữ liệu mẫu theo id để kiểm thử giao diện.
-   Giá trị bám theo frame Figma "Chỉnh sửa ban chấp hành". */
-const MOCK_MEMBERS: Record<string, FormState> = {
-  "1": {
-    loginCode: "BCH26",
-    cardCode: "1234567890",
-    fullName: "Huỳnh Kim Ngân",
-    dateOfBirth: "20/10/1995",
-    gender: "female",
-    phone: "098662630",
-    email: "huynhkimngan@gmail.com",
-    organisationName: "Hội tin học Thành phố Hồ Chí Minh",
-    organisationRole: "Chủ tịch",
-    position: "Chủ tịch",
-    terms: ["NK 1", "NK 2"],
-    attendanceRight: "no",
-    loginInfo: "BCH26",
-    activityStatus: "active",
-    avatar: defaultAvatar,
-  },
-  "2": {
-    loginCode: "BCH41",
-    cardCode: "9876543210",
-    fullName: "Nguyễn Văn An",
-    dateOfBirth: "05/03/1988",
-    gender: "male",
-    phone: "0903123456",
-    email: "nguyenvanan@gmail.com",
-    organisationName: "Hội Sinh viên Đại học Bách Khoa",
-    organisationRole: "Phó chủ tịch",
-    position: "Phó chủ tịch",
-    terms: ["NK 1"],
-    attendanceRight: "yes",
-    loginInfo: "BCH41",
-    activityStatus: "inactive",
-    avatar: "",
-  },
-};
-
 const REQUIRED_FIELDS: Array<keyof FormState> = [
   "loginCode",
   "fullName",
@@ -104,45 +58,6 @@ const REQUIRED_MESSAGES: Record<string, string> = {
   email: "Vui lòng nhập địa chỉ email",
   position: "Vui lòng nhập chức vụ",
   terms: "Vui lòng chọn nhiệm kỳ",
-};
-
-/* Danh sách nhiệm kỳ chưa có API — tạm lấy từ giá trị mẫu ở trang Chi tiết */
-const termOptions = [
-  { label: "NK 1", value: "NK 1" },
-  { label: "NK 2", value: "NK 2" },
-];
-
-const genderOptions = [
-  { label: "Nam", value: "male" },
-  { label: "Nữ", value: "female" },
-];
-
-const attendanceOptions = [
-  { label: "Có", value: "yes" },
-  { label: "Không", value: "no" },
-];
-
-const activityOptions = [
-  { label: "Đang hoạt động", value: "active" },
-  { label: "Ngưng hoạt động", value: "inactive" },
-];
-
-const emptyForm: FormState = {
-  loginCode: "",
-  cardCode: "",
-  fullName: "",
-  dateOfBirth: "",
-  gender: "",
-  phone: "",
-  email: "",
-  organisationName: "",
-  organisationRole: "",
-  position: "",
-  terms: [],
-  attendanceRight: "",
-  loginInfo: "",
-  activityStatus: "",
-  avatar: "",
 };
 
 const validate = (values: FormState): FieldErrors => {
@@ -243,8 +158,26 @@ const EditCommitteeMember: React.FC = () => {
 
     if (Object.keys(nextErrors).length > 0) return;
 
-    /* TODO: gọi API cập nhật hội viên khi có backend.
-       Hiện chỉ điều hướng về trang chi tiết theo luồng — dữ liệu chưa được lưu thật. */
+    const memberIndex = memberRecords.findIndex((record) => record.id === id);
+
+    if (memberIndex >= 0) {
+      memberRecords[memberIndex] = {
+        ...memberRecords[memberIndex],
+        code: form.loginCode,
+        name: form.fullName,
+        email: form.email,
+        organisation: form.organisationName,
+        position: form.position,
+        status: form.activityStatus === "inactive" ? "inactive" : "active",
+      };
+    }
+
+    MOCK_MEMBERS[id!] = {
+      ...form,
+      terms: [...form.terms],
+      avatar: avatarPreview,
+    };
+
     navigate(detailPath);
   };
 

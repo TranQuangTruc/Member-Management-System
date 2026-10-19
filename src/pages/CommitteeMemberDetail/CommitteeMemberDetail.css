@@ -1,32 +1,29 @@
 @import "../../styles/var-committee-member-detail.css";
 
-/* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
-   .cmd bù lại để card luôn nằm trọn trong viewport. */
 .cmd {
   width: auto;
-  margin-right: var(--sp-32);
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
 }
 
-/* Card chính — Figma 1556x893. margin-right giữ khe hồng ~40px bên phải. */
 .cmd-card {
   position: relative;
-  width: calc(100% - var(--sp-40));
+  width: 100%;
   max-width: var(--cmd-card-max-w);
   padding-bottom: var(--sp-40);
   overflow: hidden;
-  border-radius: var(--cmd-r-16);
-  background-color: var(--cmd-color-surface);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
 }
 
 .cmd-title {
   margin: var(--sp-24) 0 0 var(--sp-24);
-  color: var(--cmd-color-title);
-  font-size: var(--cmd-fs-32);
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
   font-weight: var(--fw-700);
   line-height: 1.2;
 }
 
-/* Cột trái 689px | gap 40px (Figma 41px) | cột phải 687px */
 .cmd-columns {
   display: grid;
   grid-template-columns: var(--cmd-col-left-w) var(--cmd-col-right-w);
@@ -57,7 +54,7 @@
 
 .cmd-section__title {
   margin: 0 0 var(--sp-16);
-  color: var(--cmd-color-title);
+  color: var(--color-orange-700);
   font-size: var(--fs-18);
   font-weight: var(--fw-600);
   line-height: 1.2;
@@ -65,14 +62,13 @@
 
 .cmd-section__card {
   padding: var(--sp-24);
-  border: 1px solid var(--cmd-color-border);
-  border-radius: var(--cmd-r-16);
-  background-color: var(--cmd-color-surface);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
 }
 
-/* Figma dùng #DEE1E2 riêng cho section 3 */
 .cmd-section--term .cmd-section__card {
-  border-color: var(--cmd-color-border-alt);
+  border-color: var(--color-grey-3);
 }
 
 .cmd-section__body {
@@ -82,16 +78,12 @@
   gap: var(--sp-16);
 }
 
-/* ---- ROW dùng chung cho Avatar và Status ---- */
-
 .cmd-row {
   display: flex;
   align-items: center;
   gap: 0;
 }
 
-/* Bề rộng hàng avatar (343px) và hàng status (320px) tự suy ra
-   từ label-col + control, không cần khai báo thêm biến */
 .cmd-row--avatar {
   align-items: flex-start;
 }
@@ -99,7 +91,7 @@
 .cmd-label {
   flex: 0 0 var(--cmd-label-col);
   padding-top: var(--sp-10);
-  color: var(--cmd-color-label);
+  color: var(--color-gray-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
@@ -109,9 +101,9 @@
   flex-shrink: 0;
   width: var(--cmd-avatar-size);
   height: var(--cmd-avatar-size);
-  border: 1.5px solid var(--cmd-color-border);
+  border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background-color: var(--cmd-color-surface);
+  background-color: var(--color-white);
   object-fit: cover;
   object-position: var(--cmd-avatar-position);
 }
@@ -128,31 +120,31 @@
 
 .cmd .input-element {
   border: none;
-  background-color: var(--cmd-color-field);
+  background-color: var(--color-gray-50);
 }
 
 .cmd .cmd-section--term .input-element {
-  border: 1px solid var(--cmd-color-border);
+  border: 1px solid var(--color-gray-100);
 }
 
 .cmd .input-element:read-only {
-  color: var(--cmd-color-value);
+  color: var(--color-gray-500);
 }
 
 .cmd .input-element:focus {
-  border-color: var(--cmd-color-border);
+  border-color: var(--color-gray-100);
 }
 
 .cmd .input-element:focus-visible {
-  outline: 2px solid var(--cmd-color-accent);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 1px;
 }
 
 /* Status: component dùng #00C853/#EFFFF0, Figma dùng #0BDA06/#E1FFE4 */
 .cmd .status--success {
-  color: var(--cmd-color-success);
-  border-color: var(--cmd-color-success);
-  background: var(--cmd-color-success-bg);
+  color: var(--color-green);
+  border-color: var(--color-green);
+  background: var(--E1FFE4);
 }
 
 /* ---- ACTIONS ---- */
@@ -165,7 +157,9 @@
 
 .cmd-actions .button {
   width: var(--cmd-close-w);
-  transition: opacity 0.2s ease, transform 0.1s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
 }
 
 .cmd-actions .button:active {
@@ -173,7 +167,7 @@
 }
 
 .cmd-actions .button:focus-visible {
-  outline: 2px solid var(--cmd-color-accent);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
 
@@ -187,11 +181,6 @@
   }
 }
 
-/* ---- RESPONSIVE ----
- * Figma chỉ có 1 frame 1920x1080. Các ngưỡng dưới đây là SUY LUẬN:
- * - 2 cột cần 1417px (s=1) hoặc ~1134px (s=0.8) + sidebar 233px + margin 26px ≈ 1393px
- *   nên bắt đầu thu gọn dưới 1400px và gộp cột dưới 1024px.
- */
 @media screen and (max-width: 1400px) {
   .cmd-columns {
     column-gap: var(--sp-24);
