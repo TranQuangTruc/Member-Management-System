@@ -32,7 +32,6 @@ import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistor
 
 import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
-import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
@@ -151,10 +150,6 @@ export const router = createBrowserRouter([
       {
         path: "customers/partners/create",
         element: <PartnerCreate />,
-      },
-      {
-        path: "customers/partners/create-individual",
-        element: <PartnerCreateIndividual />,
       },
       {
         path: "customers/partners/:id/sponsor-history",
