@@ -98,8 +98,8 @@ function Table<T>({
                       : undefined;
                   const content = col.render
                     ? col.render(value, record, index)
-                    : value == null
-                      ? ""
+                    : value == null || String(value).trim() === ""
+                      ? "--"
                       : String(value);
                   const title =
                     typeof content === "string" || typeof content === "number"
