@@ -5,6 +5,16 @@ import type {
   IndividualCustomer,
   IndividualFormValues,
 } from "../types/typesCustomer";
+import {
+  addressOptions,
+  boardTermOptions,
+  boardTitleOptions,
+  fieldOptions,
+  industryOptions,
+  marketOptions,
+  sizeOptions,
+  targetCustomerOptions,
+} from "./options.mock";
 
 /* ------------------------------------------------------------------ */
 /* Giá trị rỗng cho form Thêm mới                                      */
@@ -64,11 +74,97 @@ export const emptyIndividual = (): IndividualFormValues => ({
   isBoard: "yes",
   boardTitle: "",
   boardTerm: "",
+  isActive: true,
 });
 
 /* ------------------------------------------------------------------ */
-/* Dữ liệu mẫu ban đầu                                                 */
+/* Dữ liệu mẫu ban đầu (nhiều dòng để thử phân trang)                   */
 /* ------------------------------------------------------------------ */
+
+const pick = <T>(items: T[], index: number): T => items[index % items.length];
+
+const phoneOf = (n: number) => `0987${String(100000 + n * 37).slice(-6)}`;
+
+const ENTERPRISE_PREFIXES = [
+  "Công ty TNHH",
+  "Công ty Cổ phần",
+  "Hội",
+  "Hiệp hội",
+];
+
+const ENTERPRISE_BRANDS = [
+  "An Phát",
+  "Bình Minh",
+  "Cửu Long",
+  "Đại Việt",
+  "Hoàng Gia",
+  "Kim Long",
+  "Minh Quang",
+  "Nam Việt",
+  "Phương Đông",
+  "Sao Mai",
+  "Thành Công",
+  "Việt Tiến",
+];
+
+const makeEnterprise = (n: number): EnterpriseCustomer => ({
+  ...emptyEnterprise(),
+  id: String(n),
+  loginCode: `DV${100 + n}`,
+  cardCode: String(1000000000 + n),
+  nameVi: `${pick(ENTERPRISE_PREFIXES, n)} ${pick(ENTERPRISE_BRANDS, n)} ${n}`,
+  shortName: `DN${n}`,
+  headOffice: `${n} Nguyễn Huệ, ${pick(addressOptions, n).value}`,
+  phone: phoneOf(n),
+  email: `lienhe${n}@example.com`,
+  foundedDate: `${String((n % 28) + 1).padStart(2, "0")}/0${(n % 9) + 1}/${1990 + (n % 30)}`,
+  industry: pick(industryOptions, n).value,
+  field: pick(fieldOptions, n).value,
+  markets: [pick(marketOptions, n).value, pick(marketOptions, n + 2).value],
+  targetCustomers: [pick(targetCustomerOptions, n).value],
+  size: pick(sizeOptions, n).value,
+  leader: {
+    fullName: `Nguyễn Văn ${n}`,
+    birthday: "01/01/1970",
+    position: "Chủ tịch",
+    phone: phoneOf(n + 1),
+    gender: "male",
+    email: `lanhdao${n}@example.com`,
+  },
+  contacts: [
+    {
+      fullName: `Trần Thị ${n}`,
+      position: "Thư ký",
+      phone: phoneOf(n + 2),
+      gender: "female",
+      email: `thuky${n}@example.com`,
+      birthday: "",
+    },
+  ],
+  isActive: n % 3 !== 0,
+});
+
+const letterOf = (n: number) => String.fromCharCode(65 + ((n - 1) % 26));
+
+const makeIndividual = (n: number): IndividualCustomer => ({
+  ...emptyIndividual(),
+  id: String(n),
+  loginCode: `HCA_CN${String(n).padStart(3, "0")}`,
+  cardCode: String(n),
+  fullName: `Nguyễn Văn ${letterOf(n)}`,
+  position: pick(["Giám đốc", "Kế toán", "Trưởng phòng", "Nhân viên"], n),
+  birthday: `${String((n % 28) + 1).padStart(2, "0")}/10/${1980 + (n % 20)}`,
+  gender: n % 2 === 0 ? "female" : "male",
+  phone: phoneOf(n),
+  email: `nguyenvan${letterOf(n).toLowerCase()}@gmail.com`,
+  unit: `Công ty TNHH MTV ${letterOf(n)}`,
+  industry: pick(industryOptions, n).value,
+  field: pick(fieldOptions, n).value,
+  isBoard: n % 4 === 0 ? "no" : "yes",
+  boardTitle: pick(boardTitleOptions, n).value,
+  boardTerm: pick(boardTermOptions, n).value,
+  isActive: n % 3 !== 0,
+});
 
 const seedEnterprises: EnterpriseCustomer[] = [
   {
@@ -117,6 +213,24 @@ const seedEnterprises: EnterpriseCustomer[] = [
     clubs: [],
     isActive: true,
   },
+  ...Array.from({ length: 24 }, (_, i) => makeEnterprise(i + 2)),
+];
+
+const seedIndividuals: IndividualCustomer[] = [
+  {
+    ...makeIndividual(1),
+    position: "Giám đốc",
+    birthday: "26/10/2000",
+    gender: "male",
+    phone: "0987784747",
+    industry: "it",
+    field: "admin-software",
+    isBoard: "yes",
+    boardTitle: "secretary",
+    boardTerm: "term-1",
+    isActive: true,
+  },
+  ...Array.from({ length: 24 }, (_, i) => makeIndividual(i + 2)),
 ];
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
@@ -131,7 +245,13 @@ type StoreState = {
   individuals: IndividualCustomer[];
 };
 
-const STORAGE_KEY = "customers-mock-v1";
+// Đổi khóa khi đổi cấu trúc dữ liệu mẫu để bỏ dữ liệu cũ đã lưu.
+const STORAGE_KEY = "customers-mock-v2";
+
+const initialState = (): StoreState => ({
+  enterprises: clone(seedEnterprises),
+  individuals: clone(seedIndividuals),
+});
 
 const loadState = (): StoreState => {
   try {
@@ -151,7 +271,7 @@ const loadState = (): StoreState => {
   } catch {
     // localStorage không dùng được: dùng dữ liệu mẫu
   }
-  return { enterprises: clone(seedEnterprises), individuals: [] };
+  return initialState();
 };
 
 let state: StoreState = loadState();
@@ -161,13 +281,10 @@ const setState = (next: StoreState) => {
   state = next;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // bỏ qua lỗi lưu
-  }
+  } catch {}
   listeners.forEach((listener) => listener());
 };
 
-/** Dùng với useSyncExternalStore(subscribeCustomers, getCustomersState). */
 export const subscribeCustomers = (listener: () => void) => {
   listeners.add(listener);
   return () => {
@@ -175,14 +292,11 @@ export const subscribeCustomers = (listener: () => void) => {
   };
 };
 
-/** Trả về cùng một object cho đến khi dữ liệu thay đổi. */
 export const getCustomersState = (): StoreState => state;
 
-/** Xóa dữ liệu đã lưu và quay về dữ liệu mẫu (tiện khi test). */
-export const resetCustomers = () =>
-  setState({ enterprises: clone(seedEnterprises), individuals: [] });
+export const resetCustomers = () => setState(initialState());
 
-/** Lấy dữ liệu form của một KHDN (không kèm id). */
+/* ----------------------------- Doanh nghiệp ----------------------------- */
 export const getEnterpriseValues = (
   id?: string,
 ): EnterpriseFormValues | undefined => {
@@ -213,6 +327,32 @@ export const updateEnterprise = (
   });
 };
 
+export const addEnterprises = (list: EnterpriseFormValues[]): number => {
+  if (list.length === 0) return 0;
+  const stamp = Date.now();
+  setState({
+    ...state,
+    enterprises: [
+      ...state.enterprises,
+      ...list.map((values, i) => ({
+        ...clone(values),
+        id: `${stamp}-${i}`,
+      })),
+    ],
+  });
+  return list.length;
+};
+
+/* ------------------------------- Cá nhân -------------------------------- */
+export const getIndividualValues = (
+  id?: string,
+): IndividualFormValues | undefined => {
+  const found = state.individuals.find((item) => item.id === id);
+  if (!found) return undefined;
+  const { id: _omit, ...values } = clone(found);
+  return values;
+};
+
 export const addIndividual = (values: IndividualFormValues): string => {
   const id = String(Date.now());
   setState({
@@ -220,4 +360,32 @@ export const addIndividual = (values: IndividualFormValues): string => {
     individuals: [...state.individuals, { ...clone(values), id }],
   });
   return id;
+};
+
+export const updateIndividual = (
+  id: string,
+  values: IndividualFormValues,
+): void => {
+  setState({
+    ...state,
+    individuals: state.individuals.map((item) =>
+      item.id === id ? { ...clone(values), id } : item,
+    ),
+  });
+};
+
+export const addIndividuals = (list: IndividualFormValues[]): number => {
+  if (list.length === 0) return 0;
+  const stamp = Date.now();
+  setState({
+    ...state,
+    individuals: [
+      ...state.individuals,
+      ...list.map((values, i) => ({
+        ...clone(values),
+        id: `${stamp}-${i}`,
+      })),
+    ],
+  });
+  return list.length;
 };

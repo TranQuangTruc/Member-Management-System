@@ -2,6 +2,7 @@ import type {
   Contact,
   EnterpriseFormValues,
   Errors,
+  FormMode,
   IndividualFormValues,
 } from "../types/typesCustomer";
 
@@ -102,7 +103,10 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
   return errors;
 };
 
-export const validateIndividual = (values: IndividualFormValues): Errors => {
+export const validateIndividual = (
+  values: IndividualFormValues,
+  mode: FormMode = "create",
+): Errors => {
   const errors: Errors = {};
 
   checkRequired(
@@ -118,18 +122,28 @@ export const validateIndividual = (values: IndividualFormValues): Errors => {
   checkEmail(errors, "email", values.email);
   checkDate(errors, "birthday", values.birthday);
 
+  if (mode !== "create") {
+    checkRequired(
+      errors,
+      "birthday",
+      values.birthday,
+      "Vui lòng nhập ngày sinh",
+    );
+    checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
+  }
+
   if (values.isBoard === "yes") {
     checkRequired(
       errors,
       "boardTitle",
       values.boardTitle,
-      "Vui lòng nhập chức danh",
+      "Vui lòng chọn chức danh",
     );
     checkRequired(
       errors,
       "boardTerm",
       values.boardTerm,
-      "Vui lòng nhập nhiệm kỳ",
+      "Vui lòng chọn nhiệm kỳ",
     );
   }
 

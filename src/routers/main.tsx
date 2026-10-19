@@ -33,6 +33,9 @@ import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistor
 import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
+import IndividualDetail from "../pages/Individual/IndividualDetail";
+import IndividualEdit from "../pages/Individual/IndividualEdit";
+
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
@@ -80,12 +83,24 @@ export const router = createBrowserRouter([
             element: <Member />,
           },
           {
-            path: "business",
+            path: "enterprise",
             element: <BusinessCustomer />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Khách hàng doanh nghiệp" },
+              ],
+            },
           },
           {
             path: "individual",
             element: <IndividualCustomer />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Khách hàng cá nhân" },
+              ],
+            },
           },
           {
             path: "partners",
@@ -95,19 +110,6 @@ export const router = createBrowserRouter([
       },
 
       // Chi tiết khách hàng cá nhân
-      {
-        path: "customers/individual/:id",
-        element: <CommitteeDetail />,
-        handle: {
-          breadcrumbs: [
-            { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng cá nhân", to: "/customers/individual" },
-            { label: "Chi tiết" },
-          ],
-        },
-      },
-
-      // Ban chấp hành
       {
         path: "customers/committee-members/create",
         element: <CreateCommitteeMember />,
@@ -163,10 +165,16 @@ export const router = createBrowserRouter([
         },
       },
 
-      // Doanh nghiệp
       {
         path: "customers/enterprise/new",
         element: <EnterpriseCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Thêm mới" },
+          ],
+        },
       },
       {
         path: "customers/enterprise/:id",
@@ -174,7 +182,7 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
             { label: "Chi tiết" },
           ],
         },
@@ -185,7 +193,7 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
             { label: "Chỉnh sửa" },
           ],
         },
@@ -193,6 +201,35 @@ export const router = createBrowserRouter([
       {
         path: "customers/individual/new",
         element: <IndividualCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/individual" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id",
+        element: <IndividualDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id/edit",
+        element: <IndividualEdit />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
       },
 
       // Các trang chức năng khác
