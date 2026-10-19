@@ -1,0 +1,17 @@
+:root {
+  --cmfh-card-max-w: calc(1556px * var(--s));
+  --cmfh-card-min-h: calc(806px * var(--s));
+  --cmfh-member-w: calc(432px * var(--s));
+  --cmfh-member-h: calc(182px * var(--s));
+  --cmfh-member-value-w: calc(195px * var(--s));
+  --cmfh-status-row-w: calc(329px * var(--s));
+  --cmfh-year-w: calc(178px * var(--s));
+  --cmfh-search-w: calc(350px * var(--s));
+  --cmfh-row-h: calc(48px * var(--s));
+  --cmfh-amount-right-padding: calc(24px * var(--s));
+  --cmfh-status-right-offset: calc(2px * var(--s));
+  --cmfh-row-alt-bg: #fefefe;
+  --cmfh-status-success-bg: #e1ffe4;
+  --cmfh-status-warning: #ffb800;
+  --cmfh-status-warning-bg: #ffeedf;
+}

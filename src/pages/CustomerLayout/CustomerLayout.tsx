@@ -13,7 +13,7 @@ function CustomerLayout() {
   const context = useOutletContext<MainContext>();
   return (
     <div className="content">
-      <h1 className="h1">Danh sách đối tác</h1>
+      <h1 className="h1">Danh sách khách hàng</h1>
       <TabNavigation tabs={customerTabs} />
       <Outlet context={context} />
     </div>

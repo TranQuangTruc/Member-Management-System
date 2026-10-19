@@ -1,0 +1,12 @@
+/*
+ * Biến đặc thù cho trang "Lịch sử tài trợ".
+ * CHỈ khai báo những giá trị KHÔNG có trong src/styles/variables.css.
+ */
+:root {
+  /* LAYOUT — nền Figma 1920x1080 */
+  --cmsh-card-max-w: calc(1556px * var(--s));
+  --cmsh-inset: var(--sp-24);
+  --cmsh-total-icon: calc(62px * var(--s));
+  --cmsh-date-w: calc(180px * var(--s));
+  --cmsh-date-h: calc(44px * var(--s));
+}

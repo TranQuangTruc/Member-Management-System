@@ -1,69 +1,28 @@
-/*
- * Biến đặc thù cho trang "Chỉnh sửa ban chấp hành".
- * CHỈ khai báo những giá trị KHÔNG có trong src/styles/variables.css.
- */
-:root {
-  /* FONT SIZE — variables.css mới có tới --fs-24 */
-  --ecm-fs-32: 3.2rem;
-
-  /* BORDER RADIUS — variables.css mới có --r-04 / --r-08 / --r-12 */
-  --ecm-r-16: 1.6rem;
-
-  /* COLORS — variables.css chưa có khối COLORS */
-  --ecm-color-title: #803b03;
-  --ecm-color-label: #4d4d4d;
-  --ecm-color-border: #e0e0e0;
-  --ecm-color-card-border: #dee1e2;
-  --ecm-color-accent: #ff7506;
-  --ecm-color-error: #dc2626;
-  --ecm-color-surface: #ffffff;
-
-  /* LAYOUT — nền Figma 1920x1080 */
-  --ecm-card-max-w: calc(155.6rem * var(--s));
-  --ecm-col-left-w: calc(68.9rem * var(--s));
-  --ecm-col-right-w: calc(68.7rem * var(--s));
-  --ecm-actions-gap: calc(9.7rem * var(--s));
-
-  /* FIELD — Figma dùng lệch 1px giữa các section */
-  --ecm-label-col-left: calc(18.3rem * var(--s));
-  --ecm-label-col-org: calc(18rem * var(--s));
-  --ecm-label-col-term: calc(17.9rem * var(--s));
-
-  --ecm-avatar-size: calc(16rem * var(--s));
-  --ecm-camera-size: calc(5.4rem * var(--s));
-  --ecm-avatar-position: center 17%;
-  --ecm-btn-w: calc(13.2rem * var(--s));
-}
-
-@media screen and (max-width: 1599px) {
-  :root {
-    --ecm-fs-32: 2.56rem;
-    --ecm-r-16: 1.28rem;
-  }
-}
+@import "../../styles/var-edit-committee-member.css";
 
 /* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
    .ecm bù lại để card luôn nằm trọn trong viewport. */
 .ecm {
   width: auto;
-  margin-right: var(--sp-32);
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
 }
 
 /* Card chính — Figma 1556x893 */
 .ecm-card {
   position: relative;
-  width: calc(100% - var(--sp-40));
+  width: 100%;
   max-width: var(--ecm-card-max-w);
   padding-bottom: var(--sp-40);
   overflow: hidden;
-  border-radius: var(--ecm-r-16);
-  background-color: var(--ecm-color-surface);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
 }
 
 .ecm-title {
   margin: var(--sp-24) 0 0 var(--sp-24);
-  color: var(--ecm-color-title);
-  font-size: var(--ecm-fs-32);
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
   font-weight: var(--fw-700);
   line-height: 1.2;
 }
@@ -99,7 +58,7 @@
 
 .ecm-section__title {
   margin: 0 0 var(--sp-16);
-  color: var(--ecm-color-title);
+  color: var(--color-orange-700);
   font-size: var(--fs-18);
   font-weight: var(--fw-600);
   line-height: 1.2;
@@ -108,9 +67,9 @@
 /* Cả 4 card trong Figma đều dùng viền #DEE1E2 */
 .ecm-section__card {
   padding: var(--sp-24);
-  border: 1px solid var(--ecm-color-card-border);
-  border-radius: var(--ecm-r-16);
-  background-color: var(--ecm-color-surface);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
 }
 
 .ecm-section__body {
@@ -135,7 +94,7 @@
 .ecm-label {
   flex: 0 0 var(--ecm-label-col);
   padding-top: var(--sp-10);
-  color: var(--ecm-color-label);
+  color: var(--color-gray-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
@@ -151,9 +110,9 @@
   justify-content: center;
   width: var(--ecm-avatar-size);
   height: var(--ecm-avatar-size);
-  border: 1.5px solid var(--ecm-color-border);
+  border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background-color: var(--ecm-color-surface);
+  background-color: var(--color-white);
 }
 
 /* Vùng bấm để mở hộp thoại chọn file. Nút xóa nằm NGOÀI label
@@ -198,9 +157,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--ecm-color-border);
+  border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background-color: rgb(0 0 0 / 40%);
+  background-color: var(--00000066);
   pointer-events: none;
 }
 
@@ -217,13 +176,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: var(--ecm-remove-btn-size);
+  height: var(--ecm-remove-btn-size);
   padding: 0;
-  border: 1px solid var(--ecm-color-border);
+  border: 1px solid var(--color-gray-100);
   border-radius: 50%;
-  background-color: var(--ecm-color-surface);
-  box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 20%);
+  background-color: var(--color-white);
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
   cursor: pointer;
   transition: opacity 0.2s ease, transform 0.1s ease;
 }
@@ -237,13 +196,13 @@
 }
 
 .ecm-uploader__remove:focus-visible {
-  outline: 2px solid var(--ecm-color-accent);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 1px;
 }
 
 .ecm-uploader__remove-icon {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: var(--ecm-remove-btn-icon);
+  height: var(--ecm-remove-btn-icon);
 }
 
 /* ---- LỖI ---- */
@@ -256,7 +215,7 @@
   display: block;
   margin-top: var(--sp-04);
   margin-left: var(--ecm-label-col);
-  color: var(--ecm-color-error);
+  color: var(--DC2626);
   font-size: var(--fs-14);
   line-height: 1.5;
 }
@@ -265,7 +224,7 @@
 
 .ecm-empty {
   margin: var(--sp-24) var(--sp-24) 0;
-  color: var(--ecm-color-label);
+  color: var(--color-gray-600);
   font-size: var(--fs-16);
   line-height: 1.5;
 }
@@ -293,7 +252,7 @@
 }
 
 .ecm-actions .button:focus-visible {
-  outline: 2px solid var(--ecm-color-accent);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
 
@@ -315,13 +274,13 @@
 
 /* Trường bị khóa trong Figma: nền #E0E0E0 giữ viền */
 .ecm .ecm-field--locked .input-element {
-  background-color: var(--ecm-color-border);
+  background-color: var(--color-gray-100);
 }
 
 /* Thông tin đăng nhập: nền #F0F0F0 và không viền */
 .ecm .ecm-field--readonly .input-element {
   border: none;
-  background-color: #f0f0f0;
+  background-color: var(--color-gray-50);
 }
 
 /* ---- RESPONSIVE ----

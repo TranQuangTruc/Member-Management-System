@@ -1,44 +1,18 @@
-/*
- * Biến đặc thù cho trang "Thêm ban chấp hành".
- * CHỈ khai báo những giá trị KHÔNG có trong src/styles/variables.css.
- * Mọi giá trị đã có sẵn (--fs-*, --fw-*, --sp-*, --r-*, --s) dùng trực tiếp.
- */
 :root {
-  /* FONT SIZE — variables.css mới có tới --fs-24 */
-  --ccm-fs-32: 3.2rem;
-
-  /* BORDER RADIUS — variables.css mới có --r-04 / --r-08 / --r-12 */
-  --ccm-r-16: 1.6rem;
-
-  /* COLORS — variables.css chưa có khối COLORS */
-  --ccm-color-title: #803b03;
-  --ccm-color-label: #4d4d4d;
-  --ccm-color-border: #e0e0e0;
-  --ccm-color-card-border: #dee1e2;
-  --ccm-color-placeholder: #c2c2c2;
-  --ccm-color-accent: #ff7506;
-  --ccm-color-error: #dc2626;
-  --ccm-color-surface: #ffffff;
-
   /* LAYOUT — nền Figma 1920x1080 */
-  --ccm-card-max-w: calc(155.6rem * var(--s));
-  --ccm-col-left-w: calc(68.9rem * var(--s));
-  --ccm-col-right-w: calc(68.7rem * var(--s));
-  --ccm-actions-gap: calc(9.7rem * var(--s));
+  --ccm-card-max-w: calc(1556px * var(--s));
+  --ccm-col-left-w: calc(689px * var(--s));
+  --ccm-col-right-w: calc(687px * var(--s));
+  --ccm-actions-gap: calc(97px * var(--s));
 
   /* FIELD — Figma dùng lệch 1-2px giữa 3 section */
-  --ccm-label-col-left: calc(18.3rem * var(--s));
-  --ccm-label-col-org: calc(18.1rem * var(--s));
-  --ccm-label-col-term: calc(18.2rem * var(--s));
+  --ccm-label-col-left: calc(183px * var(--s));
+  --ccm-label-col-org: calc(181px * var(--s));
+  --ccm-label-col-term: calc(182px * var(--s));
 
-  --ccm-avatar-size: calc(16rem * var(--s));
-  --ccm-camera-size: calc(5.4rem * var(--s));
-  --ccm-btn-w: calc(13.2rem * var(--s));
-}
-
-@media screen and (max-width: 1599px) {
-  :root {
-    --ccm-fs-32: 2.56rem;
-    --ccm-r-16: 1.28rem;
-  }
+  --ccm-avatar-size: calc(160px * var(--s));
+  --ccm-camera-size: calc(54px * var(--s));
+  --ccm-btn-w: calc(132px * var(--s));
+  --ccm-remove-btn-size: calc(24px * var(--s));
+  --ccm-remove-btn-icon: calc(14px * var(--s));
 }

@@ -73,23 +73,57 @@
   /* SCALE */
   --s: 1;
 
-  /* SCALE */
-  --s: 1;
-
   /* COLORS */
+  --color-orange-50: #fff2e7;
   --color-orange-100: #ffe3cd;
   --color-orange-200: #ffc89b;
+  --color-orange-300: #ffac6a;
+  --color-orange-400: #ff9138;
   --color-orange-500: #ff7506;
   --color-orange-600: #bf5805;
+  --color-orange-700: #803b03;
 
+  --color-gray-50: #f0f0f0;
+  --color-gray-100: #e0e0e0;
+  --color-gray-200: #c2c2c2;
+  --color-gray-300: #a3a3a3;
+  --color-gray-400: #858585;
   --color-gray-500: #666666;
   --color-gray-600: #4d4d4d;
   --color-gray-700: #333333;
+  --color-gray-900: #0a0a0a;
+
+  --color-text: #1e0d03;
+  --color-grey-1: #c8c8c8;
+  --color-grey-3: #dee1e2;
+  --color-black-400: #4c4c4c;
+
+  --color-red-200: #e6b0b2;
+  --color-red-400: #cd6165;
+  --color-red-500: #c1393e;
+  --color-red-status: #fd5959;
+  --color-red-800: #300e10;
+
+  --color-blue-50: #e6f8fe;
+  --color-blue-100: #cceffc;
+  --color-blue-300: #66cff5;
+  --color-blue-400: #33bff2;
+  --color-blue-500: #00afef;
+  --color-blue-600: #0083b3;
+  --color-blue-700: #005878;
+  --color-blue-8: #091f3a;
+  --color-blue-dark: #0f1c49;
+
+  --color-green: #0bda06;
 
   --color-white: #ffffff;
 
-  /* 404 PAGE */
-  --color-background-404: var(--color-orange-100);
+  /* UNNAMED FIGMA COLORS */
+  --00000033: #00000033;
+  --00000066: #00000066;
+  --CCEFFC33: #cceffc33;
+  --DC2626: #dc2626;
+  --E1FFE4: #e1ffe4;
 }
 
 /* Màn hình dưới 1600px */
@@ -106,7 +140,12 @@
     --fs-20: 1.6rem;
     --fs-22: 1.76rem;
     --fs-24: 1.92rem;
+    --fs-28: 2.24rem;
     --fs-32: 2.56rem;
+    --fs-48: 3.84rem;
+
+    /* BORDER RADIUS */
+    --r-16: 1.28rem;
 
     /* SPACING: giảm còn 80% */
     --sp-01: 0.08rem;

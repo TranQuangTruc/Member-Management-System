@@ -1,0 +1,9 @@
+:root {
+  --member-card-max-w: calc(1484px * var(--s));
+  --member-card-min-h: calc(761px * var(--s));
+  --member-filter-w: calc(178px * var(--s));
+  --member-search-w: calc(350px * var(--s));
+  --member-control-h: calc(44px * var(--s));
+  --member-row-h: calc(48px * var(--s));
+  --member-pagination-top: calc(119px * var(--s));
+}

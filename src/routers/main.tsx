@@ -31,6 +31,7 @@ import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
+import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/CommitteeMemberFeeHistory";
 
 
 const requireAuth = () => {
@@ -98,6 +99,10 @@ export const router = createBrowserRouter([
       {
         path: "customers/committee-members/:id/sponsor-history",
         element: <CommitteeMemberSponsorHistory />,
+      },
+      {
+        path: "customers/committee-members/:id/fee-history",
+        element: <CommitteeMemberFeeHistory />,
       },
       {
         path: "customers/committee-members/:id/edit",

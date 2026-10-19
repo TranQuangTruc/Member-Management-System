@@ -1,32 +1,29 @@
 @import "../../styles/var-create-committee-member.css";
 
-/* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
-   .ccm bù lại để card luôn nằm trọn trong viewport. */
 .ccm {
   width: auto;
-  margin-right: var(--sp-32);
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
 }
 
-/* Card chính — Figma 1556x893 */
 .ccm-card {
   position: relative;
-  width: calc(100% - var(--sp-40));
+  width: 100%;
   max-width: var(--ccm-card-max-w);
   padding-bottom: var(--sp-40);
   overflow: hidden;
-  border-radius: var(--ccm-r-16);
-  background-color: var(--ccm-color-surface);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
 }
 
 .ccm-title {
   margin: var(--sp-24) 0 0 var(--sp-24);
-  color: var(--ccm-color-title);
-  font-size: var(--ccm-fs-32);
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
   font-weight: var(--fw-700);
   line-height: 1.2;
 }
 
-/* Cột trái 689px | gap 40px | cột phải 687px */
 .ccm-columns {
   display: grid;
   grid-template-columns: var(--ccm-col-left-w) var(--ccm-col-right-w);
@@ -57,18 +54,17 @@
 
 .ccm-section__title {
   margin: 0 0 var(--sp-16);
-  color: var(--ccm-color-title);
+  color: var(--color-orange-700);
   font-size: var(--fs-18);
   font-weight: var(--fw-600);
   line-height: 1.2;
 }
 
-/* Cả 3 card trong Figma đều dùng viền #DEE1E2 */
 .ccm-section__card {
   padding: var(--sp-24);
-  border: 1px solid var(--ccm-color-card-border);
-  border-radius: var(--ccm-r-16);
-  background-color: var(--ccm-color-surface);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
 }
 
 .ccm-section__body {
@@ -77,8 +73,6 @@
   align-items: flex-start;
   gap: var(--sp-16);
 }
-
-/* ---- ROW: upload ảnh ---- */
 
 .ccm-row {
   display: flex;
@@ -93,13 +87,11 @@
 .ccm-label {
   flex: 0 0 var(--ccm-label-col);
   padding-top: var(--sp-10);
-  color: var(--ccm-color-label);
+  color: var(--color-gray-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
 }
-
-/* ---- UPLOAD ẢNH ĐẠI DIỆN ---- */
 
 .ccm-uploader {
   position: relative;
@@ -109,13 +101,11 @@
   justify-content: center;
   width: var(--ccm-avatar-size);
   height: var(--ccm-avatar-size);
-  border: 1.5px solid var(--ccm-color-border);
+  border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  background-color: var(--ccm-color-surface);
+  background-color: var(--color-white);
 }
 
-/* Vùng bấm để mở hộp thoại chọn file. Nút xóa nằm NGOÀI label
-   nên không kích hoạt hộp thoại khi bấm. */
 .ccm-uploader__frame {
   display: flex;
   align-items: center;
@@ -148,7 +138,6 @@
   object-fit: cover;
 }
 
-/* Nút xóa đặt absolute nên không làm thay đổi kích thước khung upload */
 .ccm-uploader__remove {
   position: absolute;
   top: var(--sp-06);
@@ -156,15 +145,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: var(--ccm-remove-btn-size);
+  height: var(--ccm-remove-btn-size);
   padding: 0;
-  border: 1px solid var(--ccm-color-border);
+  border: 1px solid var(--color-gray-100);
   border-radius: 50%;
-  background-color: var(--ccm-color-surface);
-  box-shadow: 0 0.2rem 0.6rem rgb(0 0 0 / 20%);
+  background-color: var(--color-white);
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
   cursor: pointer;
-  transition: opacity 0.2s ease, transform 0.1s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
 }
 
 .ccm-uploader__remove:hover {
@@ -176,13 +167,13 @@
 }
 
 .ccm-uploader__remove:focus-visible {
-  outline: 2px solid var(--ccm-color-accent);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 1px;
 }
 
 .ccm-uploader__remove-icon {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: var(--ccm-remove-btn-icon);
+  height: var(--ccm-remove-btn-icon);
 }
 
 /* ---- LỖI ---- */
@@ -195,7 +186,7 @@
   display: block;
   margin-top: var(--sp-04);
   margin-left: var(--ccm-label-col);
-  color: var(--ccm-color-error);
+  color: var(--DC2626);
   font-size: var(--fs-14);
   line-height: 1.5;
 }
@@ -211,7 +202,9 @@
 
 .ccm-actions .button {
   width: var(--ccm-btn-w);
-  transition: opacity 0.2s ease, transform 0.1s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
 }
 
 .ccm-actions .button:active {
@@ -219,7 +212,7 @@
 }
 
 .ccm-actions .button:focus-visible {
-  outline: 2px solid var(--ccm-color-accent);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
 
@@ -241,14 +234,9 @@
 
 /* Placeholder Figma #C2C2C2, component mặc định #B5B5B5 */
 .ccm .input-element::placeholder {
-  color: var(--ccm-color-placeholder);
+  color: var(--color-gray-200);
 }
 
-/* ---- RESPONSIVE ----
- * Figma chỉ có 1 frame 1920x1080. Các ngưỡng dưới đây là SUY LUẬN:
- * - 2 cột cần ~1417px (s=1) hoặc ~1134px (s=0.8) + sidebar 233px + margin 26px ≈ 1393px
- *   nên thu gọn dưới 1400px và gộp cột dưới 1024px.
- */
 @media screen and (max-width: 1400px) {
   .ccm-columns {
     column-gap: var(--sp-24);

@@ -1,16 +1,15 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "./CommitteeMemberDetail.css";
 import Input from "../../components/Input/Input";
 import Status from "../../components/Status/Status";
 import Button from "../../components/Button/Button";
 import avatar from "../../assets/images/committee-member-avatar.png";
-
-type Field = {
-  label: string;
-  value: string;
-  required?: boolean;
-};
+import {
+  committeeMemberMockMembers,
+  emptyCommitteeMemberForm,
+  type CommitteeMemberFormState,
+} from "../../data/committee-member-form.mock";
 
 type SectionProps = {
   title: string;
@@ -32,30 +31,7 @@ const Section: React.FC<SectionProps> = ({
   </section>
 );
 
-/* Dữ liệu mẫu tĩnh theo Figma, chưa tích hợp API */
-const personalFields: Field[] = [
-  { label: "Mã đăng nhập", value: "BCH26", required: true },
-  { label: "Mã thẻ", value: "1234567890" },
-  { label: "Họ và tên", value: "Huỳnh Kim Ngân", required: true },
-  { label: "Ngày sinh", value: "20/10/1995" },
-  { label: "Giới tính", value: "Nữ" },
-  { label: "Số điện thoại", value: "098662630" },
-  { label: "Email", value: "huynhkimngan@gmail.com", required: true },
-];
-
-const organisationFields: Field[] = [
-  { label: "Tên đơn vị", value: "Hội tin học Thành phố Hồ Chí Minh" },
-  { label: "Chức vụ", value: "Chủ tịch" },
-];
-
-const positionFields: Field[] = [
-  { label: "Chức vụ", value: "Chủ tịch", required: true },
-  { label: "Nhiệm kỳ", value: "NK 1     NK2", required: true },
-];
-
-const accountFields: Field[] = [
-  { label: "Thông tin đăng nhập", value: "BCH26" },
-];
+type Field = { label: string; value: string; required?: boolean };
 
 const noop = () => {};
 
@@ -74,6 +50,30 @@ const renderFields = (fields: Field[]) =>
 
 const CommitteeMemberDetail: React.FC = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const member: CommitteeMemberFormState =
+    (id ? committeeMemberMockMembers[id] : undefined) ?? emptyCommitteeMemberForm;
+
+  const personalFields: Field[] = [
+    { label: "Mã đăng nhập", value: member.loginCode, required: true },
+    { label: "Mã thẻ", value: member.cardCode },
+    { label: "Họ và tên", value: member.fullName, required: true },
+    { label: "Ngày sinh", value: member.dateOfBirth },
+    { label: "Giới tính", value: member.gender === "female" ? "Nữ" : "Nam" },
+    { label: "Số điện thoại", value: member.phone },
+    { label: "Email", value: member.email, required: true },
+  ];
+  const organisationFields: Field[] = [
+    { label: "Tên đơn vị", value: member.organisationName },
+    { label: "Chức vụ", value: member.organisationRole },
+  ];
+  const positionFields: Field[] = [
+    { label: "Chức vụ", value: member.position, required: true },
+    { label: "Nhiệm kỳ", value: member.terms.join("     "), required: true },
+  ];
+  const accountFields: Field[] = [
+    { label: "Thông tin đăng nhập", value: member.loginInfo },
+  ];
 
   return (
     <div className="cmd">
@@ -92,7 +92,7 @@ const CommitteeMemberDetail: React.FC = () => {
 
               <img
                 className="cmd-avatar"
-                src={avatar}
+                src={member.avatar || avatar}
                 alt="Ảnh đại diện hội viên"
               />
             </div>
@@ -113,7 +113,14 @@ const CommitteeMemberDetail: React.FC = () => {
               <div className="cmd-row cmd-row--status">
                 <span className="cmd-label">Tình trạng hoạt động</span>
 
-                <Status text="Đang hoạt động" status="success" />
+                <Status
+                  text={
+                    member.activityStatus === "inactive"
+                      ? "Ngưng hoạt động"
+                      : "Đang hoạt động"
+                  }
+                  status={member.activityStatus === "inactive" ? "error" : "success"}
+                />
               </div>
             </Section>
           </div>
