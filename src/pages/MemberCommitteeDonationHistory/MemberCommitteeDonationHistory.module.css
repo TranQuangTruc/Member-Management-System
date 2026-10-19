@@ -1,17 +1,14 @@
-
-@import "../../styles/var-member-committee-donation-history.css";
-
 .container {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--mcdh-card-max-w);
+  max-width: calc(1556px * var(--s));
   min-width: 0;
   min-height: 100%;
   margin: 0;
   padding: var(--sp-24);
-  border-radius: calc(16px * var(--s));
-  background: var(--mcdh-surface);
-  color: var(--mcdh-text);
+  border-radius: var(--r-16);
+  background: var(--color-white);
+  color: var(--color-gray-700);
   font-family: var(--font);
 }
 
@@ -24,8 +21,8 @@
 /* Tiêu đề */
 .title {
   margin: 0 0 var(--sp-24);
-  color: var(--mcdh-orange-dark);
-  font-size: calc(32px * var(--s));
+  color: #803b03;
+  font-size: var(--fs-32);
   font-weight: var(--fw-700);
   line-height: 1.2;
 }
@@ -42,8 +39,8 @@
   padding: var(--sp-20);
   border: 1px solid #e0e0e0;
   border-radius: var(--r-08);
-  background: #fff;
-  box-shadow: 0 0 calc(5px * var(--s)) var(--mcdh-shadow);
+  background: var(--color-white);
+  box-shadow: 0 0 calc(5px * var(--s)) rgba(204, 239, 252, 0.2);
 }
 
 .summaryIcon {
@@ -62,7 +59,7 @@
 }
 
 .summaryLabel {
-  color: var(--mcdh-orange-dark);
+  color: #803b03;
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
@@ -70,7 +67,7 @@
 }
 
 .summaryAmount {
-  color: var(--mcdh-orange-dark);
+  color: #803b03;
   font-size: var(--fs-24);
   font-weight: var(--fw-700);
   line-height: 1.2;
@@ -102,7 +99,7 @@
 }
 
 .dateLabel {
-  color: var(--mcdh-orange-600);
+  color: var(--color-orange-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: 1.25;
@@ -127,21 +124,21 @@
   min-width: 0;
   height: calc(44px * var(--s));
   padding: var(--sp-08) var(--sp-16);
-  border: 1px solid var(--mcdh-input-border);
+  border: 1px solid #c2c2c2;
   border-radius: var(--r-08);
-  background: #fff;
+  background: var(--color-white);
   cursor: pointer;
 }
 
 .datePicker:focus-within {
-  border-color: var(--mcdh-orange);
+  border-color: var(--color-orange-500);
 }
 
 .dateText {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--mcdh-text);
+  color: var(--color-gray-700);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
@@ -151,12 +148,12 @@
 }
 
 .dateTextPlaceholder {
-  color: var(--mcdh-placeholder);
+  color: #c2c2c2;
 }
 
 .dateNative {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -191,7 +188,7 @@
   min-width: calc(180px * var(--s));
 }
 
-/* Bảng: chỉ điều chỉnh phần tử thuộc trang này */
+/* Bảng */
 .tableContainer {
   width: 100%;
   min-width: 0;
@@ -210,13 +207,13 @@
 }
 
 .donationTable :global(thead tr) {
-  background: var(--mcdh-orange-light);
+  background: var(--color-orange-100);
 }
 
 .donationTable :global(th) {
   height: calc(48px * var(--s));
   padding: var(--sp-08);
-  color: var(--mcdh-orange-dark);
+  color: #803b03;
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
   line-height: 1.25;
@@ -227,8 +224,8 @@
 .donationTable :global(td) {
   height: calc(48px * var(--s));
   padding: var(--sp-08);
-  border-bottom: 1px solid var(--mcdh-divider);
-  color: var(--mcdh-text);
+  border-bottom: 1px solid #f0f0f0;
+  color: var(--color-gray-700);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
@@ -245,6 +242,16 @@
   background: #fffaf6;
 }
 
+.donationDateLabel {
+  color: var(--orange-600, #bf5805);
+  font-family: Roboto, sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  width: 178px;
+  line-height: normal;
+}
+
 /* Ghi chú / tệp đính kèm */
 .attachmentLink {
   display: inline-block;
@@ -253,7 +260,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--mcdh-orange-dark);
+  color: #803b03;
   font-family: var(--font);
   font-size: var(--fs-16);
   font-style: italic;
@@ -269,11 +276,11 @@
 }
 
 .attachmentLink:hover {
-  color: var(--mcdh-orange);
+  color: var(--color-orange-500);
 }
 
 .attachmentLink:focus-visible {
-  outline: 2px solid var(--mcdh-orange);
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
 

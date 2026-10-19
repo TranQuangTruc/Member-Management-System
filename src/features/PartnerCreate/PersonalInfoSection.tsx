@@ -1,0 +1,84 @@
+import Input from "../../components/Input/Input";
+import Radio from "../../components/Radio/Radio";
+import styles from "../../pages/PartnerCreate/PartnerCreate.module.css";
+
+const regionOptions = [
+  { label: "Việt Nam", value: "vn" },
+  { label: "Quốc tế", value: "intl" },
+];
+
+export type PersonalInfoValues = {
+  partnerCode: string;
+  cardCode: string;
+  fullName: string;
+  position: string;
+  phone: string;
+  emailRegion: string;
+  organization: string;
+};
+
+type Props = {
+  values: PersonalInfoValues;
+  onChange: (field: keyof PersonalInfoValues, value: string) => void;
+};
+
+const PersonalInfoSection = ({ values, onChange }: Props) => (
+  <div className={styles.sectionCard}>
+    <Input
+      label="Mã đối tác"
+      value={values.partnerCode}
+      onChange={(value) => onChange("partnerCode", value)}
+      placeholder="Nhập mã đối tác"
+      required
+    />
+
+    <Input
+      label="Mã thẻ"
+      value={values.cardCode}
+      onChange={(value) => onChange("cardCode", value)}
+      placeholder="Nhập mã thẻ"
+    />
+
+    <Input
+      label="Họ và tên"
+      value={values.fullName}
+      onChange={(value) => onChange("fullName", value)}
+      placeholder="Nhập họ và tên"
+      required
+    />
+
+    <Input
+      label="Chức vụ"
+      value={values.position}
+      onChange={(value) => onChange("position", value)}
+      placeholder="Nhập chức vụ"
+    />
+
+    <Input
+      label="Số điện thoại"
+      value={values.phone}
+      onChange={(value) => onChange("phone", value)}
+      placeholder="Nhập số điện thoại"
+    />
+
+    <div className={styles.fieldRow}>
+      <Radio
+        label="Email"
+        required
+        name="personalEmailRegion"
+        options={regionOptions}
+        value={values.emailRegion}
+        onChange={(value) => onChange("emailRegion", value)}
+      />
+    </div>
+
+    <Input
+      label="Đơn vị"
+      value={values.organization}
+      onChange={(value) => onChange("organization", value)}
+      placeholder="Nhập tên đơn vị"
+    />
+  </div>
+);
+
+export default PersonalInfoSection;

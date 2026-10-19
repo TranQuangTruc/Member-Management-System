@@ -5,6 +5,14 @@ import Radio from "../../components/Radio/Radio";
 import Button from "../../components/Button/Button";
 import Component1 from "../../assets/icons/Component1.svg";
 import PartnerTypeSection from "../../features/PartnerCreate/PartnerTypeSection";
+import PersonalInfoSection, {
+  type PersonalInfoValues,
+} from "../../features/PartnerCreate/PersonalInfoSection";
+import IndustrySection, {
+  type IndustryInfoValues,
+} from "../../features/PartnerCreate/IndustrySection";
+import { useNavigate } from "react-router-dom";
+import { addPartner } from "../../data/partners.mock";
 import styles from "./PartnerCreate.module.css";
 
 const PartnerCreate = () => {
@@ -38,6 +46,37 @@ const PartnerCreate = () => {
   const [contactGender, setContactGender] = useState("");
   const [contactEmail, setContactEmail] = useState("");
 
+  // 1. Thông tin cá nhân (đối tác cá nhân)
+  const [personalInfo, setPersonalInfo] = useState<PersonalInfoValues>({
+    partnerCode: "",
+    cardCode: "",
+    fullName: "",
+    position: "",
+    phone: "",
+    emailRegion: "",
+    organization: "",
+  });
+
+  // 2. Ngành - Lĩnh vực (đối tác cá nhân)
+  const [industryInfo, setIndustryInfo] = useState<IndustryInfoValues>({
+    industry: "",
+    field: "",
+  });
+
+  const handlePersonalInfoChange = (
+    field: keyof PersonalInfoValues,
+    value: string,
+  ) => {
+    setPersonalInfo((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleIndustryInfoChange = (
+    field: keyof IndustryInfoValues,
+    value: string | string[],
+  ) => {
+    setIndustryInfo((prev) => ({ ...prev, [field]: value }));
+  };
+
   const regionOptions = [
     { label: "Việt Nam", value: "vn" },
     { label: "Quốc tế", value: "intl" },
@@ -48,42 +87,50 @@ const PartnerCreate = () => {
     { label: "Nữ", value: "female" },
   ];
 
+  const navigate = useNavigate();
+
   const handleCancel = () => {
+    navigate("/customers/partners");
     // TODO: Xử lý huỷ hoặc quay lại trang trước.
   };
 
   const handleSubmit = () => {
-    console.log({
-      partnerType,
-      companyInfo: {
-        loginCode,
-        cardCode,
-        companyNameVi,
-        companyNameEn,
-        companyNameShort,
-        category1,
-        headquartersAddress,
-        branchAddress,
-        taxCode,
-        companyPhone,
-        website,
-      },
-      leaderInfo: {
-        leaderName,
-        leaderPosition,
-        leaderPhone,
-        leaderGender,
-        leaderEmail,
-      },
-      contactInfo: {
-        contactName,
-        contactPosition,
-        contactPhone,
-        contactGender,
-        contactEmail,
-      },
-    });
-  };
+  const isIndividual = partnerType === "individual";
+
+  const partnerCode = isIndividual
+    ? personalInfo.partnerCode.trim()
+    : loginCode.trim();
+
+  const name = isIndividual
+    ? personalInfo.fullName.trim()
+    : companyNameVi.trim();
+
+  const cardCodeValue = isIndividual
+    ? personalInfo.cardCode.trim()
+    : cardCode.trim();
+
+  const category = isIndividual
+    ? personalInfo.emailRegion
+    : category1;
+
+  // Kiểm tra các trường bắt buộc
+  if (!partnerCode || !name || !category) {
+    window.alert("Vui lòng điền đầy đủ các trường bắt buộc.");
+    return;
+  }
+
+  addPartner({
+    partnerCode,
+    cardCode: cardCodeValue,
+    name,
+    partnerType: isIndividual ? "individual" : "company",
+    category: category as "vn" | "intl",
+    isActive: true,
+  });
+
+  // Thêm thành công thì quay về danh sách
+  navigate("/customers/partners");
+};
 
   return (
     <div className={styles.container}>
@@ -105,104 +152,129 @@ const PartnerCreate = () => {
               />
             </section>
 
-            {/* 1. Thông tin doanh nghiệp */}
-            <section className={styles.sectionGroup}>
-              <h2 className={styles.sectionTitle}>
-                1. Thông tin doanh nghiệp
-              </h2>
+            {partnerType === "individual" ? (
+              <section className={styles.sectionGroup}>
+                <h2 className={styles.sectionTitle}>
+                  1. Thông tin cá nhân
+                </h2>
 
-              <div className={styles.sectionCard}>
-                <Input
-                  label="Mã đăng nhập"
-                  value={loginCode}
-                  onChange={setLoginCode}
-                  placeholder="Nhập mã Khách hàng"
-                  required
+                <PersonalInfoSection
+                  values={personalInfo}
+                  onChange={handlePersonalInfoChange}
                 />
+              </section>
+            ) : (
+              <section className={styles.sectionGroup}>
+                <h2 className={styles.sectionTitle}>
+                  1. Thông tin doanh nghiệp
+                </h2>
 
-                <Input
-                  label="Mã thẻ"
-                  value={cardCode}
-                  onChange={setCardCode}
-                  placeholder="Nhập mã thẻ"
-                />
-
-                <Input
-                  label="Tên doanh nghiệp (Tiếng Việt)"
-                  value={companyNameVi}
-                  onChange={setCompanyNameVi}
-                  placeholder="Nhập tên doanh nghiệp"
-                  required
-                />
-
-                <Input
-                  label="Tên doanh nghiệp (Tiếng Anh)"
-                  value={companyNameEn}
-                  onChange={setCompanyNameEn}
-                  placeholder="Nhập tên doanh nghiệp"
-                />
-
-                <Input
-                  label="Tên doanh nghiệp (Tên viết tắt)"
-                  value={companyNameShort}
-                  onChange={setCompanyNameShort}
-                  placeholder="Nhập tên doanh nghiệp"
-                />
-
-                <div className={styles.fieldRow}>
-                  <Radio
-                    label="Phân loại"
+                <div className={styles.sectionCard}>
+                  <Input
+                    label="Mã đăng nhập"
+                    value={loginCode}
+                    onChange={setLoginCode}
+                    placeholder="Nhập mã Khách hàng"
                     required
-                    name="category1"
-                    options={regionOptions}
-                    value={category1}
-                    onChange={setCategory1}
+                  />
+
+                  <Input
+                    label="Mã thẻ"
+                    value={cardCode}
+                    onChange={setCardCode}
+                    placeholder="Nhập mã thẻ"
+                  />
+
+                  <Input
+                    label="Tên doanh nghiệp (Tiếng Việt)"
+                    value={companyNameVi}
+                    onChange={setCompanyNameVi}
+                    placeholder="Nhập tên doanh nghiệp"
+                    required
+                  />
+
+                  <Input
+                    label="Tên doanh nghiệp (Tiếng Anh)"
+                    value={companyNameEn}
+                    onChange={setCompanyNameEn}
+                    placeholder="Nhập tên doanh nghiệp"
+                  />
+
+                  <Input
+                    label="Tên doanh nghiệp (Tên viết tắt)"
+                    value={companyNameShort}
+                    onChange={setCompanyNameShort}
+                    placeholder="Nhập tên doanh nghiệp"
+                  />
+
+                  <div className={styles.fieldRow}>
+                    <Radio
+                      label="Phân loại"
+                      required
+                      name="category1"
+                      options={regionOptions}
+                      value={category1}
+                      onChange={setCategory1}
+                    />
+                  </div>
+
+                  <Input
+                    label="Địa chỉ trụ sở chính"
+                    value={headquartersAddress}
+                    onChange={setHeadquartersAddress}
+                    placeholder="Nhập địa chỉ trụ sở chính"
+                    required
+                  />
+
+                  <Input
+                    label="Địa chỉ văn phòng giao dịch"
+                    value={branchAddress}
+                    onChange={setBranchAddress}
+                    placeholder="Nhập địa chỉ văn phòng giao dịch"
+                  />
+
+                  <Input
+                    label="Mã số thuế"
+                    value={taxCode}
+                    onChange={setTaxCode}
+                    placeholder="Nhập mã số thuế"
+                  />
+
+                  <Input
+                    label="Số điện thoại"
+                    value={companyPhone}
+                    onChange={setCompanyPhone}
+                    placeholder="Nhập số điện thoại"
+                  />
+
+                  <Input
+                    label="Website"
+                    value={website}
+                    onChange={setWebsite}
+                    placeholder="Nhập website"
                   />
                 </div>
-
-                <Input
-                  label="Địa chỉ trụ sở chính"
-                  value={headquartersAddress}
-                  onChange={setHeadquartersAddress}
-                  placeholder="Nhập địa chỉ trụ sở chính"
-                  required
-                />
-
-                <Input
-                  label="Địa chỉ văn phòng giao dịch"
-                  value={branchAddress}
-                  onChange={setBranchAddress}
-                  placeholder="Nhập địa chỉ văn phòng giao dịch"
-                />
-
-                <Input
-                  label="Mã số thuế"
-                  value={taxCode}
-                  onChange={setTaxCode}
-                  placeholder="Nhập mã số thuế"
-                />
-
-                <Input
-                  label="Số điện thoại"
-                  value={companyPhone}
-                  onChange={setCompanyPhone}
-                  placeholder="Nhập số điện thoại"
-                />
-
-                <Input
-                  label="Website"
-                  value={website}
-                  onChange={setWebsite}
-                  placeholder="Nhập website"
-                />
-              </div>
-            </section>
+              </section>
+            )}
           </div>
 
           {/* CỘT PHẢI */}
           <div className={styles.rightColumn}>
-            {/* 3. Lãnh đạo đơn vị */}
-            <section className={styles.sectionGroup}>
+            {partnerType === "individual" ? (
+              <section className={styles.sectionGroup}>
+                <h2 className={styles.sectionTitle}>
+                  2. Ngành - Lĩnh vực
+                </h2>
+
+                <IndustrySection
+                  values={industryInfo}
+                  onChange={handleIndustryInfoChange}
+                />
+              </section>
+            ) : (
+              <>
+                {/* 3. Lãnh đạo đơn vị */}
+                <section className={styles.sectionGroup}>
               <h2 className={styles.sectionTitle}>
                 3. Lãnh đạo đơn vị
               </h2>
@@ -304,6 +376,8 @@ const PartnerCreate = () => {
                 </button>
               </div>
             </section>
+              </>
+            )}
           </div>
         </div>
 

@@ -12,13 +12,21 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
   // Lấy danh sách các path từ URL
   const paths = location.pathname
     .split("/")
-    .filter((path) => path);
+    .filter(
+    (path) =>
+      path &&
+      !/^\d+$/.test(path) &&
+      !/^PT\d+$/i.test(path),
+    );  
 
   // Ánh xạ đường dẫn sang tên hiển thị Tiếng Việt
   const breadcrumbNameMap: Record<string, string> = {
     customers: "Khách hàng và đối tác",
+    partners: "Đối tác",
     business: "Khách hàng doanh nghiệp",
     create: "Thêm mới",
+    "sponsor-history": "Lịch sử tài trợ",
+
   };
 
   return (

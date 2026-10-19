@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+
+import { useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import Search from "../../components/Search/Search";
@@ -12,86 +13,8 @@ import arrowRight from "../../assets/icons/arrow-right.svg";
 
 import styles from "./MemberCommitteeDonationHistory.module.css";
 
-type DonationRecord = {
-  id: number;
-  date: string;
-  content: string;
-  product: string;
-  unit: string;
-  quantity: number;
-  amount: number;
-  recipient: string;
-  attachment: string;
-};
-
-const donationData: DonationRecord[] = [
-  {
-    id: 1,
-    date: "2022-01-14",
-    content: "Ủng hộ ABC...",
-    product: "Hiện kim",
-    unit: "VNĐ",
-    quantity: 1,
-    amount: 50000000,
-    recipient: "Người dùng 1",
-    attachment: "Xem file đính kèm",
-  },
-  {
-    id: 2,
-    date: "2022-01-14",
-    content: "Ủng hộ ABC...",
-    product: "Khẩu trang",
-    unit: "Hộp",
-    quantity: 136,
-    amount: 50000000,
-    recipient: "Người dùng 2",
-    attachment: "Xem file đính kèm",
-  },
-  {
-    id: 3,
-    date: "2022-01-14",
-    content: "Ủng hộ ABC...",
-    product: "Khẩu trang",
-    unit: "Hộp",
-    quantity: 136,
-    amount: 50000000,
-    recipient: "Người dùng 2",
-    attachment: "Xem file đính kèm",
-  },
-  {
-    id: 4,
-    date: "2022-01-14",
-    content: "Ủng hộ ABC...",
-    product: "Khẩu trang",
-    unit: "Hộp",
-    quantity: 136,
-    amount: 50000000,
-    recipient: "Người dùng 2",
-    attachment: "Xem file đính kèm",
-  },
-  {
-    id: 5,
-    date: "2022-01-14",
-    content: "Ủng hộ ABC...",
-    product: "Khẩu trang",
-    unit: "Hộp",
-    quantity: 136,
-    amount: 50000000,
-    recipient: "Người dùng 2",
-    attachment: "Xem file đính kèm",
-  },
-  {
-    id: 6,
-    date: "2022-01-14",
-    content: "Ủng hộ ABC...",
-    product: "Gạo",
-    unit: "Kg",
-    quantity: 150,
-    amount: 50000000,
-    recipient: "Người dùng",
-    attachment: "Xem file đính kèm",
-  },
-];
+import type { DonationRecord } from "../../types/typesDonation";
+import { donationData } from "../../data/donation.mock";
 
 const formatDate = (date: string) => {
   if (!date) return "";
@@ -104,21 +27,36 @@ const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("vi-VN").format(amount);
 
 const MemberCommitteeDonationHistory = () => {
-    const {id} = useParams();
+  const { id } = useParams();
+
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
+  // Ref riêng cho hai ô chọn ngày
+  const startDateInputRef = useRef<HTMLInputElement>(null);
+  const endDateInputRef = useRef<HTMLInputElement>(null);
+
+  // Mở lịch bằng JavaScript
+  const openStartDatePicker = () => {
+    startDateInputRef.current?.showPicker();
+  };
+
+  const openEndDatePicker = () => {
+    endDateInputRef.current?.showPicker();
+  };
+
   const totalAmount = useMemo(
     () => donationData.reduce((total, record) => total + record.amount, 0),
-    [],
+    [donationData],
   );
 
+  // Tìm kiếm và lọc theo ngày
   const filteredData = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLowerCase();
 
     return donationData.filter((record) => {
-      const searchableValues = [
+      const searchableValues: string[] = [
         record.date,
         formatDate(record.date),
         record.content,
@@ -127,7 +65,7 @@ const MemberCommitteeDonationHistory = () => {
         String(record.quantity),
         formatCurrency(record.amount),
         record.recipient,
-        record.attachment,
+        record.attachment ?? "",
       ];
 
       const matchesKeyword =
@@ -143,6 +81,7 @@ const MemberCommitteeDonationHistory = () => {
     });
   }, [keyword, startDate, endDate]);
 
+  // Cấu hình các cột
   const columns: TableColumn<DonationRecord>[] = [
     {
       key: "index",
@@ -226,6 +165,7 @@ const MemberCommitteeDonationHistory = () => {
     <main className={styles.container}>
       <h1 className={styles.title}>Lịch sử tài trợ</h1>
 
+      {/* Tổng đóng góp */}
       <section className={styles.summaryCard} aria-label="Tổng đóng góp">
         <img
           src={history}
@@ -242,6 +182,7 @@ const MemberCommitteeDonationHistory = () => {
         </div>
       </section>
 
+      {/* Bộ lọc ngày và tìm kiếm */}
       <section className={styles.toolbar}>
         <div className={styles.dateFilters}>
           <div className={styles.dateFilter}>
@@ -249,12 +190,16 @@ const MemberCommitteeDonationHistory = () => {
               htmlFor="donation-start-date"
               className={styles.dateFilterLabel}
             >
-              Ngày đóng góp
+              <span className={styles.donationDateLabel}>
+                Ngày đóng góp
+              </span>
             </label>
 
             <div className={styles.dateRange}>
+              {/* Từ ngày */}
               <div className={styles.datePicker}>
                 <input
+                  ref={startDateInputRef}
                   id="donation-start-date"
                   type="date"
                   aria-label="Từ ngày"
@@ -271,15 +216,16 @@ const MemberCommitteeDonationHistory = () => {
                       : `${styles.dateText} ${styles.dateTextPlaceholder}`
                   }
                   aria-hidden="true"
+                  onClick={openStartDatePicker}
                 >
                   {startDate ? formatDate(startDate) : "Từ ngày"}
                 </span>
 
                 <img
                   src={Calendar}
-                  alt=""
-                  aria-hidden="true"
+                  alt="Mở lịch từ ngày"
                   className={styles.dateIcon}
+                  onClick={openStartDatePicker}
                 />
               </div>
 
@@ -290,8 +236,10 @@ const MemberCommitteeDonationHistory = () => {
                 className={styles.dateArrow}
               />
 
+              {/* Đến ngày */}
               <div className={styles.datePicker}>
                 <input
+                  ref={endDateInputRef}
                   id="donation-end-date"
                   type="date"
                   aria-label="Đến ngày"
@@ -308,15 +256,16 @@ const MemberCommitteeDonationHistory = () => {
                       : `${styles.dateText} ${styles.dateTextPlaceholder}`
                   }
                   aria-hidden="true"
+                  onClick={openEndDatePicker}
                 >
                   {endDate ? formatDate(endDate) : "Đến ngày"}
                 </span>
 
                 <img
                   src={Calendar}
-                  alt=""
-                  aria-hidden="true"
+                  alt="Mở lịch đến ngày"
                   className={styles.dateIcon}
+                  onClick={openEndDatePicker}
                 />
               </div>
             </div>
@@ -331,6 +280,7 @@ const MemberCommitteeDonationHistory = () => {
         />
       </section>
 
+      {/* Bảng lịch sử đóng góp */}
       <div className={styles.tableArea}>
         <Table
           columns={columns}
