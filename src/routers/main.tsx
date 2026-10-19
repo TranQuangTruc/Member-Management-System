@@ -31,7 +31,6 @@ import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitte
 import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
 import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
 
-import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
 import IndividualDetail from "../pages/Individual/IndividualDetail";
