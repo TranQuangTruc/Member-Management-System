@@ -4,7 +4,7 @@ import { MainContext } from "../../layouts/MainScreen/MainScreen";
 
 const customerTabs = [
   { label: "Ban chấp hành", path: "/customers" },
-  { label: "Khách hàng doanh nghiệp", path: "/customers/business" },
+  { label: "Khách hàng doanh nghiệp", path: "/customers/enterprise" },
   { label: "Khách hàng cá nhân", path: "/customers/individual" },
   { label: "Đối tác", path: "/customers/partners" },
 ];

@@ -71,3 +71,24 @@ export const clubOptions: Option[] = [
   { label: "Câu lạc bộ Chuyển đổi số", value: "digital" },
   { label: "Câu lạc bộ Doanh nhân trẻ", value: "young" },
 ];
+
+export const boardTitleOptions: Option[] = [
+  { label: "Chủ tịch", value: "chairman" },
+  { label: "Phó chủ tịch", value: "vice-chairman" },
+  { label: "Thư ký", value: "secretary" },
+  { label: "Ủy viên", value: "member" },
+];
+
+export const boardTermOptions: Option[] = [
+  { label: "Nhiệm kỳ 1", value: "term-1" },
+  { label: "Nhiệm kỳ 2", value: "term-2" },
+  { label: "Nhiệm kỳ 3", value: "term-3" },
+];
+
+export const addressOptions: Option[] = [
+  { label: "Hà Nội", value: "Hà Nội" },
+  { label: "TP. Hồ Chí Minh", value: "TP. Hồ Chí Minh" },
+  { label: "Đà Nẵng", value: "Đà Nẵng" },
+  { label: "Cần Thơ", value: "Cần Thơ" },
+  { label: "Hải Phòng", value: "Hải Phòng" },
+];

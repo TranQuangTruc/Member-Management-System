@@ -18,6 +18,7 @@ export type ActionType =
 type ActionButtonProps = {
   type: ActionType;
   text?: string;
+  icon?: string;
   onClick?: () => void;
   onFileSelect?: (file: File) => void;
   className?: string;
@@ -63,6 +64,7 @@ const actionConfig: Record<
 const ActionButton: React.FC<ActionButtonProps> = ({
   type,
   text,
+  icon,
   onClick,
   onFileSelect,
   className = "",
@@ -90,7 +92,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
         className={`action-button action-button--${type} ${className}`}
         onClick={handleClick}
       >
-        <img src={action.icon} alt="" className="action-button__icon" />
+        <img src={icon ?? action.icon} alt="" className="action-button__icon" />
         <span className="action-button__text">{text ?? action.text}</span>
       </button>
       {type === "upload" && (

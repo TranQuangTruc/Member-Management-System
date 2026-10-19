@@ -2,8 +2,8 @@ import { createBrowserRouter } from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
+
 import Home from "../pages/Home/Home";
-import Member from "../pages/CustomerLayout/Member/Member";
 import Calendar from "../pages/Calendar/Calendar";
 import MembershipFee from "../pages/MembershipFee/MembershipFee";
 import Sponsor from "../pages/Sponsor/Sponsor";
@@ -13,32 +13,39 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import Profile from "../pages/Profile/Profile";
+
+import CustomerLayout from "../pages/CustomerLayout/CustomerLayout";
+import Member from "../pages/CustomerLayout/Member/Member";
+import BusinessCustomer from "../pages/CustomerLayout/BusinessCustomer/BusinessCustomer";
+import IndividualCustomer from "../pages/CustomerLayout/IndividualCustomer/IndividualCustomer";
+import Partner from "../pages/CustomerLayout/Partner/Partner";
+
 import EnterpriseCreate from "../pages/Enterprise/EnterpriseCreate";
 import EnterpriseDetail from "../pages/Enterprise/EnterpriseDetail";
 import EnterpriseEdit from "../pages/Enterprise/EnterpriseEdit";
 import IndividualCreate from "../pages/Individual/IndividualCreate";
+
 import CommitteeMemberDetail from "../pages/CommitteeMemberDetail/CommitteeMemberDetail";
 import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitteeMember";
 import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
 import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
-import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
-import Oops from "../pages/Oops/Oops";
-import CustomerLayout from "../pages/CustomerLayout/CustomerLayout";
-import BusinessCustomer from "../pages/CustomerLayout/BusinessCustomer/BusinessCustomer";
-import IndividualCustomer from "../pages/CustomerLayout/IndividualCustomer/IndividualCustomer";
-import Partner from "../pages/CustomerLayout/Partner/Partner";
-import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
+
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
-import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
 import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/CommitteeMemberFeeHistory";
+import IndividualDetail from "../pages/Individual/IndividualDetail";
+import IndividualEdit from "../pages/Individual/IndividualEdit";
 
+
+import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
+import Oops from "../pages/Oops/Oops";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
 
   if (!token) {
-    return window.location.assign("/login");
+    window.location.assign("/login");
   }
 
   return null;
@@ -56,7 +63,6 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainScreen />,
-    // loader: requireAuth,
     children: [
       {
         index: true,
@@ -66,6 +72,8 @@ export const router = createBrowserRouter([
         path: "clubs",
         element: <Club />,
       },
+
+      // Khách hàng và đối tác
       {
         path: "customers",
         element: <CustomerLayout />,
@@ -75,12 +83,24 @@ export const router = createBrowserRouter([
             element: <Member />,
           },
           {
-            path: "business",
+            path: "enterprise",
             element: <BusinessCustomer />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Khách hàng doanh nghiệp" },
+              ],
+            },
           },
           {
             path: "individual",
             element: <IndividualCustomer />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Khách hàng cá nhân" },
+              ],
+            },
           },
           {
             path: "partners",
@@ -88,10 +108,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      {
-        path: "customers/individual/:id",
-        element: <CommitteeDetail />,
-      },
+
+      // Chi tiết khách hàng cá nhân
       {
         path: "customers/committee-members/create",
         element: <CreateCommitteeMember />,
@@ -99,6 +117,13 @@ export const router = createBrowserRouter([
       {
         path: "customers/committee-members/:id/sponsor-history",
         element: <CommitteeMemberSponsorHistory />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Ban chấp hành", to: "/customers" },
+            { label: "Lịch sử tài trợ" },
+          ],
+        },
       },
       {
         path: "customers/committee-members/:id/fee-history",
@@ -107,29 +132,111 @@ export const router = createBrowserRouter([
       {
         path: "customers/committee-members/:id/edit",
         element: <EditCommitteeMember />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Ban chấp hành", to: "/customers" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
       },
       {
         path: "customers/committee-members/:id",
         element: <CommitteeMemberDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Ban chấp hành", to: "/customers" },
+            { label: "Chi tiết" },
+          ],
+        },
       },
+
+      // Đối tác
       {
         path: "customers/partners/create",
         element: <PartnerCreate />,
       },
       {
-        path: "customers/partners/create-individual",
-        element: <PartnerCreateIndividual />,
-      },
-      {
         path: "customers/partners/:id/sponsor-history",
         element: <MemberCommitteeDonationHistory />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Đối tác", to: "/customers/partners" },
+            { label: "Lịch sử tài trợ" },
+          ],
+        },
       },
 
-      { path: "customers/enterprise/new", element: <EnterpriseCreate /> },
-      { path: "customers/enterprise/:id", element: <EnterpriseDetail /> },
-      { path: "customers/enterprise/:id/edit", element: <EnterpriseEdit /> },
-      { path: "customers/individual/new", element: <IndividualCreate /> },
+      {
+        path: "customers/enterprise/new",
+        element: <EnterpriseCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "customers/enterprise/:id",
+        element: <EnterpriseDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "customers/enterprise/:id/edit",
+        element: <EnterpriseEdit />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/new",
+        element: <IndividualCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/individual" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id",
+        element: <IndividualDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id/edit",
+        element: <IndividualEdit />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
 
+      // Các trang chức năng khác
       {
         path: "activities",
         element: <Activity />,
@@ -150,6 +257,8 @@ export const router = createBrowserRouter([
         path: "calendar",
         element: <Calendar />,
       },
+
+      // Cài đặt
       {
         path: "settings/membership-levels",
         element: <MembershipLevel />,
@@ -163,6 +272,10 @@ export const router = createBrowserRouter([
         element: <Categorie />,
       },
     ],
+  },
+  {
+    path: "/profile",
+    element: <Profile />,
   },
   {
     path: "*",

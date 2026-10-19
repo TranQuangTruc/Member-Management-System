@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useMatches } from "react-router-dom";
 import ChevronRight from "../../assets/icons/fi_chevron-right.svg";
 import "./Breadcrumb.css";
 
@@ -6,30 +6,59 @@ interface BreadcrumbProps {
   className?: string;
 }
 
+interface BreadcrumbItem {
+  label: string;
+  to?: string;
+}
+
+interface BreadcrumbHandle {
+  breadcrumbs?: BreadcrumbItem[];
+}
+
 const Breadcrumb = ({ className }: BreadcrumbProps) => {
   const location = useLocation();
+  const matches = useMatches();
 
-  // Lấy danh sách các path từ URL
-  const paths = location.pathname
-    .split("/")
-    .filter((path) => path);
+  // Lấy cấu hình Breadcrumb từ route đang khớp
+  const currentHandle = [...matches].reverse().find((match) => {
+    const handle = match.handle as BreadcrumbHandle | undefined;
+    return handle?.breadcrumbs;
+  });
+
+  const customBreadcrumbs = (
+    currentHandle?.handle as BreadcrumbHandle | undefined
+  )?.breadcrumbs;
+
+  // Lấy danh sách path nếu route không có cấu hình Breadcrumb riêng
+  const paths = location.pathname.split("/").filter((path) => path);
 
   // Ánh xạ đường dẫn sang tên hiển thị Tiếng Việt
   const breadcrumbNameMap: Record<string, string> = {
     customers: "Khách hàng và đối tác",
     business: "Khách hàng doanh nghiệp",
     create: "Thêm mới",
+    profile: "Thông tin cơ bản",
   };
 
+  // Dùng chung giao diện cho cả Breadcrumb tùy chỉnh và Breadcrumb mặc định
+  const items: BreadcrumbItem[] = customBreadcrumbs
+    ? customBreadcrumbs
+    : paths.map((path, index) => ({
+        label: breadcrumbNameMap[path] || path,
+        to:
+          index < paths.length - 1
+            ? "/" + paths.slice(0, index + 1).join("/")
+            : undefined,
+      }));
+
   return (
-   <div className={`breadcrumb${className ? ` ${className}` : ""}`}>
-      {paths.map((path, index) => {
-        const route = "/" + paths.slice(0, index + 1).join("/");
-        const isLast = index === paths.length - 1;
+    <div className={`breadcrumb${className ? ` ${className}` : ""}`}>
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
 
         return (
-          <div key={route} className="breadcrumb-item">
-            {/* Mọi cấp từ cấp thứ 2 trở đi mới hiển thị Icon ngăn cách */}
+          <div key={`${item.label}-${index}`} className="breadcrumb-item">
+            {/* Các cấp từ cấp thứ 2 trở đi hiển thị icon ngăn cách */}
             {index > 0 && (
               <img
                 src={ChevronRight}
@@ -38,14 +67,12 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
               />
             )}
 
-            {/* Tab hiện tại (cấp cuối) hiển thị màu cam bold, các tab trước là link */}
-            {isLast ? (
-              <span className="breadcrumb-current">
-                {breadcrumbNameMap[path] || path}
-              </span>
+            {/* Cấp cuối hiển thị màu cam và in đậm */}
+            {isLast || !item.to ? (
+              <span className="breadcrumb-current">{item.label}</span>
             ) : (
-              <Link to={route} className="breadcrumb-link">
-                {breadcrumbNameMap[path] || path}
+              <Link to={item.to} className="breadcrumb-link">
+                {item.label}
               </Link>
             )}
           </div>

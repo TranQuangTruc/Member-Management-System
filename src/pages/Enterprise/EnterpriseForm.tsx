@@ -40,6 +40,8 @@ import {
 import { validateEnterprise } from "../../utils/validateCustomer";
 import styles from "./EnterpriseForm.module.css";
 
+const LIST_PATH = "/customers/enterprise";
+
 type TextKey =
   | "loginCode"
   | "cardCode"
@@ -90,6 +92,8 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   );
   const [errors, setErrors] = useState<Errors>({});
 
+  /* ---------------------------- cập nhật state ---------------------------- */
+
   const clearError = (key: string) =>
     setErrors((prev) => {
       if (!prev[key]) return prev;
@@ -134,23 +138,29 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
       contacts: [...prev.contacts, emptyContact()],
     }));
 
+  /* -------------------------------- hành động ------------------------------- */
+
   const handleSubmit = () => {
     const nextErrors = validateEnterprise(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     if (mode === "create") {
-      navigate(`/customers/enterprise/${addEnterprise(values)}`);
+      navigate(`/customers/enterprise/${addEnterprise(values)}`, {
+        replace: true,
+      });
     } else if (id) {
       updateEnterprise(id, values);
-      navigate(`/customers/enterprise/${id}`);
+      navigate(`/customers/enterprise/${id}`, { replace: true });
     }
   };
 
   const handleCancel = () => {
     if (mode === "edit" && id) navigate(`/customers/enterprise/${id}`);
-    else navigate(-1);
+    else navigate(LIST_PATH);
   };
+
+  /* --------------------------------- render --------------------------------- */
 
   const ph = (text: string) => (readOnly ? "-" : text);
 
@@ -180,10 +190,14 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   const footer =
     mode === "view" ? (
       <>
-        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
+        <Button
+          text="Đóng"
+          primary={false}
+          onClick={() => navigate(LIST_PATH)}
+        />
         <Button
           text="Chỉnh sửa"
-          onClick={() => navigate(`/customers/enterprise/${id}/edit`)}
+          onClick={() => id && navigate(`/customers/enterprise/${id}/edit`)}
         />
       </>
     ) : (
@@ -199,6 +213,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   return (
     <CustomerFormLayout title={TITLES[mode]} locked={readOnly} footer={footer}>
       <div className={styles.columns}>
+        {/* ============================ CỘT TRÁI ============================ */}
         <div className={styles.column}>
           <FormSection title="1. Thông tin doanh nghiệp">
             {text(
@@ -301,6 +316,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
           </FormSection>
         </div>
 
+        {/* ============================ CỘT PHẢI ============================ */}
         <div className={styles.column}>
           <FormSection title="6. Chứng chỉ và giải thưởng">
             <Select
