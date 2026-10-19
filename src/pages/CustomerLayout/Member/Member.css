@@ -1,22 +1,30 @@
-@import "../../../styles/var-member.css";
+.content:has(> .member-page) {
+  display: flex;
+  flex-direction: column;
+}
 
 .member-page {
+  display: flex;
+  flex: 1;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  padding-right: var(--sp-24);
-  padding-bottom: var(--sp-24);
   margin-right: 0;
 }
 
 .member-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   width: 100%;
-  max-width: min(var(--member-card-max-w), 100%);
+  max-width: 100%;
   min-height: 0;
-  padding: var(--sp-24);
   overflow: hidden;
-  border-radius: var(--r-16);
-  background: var(--color-white);
+}
+
+.member-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .member-filters {
@@ -24,23 +32,23 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--sp-24);
-  margin-top: 0;
+  margin-top: var(--sp-22);
 }
 
 .member-status-filter {
-  width: var(--member-filter-w);
+  width: calc(178px * var(--s));
 }
 
 .member-status-filter .filter-label {
   display: block;
   margin-bottom: 0;
-  color: var(--color-orange-700);
+  color: var(--color-orange-600);
   font-size: var(--fs-16);
-  font-weight: var(--fw-600);
+  font-weight: var(--fw-500);
 }
 
 .member-status-filter .filter-select-wrapper {
-  height: var(--member-control-h);
+  height: calc(44px * var(--s));
 }
 
 .member-status-filter .filter-select {
@@ -56,7 +64,7 @@
 }
 
 .member-search {
-  flex: 0 1 var(--member-search-w);
+  flex: 0 1 calc(350px * var(--s));
 }
 
 .member-table {
@@ -66,7 +74,7 @@
 
 .member-table th,
 .member-table td {
-  height: var(--member-row-h);
+  height: calc(48px * var(--s));
 }
 
 .member-table td {
@@ -94,10 +102,10 @@
   cursor: pointer;
 }
 
-.member-pagination {
+.member-card .member-pagination {
   justify-content: center;
-  margin-top: 0;
-  padding-bottom: 0;
+  margin-top: auto;
+  padding: 0;
 }
 
 @media screen and (max-width: 1024px) {
@@ -111,11 +119,9 @@
     width: 100%;
     max-width: none;
   }
-}
 
-@media screen and (max-width: 600px) {
-  .member-card {
-    padding: var(--sp-16);
+  .member-search {
+    flex: none;
   }
-
 }
+

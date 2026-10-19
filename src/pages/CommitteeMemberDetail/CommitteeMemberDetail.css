@@ -1,5 +1,3 @@
-@import "../../styles/var-committee-member-detail.css";
-
 .cmd {
   width: auto;
   padding-bottom: var(--sp-24);
@@ -9,7 +7,7 @@
 .cmd-card {
   position: relative;
   width: 100%;
-  max-width: var(--cmd-card-max-w);
+  max-width: calc(1556px * var(--s));
   padding-bottom: var(--sp-40);
   overflow: hidden;
   border-radius: var(--r-16);
@@ -26,7 +24,7 @@
 
 .cmd-columns {
   display: grid;
-  grid-template-columns: var(--cmd-col-left-w) var(--cmd-col-right-w);
+  grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
   column-gap: var(--sp-40);
   align-items: start;
   margin: var(--sp-24) 0 0 var(--sp-32);
@@ -39,18 +37,6 @@
 }
 
 /* ---- SECTION ---- */
-
-.cmd-section {
-  --cmd-label-col: var(--cmd-label-col-right);
-}
-
-.cmd-section--personal {
-  --cmd-label-col: var(--cmd-label-col-left);
-}
-
-.cmd-section--term {
-  --cmd-label-col: var(--cmd-label-col-term);
-}
 
 .cmd-section__title {
   margin: 0 0 var(--sp-16);
@@ -89,7 +75,7 @@
 }
 
 .cmd-label {
-  flex: 0 0 var(--cmd-label-col);
+  flex: 0 0 calc(180px * var(--s));
   padding-top: var(--sp-10);
   color: var(--color-gray-600);
   font-size: var(--fs-16);
@@ -97,15 +83,23 @@
   line-height: normal;
 }
 
+:where(.cmd-section--personal) .cmd-label {
+  flex-basis: calc(183px * var(--s));
+}
+
+:where(.cmd-section--term) .cmd-label {
+  flex-basis: calc(179px * var(--s));
+}
+
 .cmd-avatar {
   flex-shrink: 0;
-  width: var(--cmd-avatar-size);
-  height: var(--cmd-avatar-size);
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
   border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
   background-color: var(--color-white);
   object-fit: cover;
-  object-position: var(--cmd-avatar-position);
+  object-position: center 17%;
 }
 
 .cmd .input-field {
@@ -113,9 +107,19 @@
 }
 
 .cmd .input-position-left .input-label {
-  flex: 0 0 var(--cmd-label-col);
-  width: var(--cmd-label-col);
+  flex: 0 0 calc(180px * var(--s));
+  width: calc(180px * var(--s));
   padding-top: var(--sp-10);
+}
+
+.cmd :where(.cmd-section--personal) .input-position-left .input-label {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.cmd :where(.cmd-section--term) .input-position-left .input-label {
+  flex-basis: calc(179px * var(--s));
+  width: calc(179px * var(--s));
 }
 
 .cmd .input-element {
@@ -152,11 +156,11 @@
 .cmd-actions {
   display: flex;
   justify-content: center;
-  margin-top: var(--cmd-actions-gap);
+  margin-top: calc(81px * var(--s));
 }
 
 .cmd-actions .button {
-  width: var(--cmd-close-w);
+  width: calc(132px * var(--s));
   transition:
     opacity 0.2s ease,
     transform 0.1s ease;
@@ -198,8 +202,16 @@
   }
 
   .cmd .input-position-left .input-label {
-    flex: 0 1 var(--cmd-label-col);
+    flex: 0 1 calc(180px * var(--s));
     width: auto;
+  }
+
+  .cmd :where(.cmd-section--personal) .input-position-left .input-label {
+    flex-basis: calc(183px * var(--s));
+  }
+
+  .cmd :where(.cmd-section--term) .input-position-left .input-label {
+    flex-basis: calc(179px * var(--s));
   }
 }
 

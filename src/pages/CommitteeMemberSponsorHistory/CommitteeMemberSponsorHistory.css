@@ -1,5 +1,3 @@
-@import "../../styles/var-sponsor-history.css";
-
 .cmsh {
   width: auto;
   padding-bottom: var(--sp-24);
@@ -9,15 +7,16 @@
 .cmsh-card {
   position: relative;
   width: 100%;
-  max-width: var(--cmsh-card-max-w);
-  padding: 0 var(--cmsh-inset) var(--sp-40);
+  max-width: calc(1556px * var(--s));
+  min-height: calc(761px * var(--s));
+  padding: 0 var(--sp-24) var(--sp-40);
   overflow: hidden;
   border-radius: var(--r-16);
   background-color: var(--color-white);
 }
 
 .cmsh-title {
-  margin: var(--cmsh-inset) 0 0;
+  margin: var(--sp-24) 0 0;
   color: var(--color-orange-700);
   font-size: var(--fs-32);
   font-weight: var(--fw-700);
@@ -30,7 +29,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-16);
-  margin-top: var(--cmsh-inset);
+  margin-top: var(--sp-24);
   padding: var(--sp-20);
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
@@ -39,8 +38,8 @@
 }
 
 .cmsh-total__icon {
-  width: var(--cmsh-total-icon);
-  height: var(--cmsh-total-icon);
+  width: calc(62px * var(--s));
+  height: calc(62px * var(--s));
   flex-shrink: 0;
 }
 
@@ -67,7 +66,7 @@
 /* ---- BỘ LỌC NGÀY + Ô TÌM KIẾM ---- */
 
 .cmsh-filters {
-  margin-top: var(--cmsh-inset);
+  margin-top: var(--sp-24);
 }
 
 .cmsh-filters__label {
@@ -101,8 +100,8 @@
 }
 
 .cmsh-date-range__input {
-  width: var(--cmsh-date-w);
-  height: var(--cmsh-date-h);
+  width: calc(180px * var(--s));
+  height: calc(44px * var(--s));
   padding: var(--sp-08) var(--sp-16);
   border: 1px solid var(--color-gray-200);
   border-radius: var(--r-08);
@@ -157,7 +156,7 @@
 }
 
 .cmsh-empty {
-  margin: var(--cmsh-inset) 0 0;
+  margin: var(--sp-24) 0 0;
   color: var(--color-gray-700);
   font-size: var(--fs-16);
   line-height: 1.5;
@@ -166,7 +165,7 @@
 .cmsh-actions {
   display: flex;
   justify-content: center;
-  margin-top: var(--cmsh-inset);
+  margin-top: var(--sp-24);
 }
 
 .cmsh-actions .button {
@@ -195,7 +194,7 @@
   }
 
   .cmsh-date-range__input {
-    flex: 1 1 var(--cmsh-date-w);
+    flex: 1 1 calc(180px * var(--s));
     min-width: 0;
     width: auto;
   }

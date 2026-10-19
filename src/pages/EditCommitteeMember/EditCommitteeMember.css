@@ -1,5 +1,3 @@
-@import "../../styles/var-edit-committee-member.css";
-
 /* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
    .ecm bù lại để card luôn nằm trọn trong viewport. */
 .ecm {
@@ -12,7 +10,7 @@
 .ecm-card {
   position: relative;
   width: 100%;
-  max-width: var(--ecm-card-max-w);
+  max-width: calc(1556px * var(--s));
   padding-bottom: var(--sp-40);
   overflow: hidden;
   border-radius: var(--r-16);
@@ -30,7 +28,7 @@
 /* Cột trái 689px | gap 40px | cột phải 687px */
 .ecm-columns {
   display: grid;
-  grid-template-columns: var(--ecm-col-left-w) var(--ecm-col-right-w);
+  grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
   column-gap: var(--sp-40);
   align-items: start;
   margin: var(--sp-24) 0 0 var(--sp-32);
@@ -43,18 +41,6 @@
 }
 
 /* ---- SECTION ---- */
-
-.ecm-section {
-  --ecm-label-col: var(--ecm-label-col-org);
-}
-
-.ecm-section--personal {
-  --ecm-label-col: var(--ecm-label-col-left);
-}
-
-.ecm-section--term {
-  --ecm-label-col: var(--ecm-label-col-term);
-}
 
 .ecm-section__title {
   margin: 0 0 var(--sp-16);
@@ -92,12 +78,20 @@
 }
 
 .ecm-label {
-  flex: 0 0 var(--ecm-label-col);
+  flex: 0 0 calc(180px * var(--s));
   padding-top: var(--sp-10);
   color: var(--color-gray-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
+}
+
+:where(.ecm-section--personal) .ecm-label {
+  flex-basis: calc(183px * var(--s));
+}
+
+:where(.ecm-section--term) .ecm-label {
+  flex-basis: calc(179px * var(--s));
 }
 
 /* ---- UPLOAD ẢNH ĐẠI DIỆN ---- */
@@ -108,8 +102,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--ecm-avatar-size);
-  height: var(--ecm-avatar-size);
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
   border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
   background-color: var(--color-white);
@@ -138,8 +132,8 @@
 }
 
 .ecm-uploader__icon {
-  width: var(--ecm-camera-size);
-  height: var(--ecm-camera-size);
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
 }
 
 .ecm-uploader__preview {
@@ -147,7 +141,7 @@
   height: 100%;
   border-radius: var(--r-08);
   object-fit: cover;
-  object-position: var(--ecm-avatar-position);
+  object-position: center 17%;
 }
 
 /* Lớp phủ tối + camera trắng: Figma dùng cho trạng thái "đã có ảnh" */
@@ -164,8 +158,8 @@
 }
 
 .ecm-uploader__overlay-icon {
-  width: var(--ecm-camera-size);
-  height: var(--ecm-camera-size);
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
 }
 
 /* Nút xóa đặt absolute nên không làm thay đổi kích thước khung upload */
@@ -176,8 +170,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ecm-remove-btn-size);
-  height: var(--ecm-remove-btn-size);
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
   padding: 0;
   border: 1px solid var(--color-gray-100);
   border-radius: 50%;
@@ -201,8 +195,8 @@
 }
 
 .ecm-uploader__remove-icon {
-  width: var(--ecm-remove-btn-icon);
-  height: var(--ecm-remove-btn-icon);
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
 }
 
 /* ---- LỖI ---- */
@@ -214,7 +208,7 @@
 .ecm-error {
   display: block;
   margin-top: var(--sp-04);
-  margin-left: var(--ecm-label-col);
+  margin-left: calc(179px * var(--s));
   color: var(--DC2626);
   font-size: var(--fs-14);
   line-height: 1.5;
@@ -239,11 +233,11 @@
   display: flex;
   justify-content: center;
   gap: var(--sp-16);
-  margin-top: var(--ecm-actions-gap);
+  margin-top: calc(97px * var(--s));
 }
 
 .ecm-actions .button {
-  width: var(--ecm-btn-w);
+  width: calc(132px * var(--s));
   transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
@@ -268,8 +262,22 @@
 .ecm .input-position-left .input-label,
 .ecm .radio-label,
 .ecm .select-label {
-  flex: 0 0 var(--ecm-label-col);
-  width: var(--ecm-label-col);
+  flex: 0 0 calc(180px * var(--s));
+  width: calc(180px * var(--s));
+}
+
+.ecm :where(.ecm-section--personal) .input-position-left .input-label,
+.ecm :where(.ecm-section--personal) .radio-label,
+.ecm :where(.ecm-section--personal) .select-label {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.ecm :where(.ecm-section--term) .input-position-left .input-label,
+.ecm :where(.ecm-section--term) .radio-label,
+.ecm :where(.ecm-section--term) .select-label {
+  flex-basis: calc(179px * var(--s));
+  width: calc(179px * var(--s));
 }
 
 /* Trường bị khóa trong Figma: nền #E0E0E0 giữ viền */
@@ -303,8 +311,20 @@
   .ecm .input-position-left .input-label,
   .ecm .radio-label,
   .ecm .select-label {
-    flex: 0 1 var(--ecm-label-col);
+    flex: 0 1 calc(180px * var(--s));
     width: auto;
+  }
+
+  .ecm :where(.ecm-section--personal) .input-position-left .input-label,
+  .ecm :where(.ecm-section--personal) .radio-label,
+  .ecm :where(.ecm-section--personal) .select-label {
+    flex-basis: calc(183px * var(--s));
+  }
+
+  .ecm :where(.ecm-section--term) .input-position-left .input-label,
+  .ecm :where(.ecm-section--term) .radio-label,
+  .ecm :where(.ecm-section--term) .select-label {
+    flex-basis: calc(179px * var(--s));
   }
 
   .ecm-error {

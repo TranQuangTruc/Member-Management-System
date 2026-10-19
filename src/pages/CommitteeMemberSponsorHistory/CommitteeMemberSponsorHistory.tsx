@@ -75,7 +75,6 @@ const columns: TableColumn<SponsorRecord>[] = [
     key: "content",
     title: "Nội dung",
     dataIndex: "content",
-    width: colWidth(164),
     align: "left",
   },
   {
@@ -89,14 +88,12 @@ const columns: TableColumn<SponsorRecord>[] = [
     key: "unit",
     title: "Đơn vị",
     dataIndex: "unit",
-    width: colWidth(124),
     align: "center",
   },
   {
     key: "quantity",
     title: "Số lượng",
     dataIndex: "quantity",
-    width: colWidth(133),
     align: "right",
     render: (value) => formatNumber(Number(value ?? 0)),
   },

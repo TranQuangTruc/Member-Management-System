@@ -52,7 +52,6 @@ const columns: TableColumn<FeeRecord>[] = [
     key: "amount",
     title: "Số tiền phải đóng (VNĐ)",
     dataIndex: "amount",
-    width: width(224),
     align: "right",
     render: (value) => formatAmount(value as number | null),
   },
@@ -60,13 +59,11 @@ const columns: TableColumn<FeeRecord>[] = [
     key: "content",
     title: "Nội dung",
     dataIndex: "content",
-    width: width(271),
   },
   {
     key: "recipient",
     title: "Người nhận",
     dataIndex: "recipient",
-    width: width(224),
   },
   {
     key: "status",
@@ -123,10 +120,12 @@ const CommitteeMemberFeeHistory: React.FC = () => {
           </div>
           <div className="cmfh-member__row cmfh-member__row--status">
             <span>Tình trạng hoạt động</span>
-            <Status
-              text={memberSummary.activityStatus.label}
-              status={memberSummary.activityStatus.type}
-            />
+            <div className="cmfh-member__status-value">
+              <Status
+                text={memberSummary.activityStatus.label}
+                status={memberSummary.activityStatus.type}
+              />
+            </div>
           </div>
           <div className="cmfh-member__row">
             <span>Tổng hội phí đã đóng</span>
