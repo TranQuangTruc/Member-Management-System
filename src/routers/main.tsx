@@ -31,7 +31,8 @@ import CommitteeDetail from "../pages/CommitteeDetail/CommitteeDetail";
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import PartnerCreateIndividual from "../pages/PartnerCreateIndividual/PartnerCreateIndividual";
 import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
-
+import IndividualDetail from "../pages/Individual/IndividualDetail";
+import IndividualEdit from "../pages/Individual/IndividualEdit";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -74,22 +75,30 @@ export const router = createBrowserRouter([
             element: <Member />,
           },
           {
-            path: "business",
+            path: "enterprise",
             element: <BusinessCustomer />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Khách hàng doanh nghiệp" },
+              ],
+            },
           },
           {
             path: "individual",
             element: <IndividualCustomer />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Khách hàng cá nhân" },
+              ],
+            },
           },
           {
             path: "partners",
             element: <Partner />,
           },
         ],
-      },
-      {
-        path: "customers/individual/:id",
-        element: <CommitteeDetail />,
       },
       {
         path: "customers/committee-members/create",
@@ -120,10 +129,72 @@ export const router = createBrowserRouter([
         element: <MemberCommitteeDonationHistory />,
       },
 
-      { path: "customers/enterprise/new", element: <EnterpriseCreate /> },
-      { path: "customers/enterprise/:id", element: <EnterpriseDetail /> },
-      { path: "customers/enterprise/:id/edit", element: <EnterpriseEdit /> },
-      { path: "customers/individual/new", element: <IndividualCreate /> },
+      {
+        path: "customers/enterprise/new",
+        element: <EnterpriseCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "customers/enterprise/:id",
+        element: <EnterpriseDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "customers/enterprise/:id/edit",
+        element: <EnterpriseEdit />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/new",
+        element: <IndividualCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/individual" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id",
+        element: <IndividualDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id/edit",
+        element: <IndividualEdit />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
 
       {
         path: "activities",

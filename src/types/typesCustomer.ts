@@ -10,7 +10,7 @@ export interface Contact {
   phone: string;
   gender: Gender;
   email: string;
-  birthday: string; // dd/mm/yyyy
+  birthday: string; // dd/mm/yyyy, chỉ hiển thị ở mục Lãnh đạo đơn vị
 }
 
 /** Dữ liệu của form Khách hàng doanh nghiệp (KHDN) */
@@ -69,6 +69,7 @@ export interface IndividualFormValues {
   isBoard: "yes" | "no";
   boardTitle: string;
   boardTerm: string;
+  isActive: boolean;
 }
 
 export interface IndividualCustomer extends IndividualFormValues {
