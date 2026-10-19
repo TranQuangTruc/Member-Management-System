@@ -4,7 +4,6 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import Pagination from "../../../components/Pagination/Pagination";
 import Filter from "../../../components/Filter/Filter";
@@ -12,6 +11,8 @@ import Status from "../../../components/Status/Status";
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import ListToolbar from "../../../features/customers/ListToolBar/ListToolBar";
+import ActionMenu from "../../../components/ActionMenu/ActionMenu";
+import type { ActionMenuOption } from "../../../components/ActionMenu/ActionMenu";
 import {
   getCustomersState,
   subscribeCustomers,
@@ -39,18 +40,7 @@ import { parseCsv } from "../../../utils/parseCsvCustomer";
 
 import styles from "./BusinessCustomer.module.css";
 
-import EllipsisIcon from "../../../assets/icons/u_ellipsis-v.svg";
-
 const PAGE_SIZE = 6;
-
-const MENU_HEIGHT = 4 * 40 + 8;
-
-const menuItems: { label: string; path?: (id: string) => string }[] = [
-  { label: "Chi tiết", path: (id) => `/customers/enterprise/${id}` },
-  { label: "Chỉnh sửa", path: (id) => `/customers/enterprise/${id}/edit` },
-  { label: "Lịch sử tài trợ" },
-  { label: "Lịch sử đóng hội phí" },
-];
 
 type BusinessRow = {
   id: string;
@@ -66,6 +56,13 @@ const fieldFilterOptions = filterList(fieldOptions);
 const marketFilterOptions = filterList(marketOptions);
 const targetFilterOptions = filterList(targetCustomerOptions);
 const addressFilterOptions = filterList(addressOptions);
+
+const getMenuItems = (id: string): ActionMenuOption[] => [
+  { key: "detail", label: "Chi tiết", path: `/customers/enterprise/${id}` },
+  { key: "edit", label: "Chỉnh sửa", path: `/customers/enterprise/${id}/edit` },
+  { key: "sponsor-history", label: "Lịch sử tài trợ" },
+  { key: "fee-history", label: "Lịch sử đóng hội phí" },
+];
 
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
@@ -84,39 +81,6 @@ const BusinessCustomer = () => {
   const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
-
-  const [menu, setMenu] = useState<{
-    id: string;
-    top: number;
-    left: number;
-  } | null>(null);
-
-  useEffect(() => {
-    const close = () => setMenu(null);
-    document.addEventListener("click", close);
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
-    return () => {
-      document.removeEventListener("click", close);
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", close);
-    };
-  }, []);
-
-  const toggleMenu = (e: React.MouseEvent<HTMLButtonElement>, id: string) => {
-    e.stopPropagation();
-    if (menu?.id === id) {
-      setMenu(null);
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const openUp = rect.bottom + MENU_HEIGHT > window.innerHeight;
-    setMenu({
-      id,
-      left: rect.left + 30,
-      top: openUp ? rect.top - MENU_HEIGHT : rect.bottom,
-    });
-  };
 
   const rows = useMemo<BusinessRow[]>(() => {
     const text = keyword.trim().toLowerCase();
@@ -285,14 +249,7 @@ const BusinessCustomer = () => {
       width: "calc(175px * var(--s))",
       align: "center",
       render: (_value, record) => (
-        <button
-          type="button"
-          className={styles.actionButton}
-          aria-label="Hành động"
-          onClick={(e) => toggleMenu(e, record.id)}
-        >
-          <img src={EllipsisIcon} alt="" />
-        </button>
+        <ActionMenu variant="secondary" items={getMenuItems(record.id)} />
       ),
     },
   ];
@@ -343,29 +300,6 @@ const BusinessCustomer = () => {
           onChange={setPage}
         />
       </div>
-      {menu &&
-        createPortal(
-          <div
-            className={styles.menu}
-            style={{ top: menu.top, left: menu.left }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {menuItems.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className={styles.menuItem}
-                onClick={() => {
-                  setMenu(null);
-                  if (item.path) navigate(item.path(menu.id));
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>,
-          document.body,
-        )}
     </>
   );
 };
