@@ -146,3 +146,15 @@ export const updatePartnerStatus = (
   notify();
 };
 
+export const updatePartner = (
+  id: string,
+  values: Partial<Omit<Partner, "id">>,
+): void => {
+  partners = partners.map((partner) =>
+    partner.id === id
+      ? { ...partner, ...values }
+      : partner,
+  );
+
+  notify();
+};

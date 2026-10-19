@@ -1,11 +1,10 @@
+
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
-import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import Search from "../../../components/Search/Search";
@@ -22,7 +21,6 @@ import {
   deletePartner,
   getPartners,
   subscribePartners,
-  updatePartnerStatus,
 } from "../../../data/partners.mock";
 
 import type { Partner as PartnerType } from "../../../types/typesPartner";
@@ -60,53 +58,6 @@ const Partner = () => {
   const [typeFilter, setTypeFilter] = useState("Tất cả");
   const [categoryFilter, setCategoryFilter] = useState("Tất cả");
   const [currentPage, setCurrentPage] = useState(1);
-  const [openStatusId, setOpenStatusId] = useState<string | null>(null);
-
-  // Ref riêng cho nút trạng thái của từng đối tác
-  const statusTriggerRefs = useRef<
-    Record<string, HTMLButtonElement | null>
-  >({});
-
-  const statusMenuRef = useRef<HTMLDivElement | null>(null);
-
-  const [statusMenuPosition, setStatusMenuPosition] = useState({
-    top: 0,
-    left: 0,
-  });
-
-  // Cập nhật vị trí menu theo nút trạng thái đang được mở
-  const updateStatusMenuPosition = () => {
-    if (!openStatusId) return;
-
-    const trigger = statusTriggerRefs.current[openStatusId];
-
-    if (!trigger) return;
-
-    const rect = trigger.getBoundingClientRect();
-
-    setStatusMenuPosition({
-      top: rect.bottom + 4,
-      left: rect.left,
-    });
-  };
-
-  useEffect(() => {
-    if (!openStatusId) return;
-
-    updateStatusMenuPosition();
-
-    const handlePositionChange = () => {
-      updateStatusMenuPosition();
-    };
-
-    window.addEventListener("resize", handlePositionChange);
-    window.addEventListener("scroll", handlePositionChange, true);
-
-    return () => {
-      window.removeEventListener("resize", handlePositionChange);
-      window.removeEventListener("scroll", handlePositionChange, true);
-    };
-  }, [openStatusId]);
 
   const [selectedPartner, setSelectedPartner] =
     useState<PartnerType | null>(null);
@@ -248,7 +199,7 @@ const Partner = () => {
   ) => {
     switch (action as PartnerAction) {
       case "detail":
-        window.alert("Trang chi tiết đối tác chưa được nối route.");
+        navigate(`/customers/partners/${partner.id}/detail`);
         break;
 
       case "sponsor-history":
@@ -317,79 +268,23 @@ const Partner = () => {
           ? "Việt Nam"
           : record.category === "intl"
             ? "Quốc tế"
-            : "–",
+            : "",
     },
     {
       key: "isActive",
       title: "Tình trạng hoạt động",
       width: "21%",
       render: (_value, record) => (
-        <>
-          <div className={styles.statusWrapper}>
-            <button
-              ref={(element) => {
-                statusTriggerRefs.current[record.id] = element;
-              }}
-              type="button"
-              className={styles.statusTrigger}
-              aria-expanded={openStatusId === record.id}
-              onClick={() => {
-                setOpenStatusId((current) =>
-                  current === record.id ? null : record.id,
-                );
-              }}
-            >
-              <Status
-                text={
-                  record.isActive
-                    ? "Đang hoạt động"
-                    : "Ngưng hoạt động"
-                }
-                status={record.isActive ? "success" : "error"}
-              />
-            </button>
-          </div>
-
-          {openStatusId === record.id &&
-            createPortal(
-              <div
-                ref={statusMenuRef}
-                className={styles.statusMenu}
-                style={{
-                  position: "fixed",
-                  top: statusMenuPosition.top,
-                  left: statusMenuPosition.left,
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    updatePartnerStatus(record.id, true);
-                    setOpenStatusId(null);
-                  }}
-                >
-                  <Status
-                    text="Đang hoạt động"
-                    status="success"
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    updatePartnerStatus(record.id, false);
-                    setOpenStatusId(null);
-                  }}
-                >
-                  <Status
-                    text="Ngưng hoạt động"
-                    status="error"
-                  />
-                </button>
-              </div>,
-              document.body,
-            )}
-        </>
+        <div className={styles.statusWrapper}>
+          <Status
+            text={
+              record.isActive
+                ? "Đang hoạt động"
+                : "Ngưng hoạt động"
+            }
+            status={record.isActive ? "success" : "error"}
+          />
+        </div>
       ),
     },
     {
@@ -475,7 +370,7 @@ const Partner = () => {
       </div>
 
       {/* Phân trang căn giữa */}
-      <div className={styles.pagination}>
+      <div className={styles.paginationArea}>
         <Pagination
           total={filteredPartners.length}
           currentPage={safeCurrentPage}

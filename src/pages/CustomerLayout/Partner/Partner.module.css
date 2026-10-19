@@ -1,30 +1,21 @@
-
-.page {
-  display: flex;
-  flex-direction: column;
+/* .content {
   width: 100%;
   min-width: 0;
-  min-height: calc(100vh - 200px);
-  gap: var(--sp-16);
+  min-height: calc(761px * var(--s));
+  padding: var(--sp-24);
+  padding-bottom: var(--sp-40);
+  border-radius: var(--r-16);
+  background: #fff;
   box-sizing: border-box;
-  font-family: var(--font);
-  color: var(--color-gray-500);
-}
+} */
 
-.page,
-.page * {
-  box-sizing: border-box;
-}
-
-/* Bộ lọc và ô tìm kiếm */
 .toolbar {
   display: flex;
+  flex-wrap: nowrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--sp-16);
-  width: 100%;
-  min-width: 0;
-  flex-shrink: 0;
+  margin: var(--sp-22) 0 var(--sp-16);
 }
 
 .filters {
@@ -42,44 +33,19 @@
   margin-left: auto;
 }
 
-/* Khung bảng */
+/* Chỉ giữ bố cục bên ngoài bảng */
 .tableWrapper {
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  border-radius: var(--r-08);
-  background: var(--color-white);
+  
 }
 
-/* Class này được truyền vào prop className của Table */
-.partnerTable {
-  width: 100%;
-  min-width: 0;
+.partnerTable th,
+.partnerTable td{
+    height: calc(48px * var(--s));
 }
 
-/* Chỉnh riêng tiêu đề bảng Partner */
-.partnerTable thead th {
-  height: auto;
-  min-height: calc(40px * var(--s));
-  padding: var(--sp-12) var(--sp-08);
-  white-space: normal;
-  overflow-wrap: break-word;
-  text-overflow: clip;
-  vertical-align: middle;
-}
-
-/* Chỉnh riêng nội dung các ô bảng Partner */
-.partnerTable tbody td {
-  height: auto;
-  padding: var(--sp-12) var(--sp-08);
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  vertical-align: middle;
-}
-
-/* Căn giữa nút hành động */
 .actionCell {
   display: flex;
   align-items: center;
@@ -88,19 +54,17 @@
   min-width: 0;
 }
 
-/* Phân trang nằm giữa và ở cuối khu vực nội dung */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  margin-top: auto;
-  padding: var(--sp-12) 0;
-  background: var(--color-white);
+.paginationArea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(43px * var(--s));
 }
 
-/* Màn hình vừa */
+.paginationArea > :first-child {
+  padding: 0;
+}
+
 @media (max-width: 1100px) {
   .toolbar {
     gap: var(--sp-12);
@@ -117,7 +81,6 @@
   }
 }
 
-/* Tablet và màn hình nhỏ */
 @media (max-width: 900px) {
   .page {
     min-height: 0;
@@ -126,7 +89,6 @@
   .toolbar {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--sp-12);
   }
 
   .filters {
@@ -145,7 +107,6 @@
   }
 }
 
-/* Điện thoại */
 @media (max-width: 480px) {
   .filters {
     flex-direction: column;
@@ -155,57 +116,4 @@
   .filters > * {
     width: 100%;
   }
-}
-
-/* status button */
-.statusWrapper {
-  display: inline-flex;
-  align-items: center;
-}
-
-.statusTrigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-}
-
-.statusTrigger:focus-visible,
-.statusMenu button:focus-visible {
-  outline: 2px solid var(--color-orange-500);
-  outline-offset: 3px;
-}
-
-.statusMenu {
-  position: fixed;
-  z-index: 99999;
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-08);
-
-  min-width: max-content;
-  padding: var(--sp-08);
-  border: 1px solid #e0e0e0;
-  border-radius: var(--r-08);
-  background: var(--color-white);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.statusMenu button {
-  display: flex;
-  width: 100%;
-  padding: var(--sp-08);
-  border: 0;
-  border-radius: var(--r-08);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.statusMenu button:hover {
-  background: #fff5eb;
 }

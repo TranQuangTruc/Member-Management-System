@@ -33,22 +33,41 @@ const MemberCommitteeDonationHistory = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  // Ref riêng cho hai ô chọn ngày
+  // Ref cho hai ô chọn ngày
   const startDateInputRef = useRef<HTMLInputElement>(null);
   const endDateInputRef = useRef<HTMLInputElement>(null);
 
-  // Mở lịch bằng JavaScript
+  // Mở lịch khi bấm vào khung chọn ngày
+  const openDatePicker = (
+    inputRef: React.RefObject<HTMLInputElement | null>,
+  ) => {
+    const input = inputRef.current;
+
+    if (!input) return;
+
+    try {
+      if (typeof input.showPicker === "function") {
+        input.showPicker();
+      } else {
+        input.focus();
+        input.click();
+      }
+    } catch {
+      input.focus();
+    }
+  };
+
   const openStartDatePicker = () => {
-    startDateInputRef.current?.showPicker();
+    openDatePicker(startDateInputRef);
   };
 
   const openEndDatePicker = () => {
-    endDateInputRef.current?.showPicker();
+    openDatePicker(endDateInputRef);
   };
 
   const totalAmount = useMemo(
     () => donationData.reduce((total, record) => total + record.amount, 0),
-    [donationData],
+    [],
   );
 
   // Tìm kiếm và lọc theo ngày
@@ -197,7 +216,12 @@ const MemberCommitteeDonationHistory = () => {
 
             <div className={styles.dateRange}>
               {/* Từ ngày */}
-              <div className={styles.datePicker}>
+              <div
+                className={styles.datePicker}
+                onClick={openStartDatePicker}
+                role="group"
+                aria-label="Chọn từ ngày"
+              >
                 <input
                   ref={startDateInputRef}
                   id="donation-start-date"
@@ -207,6 +231,7 @@ const MemberCommitteeDonationHistory = () => {
                   max={endDate || undefined}
                   onChange={(event) => setStartDate(event.target.value)}
                   className={styles.dateNative}
+                  tabIndex={-1}
                 />
 
                 <span
@@ -216,16 +241,15 @@ const MemberCommitteeDonationHistory = () => {
                       : `${styles.dateText} ${styles.dateTextPlaceholder}`
                   }
                   aria-hidden="true"
-                  onClick={openStartDatePicker}
                 >
                   {startDate ? formatDate(startDate) : "Từ ngày"}
                 </span>
 
                 <img
                   src={Calendar}
-                  alt="Mở lịch từ ngày"
+                  alt=""
+                  aria-hidden="true"
                   className={styles.dateIcon}
-                  onClick={openStartDatePicker}
                 />
               </div>
 
@@ -237,7 +261,12 @@ const MemberCommitteeDonationHistory = () => {
               />
 
               {/* Đến ngày */}
-              <div className={styles.datePicker}>
+              <div
+                className={styles.datePicker}
+                onClick={openEndDatePicker}
+                role="group"
+                aria-label="Chọn đến ngày"
+              >
                 <input
                   ref={endDateInputRef}
                   id="donation-end-date"
@@ -247,6 +276,7 @@ const MemberCommitteeDonationHistory = () => {
                   min={startDate || undefined}
                   onChange={(event) => setEndDate(event.target.value)}
                   className={styles.dateNative}
+                  tabIndex={-1}
                 />
 
                 <span
@@ -256,16 +286,15 @@ const MemberCommitteeDonationHistory = () => {
                       : `${styles.dateText} ${styles.dateTextPlaceholder}`
                   }
                   aria-hidden="true"
-                  onClick={openEndDatePicker}
                 >
                   {endDate ? formatDate(endDate) : "Đến ngày"}
                 </span>
 
                 <img
                   src={Calendar}
-                  alt="Mở lịch đến ngày"
+                  alt=""
+                  aria-hidden="true"
                   className={styles.dateIcon}
-                  onClick={openEndDatePicker}
                 />
               </div>
             </div>
