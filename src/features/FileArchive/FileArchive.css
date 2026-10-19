@@ -1,0 +1,93 @@
+.file-archive {
+  position: static;
+  width: 100%;
+  min-width: 0;
+}
+
+/* BỘ LỌC VÀ TÌM KIẾM */
+.file-archive__toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--sp-16);
+  margin-bottom: var(--sp-16);
+}
+
+/* SELECT ĐỊNH DẠNG TRONG HOME */
+.file-archive__select {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  width: calc(160px * var(--s));
+  flex-shrink: 0;
+  gap: var(--sp-08);
+}
+
+.file-archive__select .select-label {
+  flex: none;
+  width: 100%;
+  min-height: auto;
+
+  color: #bf5805;
+  font-size: var(--fs-14);
+}
+
+.file-archive__select .select-control {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+}
+
+.file-archive__search {
+  width: calc(350px * var(--s));
+  max-width: 100%;
+}
+
+/* HÀNH ĐỘNG TRONG TABLE */
+.file-archive__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-12);
+}
+
+.file-archive__download,
+.file-archive__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-archive__download {
+  color: #ff7506;
+}
+
+.file-archive__delete {
+  color: #fd6161;
+}
+
+/* ACTIONBUTTON BÊN PHẢI KHUNG TRẮNG */
+.file-archive__upload {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--sp-40));
+  z-index: 10;
+}
+
+/* CHỈNH KHI MÀN HÌNH HẸP */
+@media (max-width: 700px) {
+  .file-archive__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .file-archive__select,
+  .file-archive__search {
+    width: 100%;
+  }
+
+  .file-archive__upload {
+    position: static;
+    margin-top: var(--sp-16);
+  }
+}

@@ -13,6 +13,7 @@ import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import User from "../pages/User/User";
 import Categorie from "../pages/Categorie/Categorie";
 import Club from "../pages/Club/Club";
+import Profile from "../pages/Profile/Profile";
 
 import CustomerLayout from "../pages/CustomerLayout/CustomerLayout";
 import Member from "../pages/CustomerLayout/Member/Member";
@@ -62,7 +63,6 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainScreen />,
-    // loader: requireAuth,
     children: [
       {
         index: true,
@@ -268,6 +268,10 @@ export const router = createBrowserRouter([
         element: <Categorie />,
       },
     ],
+  },
+  {
+    path: "/profile",
+    element: <Profile />,
   },
   {
     path: "*",

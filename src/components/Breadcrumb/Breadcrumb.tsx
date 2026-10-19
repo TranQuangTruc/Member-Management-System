@@ -37,6 +37,7 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
     customers: "Khách hàng và đối tác",
     business: "Khách hàng doanh nghiệp",
     create: "Thêm mới",
+    profile: "Thông tin cơ bản",
   };
 
   // Dùng chung giao diện cho cả Breadcrumb tùy chỉnh và Breadcrumb mặc định

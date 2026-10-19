@@ -48,7 +48,6 @@
   flex: 1;
   margin-left: var(--sp-32);
 }
-
 .global-action-bar {
   display: flex;
   flex-direction: column;
