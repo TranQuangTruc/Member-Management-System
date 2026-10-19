@@ -1,0 +1,211 @@
+
+.page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 200px);
+  gap: var(--sp-16);
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--color-gray-500);
+}
+
+.page,
+.page * {
+  box-sizing: border-box;
+}
+
+/* Bộ lọc và ô tìm kiếm */
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-16);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.search {
+  flex: 0 1 calc(350px * var(--s));
+  width: calc(350px * var(--s));
+  min-width: 0;
+  margin-left: auto;
+}
+
+/* Khung bảng */
+.tableWrapper {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: var(--r-08);
+  background: var(--color-white);
+}
+
+/* Class này được truyền vào prop className của Table */
+.partnerTable {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Chỉnh riêng tiêu đề bảng Partner */
+.partnerTable thead th {
+  height: auto;
+  min-height: calc(40px * var(--s));
+  padding: var(--sp-12) var(--sp-08);
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+/* Chỉnh riêng nội dung các ô bảng Partner */
+.partnerTable tbody td {
+  height: auto;
+  padding: var(--sp-12) var(--sp-08);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+/* Căn giữa nút hành động */
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Phân trang nằm giữa và ở cuối khu vực nội dung */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  margin-top: auto;
+  padding: var(--sp-12) 0;
+  background: var(--color-white);
+}
+
+/* Màn hình vừa */
+@media (max-width: 1100px) {
+  .toolbar {
+    gap: var(--sp-12);
+  }
+
+  .filters {
+    flex-wrap: wrap;
+    gap: var(--sp-12);
+  }
+
+  .search {
+    flex-basis: calc(280px * var(--s));
+    width: calc(280px * var(--s));
+  }
+}
+
+/* Tablet và màn hình nhỏ */
+@media (max-width: 900px) {
+  .page {
+    min-height: 0;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-12);
+  }
+
+  .filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .search {
+    width: 100%;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .pagination {
+    margin-top: var(--sp-16);
+  }
+}
+
+/* Điện thoại */
+@media (max-width: 480px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters > * {
+    width: 100%;
+  }
+}
+
+/* status button */
+.statusWrapper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.statusTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.statusTrigger:focus-visible,
+.statusMenu button:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 3px;
+}
+
+.statusMenu {
+  position: fixed;
+  z-index: 99999;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+
+  min-width: max-content;
+  padding: var(--sp-08);
+  border: 1px solid #e0e0e0;
+  border-radius: var(--r-08);
+  background: var(--color-white);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.statusMenu button {
+  display: flex;
+  width: 100%;
+  padding: var(--sp-08);
+  border: 0;
+  border-radius: var(--r-08);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.statusMenu button:hover {
+  background: #fff5eb;
+}
