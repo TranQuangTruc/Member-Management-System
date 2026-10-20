@@ -37,7 +37,6 @@ import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/Commit
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
 
-
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
 
@@ -287,6 +286,12 @@ export const router = createBrowserRouter([
   {
     path: "/profile",
     element: <Profile />,
+    handle: {
+      breadcrumbs: [
+        { label: "Trang chủ", to: "/" },
+        { label: "Thông tin cơ bản" },
+      ],
+    },
   },
   {
     path: "*",
