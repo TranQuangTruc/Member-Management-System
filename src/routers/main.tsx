@@ -168,6 +168,17 @@ export const router = createBrowserRouter([
           ],
         },
       },
+      {
+        path: "customers/partners/:id/detail",
+        element: <PartnerCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Đối tác", to: "/customers/partners" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
 
       {
         path: "customers/enterprise/new",
