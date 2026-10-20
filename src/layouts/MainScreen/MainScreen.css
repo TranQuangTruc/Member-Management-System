@@ -60,6 +60,8 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  border-radius: var(--r-08) 0 0 var(--r-08);
+  background: var(--White, #fff);
 }
 .header-main {
   margin-left: var(--sp-32);

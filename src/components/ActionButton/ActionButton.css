@@ -9,6 +9,7 @@
   background: #ffffff;
   cursor: pointer;
   color: #ff7506;
+  border-radius: var(--r-08) 0 0 var(--r-08);
 }
 
 .action-button__icon {
@@ -29,23 +30,16 @@
   color: inherit;
 }
 
-.action-button--add {
-  border-radius: var(--r-08) 0 0 0;
-}
-
 .action-button--upload .action-button__icon {
   padding: 0 var(--sp-02) var(--sp-06) var(--sp-03);
 }
 
 .action-button--delete {
-  border-radius: 0 0 0 var(--r-08);
   color: #fd6161;
 }
 .action-button--edit {
   color: #ff7506;
-  border-radius: var(--r-08) 0 0 0;
 }
 .action-button--logout {
   color: #c93c45;
-  border-radius: 0 0 0 var(--r-08);
 }
