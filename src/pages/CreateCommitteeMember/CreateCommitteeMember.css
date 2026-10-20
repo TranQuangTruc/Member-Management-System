@@ -1,5 +1,3 @@
-@import "../../styles/var-create-committee-member.css";
-
 .ccm {
   width: auto;
   padding-bottom: var(--sp-24);
@@ -9,7 +7,7 @@
 .ccm-card {
   position: relative;
   width: 100%;
-  max-width: var(--ccm-card-max-w);
+  max-width: calc(1556px * var(--s));
   padding-bottom: var(--sp-40);
   overflow: hidden;
   border-radius: var(--r-16);
@@ -26,7 +24,7 @@
 
 .ccm-columns {
   display: grid;
-  grid-template-columns: var(--ccm-col-left-w) var(--ccm-col-right-w);
+  grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
   column-gap: var(--sp-40);
   align-items: start;
   margin: var(--sp-24) 0 0 var(--sp-32);
@@ -39,18 +37,6 @@
 }
 
 /* ---- SECTION ---- */
-
-.ccm-section {
-  --ccm-label-col: var(--ccm-label-col-org);
-}
-
-.ccm-section--personal {
-  --ccm-label-col: var(--ccm-label-col-left);
-}
-
-.ccm-section--term {
-  --ccm-label-col: var(--ccm-label-col-term);
-}
 
 .ccm-section__title {
   margin: 0 0 var(--sp-16);
@@ -85,12 +71,20 @@
 }
 
 .ccm-label {
-  flex: 0 0 var(--ccm-label-col);
+  flex: 0 0 calc(181px * var(--s));
   padding-top: var(--sp-10);
   color: var(--color-gray-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
   line-height: normal;
+}
+
+:where(.ccm-section--personal) .ccm-label {
+  flex-basis: calc(183px * var(--s));
+}
+
+:where(.ccm-section--term) .ccm-label {
+  flex-basis: calc(182px * var(--s));
 }
 
 .ccm-uploader {
@@ -99,8 +93,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--ccm-avatar-size);
-  height: var(--ccm-avatar-size);
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
   border: 1.5px solid var(--color-gray-100);
   border-radius: var(--r-08);
   background-color: var(--color-white);
@@ -127,8 +121,8 @@
 }
 
 .ccm-uploader__icon {
-  width: var(--ccm-camera-size);
-  height: var(--ccm-camera-size);
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
 }
 
 .ccm-uploader__preview {
@@ -145,8 +139,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--ccm-remove-btn-size);
-  height: var(--ccm-remove-btn-size);
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
   padding: 0;
   border: 1px solid var(--color-gray-100);
   border-radius: 50%;
@@ -172,8 +166,8 @@
 }
 
 .ccm-uploader__remove-icon {
-  width: var(--ccm-remove-btn-icon);
-  height: var(--ccm-remove-btn-icon);
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
 }
 
 /* ---- LỖI ---- */
@@ -185,7 +179,7 @@
 .ccm-error {
   display: block;
   margin-top: var(--sp-04);
-  margin-left: var(--ccm-label-col);
+  margin-left: calc(182px * var(--s));
   color: var(--DC2626);
   font-size: var(--fs-14);
   line-height: 1.5;
@@ -197,11 +191,11 @@
   display: flex;
   justify-content: center;
   gap: var(--sp-16);
-  margin-top: var(--ccm-actions-gap);
+  margin-top: calc(97px * var(--s));
 }
 
 .ccm-actions .button {
-  width: var(--ccm-btn-w);
+  width: calc(132px * var(--s));
   transition:
     opacity 0.2s ease,
     transform 0.1s ease;
@@ -228,8 +222,22 @@
 .ccm .input-position-left .input-label,
 .ccm .radio-label,
 .ccm .select-label {
-  flex: 0 0 var(--ccm-label-col);
-  width: var(--ccm-label-col);
+  flex: 0 0 calc(181px * var(--s));
+  width: calc(181px * var(--s));
+}
+
+.ccm :where(.ccm-section--personal) .input-position-left .input-label,
+.ccm :where(.ccm-section--personal) .radio-label,
+.ccm :where(.ccm-section--personal) .select-label {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.ccm :where(.ccm-section--term) .input-position-left .input-label,
+.ccm :where(.ccm-section--term) .radio-label,
+.ccm :where(.ccm-section--term) .select-label {
+  flex-basis: calc(182px * var(--s));
+  width: calc(182px * var(--s));
 }
 
 /* Placeholder Figma #C2C2C2, component mặc định #B5B5B5 */
@@ -252,8 +260,20 @@
   .ccm .input-position-left .input-label,
   .ccm .radio-label,
   .ccm .select-label {
-    flex: 0 1 var(--ccm-label-col);
+    flex: 0 1 calc(181px * var(--s));
     width: auto;
+  }
+
+  .ccm :where(.ccm-section--personal) .input-position-left .input-label,
+  .ccm :where(.ccm-section--personal) .radio-label,
+  .ccm :where(.ccm-section--personal) .select-label {
+    flex-basis: calc(183px * var(--s));
+  }
+
+  .ccm :where(.ccm-section--term) .input-position-left .input-label,
+  .ccm :where(.ccm-section--term) .radio-label,
+  .ccm :where(.ccm-section--term) .select-label {
+    flex-basis: calc(182px * var(--s));
   }
 
   .ccm-error {

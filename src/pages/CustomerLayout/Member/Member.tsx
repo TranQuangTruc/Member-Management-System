@@ -43,25 +43,21 @@ const columns: TableColumn<MemberRecord>[] = [
     key: "name",
     title: "Họ và tên",
     dataIndex: "name",
-    width: columnWidth(186),
   },
   {
     key: "email",
     title: "Email",
     dataIndex: "email",
-    width: columnWidth(208),
   },
   {
     key: "organisation",
     title: "Tên đơn vị",
     dataIndex: "organisation",
-    width: columnWidth(283),
   },
   {
     key: "position",
     title: "Chức vụ",
     dataIndex: "position",
-    width: columnWidth(229),
   },
   {
     key: "status",
@@ -217,28 +213,30 @@ const Member = () => {
   return (
     <div className="member-page">
       <div className="member-card">
-        <div className="member-filters">
-          <Filter
-            className="member-status-filter"
-            label="Tình trạng hoạt động"
-            filters={memberStatusOptions}
-            value={status}
-            onChange={setStatus}
-          />
-          <Search
-            className="member-search"
-            value={keyword}
-            onChange={setKeyword}
-            placeholder="Từ khóa"
+        <div className="member-main">
+          <div className="member-filters">
+            <Filter
+              className="member-status-filter"
+              label="Tình trạng hoạt động"
+              filters={memberStatusOptions}
+              value={status}
+              onChange={setStatus}
+            />
+            <Search
+              className="member-search"
+              value={keyword}
+              onChange={setKeyword}
+              placeholder="Từ khóa"
+            />
+          </div>
+
+          <Table
+            className="member-table"
+            columns={columns}
+            data={visibleMembers}
+            rowKey="id"
           />
         </div>
-
-        <Table
-          className="member-table"
-          columns={columns}
-          data={visibleMembers}
-          rowKey="id"
-        />
 
         <Pagination
           className="member-pagination"

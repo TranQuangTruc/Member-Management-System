@@ -1,10 +1,8 @@
-@import "../../styles/var-committee-member-fee-history.css";
-
 .cmfh {
   width: 100%;
-  max-width: var(--cmfh-card-max-w);
+  max-width: calc(1556px * var(--s));
   min-width: 0;
-  padding-right: var(--sp-08);
+  padding-right: 0;
   padding-left: 0;
   padding-bottom: var(--sp-24);
   margin-right: 0;
@@ -14,7 +12,7 @@
   width: 100%;
   max-width: none;
   min-width: 0;
-  min-height: var(--cmfh-card-min-h);
+  min-height: calc(806px * var(--s));
   box-sizing: border-box;
   padding: var(--sp-24);
   overflow: hidden;
@@ -34,8 +32,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-16);
-  width: var(--cmfh-member-w);
-  height: var(--cmfh-member-h);
+  width: calc(432px * var(--s));
+  height: calc(182px * var(--s));
   margin-top: var(--sp-24);
   padding: var(--sp-24);
   border: 1px solid var(--color-grey-3);
@@ -54,7 +52,7 @@
 }
 
 .cmfh-member__row strong {
-  width: var(--cmfh-member-value-w);
+  width: calc(195px * var(--s));
   overflow: hidden;
   color: var(--color-gray-600);
   font-weight: var(--fw-400);
@@ -63,28 +61,23 @@
 }
 
 .cmfh-member__row--status {
-  width: var(--cmfh-status-row-w);
   min-height: calc(29px * var(--s));
 }
 
-.cmfh-member .status {
-  justify-self: start;
-}
-
-.cmfh-member__row--status .status {
-  margin-right: var(--cmfh-status-right-offset);
+.cmfh-member__status-value {
+  width: calc(195px * var(--s));
 }
 
 .cmfh .status--success {
-  background-color: var(--cmfh-status-success-bg);
+  background-color: var(--E1FFE4);
   border-color: var(--color-green);
   color: var(--color-green);
 }
 
 .cmfh .status--warning {
-  background-color: var(--cmfh-status-warning-bg);
-  border-color: var(--cmfh-status-warning);
-  color: var(--cmfh-status-warning);
+  background-color: #ffeedf;
+  border-color: #ffb800;
+  color: #ffb800;
 }
 
 .cmfh-filter-row {
@@ -97,7 +90,7 @@
 
 .cmfh-year {
   display: block;
-  width: var(--cmfh-year-w);
+  width: calc(178px * var(--s));
 }
 
 .cmfh-year .select-label {
@@ -117,7 +110,7 @@
 }
 
 .cmfh-search {
-  flex: 0 1 var(--cmfh-search-w);
+  flex: 0 1 calc(350px * var(--s));
 }
 
 .cmfh-table {
@@ -126,7 +119,7 @@
 
 .cmfh-table th,
 .cmfh-table td {
-  height: var(--cmfh-row-h);
+  height: calc(48px * var(--s));
   line-height: 1.25;
 }
 
@@ -135,12 +128,12 @@
 }
 
 .cmfh-table tbody tr:nth-child(even) {
-  background-color: var(--cmfh-row-alt-bg);
+  background-color: #fefefe;
 }
 
 .cmfh-table th:nth-child(3),
 .cmfh-table td:nth-child(3) {
-  padding-right: var(--cmfh-amount-right-padding);
+  padding-right: var(--sp-24);
 }
 
 .cmfh-note {
@@ -161,11 +154,15 @@
     width: 100%;
     max-width: none;
   }
+
+  .cmfh-search {
+    flex: none;
+  }
 }
 
 @media screen and (max-width: 600px) {
   .cmfh {
-    padding-right: var(--sp-08);
+    padding-right: 0;
     padding-left: 0;
   }
 
@@ -176,7 +173,7 @@
   .cmfh-member {
     width: 100%;
     height: auto;
-    min-height: var(--cmfh-member-h);
+    min-height: calc(182px * var(--s));
     padding: var(--sp-16);
   }
 
