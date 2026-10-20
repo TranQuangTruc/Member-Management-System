@@ -16,10 +16,15 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-
-  color: #ff7506;
+  width: calc(36px * var(--s));
+  height: calc(36px * var(--s));
+  padding: calc(6px * var(--s));
+  box-sizing: border-box;
+  flex-shrink: 0;
+  color: var(--color-orange-500, #ff7506);
   font-size: var(--fs-24);
   line-height: 1;
+  cursor: pointer;
 }
 
 /* FRAME CON - TỪNG HÀNH ĐỘNG */
