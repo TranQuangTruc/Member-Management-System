@@ -2,7 +2,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(76px * var(--s)) 0 calc(28px * var(--s)) 0;
   font-family: var(--font);
   font-size: var(--fs-16);
 }
