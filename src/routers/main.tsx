@@ -62,6 +62,7 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainScreen />,
+    // loader: requireAuth,
     children: [
       {
         index: true,
