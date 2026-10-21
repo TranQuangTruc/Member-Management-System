@@ -13,7 +13,7 @@
   justify-content: center;
   width: calc(206px * var(--s));
   min-width: 0;
-  padding: var(--sp-9) var(--sp-32);
+  padding: var(--sp-09) var(--sp-32);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   color: #888;
