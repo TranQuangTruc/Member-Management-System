@@ -36,6 +36,8 @@ import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHist
 import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/CommitteeMemberFeeHistory";
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
+import CustomerSponsorHistory from "../pages/CustomerSponsorHistory/CustomerSponsorHistory";
+import CustomerFeeHistory from "../pages/CustomerFeeHistory/CustomerFeeHistory";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
@@ -214,6 +216,28 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: "customers/enterprise/:id/sponsor-history",
+        element: <CustomerSponsorHistory type="enterprise" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Lịch sử tài trợ" },
+          ],
+        },
+      },
+      {
+        path: "customers/enterprise/:id/fee-history",
+        element: <CustomerFeeHistory type="enterprise" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            { label: "Lịch sử đóng hội phí" },
+          ],
+        },
+      },
+      {
         path: "customers/individual/new",
         element: <IndividualCreate />,
         handle: {
@@ -243,6 +267,28 @@ export const router = createBrowserRouter([
             { label: "Khách hàng và đối tác", to: "/customers" },
             { label: "Khách hàng cá nhân", to: "/customers/individual" },
             { label: "Chỉnh sửa" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id/sponsor-history",
+        element: <CustomerSponsorHistory type="individual" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Lịch sử tài trợ" },
+          ],
+        },
+      },
+      {
+        path: "customers/individual/:id/fee-history",
+        element: <CustomerFeeHistory type="individual" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Khách hàng cá nhân", to: "/customers/individual" },
+            { label: "Lịch sử đóng hội phí" },
           ],
         },
       },
