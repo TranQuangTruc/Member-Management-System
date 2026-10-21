@@ -1,5 +1,3 @@
-@import "../../styles/varLogin.css";
-
 .page {
   position: relative;
   display: flex;
@@ -19,38 +17,37 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(10rem * var(--sv)) 0;
+  padding: calc(100px * var(--s)) 0;
 }
 
 .logo {
-  width: calc(17.8rem * var(--s));
+  width: calc(178px * var(--s));
   height: auto;
-  margin-bottom: calc(6.4rem * var(--sv));
-}
-
-.title {
-  margin-bottom: calc(3rem * var(--sv));
-  font-family: var(--font);
-  font-size: var(--fs-36);
-  font-weight: var(--fw-700);
-  color: #803b03;
+  margin-bottom: calc(64px * var(--s));
 }
 
 .form {
   width: 100%;
-  max-width: calc(54rem * var(--s));
+  max-width: calc(540px * var(--s));
+  margin-top: var(--sp-32);
 }
 
 .fields {
   overflow: hidden;
   border-radius: var(--r-08);
   background: #ffffff;
+  border: 2px solid transparent;
+  transition: border-color 0.15s ease-in-out;
+}
+
+.fieldsError {
+  border-color: #ec3740;
 }
 
 .field {
   display: flex;
   align-items: center;
-  height: calc(7.2rem * var(--sv));
+  height: calc(72px * var(--s));
   padding: 0 var(--fs-24);
   cursor: text;
 }
@@ -60,7 +57,7 @@
 }
 
 .fieldIcon {
-  width: calc(3.6rem * var(--s));
+  width: calc(36px * var(--s));
   display: flex;
   align-items: center;
   margin-right: var(--fs-24);
@@ -79,7 +76,7 @@
 
 .authInput :global(.input-element),
 .authInput :global(.input-element.input-filled) {
-  height: calc(7.2rem * var(--sv));
+  height: calc(72px * var(--s));
   padding: 0;
   border: none;
   border-radius: 0;
@@ -101,10 +98,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--sp-08);
   border: none;
   background: transparent;
   cursor: pointer;
+  width: calc(24px * var(--s));
 }
 
 .error {
@@ -117,8 +114,8 @@
 }
 
 .errorIcon {
-  width: var(--fs-16);
-  height: var(--fs-16);
+  width: var(--sp-24);
+  height: var(--sp-24);
   flex-shrink: 0;
 }
 
@@ -141,8 +138,8 @@
 .checkbox {
   appearance: none;
   -webkit-appearance: none;
-  width: calc(2rem * var(--s));
-  height: calc(2rem * var(--s));
+  width: calc(20px * var(--s));
+  height: calc(20px * var(--s));
   margin: 0;
   border: 1.5px solid #ff7506;
   border-radius: var(--r-04);
@@ -154,8 +151,8 @@
 
 .checkbox::after {
   content: "";
-  width: calc(1.25rem * var(--s));
-  height: calc(1.25rem * var(--s));
+  width: calc(12.5px * var(--s));
+  height: calc(12.5px * var(--s));
   background: #ff7506;
   transform: scale(0);
   transition: transform 0.12s ease-in-out;
@@ -180,7 +177,7 @@
 
 .submit {
   width: 100% !important;
-  height: calc(4.8rem * var(--s)) !important;
+  height: calc(48px * var(--s)) !important;
 }
 
 .submit:disabled {
@@ -194,20 +191,20 @@
   flex: 0 0 55%;
   display: flex;
   align-items: center;
-  padding-right: calc(4.6rem * var(--s));
+  padding-right: calc(46px * var(--s));
 }
 
 .illustration {
   width: 100%;
-  max-width: calc(108rem * var(--s));
+  max-width: calc(1080px * var(--s));
   height: auto;
   object-fit: contain;
 }
 
 .copyright {
   position: absolute;
-  left: calc(3.3rem * var(--s));
-  bottom: calc(3.3rem * var(--s));
+  left: calc(33px * var(--s));
+  bottom: calc(33px * var(--s));
   z-index: 1;
   display: flex;
   align-items: center;
