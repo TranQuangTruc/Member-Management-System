@@ -276,11 +276,7 @@ const IndividualCustomer = () => {
             onChange={onFilter(setBoardTitle)}
           />
         </ListToolbar>
-        {rows.length === 0 ? (
-          <p>{NO_DATA_MESSAGE}</p>
-        ) : (
-          <Table<IndividualRow> columns={columns} data={pageRows} rowKey="id" />
-        )}
+        <Table<IndividualRow> columns={columns} data={pageRows} rowKey="id" />
       </div>
 
       <div>

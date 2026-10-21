@@ -297,11 +297,7 @@ const BusinessCustomer = () => {
             onChange={onFilter(setAddress)}
           />
         </ListToolbar>
-        {rows.length === 0 ? (
-          <p>{NO_DATA_MESSAGE}</p>
-        ) : (
-          <Table<BusinessRow> columns={columns} data={pageRows} rowKey="id" />
-        )}
+        <Table<BusinessRow> columns={columns} data={pageRows} rowKey="id" />
       </div>
 
       <div>
