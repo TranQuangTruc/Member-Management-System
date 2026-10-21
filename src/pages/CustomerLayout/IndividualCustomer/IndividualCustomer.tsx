@@ -41,8 +41,16 @@ const PAGE_SIZE = 6;
 const getMenuItems = (id: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/individual/${id}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${id}/edit` },
-  { key: "sponsor-history", label: "Lịch sử tài trợ" },
-  { key: "fee-history", label: "Lịch sử đóng hội phí" },
+  {
+    key: "sponsor-history",
+    label: "Lịch sử tài trợ",
+    path: `/customers/individual/${id}/sponsor-history`,
+  },
+  {
+    key: "fee-history",
+    label: "Lịch sử đóng hội phí",
+    path: `/customers/individual/${id}/fee-history`,
+  },
 ];
 
 type IndividualRow = {

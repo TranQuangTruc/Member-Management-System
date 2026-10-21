@@ -60,8 +60,16 @@ const addressFilterOptions = filterList(addressOptions);
 const getMenuItems = (id: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/enterprise/${id}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/enterprise/${id}/edit` },
-  { key: "sponsor-history", label: "Lịch sử tài trợ" },
-  { key: "fee-history", label: "Lịch sử đóng hội phí" },
+  {
+    key: "sponsor-history",
+    label: "Lịch sử tài trợ",
+    path: `/customers/enterprise/${id}/sponsor-history`,
+  },
+  {
+    key: "fee-history",
+    label: "Lịch sử đóng hội phí",
+    path: `/customers/enterprise/${id}/fee-history`,
+  },
 ];
 
 const statusText = (isActive: boolean) =>
