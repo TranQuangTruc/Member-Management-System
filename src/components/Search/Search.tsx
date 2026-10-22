@@ -7,6 +7,7 @@ type SearchProps = {
   placeholder?: string;
   className?: string;
 };
+//Hiển thị ô tìm kiếm và cập nhật từ khóa
 const Search: React.FC<SearchProps> = ({
   value,
   onChange,
@@ -20,9 +21,9 @@ const Search: React.FC<SearchProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="search_input"
+        className="search-input"
       />
-      <img src={searchIcon} alt="" className="search_icon" />
+      <img src={searchIcon} alt="" className="search-icon" />
     </div>
   );
 };

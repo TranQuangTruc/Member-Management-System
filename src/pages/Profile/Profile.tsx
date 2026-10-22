@@ -51,10 +51,10 @@ const Profile: React.FC = () => {
   return (
     <main className="profile-page">
       {/* BACKGROUND */}
-      <img src={BG} alt="" className="profile-page__background" />
+      <img src={BG} alt="" className="profile-page-background" />
 
       {/* HEADER DÙNG CHUNG VỚI HOME */}
-      <div className="profile-page__header">
+      <div className="profile-page-header">
         <Header />
       </div>
 
@@ -71,7 +71,7 @@ const Profile: React.FC = () => {
         {/* CÁC NÚT HÀNH ĐỘNG */}
         <div
           className={`profile-action ${
-            isEditing ? "profile-action--hidden" : ""
+            isEditing ? "profile-action-hidden" : ""
           }`}
         >
           <ActionButton type="edit" onClick={handleEdit} />

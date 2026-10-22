@@ -37,26 +37,26 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
+  // Cập nhật giá trị từng thông tin
   const handleChange = (field: keyof ProfileData, value: string) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
     }));
   };
-
+  //Hủy chỉnh sửa và khôi phục dữ liệu đã lưu
   const handleCancel = () => {
     setFormData({ ...savedData });
     setAvatarUrl(savedAvatar);
     onCancel();
   };
-
+  //Lưu thông tin và ảnh đại diện
   const handleSave = () => {
     setSavedData({ ...formData });
     setSavedAvatar(avatarUrl);
     onSave();
   };
-
+  //thay đổi ảnh đại diện
   const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
@@ -78,17 +78,17 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
   return (
     <div className="profile-form">
-      <div className="profile-form__avatar">
-        <div className="profile-form__avatar-wrap">
+      <div className="profile-form-avatar">
+        <div className="profile-form-avatar-wrap">
           <img
             src={avatarUrl}
             alt="Ảnh đại diện"
-            className="profile-form__avatar-image"
+            className="profile-form-avatar-image"
           />
 
           <button
             type="button"
-            className="profile-form__camera"
+            className="profile-form-camera"
             aria-label="Thay đổi ảnh đại diện"
             disabled={!isEditing}
             onClick={() => fileInputRef.current?.click()}
@@ -117,11 +117,11 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <span className="profile-form__avatar-name">{formData.name}</span>
+        <span className="profile-form-avatar-name">{formData.name}</span>
       </div>
 
-      <div className="profile-form__fields">
-        <div className="profile-form__field">
+      <div className="profile-form-fields">
+        <div className="profile-form-field">
           <Input
             label="Tên người dùng"
             position="top"
@@ -131,7 +131,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form__field">
+        <div className="profile-form-field">
           <Input
             label="Tên đăng nhập"
             position="top"
@@ -141,7 +141,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form__field">
+        <div className="profile-form-field">
           <Input
             label="Số điện thoại"
             position="top"
@@ -151,12 +151,12 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form__field">
-          <label className="profile-form__label" htmlFor="profile-password">
+        <div className="profile-form-field">
+          <label className="profile-form-label" htmlFor="profile-password">
             Mật khẩu
           </label>
 
-          <div className="profile-form__password">
+          <div className="profile-form-password">
             <input
               id="profile-password"
               type={showPassword ? "text" : "password"}
@@ -173,7 +173,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
             <button
               type="button"
-              className="profile-form__eye"
+              className="profile-form-eye"
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               disabled={!isEditing}
@@ -214,7 +214,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           </div>
         </div>
 
-        <div className="profile-form__field profile-form__field--full">
+        <div className="profile-form-field profile-form-field-full">
           <Input
             label="Email"
             position="top"
@@ -224,7 +224,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form__field profile-form__field--full">
+        <div className="profile-form-field profile-form-field-full">
           <Input
             label="Vai trò"
             position="top"
@@ -236,9 +236,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       </div>
 
       {isEditing && (
-        <div className="profile-form__actions">
+        <div className="profile-form-actions">
           <Button text="Hủy" primary={false} onClick={handleCancel} />
-
           <Button text="Lưu" primary onClick={handleSave} />
         </div>
       )}

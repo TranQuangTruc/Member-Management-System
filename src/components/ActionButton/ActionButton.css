@@ -6,13 +6,13 @@
   align-items: center;
   gap: var(--sp-04);
   padding: var(--sp-16);
-  background: #ffffff;
+  background: var(--color-white);
   cursor: pointer;
-  color: #ff7506;
+  color: var(--color-orange-500);
   border-radius: var(--r-08) 0 0 var(--r-08);
 }
 
-.action-button__icon {
+.action-button-icon {
   width: calc(24px * var(--s));
   aspect-ratio: 1;
   flex-shrink: 0;
@@ -20,7 +20,7 @@
   object-fit: contain;
 }
 
-.action-button__text {
+.action-button-text {
   width: calc(57px * var(--s));
   text-align: center;
   font-family: var(--font);
@@ -30,16 +30,16 @@
   color: inherit;
 }
 
-.action-button--upload .action-button__icon {
+.action-button-upload .action-button-icon {
   padding: 0 var(--sp-02) var(--sp-06) var(--sp-03);
 }
 
-.action-button--delete {
-  color: #fd6161;
+.action-button-delete {
+  color: var(--color-red-600);
 }
-.action-button--edit {
-  color: #ff7506;
+.action-button-edit {
+  color: var(--color-orange-500);
 }
-.action-button--logout {
-  color: #c93c45;
+.action-button-logout {
+  color: var(--color-logout);
 }

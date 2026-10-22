@@ -17,7 +17,7 @@ type ActionMenuProps = {
   onSelect?: (key: string) => void;
   className?: string;
 };
-
+// Hiển thị và xử lý menu
 const ActionMenu: React.FC<ActionMenuProps> = ({
   items,
   variant = "primary",
@@ -30,7 +30,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
+  // Mở hoặc đóng menu và xác định vị trí hiển thị.
   const handleToggle = (event: React.MouseEvent) => {
     event.stopPropagation();
 
@@ -45,7 +45,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
 
     setIsOpen((prev) => !prev);
   };
-
+  //Quản lý đóng menu khi click ngoài, nhấn Escape hoặc cuộn
   useEffect(() => {
     if (!isOpen) return;
 
@@ -59,13 +59,13 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
         setIsOpen(false);
       }
     };
-
+    //đóng menu khi dùng escape
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
       }
     };
-
+    //đóng menu lại khi trang cuộn và thay đổi kích thước
     const closeMenu = () => setIsOpen(false);
 
     document.addEventListener("mousedown", handleOutside);
@@ -80,7 +80,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
       window.removeEventListener("resize", closeMenu);
     };
   }, [isOpen]);
-
+  // xử lý khi người dùng họn 1 hành động
   const handleSelect = (item: ActionMenuOption) => {
     setIsOpen(false);
     onSelect?.(item.key);
@@ -95,7 +95,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
       <button
         ref={triggerRef}
         type="button"
-        className={`action-menu__trigger ${className}`}
+        className={`action-menu-trigger ${className}`}
         aria-label="Mở menu hành động"
         aria-expanded={isOpen}
         onClick={handleToggle}

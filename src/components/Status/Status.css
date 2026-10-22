@@ -26,24 +26,24 @@
 
 /* Hoàn thành / Đang hoạt động */
 .status--success {
-  color: #00c853;
-  border-color: #00c853;
-  background: #effff0;
+  color: var(--color-green);
+  border-color: var(--color-green);
+  background: var(--E1FFE4);
   border-radius: 39px;
 }
 
 /* Chưa hoàn thành */
 .status--warning {
-  color: #ffa000;
-  border-color: #ffa000;
-  background: #fff8e8;
+  color: var(--color-yellow);
+  border-color: var(--color-yellow);
+  background: var(--FFEEDF);
   border-radius: 54px;
 }
 
 /* Ngưng hoạt động */
 .status--error {
-  color: #ff5252;
-  border-color: #ff5252;
-  background: #fff1ef;
+  color: var(--color-red-status);
+  border-color: var(--color-red-status);
+  background: var(--FFE6E1);
   border-radius: 40px;
 }

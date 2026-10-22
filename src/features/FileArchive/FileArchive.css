@@ -5,7 +5,7 @@
 }
 
 /* BỘ LỌC VÀ TÌM KIẾM */
-.file-archive__toolbar {
+.file-archive-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -14,7 +14,7 @@
 }
 
 /* SELECT ĐỊNH DẠNG */
-.file-archive__select {
+.file-archive-select {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -23,7 +23,7 @@
   gap: var(--sp-08);
 }
 
-.file-archive__select .select-label {
+.file-archive-select .select-label {
   flex: none;
   width: 100%;
   min-height: auto;
@@ -33,14 +33,14 @@
   font-weight: var(--fw-500);
 }
 
-.file-archive__select .select-control {
+.file-archive-select .select-control {
   position: relative;
   flex: none;
   width: 100%;
   max-width: 100%;
 }
 
-.file-archive__select .select-trigger {
+.file-archive-select .select-trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,17 +50,17 @@
   padding: 0 var(--sp-12);
 
   box-sizing: border-box;
-  border: 1px solid #c2c2c2;
+  border: 1px solid var(--color-gray-200);
   border-radius: var(--r-08);
-  background-color: #ffffff;
+  background-color: var(--color-white);
   cursor: pointer;
 }
 
-.file-archive__select .select-trigger-open {
-  border-color: #e0e0e0;
+.file-archive-select .select-trigger-open {
+  border-color: var(--color-gray-100);
 }
 
-.file-archive__select .select-value {
+.file-archive-select .select-value {
   flex: 1;
   min-width: 0;
   text-align: left;
@@ -70,7 +70,7 @@
   font-weight: var(--fw-400);
 }
 
-.file-archive__select .select-arrow {
+.file-archive-select .select-arrow {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -79,50 +79,50 @@
   color: var(--color-orange-500, #ff7506);
 }
 
-.file-archive__select .select-options {
+.file-archive-select .select-options {
   width: 100%;
   box-sizing: border-box;
-  background-color: #ffffff;
-  border: 1px solid #e0e0e0;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
 }
 
 /* Ô TÌM KIẾM */
-.file-archive__search {
+.file-archive-search {
   width: calc(350px * var(--s));
   max-width: 100%;
 }
 
 /* HÀNH ĐỘNG TRONG TABLE */
-.file-archive__actions {
+.file-archive-actions {
   display: flex;
   align-items: center;
   gap: var(--sp-12);
 }
 
-.file-archive__download,
-.file-archive__delete {
+.file-archive-download,
+.file-archive-delete {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.file-archive__download {
-  color: #ff7506;
+.file-archive-download {
+  color: var(--color-orange-500);
 }
 
-.file-archive__delete {
-  color: #fd6161;
+.file-archive-delete {
+  color: var(--color-red-600);
 }
 
 @media (max-width: 700px) {
-  .file-archive__toolbar {
+  .file-archive-toolbar {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .file-archive__select,
-  .file-archive__search {
+  .file-archive-select,
+  .file-archive-search {
     width: 100%;
   }
 }
