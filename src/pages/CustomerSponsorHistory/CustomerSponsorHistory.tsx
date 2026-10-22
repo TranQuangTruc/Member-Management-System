@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import "../CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory.css";
+import "../Committee/Committee.css";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Button from "../../components/Button/Button";
@@ -149,7 +149,7 @@ const CustomerSponsorHistory: React.FC<Props> = ({ type }) => {
   if (!found) {
     return (
       <div className="cmsh">
-        <div className="cmsh-card cmsh-card--empty">
+        <div className="cmsh-card cmsh-card-empty">
           <h1 className="cmsh-title">Lịch sử tài trợ</h1>
           <p className="cmsh-empty">
             Không tìm thấy khách hàng với mã <strong>"{id}"</strong>.
@@ -173,27 +173,27 @@ const CustomerSponsorHistory: React.FC<Props> = ({ type }) => {
         <h1 className="cmsh-title">Lịch sử tài trợ</h1>
 
         <div className="cmsh-total">
-          <img className="cmsh-total__icon" src={sponsorTotalIcon} alt="" />
-          <div className="cmsh-total__text">
-            <p className="cmsh-total__label">Tổng đóng góp</p>
-            <p className="cmsh-total__value">{formatNumber(total)} VNĐ</p>
+          <img className="cmsh-total-icon" src={sponsorTotalIcon} alt="" />
+          <div className="cmsh-total-text">
+            <p className="cmsh-total-label">Tổng đóng góp</p>
+            <p className="cmsh-total-value">{formatNumber(total)} VNĐ</p>
           </div>
         </div>
 
         <div className="cmsh-filters">
-          <span className="cmsh-filters__label">Ngày đóng góp</span>
-          <div className="cmsh-filters__row">
+          <span className="cmsh-filters-label">Ngày đóng góp</span>
+          <div className="cmsh-filters-row">
             <div className="cmsh-date-range">
               <input
-                className="cmsh-date-range__input"
+                className="cmsh-date-range-input"
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
                 aria-label="Ngày bắt đầu"
               />
-              <img className="cmsh-date-range__arrow" src={arrowRight} alt="" />
+              <img className="cmsh-date-range-arrow" src={arrowRight} alt="" />
               <input
-                className="cmsh-date-range__input"
+                className="cmsh-date-range-input"
                 type="date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
@@ -208,7 +208,7 @@ const CustomerSponsorHistory: React.FC<Props> = ({ type }) => {
             />
           </div>
           {isRangeInvalid && (
-            <span className="cmsh-filters__error" role="alert">
+            <span className="cmsh-filters-error" role="alert">
               Ngày bắt đầu không được lớn hơn ngày kết thúc. Khoảng ngày đang
               không được áp dụng.
             </span>

@@ -1,0 +1,1425 @@
+/* --- Create --- */
+.ccm {
+  width: auto;
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
+}
+
+.ccm-card {
+  position: relative;
+  width: 100%;
+  max-width: calc(1556px * var(--s));
+  padding-bottom: var(--sp-40);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.ccm-title {
+  margin: var(--sp-24) 0 0 var(--sp-24);
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+.ccm-columns {
+  display: grid;
+  grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
+  column-gap: var(--sp-40);
+  align-items: start;
+  margin: var(--sp-24) 0 0 var(--sp-32);
+}
+
+.ccm-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+}
+
+/* ---- SECTION ---- */
+
+.ccm-section-title {
+  margin: 0 0 var(--sp-16);
+  color: var(--color-orange-700);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-600);
+  line-height: 1.2;
+}
+
+.ccm-section-card {
+  padding: var(--sp-24);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.ccm-section-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-16);
+}
+
+.ccm-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.ccm-row-avatar {
+  align-items: flex-start;
+}
+
+.ccm-label {
+  flex: 0 0 calc(181px * var(--s));
+  padding-top: var(--sp-10);
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+:where(.ccm-section-personal) .ccm-label {
+  flex-basis: calc(183px * var(--s));
+}
+
+:where(.ccm-section-term) .ccm-label {
+  flex-basis: calc(182px * var(--s));
+}
+
+.ccm-uploader {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
+  border: 1.5px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+}
+
+.ccm-uploader-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  width: calc(160px * var(--s));
+}
+
+.ccm-uploader-field .ccm-error {
+  margin-left: 0;
+}
+
+.ccm-uploader-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-08);
+  cursor: pointer;
+}
+
+.ccm-uploader-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ccm-uploader-icon {
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
+}
+
+.ccm-uploader-preview {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-08);
+  object-fit: cover;
+}
+
+.ccm-uploader-remove {
+  position: absolute;
+  top: var(--sp-06);
+  right: var(--sp-06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  padding: 0;
+  border: 1px solid var(--color-gray-100);
+  border-radius: 50%;
+  background-color: var(--color-white);
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.ccm-uploader-remove:hover {
+  opacity: 0.85;
+}
+
+.ccm-uploader-remove:active {
+  transform: scale(0.94);
+}
+
+.ccm-uploader-remove:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 1px;
+}
+
+.ccm-uploader-remove-icon {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+}
+
+/* ---- LỖI ---- */
+
+.ccm-select-wrap {
+  width: 100%;
+}
+
+.ccm-error {
+  display: block;
+  margin-top: var(--sp-04);
+  margin-left: calc(182px * var(--s));
+  color: var(--DC2626);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}
+
+/* ---- ACTIONS ---- */
+
+.ccm-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+  margin-top: calc(97px * var(--s));
+}
+
+.ccm-actions .button {
+  width: calc(132px * var(--s));
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.ccm-actions .button:active {
+  transform: scale(0.97);
+}
+
+.ccm-actions .button:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+/* ---- OVERRIDE component dùng chung (giữ nguyên file gốc) ---- */
+
+/* Cột label Figma là 181/182/183px, component mặc định 150px; bỏ gap 10px */
+.ccm .input-field,
+.ccm .radio-field,
+.ccm .select-field {
+  gap: 0;
+}
+
+.ccm .input-position-left .input-label,
+.ccm .radio-label,
+.ccm .select-label {
+  flex: 0 0 calc(181px * var(--s));
+  width: calc(181px * var(--s));
+}
+
+.ccm :where(.ccm-section-personal) .input-position-left .input-label,
+.ccm :where(.ccm-section-personal) .radio-label,
+.ccm :where(.ccm-section-personal) .select-label {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.ccm :where(.ccm-section-term) .input-position-left .input-label,
+.ccm :where(.ccm-section-term) .radio-label,
+.ccm :where(.ccm-section-term) .select-label {
+  flex-basis: calc(182px * var(--s));
+  width: calc(182px * var(--s));
+}
+
+/* Placeholder Figma #C2C2C2, component mặc định #B5B5B5 */
+.ccm .input-element::placeholder {
+  color: var(--color-gray-200);
+}
+
+@media screen and (max-width: 1400px) {
+  .ccm-columns {
+    column-gap: var(--sp-24);
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .ccm-columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-24);
+  }
+
+  .ccm .input-position-left .input-label,
+  .ccm .radio-label,
+  .ccm .select-label {
+    flex: 0 1 calc(181px * var(--s));
+    width: auto;
+  }
+
+  .ccm :where(.ccm-section-personal) .input-position-left .input-label,
+  .ccm :where(.ccm-section-personal) .radio-label,
+  .ccm :where(.ccm-section-personal) .select-label {
+    flex-basis: calc(183px * var(--s));
+  }
+
+  .ccm :where(.ccm-section-term) .input-position-left .input-label,
+  .ccm :where(.ccm-section-term) .radio-label,
+  .ccm :where(.ccm-section-term) .select-label {
+    flex-basis: calc(182px * var(--s));
+  }
+
+  .ccm-error {
+    margin-left: 0;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .ccm-columns {
+    margin-left: 0;
+  }
+
+  .ccm .input-field,
+  .ccm .radio-field,
+  .ccm .select-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .ccm .input-position-left .input-label,
+  .ccm .radio-label,
+  .ccm .select-label {
+    flex: none;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .ccm .input-control,
+  .ccm .select-control {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .ccm .radio-options {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .ccm-row-avatar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .ccm-label {
+    flex: none;
+    padding-top: 0;
+  }
+
+  .ccm-actions {
+    flex-direction: column;
+  }
+
+  .ccm-actions .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccm-actions .button,
+  .ccm-uploader-remove {
+    transition: none;
+  }
+
+  .ccm-actions .button:active,
+  .ccm-uploader-remove:active {
+    transform: none;
+  }
+}
+
+/* --- Detail --- */
+.cmd {
+  width: auto;
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
+}
+
+.cmd-card {
+  position: relative;
+  width: 100%;
+  max-width: calc(1556px * var(--s));
+  padding-bottom: var(--sp-40);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.cmd-title {
+  margin: var(--sp-24) 0 0 var(--sp-24);
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+.cmd-columns {
+  display: grid;
+  grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
+  column-gap: var(--sp-40);
+  align-items: start;
+  margin: var(--sp-24) 0 0 var(--sp-32);
+}
+
+.cmd-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+}
+
+/* ---- SECTION ---- */
+
+.cmd-section-title {
+  margin: 0 0 var(--sp-16);
+  color: var(--color-orange-700);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-600);
+  line-height: 1.2;
+}
+
+.cmd-section-card {
+  padding: var(--sp-24);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.cmd-section-term .cmd-section-card {
+  border-color: var(--color-grey-3);
+}
+
+.cmd-section-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-16);
+}
+
+.cmd-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.cmd-row-avatar {
+  align-items: flex-start;
+}
+
+.cmd-label {
+  flex: 0 0 calc(180px * var(--s));
+  padding-top: var(--sp-10);
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+:where(.cmd-section-personal) .cmd-label {
+  flex-basis: calc(183px * var(--s));
+}
+
+:where(.cmd-section-term) .cmd-label {
+  flex-basis: calc(179px * var(--s));
+}
+
+.cmd-avatar {
+  flex-shrink: 0;
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
+  border: 1.5px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+  object-fit: cover;
+  object-position: center 17%;
+}
+
+.cmd .input-field {
+  gap: 0;
+}
+
+.cmd .input-position-left .input-label {
+  flex: 0 0 calc(180px * var(--s));
+  width: calc(180px * var(--s));
+  padding-top: var(--sp-10);
+}
+
+.cmd :where(.cmd-section-personal) .input-position-left .input-label {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.cmd :where(.cmd-section-term) .input-position-left .input-label {
+  flex-basis: calc(179px * var(--s));
+  width: calc(179px * var(--s));
+}
+
+.cmd .input-element {
+  border: none;
+  background-color: var(--color-gray-50);
+}
+
+.cmd .input-element:read-only {
+  color: var(--color-gray-500);
+}
+
+.cmd .input-element:focus {
+  border-color: var(--color-gray-100);
+}
+
+.cmd .input-element:focus-visible:not(:read-only) {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 1px;
+}
+
+/* Status: component dùng #00C853/#EFFFF0, Figma dùng #0BDA06/#E1FFE4 */
+.cmd .status--success {
+  color: var(--color-green);
+  border-color: var(--color-green);
+  background: var(--E1FFE4);
+}
+
+/* ---- ACTIONS ---- */
+
+.cmd-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(81px * var(--s));
+}
+
+.cmd-actions .button {
+  width: calc(132px * var(--s));
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.cmd-actions .button:active {
+  transform: scale(0.97);
+}
+
+.cmd-actions .button:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-actions .button {
+    transition: none;
+  }
+
+  .cmd-actions .button:active {
+    transform: none;
+  }
+}
+
+@media screen and (max-width: 1400px) {
+  .cmd-columns {
+    column-gap: var(--sp-24);
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .cmd-columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-24);
+  }
+
+  .cmd-column-right {
+    gap: var(--sp-24);
+  }
+
+  .cmd .input-position-left .input-label {
+    flex: 0 1 calc(180px * var(--s));
+    width: auto;
+  }
+
+  .cmd :where(.cmd-section-personal) .input-position-left .input-label {
+    flex-basis: calc(183px * var(--s));
+  }
+
+  .cmd :where(.cmd-section-term) .input-position-left .input-label {
+    flex-basis: calc(179px * var(--s));
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .cmd-columns {
+    margin-left: 0;
+  }
+
+  .cmd .input-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .cmd .input-position-left .input-label {
+    flex: none;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .cmd .input-control {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .cmd-row-avatar,
+  .cmd-row-status {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .cmd-label {
+    flex: none;
+    padding-top: 0;
+  }
+
+  .cmd-avatar {
+    align-self: flex-start;
+  }
+
+  .cmd-actions .button {
+    width: 100%;
+  }
+}
+
+/* --- Edit --- */
+/* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
+   .ecm bù lại để card luôn nằm trọn trong viewport. */
+.ecm {
+  width: auto;
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
+}
+
+/* Card chính — Figma 1556x893 */
+.ecm-card {
+  position: relative;
+  width: 100%;
+  max-width: calc(1556px * var(--s));
+  padding-bottom: var(--sp-40);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.ecm-title {
+  margin: var(--sp-24) 0 0 var(--sp-24);
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* Cột trái 689px | gap 40px | cột phải 687px */
+.ecm-columns {
+  display: grid;
+  grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
+  column-gap: var(--sp-40);
+  align-items: start;
+  margin: var(--sp-24) 0 0 var(--sp-32);
+}
+
+.ecm-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-24);
+}
+
+/* ---- SECTION ---- */
+
+.ecm-section-title {
+  margin: 0 0 var(--sp-16);
+  color: var(--color-orange-700);
+  font-size: var(--fs-18);
+  font-weight: var(--fw-600);
+  line-height: 1.2;
+}
+
+/* Cả 4 card trong Figma đều dùng viền #DEE1E2 */
+.ecm-section-card {
+  padding: var(--sp-24);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.ecm-section-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-16);
+}
+
+/* ---- ROW: upload ảnh ---- */
+
+.ecm-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.ecm-row-avatar {
+  align-items: flex-start;
+}
+
+.ecm-label {
+  flex: 0 0 calc(180px * var(--s));
+  padding-top: var(--sp-10);
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+:where(.ecm-section-personal) .ecm-label {
+  flex-basis: calc(183px * var(--s));
+}
+
+:where(.ecm-section-term) .ecm-label {
+  flex-basis: calc(179px * var(--s));
+}
+
+/* ---- UPLOAD ẢNH ĐẠI DIỆN ---- */
+
+.ecm-uploader {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(160px * var(--s));
+  height: calc(160px * var(--s));
+  border: 1.5px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+}
+
+.ecm-uploader-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+  width: calc(160px * var(--s));
+}
+
+.ecm-uploader-field .ecm-error {
+  margin-left: 0;
+}
+
+/* Vùng bấm để mở hộp thoại chọn file. Nút xóa nằm NGOÀI label
+   nên không kích hoạt hộp thoại khi bấm. */
+.ecm-uploader-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-08);
+  cursor: pointer;
+}
+
+.ecm-uploader-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ecm-uploader-icon {
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
+}
+
+.ecm-uploader-preview {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-08);
+  object-fit: cover;
+  object-position: center 17%;
+}
+
+/* Lớp phủ tối + camera trắng: Figma dùng cho trạng thái "đã có ảnh" */
+.ecm-uploader-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--00000066);
+  pointer-events: none;
+}
+
+.ecm-uploader-overlay-icon {
+  width: calc(54px * var(--s));
+  height: calc(54px * var(--s));
+}
+
+/* Nút xóa đặt absolute nên không làm thay đổi kích thước khung upload */
+.ecm-uploader-remove {
+  position: absolute;
+  top: var(--sp-06);
+  right: var(--sp-06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
+  padding: 0;
+  border: 1px solid var(--color-gray-100);
+  border-radius: 50%;
+  background-color: var(--color-white);
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.ecm-uploader-remove:hover {
+  opacity: 0.85;
+}
+
+.ecm-uploader-remove:active {
+  transform: scale(0.94);
+}
+
+.ecm-uploader-remove:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 1px;
+}
+
+.ecm-uploader-remove-icon {
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+}
+
+/* ---- LỖI ---- */
+
+.ecm-select-wrap {
+  width: 100%;
+}
+
+.ecm-error {
+  display: block;
+  margin-top: var(--sp-04);
+  margin-left: calc(179px * var(--s));
+  color: var(--DC2626);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}
+
+/* ---- TRẠNG THÁI KHÔNG TÌM THẤY ---- */
+
+.ecm-empty {
+  margin: var(--sp-24) var(--sp-24) 0;
+  color: var(--color-gray-600);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}
+
+.ecm-card-empty .ecm-actions {
+  margin-top: var(--sp-24);
+}
+
+/* ---- ACTIONS ---- */
+
+.ecm-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-16);
+  margin-top: calc(97px * var(--s));
+}
+
+.ecm-actions .button {
+  width: calc(132px * var(--s));
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.ecm-actions .button:active {
+  transform: scale(0.97);
+}
+
+.ecm-actions .button:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+/* ---- OVERRIDE component dùng chung (giữ nguyên file gốc) ---- */
+
+/* Cột label Figma là 179/180/183px, component mặc định 150px; bỏ gap 10px */
+.ecm .input-field,
+.ecm .radio-field,
+.ecm .select-field {
+  gap: 0;
+}
+
+.ecm .input-position-left .input-label,
+.ecm .radio-label,
+.ecm .select-label {
+  flex: 0 0 calc(180px * var(--s));
+  width: calc(180px * var(--s));
+}
+
+.ecm :where(.ecm-section-personal) .input-position-left .input-label,
+.ecm :where(.ecm-section-personal) .radio-label,
+.ecm :where(.ecm-section-personal) .select-label {
+  flex-basis: calc(183px * var(--s));
+  width: calc(183px * var(--s));
+}
+
+.ecm :where(.ecm-section-term) .input-position-left .input-label,
+.ecm :where(.ecm-section-term) .radio-label,
+.ecm :where(.ecm-section-term) .select-label {
+  flex-basis: calc(179px * var(--s));
+  width: calc(179px * var(--s));
+}
+
+/* ---- RESPONSIVE ----
+ * Figma chỉ có 1 frame 1920x1080. Các ngưỡng dưới đây là SUY LUẬN:
+ * - 2 cột cần ~1417px (s=1) hoặc ~1134px (s=0.8) + sidebar 233px + margin 26px ≈ 1393px
+ *   nên thu gọn dưới 1400px và gộp cột dưới 1024px.
+ */
+@media screen and (max-width: 1400px) {
+  .ecm-columns {
+    column-gap: var(--sp-24);
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .ecm-columns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-24);
+  }
+
+  .ecm .input-position-left .input-label,
+  .ecm .radio-label,
+  .ecm .select-label {
+    flex: 0 1 calc(180px * var(--s));
+    width: auto;
+  }
+
+  .ecm :where(.ecm-section-personal) .input-position-left .input-label,
+  .ecm :where(.ecm-section-personal) .radio-label,
+  .ecm :where(.ecm-section-personal) .select-label {
+    flex-basis: calc(183px * var(--s));
+  }
+
+  .ecm :where(.ecm-section-term) .input-position-left .input-label,
+  .ecm :where(.ecm-section-term) .radio-label,
+  .ecm :where(.ecm-section-term) .select-label {
+    flex-basis: calc(179px * var(--s));
+  }
+
+  .ecm-error {
+    margin-left: 0;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .ecm-columns {
+    margin-left: 0;
+  }
+
+  .ecm .input-field,
+  .ecm .radio-field,
+  .ecm .select-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .ecm .input-position-left .input-label,
+  .ecm .radio-label,
+  .ecm .select-label {
+    flex: none;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .ecm .input-control,
+  .ecm .select-control {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .ecm .radio-options {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .ecm-row-avatar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-06);
+  }
+
+  .ecm-label {
+    flex: none;
+    padding-top: 0;
+  }
+
+  .ecm-actions {
+    flex-direction: column;
+  }
+
+  .ecm-actions .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecm-actions .button,
+  .ecm-uploader-remove {
+    transition: none;
+  }
+
+  .ecm-actions .button:active,
+  .ecm-uploader-remove:active {
+    transform: none;
+  }
+}
+
+/* --- Sponsor history --- */
+.cmsh {
+  width: auto;
+  padding-bottom: var(--sp-24);
+  margin-right: 0;
+}
+
+.cmsh-card {
+  position: relative;
+  width: 100%;
+  max-width: calc(1556px * var(--s));
+  min-height: calc(761px * var(--s));
+  padding: 0 var(--sp-24) var(--sp-40);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.cmsh-title {
+  margin: var(--sp-24) 0 0;
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* ---- THẺ TỔNG ĐÓNG GÓP — Figma 297x102 ---- */
+
+.cmsh-total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-16);
+  margin-top: var(--sp-24);
+  padding: var(--sp-20);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+  box-shadow: 0 0 5px var(--CCEFFC33);
+}
+
+.cmsh-total-icon {
+  width: calc(62px * var(--s));
+  height: calc(62px * var(--s));
+  flex-shrink: 0;
+}
+
+.cmsh-total-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-04);
+}
+
+.cmsh-total-label {
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+}
+
+.cmsh-total-value {
+  color: var(--color-orange-700);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+/* ---- BỘ LỌC NGÀY + Ô TÌM KIẾM ---- */
+
+.cmsh-filters {
+  margin-top: var(--sp-24);
+}
+
+.cmsh-filters-label {
+  display: block;
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: normal;
+}
+
+.cmsh-filters-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-24);
+  margin-top: var(--sp-08);
+}
+
+.cmsh-filters-error {
+  display: block;
+  margin-top: var(--sp-08);
+  color: var(--DC2626);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+}
+
+.cmsh-date-range {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-04);
+}
+
+.cmsh-date-range-input {
+  width: calc(180px * var(--s));
+  height: calc(44px * var(--s));
+  padding: var(--sp-08) var(--sp-16);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--r-08);
+  background-color: var(--color-white);
+  color: var(--color-gray-700);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+}
+
+.cmsh-date-range-input:focus-visible {
+  outline: 2px solid var(--color-orange-600);
+  outline-offset: 1px;
+}
+
+.cmsh-date-range-input::-webkit-calendar-picker-indicator {
+  filter: invert(38%) sepia(96%) saturate(1675%) hue-rotate(2deg)
+    brightness(102%) contrast(103%);
+}
+
+.cmsh-date-range-arrow {
+  width: calc(18px * var(--s));
+  height: calc(16px * var(--s));
+  flex-shrink: 0;
+}
+
+/* ---- BẢNG ---- */
+
+.cmsh-table {
+  margin-top: var(--sp-16);
+}
+
+.cmsh-table th,
+.cmsh-table td {
+  height: calc(48px * var(--s));
+}
+
+.cmsh-table td {
+  color: var(--color-gray-700);
+}
+
+.cmsh-table tbody tr:nth-child(even) {
+  background: var(--color-white);
+}
+
+.cmsh-note {
+  color: var(--color-orange-700);
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cmsh-empty {
+  margin: var(--sp-24) 0 0;
+  color: var(--color-gray-700);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}
+
+.cmsh-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-24);
+}
+
+.cmsh-card-empty {
+  display: flex;
+  flex-direction: column;
+}
+
+.cmsh-card-empty .cmsh-actions {
+  margin-top: auto;
+  padding-top: var(--sp-24);
+}
+
+.cmsh-actions .button {
+  width: calc(132px * var(--s));
+  transition:
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.cmsh-actions .button:active {
+  transform: scale(0.97);
+}
+
+@media screen and (max-width: 1024px) {
+  .cmsh-filters-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cmsh-search {
+    width: 100%;
+  }
+
+  .cmsh-date-range {
+    flex-wrap: wrap;
+  }
+
+  .cmsh-date-range-input {
+    flex: 1 1 calc(180px * var(--s));
+    min-width: 0;
+    width: auto;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .cmsh-card {
+    padding-right: var(--sp-16);
+    padding-left: var(--sp-16);
+  }
+
+  .cmsh-date-range-arrow {
+    display: none;
+  }
+
+  .cmsh-date-range-input {
+    flex: 1 1 100%;
+  }
+}
+
+/* --- Fee history --- */
+.cmfh {
+  width: 100%;
+  max-width: calc(1556px * var(--s));
+  min-width: 0;
+  padding-bottom: var(--sp-24);
+}
+
+.cmfh-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: calc(806px * var(--s));
+  box-sizing: border-box;
+  padding: var(--sp-24);
+  overflow: hidden;
+  border-radius: var(--r-16);
+  background-color: var(--color-white);
+}
+
+.cmfh-title {
+  margin: 0;
+  color: var(--color-orange-700);
+  font-size: var(--fs-32);
+  font-weight: var(--fw-700);
+  line-height: 1.2;
+}
+
+.cmfh-member {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  width: calc(432px * var(--s));
+  height: calc(182px * var(--s));
+  margin-top: var(--sp-24);
+  padding: var(--sp-24);
+  border: 1px solid var(--color-grey-3);
+  border-radius: var(--r-08);
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-700);
+}
+
+.cmfh-member-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: calc(19px * var(--s));
+}
+
+.cmfh-member-row strong {
+  width: calc(195px * var(--s));
+  overflow: hidden;
+  color: var(--color-gray-600);
+  font-weight: var(--fw-400);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmfh-member-row-status {
+  min-height: calc(29px * var(--s));
+}
+
+.cmfh-member-status-value {
+  width: calc(195px * var(--s));
+}
+
+.cmfh .status--success {
+  background-color: var(--E1FFE4);
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.cmfh .status--warning {
+  background-color: #ffeedf;
+  border-color: #ffb800;
+  color: #ffb800;
+}
+
+.cmfh-filter-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-24);
+  margin-top: var(--sp-24);
+}
+
+.cmfh-year {
+  display: block;
+  width: calc(178px * var(--s));
+}
+
+.cmfh-year .select-label {
+  display: block;
+  width: auto;
+  min-height: auto;
+  margin: 0 0 var(--sp-08);
+  flex: none;
+  color: var(--color-orange-700);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+.cmfh-year .select-control {
+  width: 100%;
+  flex: none;
+}
+
+.cmfh-search {
+  flex: 0 1 calc(350px * var(--s));
+}
+
+.cmfh-table {
+  margin-top: var(--sp-16);
+}
+
+.cmfh-table th,
+.cmfh-table td {
+  height: calc(48px * var(--s));
+  line-height: 1.25;
+}
+
+.cmfh-table td {
+  color: var(--color-gray-700);
+}
+
+.cmfh-table tbody tr:nth-child(even) {
+  background-color: #fefefe;
+}
+
+.cmfh-table th:nth-child(3),
+.cmfh-table td:nth-child(3) {
+  padding-right: var(--sp-24);
+}
+
+.cmfh-note {
+  color: var(--color-orange-700);
+  font-style: italic;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cmfh-empty {
+  margin-top: var(--sp-24);
+  color: var(--color-gray-700);
+  font-size: var(--fs-16);
+}
+
+@media screen and (max-width: 1024px) {
+  .cmfh-filter-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cmfh-year,
+  .cmfh-search {
+    width: 100%;
+    max-width: none;
+  }
+
+  .cmfh-search {
+    flex: none;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .cmfh-card {
+    padding: var(--sp-16);
+  }
+
+  .cmfh-member {
+    width: 100%;
+    height: auto;
+    min-height: calc(182px * var(--s));
+    padding: var(--sp-16);
+  }
+
+  .cmfh-member-row {
+    gap: var(--sp-04);
+  }
+}

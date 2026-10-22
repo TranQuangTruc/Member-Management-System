@@ -1,15 +1,15 @@
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import "./CommitteeMemberDetail.css";
+import "./Committee.css";
 import Input from "../../components/Input/Input";
 import Status from "../../components/Status/Status";
 import Button from "../../components/Button/Button";
 import avatar from "../../assets/images/committee-member-avatar.png";
 import {
-  committeeMemberMockMembers,
+  getCommitteeMember,
   emptyCommitteeMemberForm,
   type CommitteeMemberFormState,
-} from "../../data/committee-member-form.mock";
+} from "../../data/committee.mock";
 
 type SectionProps = {
   title: string;
@@ -17,24 +17,27 @@ type SectionProps = {
   children: React.ReactNode;
 };
 
+/* Hiển thị một nhóm thông tin trong card chi tiết. */
 const Section: React.FC<SectionProps> = ({
   title,
   modifier = "",
   children,
 }) => (
   <section className={`cmd-section ${modifier}`.trim()}>
-    <h2 className="cmd-section__title">{title}</h2>
+    <h2 className="cmd-section-title">{title}</h2>
 
-    <div className="cmd-section__card">
-      <div className="cmd-section__body">{children}</div>
+    <div className="cmd-section-card">
+      <div className="cmd-section-body">{children}</div>
     </div>
   </section>
 );
 
 type Field = { label: string; value: string; required?: boolean };
 
-const noop = () => {};
+/* Trường chỉ đọc không cập nhật dữ liệu. */
+const ignoreChange = () => {};
 
+/* Tạo các trường thông tin chỉ đọc từ dữ liệu hội viên. */
 const renderFields = (fields: Field[]) =>
   fields.map((field) => (
     <Input
@@ -43,16 +46,17 @@ const renderFields = (fields: Field[]) =>
       value={field.value}
       required={field.required}
       readOnly
-      onChange={noop}
+      onChange={ignoreChange}
       position="left"
     />
   ));
 
-const CommitteeMemberDetail: React.FC = () => {
+/* Hiển thị thông tin chi tiết của hội viên theo ID trên URL. */
+const CommitteeDetail: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const member: CommitteeMemberFormState =
-    (id ? committeeMemberMockMembers[id] : undefined) ?? emptyCommitteeMemberForm;
+    getCommitteeMember(id) ?? emptyCommitteeMemberForm;
 
   const personalFields: Field[] = [
     { label: "Mã đăng nhập", value: member.loginCode, required: true },
@@ -83,11 +87,11 @@ const CommitteeMemberDetail: React.FC = () => {
         <div className="cmd-columns">
           <Section
             title="1. Thông tin cá nhân"
-            modifier="cmd-section--personal"
+            modifier="cmd-section-personal"
           >
             {renderFields(personalFields)}
 
-            <div className="cmd-row cmd-row--avatar">
+            <div className="cmd-row cmd-row-avatar">
               <span className="cmd-label">Ảnh đại diện</span>
 
               <img
@@ -98,19 +102,19 @@ const CommitteeMemberDetail: React.FC = () => {
             </div>
           </Section>
 
-          <div className="cmd-column cmd-column--right">
+          <div className="cmd-column cmd-column-right">
             <Section title="2. Thông tin đơn vị">
               {renderFields(organisationFields)}
             </Section>
 
-            <Section title="3. Chức vụ hội" modifier="cmd-section--term">
+            <Section title="3. Chức vụ hội" modifier="cmd-section-term">
               {renderFields(positionFields)}
             </Section>
 
             <Section title="4. Thông tin tài khoản">
               {renderFields(accountFields)}
 
-              <div className="cmd-row cmd-row--status">
+              <div className="cmd-row cmd-row-status">
                 <span className="cmd-label">Tình trạng hoạt động</span>
 
                 <Status
@@ -139,4 +143,4 @@ const CommitteeMemberDetail: React.FC = () => {
   );
 };
 
-export default CommitteeMemberDetail;
+export default CommitteeDetail;

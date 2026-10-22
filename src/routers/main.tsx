@@ -26,17 +26,17 @@ import EnterpriseDetail from "../pages/Enterprise/EnterpriseDetail";
 import EnterpriseEdit from "../pages/Enterprise/EnterpriseEdit";
 import IndividualCreate from "../pages/Individual/IndividualCreate";
 
-import CommitteeMemberDetail from "../pages/CommitteeMemberDetail/CommitteeMemberDetail";
-import CreateCommitteeMember from "../pages/CreateCommitteeMember/CreateCommitteeMember";
-import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMember";
-import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
+import CommitteeDetail from "../pages/Committee/CommitteeDetail";
+import CommitteeCreate from "../pages/Committee/CommitteeCreate";
+import CommitteeEdit from "../pages/Committee/CommitteeEdit";
+import CommitteeSponsorHistory from "../pages/Committee/CommitteeSponsorHistory";
 
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import DonationHistory from "../pages/DonationHistory/DonationHistory";
 import PartnerCreateDetail from "../pages/PartnerCreate/PartnerCreateDetail";
 import PartnerFeeHistory from "../pages/PartnerFeeHistory/PartnerFeeHistory";
 
-import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/CommitteeMemberFeeHistory";
+import CommitteeFeeHistory from "../pages/Committee/CommitteeFeeHistory";
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
 import CustomerSponsorHistory from "../pages/CustomerSponsorHistory/CustomerSponsorHistory";
@@ -114,14 +114,14 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Chi tiết khách hàng cá nhân
+      // Chi tiết ban chấp hành
       {
         path: "customers/committee-members/create",
-        element: <CreateCommitteeMember />,
+        element: <CommitteeCreate />,
       },
       {
         path: "customers/committee-members/:id/sponsor-history",
-        element: <CommitteeMemberSponsorHistory />,
+        element: <CommitteeSponsorHistory />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -132,11 +132,18 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/committee-members/:id/fee-history",
-        element: <CommitteeMemberFeeHistory />,
+        element: <CommitteeFeeHistory />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Ban chấp hành", to: "/customers" },
+            { label: "Lịch sử đóng hội phí" },
+          ],
+        },
       },
       {
         path: "customers/committee-members/:id/edit",
-        element: <EditCommitteeMember />,
+        element: <CommitteeEdit />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -147,7 +154,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/committee-members/:id",
-        element: <CommitteeMemberDetail />,
+        element: <CommitteeDetail />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },

@@ -9,7 +9,6 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  margin-right: 0;
 }
 
 .member-card {
@@ -24,7 +23,14 @@
 
 .member-main {
   flex: 1;
+  height: auto;
   min-width: 0;
+}
+
+.member-pagination-area {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
 }
 
 .member-filters {
@@ -37,14 +43,6 @@
 
 .member-status-filter {
   width: calc(178px * var(--s));
-}
-
-.member-status-filter .filter-label {
-  display: block;
-  margin-bottom: 0;
-  color: var(--color-orange-600);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-500);
 }
 
 .member-status-filter .filter-select-wrapper {
@@ -91,21 +89,9 @@
 }
 
 .member-table .action-menu__trigger {
-  min-width: calc(24px * var(--s));
-  min-height: calc(24px * var(--s));
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-orange-500);
-  font-size: var(--fs-24);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.member-card .member-pagination {
-  justify-content: center;
-  margin-top: auto;
-  padding: 0;
 }
 
 @media screen and (max-width: 1024px) {
