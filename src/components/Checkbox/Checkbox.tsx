@@ -1,8 +1,5 @@
-
 import type { ChangeEvent } from "react";
 import "./Checkbox.css";
-
-export type CheckboxSize = "small" | "medium" | "large";
 
 export interface CheckboxProps {
   checked?: boolean;
@@ -15,7 +12,6 @@ export interface CheckboxProps {
   required?: boolean;
   className?: string;
   id?: string;
-  size?: CheckboxSize;
 }
 
 function Checkbox({
@@ -29,15 +25,16 @@ function Checkbox({
   required = false,
   className = "",
   id,
-  size = "medium",
 }: CheckboxProps) {
   return (
     <label
-      className={`checkbox ${disabled ? "checkbox--disabled" : ""} ${className}`}
+      className={`checkbox ${
+        disabled ? "checkbox--disabled" : ""
+      } ${className}`}
       htmlFor={id}
     >
       <input
-        className={`checkbox__input checkbox__input--${size}`}
+        className="checkbox__input"
         type="checkbox"
         id={id}
         name={name}
