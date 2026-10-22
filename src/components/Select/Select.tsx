@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState, useEffect } from "react"; // SỬA
+import React, { useEffect, useId, useRef, useState } from "react";
 import "./Select.css";
 
 export type SelectOption = {
@@ -15,15 +15,14 @@ export type SelectProps = {
   required?: boolean;
   multiple?: boolean;
   className?: string;
-
-  // THÊM
   name?: string;
   readOnly?: boolean;
   disabled?: boolean;
   id?: string;
 };
 
-const Select = ({
+// Hiển thị Select chọn một hoặc chọn nhiều với checkbox
+const Select: React.FC<SelectProps> = ({
   options,
   value,
   onChange,
@@ -32,17 +31,20 @@ const Select = ({
   required = false,
   multiple = false,
   className = "",
-
-  // thêm
   name,
   readOnly = false,
   disabled = false,
   id,
-}: SelectProps) => {
+}) => {
   const generatedId = useId();
   const selectId = id || generatedId;
+
   const [isOpen, setIsOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
+
   const controlRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
 
@@ -50,20 +52,22 @@ const Select = ({
     selectedValues.includes(option.value),
   );
 
-  // thêm
-  const selectValue = multiple ? selectedValues : selectedValues[0] || "";
+  const displayValue = multiple
+    ? selectedOptions.map((option) => option.label).join(", ")
+    : selectedOptions[0]?.label || "";
 
-  // thêm
+  // Đóng dropdown khi Select bị khóa
   useEffect(() => {
     if (disabled || readOnly) {
       setIsOpen(false);
     }
   }, [disabled, readOnly]);
 
-  // thêm
+  //Đóng dropdown khi click bên ngoài hoặc nhấn Escape
   useEffect(() => {
     if (!isOpen) return;
 
+    // Đóng khi click ngoài vùng Select
     const handleOutsideClick = (event: MouseEvent) => {
       if (
         controlRef.current &&
@@ -73,23 +77,52 @@ const Select = ({
       }
     };
 
+    // Đóng bằng phím Escape
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
+        triggerRef.current?.focus();
       }
+    };
+
+    // Đóng khi thay đổi kích thước hoặc cuộn trang
+    const handleClose = () => {
+      setIsOpen(false);
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
     document.addEventListener("keydown", handleEscape);
+    window.addEventListener("resize", handleClose);
+    window.addEventListener("scroll", handleClose, true);
 
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("resize", handleClose);
+      window.removeEventListener("scroll", handleClose, true);
     };
   }, [isOpen]);
 
+  //Tự xác định hướng mở của dropdown
+  const handleToggle = () => {
+    if (disabled || readOnly) return;
+
+    if (!isOpen && triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+
+      const dropdownHeight = Math.min(options.length * 38 + 20, 240);
+
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+
+      setOpenUp(spaceBelow < dropdownHeight && spaceAbove > spaceBelow);
+    }
+
+    setIsOpen((prev) => !prev);
+  };
+
+  // Chọn một giá trị hoặc nhiều giá trị
   const handleSelect = (optionValue: string) => {
-    //thêm
     if (disabled || readOnly) return;
 
     if (multiple) {
@@ -101,29 +134,39 @@ const Select = ({
     } else {
       onChange(optionValue);
       setIsOpen(false);
+      triggerRef.current?.focus();
     }
   };
 
-  const handleNativeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    //thêm
-    if (disabled || readOnly) return;
+  // Điều hướng danh sách bằng bàn phím
+  const handleOptionKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      optionRefs.current[Math.min(index + 1, options.length - 1)]?.focus();
+    }
 
-    if (multiple) {
-      const values = Array.from(
-        event.target.selectedOptions,
-        (option) => option.value,
-      );
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      optionRefs.current[Math.max(index - 1, 0)]?.focus();
+    }
 
-      onChange(values);
-    } else {
-      onChange(event.target.value);
+    if (event.key === "Home") {
+      event.preventDefault();
+      optionRefs.current[0]?.focus();
+    }
+
+    if (event.key === "End") {
+      event.preventDefault();
+      optionRefs.current[options.length - 1]?.focus();
     }
   };
 
   return (
     <div className={`select-field ${className}`}>
       {label && (
-        // sửa
         <label className="select-label" htmlFor={selectId}>
           {label}
           {required && <span className="select-required"> *</span>}
@@ -131,134 +174,109 @@ const Select = ({
       )}
 
       <div className="select-control" ref={controlRef}>
-        {!multiple ? (
-          <>
-            <select
-              id={selectId}
-              name={name}
-              className={`select-trigger ${
-                !selectValue ? "select-trigger-placeholder" : ""
-              }`}
-              value={selectValue}
-              onChange={handleNativeChange}
-              required={required}
-              disabled={disabled}
-              aria-readonly={readOnly}
-              onMouseDown={(event) => {
-                if (readOnly) event.preventDefault();
-              }}
-              onKeyDown={(event) => {
-                if (readOnly && event.key !== "Tab") {
-                  event.preventDefault();
-                }
-              }}
-            >
-              <option value="" disabled={required}>
-                {placeholder}
-              </option>
+        <button
+          ref={triggerRef}
+          id={selectId}
+          type="button"
+          className={`select-trigger ${isOpen ? "select-trigger-open" : ""}`}
+          onClick={handleToggle}
+          disabled={disabled}
+          aria-disabled={disabled || readOnly}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? `${selectId}-options` : undefined}
+          aria-label={label || placeholder}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              if (disabled || readOnly) return;
 
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              event.preventDefault();
 
-            <span className="select-arrow" aria-hidden="true" />
-          </>
-        ) : (
-          <>
-            <select
-              id={selectId}
-              name={name}
-              className="select-native-multiple"
-              value={selectedValues}
-              onChange={handleNativeChange}
-              multiple
-              required={required}
-              disabled={disabled}
-              aria-readonly={readOnly}
-              tabIndex={-1}
-            >
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              if (!isOpen) {
+                handleToggle();
+              }
+            }
+          }}
+        >
+          <span
+            className={`select-value ${
+              !displayValue ? "select-placeholder" : ""
+            }`}
+          >
+            {displayValue || placeholder}
+          </span>
 
-            <button
-              type="button"
-              className={`select-trigger select-custom-trigger ${
-                isOpen ? "select-trigger-open" : ""
-              }`}
-              onClick={() => {
-                if (!disabled && !readOnly) {
-                  setIsOpen((prev) => !prev);
-                }
-              }}
-              disabled={disabled}
-              aria-expanded={isOpen}
-              aria-haspopup="listbox"
-              //Liên kết nút với danh sách lựa chọn
-              aria-controls={`${selectId}-options`}
-              aria-readonly={readOnly}
-            >
-              <span
-                className={`select-value ${
-                  selectedOptions.length === 0 ? "select-placeholder" : ""
-                }`}
-              >
-                {selectedOptions.length > 0
-                  ? selectedOptions.map((option) => option.label).join(", ")
-                  : placeholder}
-              </span>
+          <span
+            className={`select-arrow ${isOpen ? "select-arrow-open" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
 
-              <span className="select-arrow-custom" aria-hidden="true" />
-            </button>
+        {/*Dropdown tùy chỉnh cho cả hai chế độ */}
+        {isOpen && (
+          <div
+            id={`${selectId}-options`}
+            className={`select-options ${openUp ? "select-options-up" : ""}`}
+            role="listbox"
+            aria-label={label || placeholder}
+            aria-multiselectable={multiple || undefined}
+          >
+            {options.map((option, index) => {
+              const isSelected = selectedValues.includes(option.value);
 
-            {isOpen && (
-              <div
-                id={`${selectId}-options`}
-                className="select-options"
-                role="listbox"
-                aria-multiselectable="true"
-                aria-label={label || placeholder}
-              >
-                {options.map((option) => {
-                  const isSelected = selectedValues.includes(option.value);
-
-                  return (
-                    <button
-                      type="button"
-                      key={option.value}
-                      className={`select-option ${
-                        isSelected ? "select-option-selected" : ""
+              return (
+                <button
+                  key={option.value}
+                  ref={(element) => {
+                    optionRefs.current[index] = element;
+                  }}
+                  type="button"
+                  className={`select-option ${
+                    isSelected ? "select-option-selected" : ""
+                  }`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onKeyDown={(event) => handleOptionKeyDown(event, index)}
+                  onClick={() => handleSelect(option.value)}
+                >
+                  {/*Chỉ hiện checkbox khi multiple=true */}
+                  {multiple && (
+                    <span
+                      className={`select-checkbox ${
+                        isSelected ? "select-checkbox-checked" : ""
                       }`}
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => handleSelect(option.value)}
+                      aria-hidden="true"
                     >
-                      <span
-                        className={`select-checkbox ${
-                          isSelected ? "select-checkbox-checked" : ""
-                        }`}
-                      >
-                        {isSelected ? "✓" : ""}
-                      </span>
+                      {isSelected ? "✓" : ""}
+                    </span>
+                  )}
 
-                      <span>{option.label}</span>
-                    </button>
-                  );
-                })}
+                  <span className="select-option-text">{option.label}</span>
+                </button>
+              );
+            })}
 
-                {options.length === 0 && (
-                  <div className="select-empty">Không có lựa chọn</div>
-                )}
-              </div>
+            {options.length === 0 && (
+              <div className="select-empty">Không có lựa chọn</div>
             )}
-          </>
+          </div>
         )}
+
+        {/*Lưu giá trị vào form khi có name */}
+        {name &&
+          !disabled &&
+          (multiple ? (
+            selectedValues.map((selectedValue) => (
+              <input
+                key={selectedValue}
+                type="hidden"
+                name={name}
+                value={selectedValue}
+              />
+            ))
+          ) : (
+            <input type="hidden" name={name} value={selectedValues[0] || ""} />
+          ))}
       </div>
     </div>
   );

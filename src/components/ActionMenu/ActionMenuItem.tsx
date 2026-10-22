@@ -16,7 +16,7 @@ const ActionMenuItem: React.FC<ActionMenuItemProps> = ({
   return (
     <button
       type="button"
-      className={`action-menu-item action-menu-item--${variant} ${
+      className={`action-menu-item action-menu-item-${variant} ${
         danger ? "action-menu-item-danger" : ""
       }`}
       onClick={(event) => {
