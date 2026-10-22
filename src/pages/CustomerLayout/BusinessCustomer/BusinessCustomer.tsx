@@ -37,8 +37,7 @@ import {
 } from "../../../utils/optionsCustomer";
 import { downloadCsv } from "../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
-
-import styles from "./BusinessCustomer.module.css";
+import { searchItems, NO_DATA_MESSAGE } from "../../../utils/search";
 
 const PAGE_SIZE = 6;
 
@@ -91,9 +90,7 @@ const BusinessCustomer = () => {
   const [page, setPage] = useState(1);
 
   const rows = useMemo<BusinessRow[]>(() => {
-    const text = keyword.trim().toLowerCase();
-
-    return enterprises
+    const filtered = enterprises
       .map((c) => ({
         c,
         fieldLabel: labelOf(fieldOptions, c.field),
@@ -109,20 +106,23 @@ const BusinessCustomer = () => {
           (field === ALL || fieldLabel === field) &&
           (market === ALL || marketLabels.includes(market)) &&
           (target === ALL || targetLabels.includes(target)) &&
-          (address === ALL || c.headOffice.includes(address)) &&
-          (text === "" ||
-            c.loginCode.toLowerCase().includes(text) ||
-            c.nameVi.toLowerCase().includes(text)),
-      )
-      .map(({ c, fieldLabel, marketLabels, targetLabels }) => ({
-        id: c.id,
-        code: c.loginCode,
-        name: c.nameVi,
-        field: fieldLabel,
-        markets: marketLabels.join(", "),
-        targets: targetLabels.join(", "),
-        isActive: c.isActive,
-      }));
+          (address === ALL || c.headOffice.includes(address)),
+      );
+
+    return searchItems(filtered, keyword, ({ c }) => [
+      c.loginCode,
+      c.nameVi,
+      c.email,
+      c.phone,
+    ]).map(({ c, fieldLabel, marketLabels, targetLabels }) => ({
+      id: c.id,
+      code: c.loginCode,
+      name: c.nameVi,
+      field: fieldLabel,
+      markets: marketLabels.join(", "),
+      targets: targetLabels.join(", "),
+      isActive: c.isActive,
+    }));
   }, [enterprises, field, market, target, address, keyword]);
 
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -264,43 +264,43 @@ const BusinessCustomer = () => {
 
   return (
     <>
-      <ListToolbar
-        keyword={keyword}
-        onKeywordChange={(value) => {
-          setKeyword(value);
-          setPage(1);
-        }}
-      >
-        <Filter
-          label="Lĩnh vực"
-          filters={fieldFilterOptions}
-          value={field}
-          onChange={onFilter(setField)}
-        />
-        <Filter
-          label="Thị trường"
-          filters={marketFilterOptions}
-          value={market}
-          onChange={onFilter(setMarket)}
-        />
-        <Filter
-          label="Khách hàng mục tiêu"
-          filters={targetFilterOptions}
-          value={target}
-          onChange={onFilter(setTarget)}
-        />
-        <Filter
-          label="Địa chỉ"
-          filters={addressFilterOptions}
-          value={address}
-          onChange={onFilter(setAddress)}
-        />
-      </ListToolbar>
-      <div className={styles.tableArea}>
+      <div className="frame">
+        <ListToolbar
+          keyword={keyword}
+          onKeywordChange={(value) => {
+            setKeyword(value);
+            setPage(1);
+          }}
+        >
+          <Filter
+            label="Lĩnh vực"
+            filters={fieldFilterOptions}
+            value={field}
+            onChange={onFilter(setField)}
+          />
+          <Filter
+            label="Thị trường"
+            filters={marketFilterOptions}
+            value={market}
+            onChange={onFilter(setMarket)}
+          />
+          <Filter
+            label="Khách hàng mục tiêu"
+            filters={targetFilterOptions}
+            value={target}
+            onChange={onFilter(setTarget)}
+          />
+          <Filter
+            label="Địa chỉ"
+            filters={addressFilterOptions}
+            value={address}
+            onChange={onFilter(setAddress)}
+          />
+        </ListToolbar>
         <Table<BusinessRow> columns={columns} data={pageRows} rowKey="id" />
       </div>
 
-      <div className={styles.paginationArea}>
+      <div>
         <Pagination
           total={rows.length}
           currentPage={page}
