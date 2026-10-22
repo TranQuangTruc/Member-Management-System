@@ -1,5 +1,6 @@
-export interface DonationRecord {
+export type DonationRecord = {
   id: number;
+  partnerId: string;
   date: string;
   content: string;
   product: string;
@@ -8,4 +9,5 @@ export interface DonationRecord {
   amount: number;
   recipient: string;
   attachment?: string;
-}
+  attachmentUrl?: string;
+};

@@ -1,51 +1,16 @@
-/* .content {
-  width: 100%;
-  min-width: 0;
-  min-height: calc(761px * var(--s));
-  padding: var(--sp-24);
-  padding-bottom: var(--sp-40);
-  border-radius: var(--r-16);
-  background: #fff;
-  box-sizing: border-box;
-} */
 
-.toolbar {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-16);
-  margin: var(--sp-22) 0 var(--sp-16);
-}
-
-.filters {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-16);
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.search {
-  flex: 0 1 calc(350px * var(--s));
-  width: calc(350px * var(--s));
-  min-width: 0;
-  margin-left: auto;
-}
-
-/* Chỉ giữ bố cục bên ngoài bảng */
+/* Khu vuc bang doi tac */
 .tableWrapper {
-  flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  
 }
 
 .partnerTable th,
-.partnerTable td{
-    height: calc(48px * var(--s));
+.partnerTable td {
+  height: calc(48px * var(--s));
 }
 
+/* Can giua menu hanh dong */
 .actionCell {
   display: flex;
   align-items: center;
@@ -54,6 +19,7 @@
   min-width: 0;
 }
 
+/* Khu vuc phan trang */
 .paginationArea {
   position: absolute;
   left: 0;
@@ -65,55 +31,34 @@
   padding: 0;
 }
 
-@media (max-width: 1100px) {
-  .toolbar {
-    gap: var(--sp-12);
-  }
-
-  .filters {
-    flex-wrap: wrap;
-    gap: var(--sp-12);
-  }
-
-  .search {
-    flex-basis: calc(280px * var(--s));
-    width: calc(280px * var(--s));
-  }
+.importPreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  margin-top: var(--sp-24);
+  padding: var(--sp-24);
+  background: var(--color-white);
 }
+
+.importPreview h3 {
+  margin: 0;
+  color: var(--orange-700, #803b03);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-600);
+}
+
+.importActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-12);
+}
+
 
 @media (max-width: 900px) {
-  .page {
-    min-height: 0;
-  }
-
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .filters {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-
-  .search {
-    width: 100%;
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-
-  .pagination {
+  .paginationArea {
+    position: static;
     margin-top: var(--sp-16);
-  }
-}
-
-@media (max-width: 480px) {
-  .filters {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .filters > * {
-    width: 100%;
   }
 }
