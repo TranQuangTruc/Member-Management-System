@@ -13,6 +13,7 @@ export type RadioProps = {
   name: string;
   label?: string;
   required?: boolean;
+  readOnly?: boolean;
   className?: string;
 };
 
@@ -23,8 +24,14 @@ const Radio = ({
   name,
   label,
   required = false,
+  readOnly = false,
   className = "",
 }: RadioProps) => {
+  const handleChange = (optionValue: string) => {
+    if (readOnly) return;
+    onChange(optionValue);
+  };
+
   return (
     <div className={`radio-field ${className}`}>
       {label && (
@@ -38,9 +45,13 @@ const Radio = ({
         className="radio-options"
         role="radiogroup"
         aria-label={label || name}
+        aria-readonly={readOnly || undefined}
       >
         {options.map((option) => (
-          <label className="radio-option" key={option.value}>
+          <label
+            className={`radio-option ${readOnly ? "radio-option--readonly" : ""}`}
+            key={option.value}
+          >
             <input
               className="radio-input"
               type="radio"
@@ -48,7 +59,11 @@ const Radio = ({
               value={option.value}
               checked={value === option.value}
               required={required}
-              onChange={() => onChange(option.value)}
+              aria-readonly={readOnly || undefined}
+              onClick={(e) => {
+                if (readOnly) e.preventDefault();
+              }}
+              onChange={() => handleChange(option.value)}
             />
 
             <span className="radio-circle" aria-hidden="true" />
