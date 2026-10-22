@@ -33,11 +33,11 @@ import {
 } from "../../../utils/optionsCustomer";
 import { downloadCsv } from "../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
-
-import styles from "../BusinessCustomer/BusinessCustomer.module.css";
+import { searchItems } from "../../../utils/search";
 
 const PAGE_SIZE = 6;
 
+// Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
 const getMenuItems = (id: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/individual/${id}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${id}/edit` },
@@ -68,9 +68,11 @@ const industryFilterOptions = filterList(industryOptions);
 const fieldFilterOptions = filterList(fieldOptions);
 const boardTitleFilterOptions = filterList(boardTitleOptions);
 
+// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
+// Trang danh sách khách hàng cá nhân: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
 const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
@@ -86,9 +88,7 @@ const IndividualCustomer = () => {
   const [page, setPage] = useState(1);
 
   const rows = useMemo<IndividualRow[]>(() => {
-    const text = keyword.trim().toLowerCase();
-
-    return individuals
+    const filtered = individuals
       .map((c) => ({
         c,
         industryLabel: labelOf(industryOptions, c.industry),
@@ -97,35 +97,38 @@ const IndividualCustomer = () => {
           c.isBoard === "yes" ? labelOf(boardTitleOptions, c.boardTitle) : "",
       }))
       .filter(
-        ({ c, industryLabel, fieldLabel, boardTitleLabel }) =>
+        ({ industryLabel, fieldLabel, boardTitleLabel }) =>
           (industry === ALL || industryLabel === industry) &&
           (field === ALL || fieldLabel === field) &&
-          (boardTitle === ALL || boardTitleLabel === boardTitle) &&
-          (text === "" ||
-            c.loginCode.toLowerCase().includes(text) ||
-            c.fullName.toLowerCase().includes(text)),
-      )
-      .map(({ c, fieldLabel, boardTitleLabel }) => ({
-        id: c.id,
-        code: c.loginCode,
-        name: c.fullName,
-        position: c.position,
-        unit: c.unit,
-        field: fieldLabel,
-        boardTitle: boardTitleLabel,
-        isActive: c.isActive,
-      }));
+          (boardTitle === ALL || boardTitleLabel === boardTitle),
+      );
+
+    return searchItems(filtered, keyword, ({ c }) => [
+      c.loginCode,
+      c.fullName,
+      c.email,
+      c.phone,
+    ]).map(({ c, fieldLabel, boardTitleLabel }) => ({
+      id: c.id,
+      code: c.loginCode,
+      name: c.fullName,
+      position: c.position,
+      unit: c.unit,
+      field: fieldLabel,
+      boardTitle: boardTitleLabel,
+      isActive: c.isActive,
+    }));
   }, [individuals, industry, field, boardTitle, keyword]);
 
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  // Nhập khách hàng từ file CSV: bỏ dòng thiếu mã/tên hoặc trùng mã, thêm các dòng hợp lệ và báo kết quả.
   const importCsv = async (file: File) => {
     const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
 
     const existingCodes = new Set(individuals.map((c) => c.loginCode));
     const list = dataRows
       .map((cols) => {
-        // cột: 0 STT | 1 Mã | 2 Họ tên | 3 Chức vụ | 4 Đơn vị | 5 Lĩnh vực | 6 Chức danh BCH | 7 Tình trạng
         const [
           ,
           code = "",
@@ -146,7 +149,6 @@ const IndividualCustomer = () => {
           position,
           unit,
           field: valueOf(fieldOptions, fieldLabel),
-          // có chức danh BCH hợp lệ thì là thành viên BCH
           isBoard: boardTitle ? ("yes" as const) : ("no" as const),
           boardTitle,
           isActive: status !== statusText(false),
@@ -162,6 +164,7 @@ const IndividualCustomer = () => {
     alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
   };
 
+  // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
   useEffect(() => {
     setActions([
       {
@@ -202,6 +205,7 @@ const IndividualCustomer = () => {
     return () => setActions([]);
   }, [setActions, navigate, rows, individuals]);
 
+  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
   const onFilter = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     setPage(1);
@@ -251,38 +255,37 @@ const IndividualCustomer = () => {
 
   return (
     <>
-      <ListToolbar
-        keyword={keyword}
-        onKeywordChange={(value) => {
-          setKeyword(value);
-          setPage(1);
-        }}
-      >
-        <Filter
-          label="Ngành nghề"
-          filters={industryFilterOptions}
-          value={industry}
-          onChange={onFilter(setIndustry)}
-        />
-        <Filter
-          label="Lĩnh vực"
-          filters={fieldFilterOptions}
-          value={field}
-          onChange={onFilter(setField)}
-        />
-        <Filter
-          label="Chức danh BCH"
-          filters={boardTitleFilterOptions}
-          value={boardTitle}
-          onChange={onFilter(setBoardTitle)}
-        />
-      </ListToolbar>
-
-      <div className={styles.tableArea}>
+      <div className="frame">
+        <ListToolbar
+          keyword={keyword}
+          onKeywordChange={(value) => {
+            setKeyword(value);
+            setPage(1);
+          }}
+        >
+          <Filter
+            label="Ngành nghề"
+            filters={industryFilterOptions}
+            value={industry}
+            onChange={onFilter(setIndustry)}
+          />
+          <Filter
+            label="Lĩnh vực"
+            filters={fieldFilterOptions}
+            value={field}
+            onChange={onFilter(setField)}
+          />
+          <Filter
+            label="Chức danh BCH"
+            filters={boardTitleFilterOptions}
+            value={boardTitle}
+            onChange={onFilter(setBoardTitle)}
+          />
+        </ListToolbar>
         <Table<IndividualRow> columns={columns} data={pageRows} rowKey="id" />
       </div>
 
-      <div className={styles.paginationArea}>
+      <div>
         <Pagination
           total={rows.length}
           currentPage={page}

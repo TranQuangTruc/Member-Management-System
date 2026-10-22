@@ -83,6 +83,7 @@ type EnterpriseFormProps = {
   initialValues?: EnterpriseFormValues;
 };
 
+// Form khách hàng doanh nghiệp dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   const navigate = useNavigate();
   const readOnly = mode === "view";
@@ -93,7 +94,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   const [errors, setErrors] = useState<Errors>({});
 
   /* ---------------------------- cập nhật state ---------------------------- */
-
+  // Xóa lỗi của một trường khi người dùng bắt đầu sửa lại trường đó.
   const clearError = (key: string) =>
     setErrors((prev) => {
       if (!prev[key]) return prev;
@@ -102,6 +103,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
       return next;
     });
 
+  // Cập nhật giá trị một trường của form và xóa lỗi tương ứng.
   const set = <K extends keyof EnterpriseFormValues>(
     key: K,
     value: EnterpriseFormValues[K],
@@ -110,6 +112,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     clearError(key);
   };
 
+  // Cập nhật một trường trong thông tin lãnh đạo đơn vị.
   const updateLeader = (field: keyof Contact, value: string) => {
     setValues((prev) => ({
       ...prev,
@@ -118,6 +121,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     clearError(`leader.${field}`);
   };
 
+  // Cập nhật một trường của người phụ trách kết nối tại vị trí index.
   const updateContact = (
     index: number,
     field: keyof Contact,
@@ -132,6 +136,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     clearError(`contacts.${index}.${field}`);
   };
 
+  // Thêm một người phụ trách kết nối mới (rỗng) vào danh sách.
   const addContact = () =>
     setValues((prev) => ({
       ...prev,
@@ -139,7 +144,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     }));
 
   /* -------------------------------- hành động ------------------------------- */
-
+  // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
   const handleSubmit = () => {
     const nextErrors = validateEnterprise(values);
     setErrors(nextErrors);
@@ -155,15 +160,17 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     }
   };
 
+  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
     if (mode === "edit" && id) navigate(`/customers/enterprise/${id}`);
     else navigate(LIST_PATH);
   };
 
   /* --------------------------------- render --------------------------------- */
-
+  // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
   const ph = (text: string) => (readOnly ? "-" : text);
 
+  // Tạo ô nhập văn bản cho một trường, tự định dạng khi nhập và thêm "VNĐ" cho trường tiền ở chế độ xem.
   const text = (
     key: TextKey,
     label: string,

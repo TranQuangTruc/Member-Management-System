@@ -6,7 +6,7 @@ import Select from "../../components/Select/Select";
 import Status from "../../components/Status/Status";
 import Button from "../../components/Button/Button";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import sponsorTotalIcon from "../../assets/icons/sponsor-total.svg"; // thay bằng icon hội phí khi có
+import sponsorTotalIcon from "../../assets/icons/sponsor-total.svg";
 import {
   customerExists,
   getFeeRecords,
@@ -15,7 +15,9 @@ import {
   type FeeRecord,
 } from "../../data/customer-history.mock";
 
+// Định dạng số theo kiểu Việt Nam (dấu chấm phân cách hàng nghìn).
 const formatNumber = (value: number) => value.toLocaleString("vi-VN");
+// Quy đổi độ rộng cột từ px sang giá trị co giãn theo biến CSS --s.
 const width = (px: number) => `calc(${px}px * var(--s))`;
 
 const columns: TableColumn<FeeRecord>[] = [
@@ -56,12 +58,24 @@ const columns: TableColumn<FeeRecord>[] = [
     dataIndex: "note",
     width: width(224),
     render: (value) =>
-      value ? <span className="cmfh-note">{String(value)}</span> : "",
+      value ? (
+        <a
+          className="cmfh-note"
+          href={String(value)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Xem file đính kèm
+        </a>
+      ) : (
+        ""
+      ),
   },
 ];
 
 type Props = { type: CustomerType };
 
+// Trang lịch sử đóng hội phí của khách hàng: hiển thị tổng hội phí đã đóng, bộ lọc theo năm và bảng chi tiết.
 const CustomerFeeHistory: React.FC<Props> = ({ type }) => {
   const { id } = useParams();
   const navigate = useNavigate();

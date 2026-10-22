@@ -60,10 +60,12 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
       <section className={styles.left}>
         <img className={styles.logo} src={logo} alt="Logo" />
 
-        <h1 className={styles.title}>Đăng nhập</h1>
+        <h1 className="h1">Đăng nhập</h1>
 
         <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={styles.fields}>
+          <div
+            className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
+          >
             <div className={styles.field}>
               <span className={styles.fieldIcon}>
                 <img src={mailIcon} alt="" />

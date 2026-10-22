@@ -99,7 +99,7 @@ const ForgotPassword = () => {
       <section className={styles.left}>
         <img className={styles.logo} src={logo} alt="Logo" />
 
-        <h1 className={styles.title}>Quên mật khẩu</h1>
+        <h1 className="h1">Quên mật khẩu</h1>
 
         {step === "done" && (
           <>
@@ -127,7 +127,9 @@ const ForgotPassword = () => {
                 <p className={extra.label}>
                   Nhập thông tin email để lấy lại mật khẩu mới
                 </p>
-                <div className={styles.fields}>
+                <div
+                  className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
+                >
                   <div className={styles.field}>
                     <span className={styles.fieldIcon}>
                       <img src={mailIcon} alt="" />
@@ -146,7 +148,9 @@ const ForgotPassword = () => {
             {step === "code" && (
               <div className={extra.group}>
                 <p className={extra.label}>Nhập mã xác nhận</p>
-                <div className={styles.fields}>
+                <div
+                  className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
+                >
                   <div className={styles.field}>
                     <span className={styles.fieldIcon}>
                       <img src={lockIcon} alt="" />
@@ -168,7 +172,9 @@ const ForgotPassword = () => {
               <>
                 <div className={extra.group}>
                   <p className={extra.label}>Mật khẩu mới</p>
-                  <div className={styles.fields}>
+                  <div
+                    className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
+                  >
                     <div className={styles.field}>
                       <span className={styles.fieldIcon}>
                         <img src={lockIcon} alt="" />
@@ -200,7 +206,9 @@ const ForgotPassword = () => {
 
                 <div className={extra.group}>
                   <p className={extra.label}>Xác nhận mật khẩu mới</p>
-                  <div className={styles.fields}>
+                  <div
+                    className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
+                  >
                     <div className={styles.field}>
                       <span className={styles.fieldIcon}>
                         <img src={lockIcon} alt="" />

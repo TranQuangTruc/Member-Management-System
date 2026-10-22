@@ -59,46 +59,60 @@ const seedPartners: Partner[] = [
     category: "intl",
     isActive: true,
   },
-  
 ];
 
-const STORAGE_KEY = "partners-mock-v1";
+// Tao danh sach doi tac mau de kiem tra phan trang
+const createSeedPartners = (): Partner[] => {
+  const usedCodes = new Set(seedPartners.map((partner) => partner.partnerCode));
+  const usedIds = new Set(seedPartners.map((partner) => partner.id));
 
-const clone = <T,>(value: T): T =>
-  JSON.parse(JSON.stringify(value)) as T;
+  return Array.from({ length: 60 }, (_, index) => {
+    const source = seedPartners[index % seedPartners.length];
 
-const loadPartners = (): Partner[] => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-
-      if (Array.isArray(parsed)) {
-        return parsed as Partner[];
-      }
+    // Giu nguyen 6 doi tac goc
+    if (index < seedPartners.length) {
+      return { ...source };
     }
-  } catch {
-    // Nếu localStorage lỗi thì dùng dữ liệu mẫu.
-  }
 
-  return clone(seedPartners);
+    // Tao ma doi tac ngau nhien, tranh trung ma
+    // Tao ma doi tac ngau nhien tu DT10 den DT99, tranh trung ma
+    let partnerCode = "";
+
+    do {
+      partnerCode = `DT${Math.floor(10 + Math.random() * 90)}`;
+    } while (usedCodes.has(partnerCode));
+
+    usedCodes.add(partnerCode);
+
+    // Tao ID rieng cho tung doi tac
+    let id = `seed-${index + 1}`;
+
+    while (usedIds.has(id)) {
+      id = `seed-${index + 1}-${Math.floor(Math.random() * 1000)}`;
+    }
+
+    usedIds.add(id);
+
+    return {
+      ...source,
+      id,
+      partnerCode,
+      cardCode: `CARD${String(index + 1).padStart(3, "0")}`,
+    };
+  });
 };
 
-let partners: Partner[] = loadPartners();
+// Khoi tao lai du lieu mau moi khi tai ung dung
+let partners: Partner[] = createSeedPartners();
 
 const listeners = new Set<() => void>();
 
+// Thong bao cac component dang theo doi du lieu
 const notify = () => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(partners));
-  } catch {
-    // Vẫn cập nhật dữ liệu trong bộ nhớ nếu không lưu được.
-  }
-
   listeners.forEach((listener) => listener());
 };
 
+// Dang ky component nhan thong bao khi du lieu thay doi
 export const subscribePartners = (listener: () => void) => {
   listeners.add(listener);
 
@@ -107,8 +121,10 @@ export const subscribePartners = (listener: () => void) => {
   };
 };
 
+// Tra ve danh sach doi tac hien tai
 export const getPartners = (): Partner[] => partners;
 
+// Them doi tac moi vao danh sach hien tai
 export const addPartner = (values: PartnerFormValues): string => {
   const id = `PT${Date.now()}`;
 
@@ -123,37 +139,37 @@ export const addPartner = (values: PartnerFormValues): string => {
   return id;
 };
 
+// Khoi phuc danh sach doi tac mau
 export const resetPartners = () => {
-  partners = clone(seedPartners);
+  partners = createSeedPartners();
   notify();
 };
 
+// Xoa doi tac khoi danh sach hien tai
 export const deletePartner = (id: string): void => {
   partners = partners.filter((partner) => partner.id !== id);
   notify();
 };
 
+// Cap nhat trang thai hoat dong cua doi tac
 export const updatePartnerStatus = (
   id: string,
   isActive: boolean,
 ): void => {
   partners = partners.map((partner) =>
-    partner.id === id
-      ? { ...partner, isActive }
-      : partner,
+    partner.id === id ? { ...partner, isActive } : partner,
   );
 
   notify();
 };
 
+// Cap nhat thong tin doi tac
 export const updatePartner = (
   id: string,
   values: Partial<Omit<Partner, "id">>,
 ): void => {
   partners = partners.map((partner) =>
-    partner.id === id
-      ? { ...partner, ...values }
-      : partner,
+    partner.id === id ? { ...partner, ...values } : partner,
   );
 
   notify();

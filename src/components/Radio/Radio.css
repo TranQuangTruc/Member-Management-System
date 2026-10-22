@@ -4,15 +4,19 @@
   width: 100%;
   min-width: 0;
   gap: var(--sp-10);
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-family: var(--font);
   box-sizing: border-box;
 }
 
 /* Label của nhóm */
 .radio-label {
+  float: left;
   flex: 0 0 calc(15rem * var(--s));
   width: calc(15rem * var(--s));
-
+  padding: 0;
   color: #4d4d4d;
   font-family: var(--font);
   font-size: var(--fs-16);
@@ -90,6 +94,26 @@
 .radio-input:focus-visible + .radio-circle {
   outline: 2px solid #ff7506;
   outline-offset: 3px;
+}
+
+/* readOnly */
+.radio-option--readonly,
+.radio-option--readonly .radio-circle,
+.radio-option--readonly .radio-option-label {
+  cursor: not-allowed;
+}
+
+.radio-option--readonly .radio-circle {
+  border-color: #a3a3a3;
+  background-color: #e0e0e0;
+}
+
+.radio-option--readonly .radio-input:checked + .radio-circle::after {
+  background-color: #a3a3a3;
+}
+
+.radio-option--readonly .radio-input:focus-visible + .radio-circle {
+  outline-color: #a3a3a3;
 }
 
 /* Responsive */
