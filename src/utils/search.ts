@@ -1,5 +1,6 @@
 type Searchable = string | number | null | undefined;
 
+// Chuẩn hóa chuỗi: chữ thường, bỏ dấu tiếng Việt, gộp khoảng trắng, cắt hai đầu.
 export const normalizeText = (text: Searchable): string => {
   if (text === null || text === undefined) return "";
   return String(text)
@@ -11,9 +12,11 @@ export const normalizeText = (text: Searchable): string => {
     .trim();
 };
 
+// Chỉ giữ lại các ký tự số trong giá trị (dùng để tìm theo số điện thoại, mã...).
 const onlyDigits = (text: Searchable): string =>
   text === null || text === undefined ? "" : String(text).replace(/\D/g, "");
 
+// Lọc danh sách theo từ khóa: giữ phần tử có mọi từ khóa xuất hiện trong các trường tìm kiếm.
 export function searchItems<T>(
   items: T[],
   keyword: string,
