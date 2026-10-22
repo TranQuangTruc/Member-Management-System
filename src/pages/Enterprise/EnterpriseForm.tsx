@@ -280,6 +280,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               options={industryOptions}
               value={values.industry}
               onChange={(v) => set("industry", asString(v))}
+              readOnly={readOnly}
             />
             <Select
               label="Lĩnh vực"
@@ -287,6 +288,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               options={fieldOptions}
               value={values.field}
               onChange={(v) => set("field", asString(v))}
+              readOnly={readOnly}
             />
           </FormSection>
 
@@ -298,6 +300,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               options={marketOptions}
               value={values.markets}
               onChange={(v) => set("markets", asArray(v))}
+              readOnly={readOnly}
             />
           </FormSection>
 
@@ -309,6 +312,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               options={targetCustomerOptions}
               value={values.targetCustomers}
               onChange={(v) => set("targetCustomers", asArray(v))}
+              readOnly={readOnly}
             />
           </FormSection>
 
@@ -316,6 +320,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
             <Radio
               className={styles.sizeRadio}
               name="enterprise-size"
+              readOnly={readOnly}
               options={sizeOptions}
               value={values.size}
               onChange={(v) => set("size", v)}
@@ -332,6 +337,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               options={certificateOptions}
               value={values.certificate}
               onChange={(v) => set("certificate", asString(v))}
+              readOnly={readOnly}
             />
             {text("award", "Giải thưởng", "Nhập giải thưởng")}
             {text(
@@ -398,6 +404,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               options={clubOptions}
               value={values.clubs}
               onChange={(v) => set("clubs", asArray(v))}
+              readOnly={readOnly}
             />
           </FormSection>
 

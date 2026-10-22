@@ -149,6 +149,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
         options={options}
         value={values[key]}
         onChange={(v) => set(key, asString(v))}
+        readOnly={readOnly}
       />
       {errors[key] && (
         <div className={styles.boardRadio}>
@@ -201,6 +202,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               name="individual-gender"
               label="Giới tính"
               required={strict}
+              readOnly={readOnly}
               options={genderOptions}
               value={values.gender}
               onChange={(v) => set("gender", v as Gender)}
@@ -220,6 +222,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               options={industryOptions}
               value={values.industry}
               onChange={(v) => set("industry", asString(v))}
+              readOnly={readOnly}
             />
             <Select
               label="Lĩnh vực"
@@ -227,6 +230,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               options={fieldOptions}
               value={values.field}
               onChange={(v) => set("field", asString(v))}
+              readOnly={readOnly}
             />
           </FormSection>
 
@@ -234,6 +238,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
             <div className={styles.boardRadio}>
               <Radio
                 name="individual-board"
+                readOnly={readOnly}
                 options={yesNoOptions}
                 value={values.isBoard}
                 onChange={(v) => set("isBoard", v as "yes" | "no")}
@@ -269,6 +274,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               <Radio
                 name="individual-active"
                 label="Tình trạng hoạt động"
+                readOnly={readOnly}
                 options={activeOptions}
                 value={values.isActive ? "active" : "inactive"}
                 onChange={(v) => set("isActive", v === "active")}

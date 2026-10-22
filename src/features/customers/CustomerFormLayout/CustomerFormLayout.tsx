@@ -17,12 +17,9 @@ const CustomerFormLayout = ({
 }: CustomerFormLayoutProps) => {
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{title}</h1>
+      <h1 className="h1">{title}</h1>
 
-      <fieldset
-        className={`${styles.fields} ${locked ? styles.locked : ""}`}
-        disabled={locked}
-      >
+      <fieldset className={styles.fields} disabled={locked}>
         {children}
       </fieldset>
 
