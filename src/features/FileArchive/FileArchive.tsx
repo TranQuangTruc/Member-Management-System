@@ -44,7 +44,7 @@ const FileArchive: React.FC = () => {
   const [deleteFile, setDeleteFile] = useState<ArchiveFile | null>(null);
 
   const fileUrls = useRef<string[]>([]);
-
+  //Thu hồi URL tạm khi component bị hủy
   useEffect(() => {
     return () => {
       fileUrls.current.forEach((url) => {
@@ -53,7 +53,7 @@ const FileArchive: React.FC = () => {
     };
   }, []);
 
-  // LỌC DỮ LIỆU
+  // lọc file theo định dạng
   const filteredFiles = useMemo(() => {
     return files.filter((file) => {
       const matchKeyword = file.name
@@ -65,7 +65,7 @@ const FileArchive: React.FC = () => {
       return matchKeyword && matchFormat;
     });
   }, [files, keyword, format]);
-
+  //Thêm file mới
   const handleAddFile = useCallback((file: File) => {
     const dotIndex = file.name.lastIndexOf(".");
     const hasExtension = dotIndex > 0;
@@ -96,7 +96,7 @@ const FileArchive: React.FC = () => {
       setActions([]);
     };
   }, [setActions, handleAddFile]);
-
+  // Tải file đã chọn
   const handleDownload = (file: ArchiveFile) => {
     if (!file.url) {
       alert("File mẫu chưa có đường dẫn tải xuống.");
@@ -108,7 +108,7 @@ const FileArchive: React.FC = () => {
     link.download = `${file.name}${file.format}`;
     link.click();
   };
-
+  // xóa file
   const handleConfirmDelete = () => {
     if (!deleteFile) return;
 
@@ -142,10 +142,10 @@ const FileArchive: React.FC = () => {
       title: "Hành động",
       width: "25%",
       render: (_, record) => (
-        <div className="file-archive__actions">
+        <div className="file-archive-actions">
           <button
             type="button"
-            className="file-archive__download"
+            className="file-archive-download"
             title="Tải xuống"
             aria-label={`Tải ${record.name}`}
             onClick={() => handleDownload(record)}
@@ -167,7 +167,7 @@ const FileArchive: React.FC = () => {
 
           <button
             type="button"
-            className="file-archive__delete"
+            className="file-archive-delete"
             title="Xóa"
             aria-label={`Xóa ${record.name}`}
             onClick={() => setDeleteFile(record)}
@@ -193,7 +193,7 @@ const FileArchive: React.FC = () => {
 
   return (
     <div className="file-archive">
-      <div className="file-archive__toolbar">
+      <div className="file-archive-toolbar">
         <Select
           label="Định dạng"
           options={formatOptions}
@@ -203,14 +203,14 @@ const FileArchive: React.FC = () => {
               setFormat(value);
             }
           }}
-          className="file-archive__select"
+          className="file-archive-select"
         />
 
         <Search
           value={keyword}
           onChange={setKeyword}
           placeholder="Từ khóa"
-          className="file-archive__search"
+          className="file-archive-search"
         />
       </div>
 

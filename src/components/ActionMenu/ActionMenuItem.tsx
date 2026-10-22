@@ -6,7 +6,7 @@ type ActionMenuItemProps = {
   danger?: boolean;
   onClick: () => void;
 };
-
+//Hiển thị từng mục và xử lý hành động khi nhấn
 const ActionMenuItem: React.FC<ActionMenuItemProps> = ({
   label,
   variant = "primary",
@@ -16,8 +16,8 @@ const ActionMenuItem: React.FC<ActionMenuItemProps> = ({
   return (
     <button
       type="button"
-      className={`action-menu__item action-menu__item--${variant} ${
-        danger ? "action-menu__item--danger" : ""
+      className={`action-menu-item action-menu-item--${variant} ${
+        danger ? "action-menu-item-danger" : ""
       }`}
       onClick={(event) => {
         event.stopPropagation();

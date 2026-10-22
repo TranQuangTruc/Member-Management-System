@@ -60,7 +60,7 @@ const actionConfig: Record<
     text: "Đăng xuất",
   },
 };
-
+//Hiển thị nút hành động theo từng loại
 const ActionButton: React.FC<ActionButtonProps> = ({
   type,
   text,
@@ -71,6 +71,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
 }) => {
   const action = actionConfig[type];
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Xử lý click
   const handleClick = () => {
     if (type === "upload") {
       fileInputRef.current?.click();
@@ -78,6 +79,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
     }
     onClick?.();
   };
+  //Nhận file đã chọn và gửi về component cha
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -89,11 +91,11 @@ const ActionButton: React.FC<ActionButtonProps> = ({
     <>
       <button
         type="button"
-        className={`action-button action-button--${type} ${className}`}
+        className={`action-button action-button-${type} ${className}`}
         onClick={handleClick}
       >
-        <img src={icon ?? action.icon} alt="" className="action-button__icon" />
-        <span className="action-button__text">{text ?? action.text}</span>
+        <img src={icon ?? action.icon} alt="" className="action-button-icon" />
+        <span className="action-button-text">{text ?? action.text}</span>
       </button>
       {type === "upload" && (
         <input
