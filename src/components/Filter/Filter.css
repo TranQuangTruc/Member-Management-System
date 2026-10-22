@@ -67,6 +67,11 @@
   border-color: var(--color-orange-500);
 }
 
+/* Hover vao khung Filter */
+.filter-select:hover {
+  border-color: var(--color-orange-500);
+}
+
 /* Icon dropdown */
 .filter-icon {
   flex-shrink: 0;
@@ -95,7 +100,7 @@
   overflow-y: auto;
 
   margin: 0;
-  padding: var(--sp-04) 0;
+  padding: var(--sp-08);
 
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
@@ -116,10 +121,11 @@
   display: block;
   width: 100%;
   min-height: var(--sp-36);
-  padding: var(--sp-08) var(--sp-12);
+  padding: var(--sp-08);
 
   border: 1px solid transparent;
-  /* border-radius: var(--r-08); */
+  border-radius: var(--r-08);
+
   background-color: var(--color-white);
 
   color: var(--color-gray-600);
@@ -130,15 +136,9 @@
   text-align: left;
 
   cursor: pointer;
-
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    font-weight 0.2s ease;
 }
 
-/* Hover cam nhat, co border va tang do dam */
+/* Hover */
 .filter-option:hover {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
@@ -152,24 +152,9 @@
   font-weight: var(--fw-500);
 }
 
-
-/* Hover vao khung Filter */
-.filter-select:hover {
-  border-color: var(--color-orange-500);
-}
-
-/* Mo menu, focus hoac dang loc */
-.filter-select-wrapper.is-open .filter-select,
-.filter-select-wrapper.is-active .filter-select,
-.filter-select-wrapper:focus-within .filter-select {
-  border-color: var(--color-orange-500);
-}
-
-
 @media (prefers-reduced-motion: reduce) {
   .filter-select,
-  .filter-icon,
-  .filter-option {
+  .filter-icon {
     transition: none;
   }
 }
