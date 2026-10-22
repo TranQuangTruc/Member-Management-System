@@ -8,6 +8,7 @@ type CustomerFormLayoutProps = {
   children: React.ReactNode;
 };
 
+// Khung bố cục chung của form khách hàng: tiêu đề, vùng nhập liệu (có thể khóa) và phần chân trang.
 const CustomerFormLayout = ({
   title,
   locked = false,
