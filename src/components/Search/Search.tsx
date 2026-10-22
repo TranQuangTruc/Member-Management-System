@@ -10,7 +10,7 @@ type SearchProps = {
 const Search: React.FC<SearchProps> = ({
   value,
   onChange,
-  placeholder = "Từ khóa...",
+  placeholder = "Từ khóa",
   className = "",
 }) => {
   return (
