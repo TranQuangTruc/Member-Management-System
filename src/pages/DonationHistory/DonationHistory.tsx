@@ -1,5 +1,6 @@
 
 import { useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { useParams } from "react-router-dom";
 
 import Search from "../../components/Search/Search";
@@ -11,11 +12,12 @@ import history from "../../assets/icons/history.svg";
 import Calendar from "../../assets/icons/Calendar.svg";
 import arrowRight from "../../assets/icons/arrow-right.svg";
 
-import styles from "./MemberCommitteeDonationHistory.module.css";
+import styles from "./DonationHistory.module.css";
 
 import type { DonationRecord } from "../../types/typesDonation";
 import { donationData } from "../../data/donation.mock";
 
+// Dinh dang ngay tu YYYY-MM-DD sang DD/MM/YYYY
 const formatDate = (date: string) => {
   if (!date) return "";
 
@@ -23,58 +25,73 @@ const formatDate = (date: string) => {
   return `${day}/${month}/${year}`;
 };
 
+// Dinh dang so tien theo dinh dang tien te Viet Nam
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("vi-VN").format(amount);
 
-const MemberCommitteeDonationHistory = () => {
+// Hien thi lich su tai tro cua doi tac
+const DonationHistory = () => {
   const { id } = useParams();
 
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  // Ref cho hai ô chọn ngày
+  // Loc lich su tai tro theo doi tac dang xem
+  const partnerDonations = useMemo(
+    () => donationData.filter((record) => record.partnerId === id),
+    [id],
+  );
+
+  // Ref cho hai o chon ngay
   const startDateInputRef = useRef<HTMLInputElement>(null);
   const endDateInputRef = useRef<HTMLInputElement>(null);
 
-  // Mở lịch khi bấm vào khung chọn ngày
+  // Mo lich chon ngay tu input duoc truyen vao
   const openDatePicker = (
-    inputRef: React.RefObject<HTMLInputElement | null>,
+    inputRef: RefObject<HTMLInputElement | null>,
   ) => {
-    const input = inputRef.current;
+    const dateInput = inputRef.current;
 
-    if (!input) return;
+    if (!dateInput) return;
 
     try {
-      if (typeof input.showPicker === "function") {
-        input.showPicker();
+      if (typeof dateInput.showPicker === "function") {
+        dateInput.showPicker();
       } else {
-        input.focus();
-        input.click();
+        dateInput.focus();
+        dateInput.click();
       }
     } catch {
-      input.focus();
+      dateInput.focus();
     }
   };
 
+  // Mo lich chon ngay bat dau
   const openStartDatePicker = () => {
     openDatePicker(startDateInputRef);
   };
 
+  // Mo lich chon ngay ket thuc
   const openEndDatePicker = () => {
     openDatePicker(endDateInputRef);
   };
 
+  // Tinh tong tien tai tro cua doi tac
   const totalAmount = useMemo(
-    () => donationData.reduce((total, record) => total + record.amount, 0),
-    [],
+    () =>
+      partnerDonations.reduce(
+        (total, record) => total + record.amount,
+        0,
+      ),
+    [partnerDonations],
   );
 
-  // Tìm kiếm và lọc theo ngày
+  // Tim kiem va loc lich su theo ngay
   const filteredData = useMemo(() => {
     const normalizedKeyword = keyword.trim().toLowerCase();
 
-    return donationData.filter((record) => {
+    return partnerDonations.filter((record) => {
       const searchableValues: string[] = [
         record.date,
         formatDate(record.date),
@@ -93,14 +110,21 @@ const MemberCommitteeDonationHistory = () => {
           value.toLowerCase().includes(normalizedKeyword),
         );
 
-      const matchesStartDate = !startDate || record.date >= startDate;
-      const matchesEndDate = !endDate || record.date <= endDate;
+      const matchesStartDate =
+        !startDate || record.date >= startDate;
 
-      return matchesKeyword && matchesStartDate && matchesEndDate;
+      const matchesEndDate =
+        !endDate || record.date <= endDate;
+
+      return (
+        matchesKeyword &&
+        matchesStartDate &&
+        matchesEndDate
+      );
     });
-  }, [keyword, startDate, endDate]);
+  }, [partnerDonations, keyword, startDate, endDate]);
 
-  // Cấu hình các cột
+  // Cau hinh cac cot cua bang
   const columns: TableColumn<DonationRecord>[] = [
     {
       key: "index",
@@ -115,7 +139,8 @@ const MemberCommitteeDonationHistory = () => {
       dataIndex: "date",
       width: "10.34%",
       align: "center",
-      render: (value) => (value ? formatDate(String(value)) : ""),
+      render: (value) =>
+        value ? formatDate(String(value)) : "",
     },
     {
       key: "content",
@@ -165,27 +190,33 @@ const MemberCommitteeDonationHistory = () => {
       title: "Ghi chú",
       dataIndex: "attachment",
       width: "17.63%",
-      render: (_value, record) => (
-        <button
-          type="button"
-          className={styles.attachmentLink}
-          onClick={() => {
-            // Chưa có chức năng tải/mở tệp thật.
-            console.log("Mở file đính kèm của bản ghi:", record.id);
-          }}
-        >
-          {record.attachment}
-        </button>
-      ),
-    },
+      render: (value, record) =>
+        value ? (
+          <a
+            className={styles.attachmentLink}
+            href={`/attachments/${record.id}.pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {String(value)}
+          </a>
+        ) : (
+       ""
+        ),
+      },
   ];
 
   return (
-    <main className={styles.container}>
-      <h1 className={styles.title}>Lịch sử tài trợ</h1>
+    <main className={`${styles.container} common content`}>
+      <h1 className={`common h1 ${styles.title}`}>
+        Lịch sử tài trợ
+      </h1>
 
-      {/* Tổng đóng góp */}
-      <section className={styles.summaryCard} aria-label="Tổng đóng góp">
+      {/* Tong dong gop */}
+      <section
+        className={styles.summaryCard}
+        aria-label="Tổng đóng góp"
+      >
         <img
           src={history}
           alt=""
@@ -194,14 +225,16 @@ const MemberCommitteeDonationHistory = () => {
         />
 
         <div className={styles.summaryContent}>
-          <span className={styles.summaryLabel}>Tổng đóng góp</span>
+          <span className={styles.summaryLabel}>
+            Tổng đóng góp
+          </span>
           <strong className={styles.summaryAmount}>
             {formatCurrency(totalAmount)} VNĐ
           </strong>
         </div>
       </section>
 
-      {/* Bộ lọc ngày và tìm kiếm */}
+      {/* Bo loc ngay va tim kiem */}
       <section className={styles.toolbar}>
         <div className={styles.dateFilters}>
           <div className={styles.dateFilter}>
@@ -215,7 +248,7 @@ const MemberCommitteeDonationHistory = () => {
             </label>
 
             <div className={styles.dateRange}>
-              {/* Từ ngày */}
+              {/* Tu ngay */}
               <div
                 className={styles.datePicker}
                 onClick={openStartDatePicker}
@@ -229,7 +262,9 @@ const MemberCommitteeDonationHistory = () => {
                   aria-label="Từ ngày"
                   value={startDate}
                   max={endDate || undefined}
-                  onChange={(event) => setStartDate(event.target.value)}
+                  onChange={(event) =>
+                    setStartDate(event.target.value)
+                  }
                   className={styles.dateNative}
                   tabIndex={-1}
                 />
@@ -242,7 +277,9 @@ const MemberCommitteeDonationHistory = () => {
                   }
                   aria-hidden="true"
                 >
-                  {startDate ? formatDate(startDate) : "Từ ngày"}
+                  {startDate
+                    ? formatDate(startDate)
+                    : "Từ ngày"}
                 </span>
 
                 <img
@@ -260,7 +297,7 @@ const MemberCommitteeDonationHistory = () => {
                 className={styles.dateArrow}
               />
 
-              {/* Đến ngày */}
+              {/* Den ngay */}
               <div
                 className={styles.datePicker}
                 onClick={openEndDatePicker}
@@ -274,7 +311,9 @@ const MemberCommitteeDonationHistory = () => {
                   aria-label="Đến ngày"
                   value={endDate}
                   min={startDate || undefined}
-                  onChange={(event) => setEndDate(event.target.value)}
+                  onChange={(event) =>
+                    setEndDate(event.target.value)
+                  }
                   className={styles.dateNative}
                   tabIndex={-1}
                 />
@@ -287,7 +326,9 @@ const MemberCommitteeDonationHistory = () => {
                   }
                   aria-hidden="true"
                 >
-                  {endDate ? formatDate(endDate) : "Đến ngày"}
+                  {endDate
+                    ? formatDate(endDate)
+                    : "Đến ngày"}
                 </span>
 
                 <img
@@ -309,7 +350,7 @@ const MemberCommitteeDonationHistory = () => {
         />
       </section>
 
-      {/* Bảng lịch sử đóng góp */}
+      {/* Bang lich su dong gop */}
       <div className={styles.tableArea}>
         <Table
           columns={columns}
@@ -322,4 +363,4 @@ const MemberCommitteeDonationHistory = () => {
   );
 };
 
-export default MemberCommitteeDonationHistory;
+export default DonationHistory;

@@ -1,6 +1,6 @@
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import Input from "../../components/Input/Input";
 import Radio from "../../components/Radio/Radio";
@@ -15,13 +15,7 @@ import IndustrySection, {
   type IndustryInfoValues,
 } from "../../features/PartnerCreate/IndustrySection";
 
-import {
-  addPartner,
-  getPartners,
-  subscribePartners,
-  updatePartner,
-} from "../../data/partners.mock";
-import type { Partner } from "../../types/typesPartner";
+import { addPartner } from "../../data/partners.mock";
 
 import styles from "./PartnerCreate.module.css";
 
@@ -64,6 +58,22 @@ type FormValues = {
   industryInfo: IndustryInfoValues;
 };
 
+type ContactInfo = {
+  name: string;
+  position: string;
+  phone: string;
+  gender: string;
+  email: string;
+};
+
+const createEmptyContact = (): ContactInfo => ({
+  name: "",
+  position: "",
+  phone: "",
+  gender: "",
+  email: "",
+});
+
 const createEmptyValues = (): FormValues => ({
   partnerType: "company",
   loginCode: "",
@@ -104,53 +114,20 @@ const createEmptyValues = (): FormValues => ({
 
 const PartnerCreate = () => {
   const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
 
-  const partners = useSyncExternalStore(
-    subscribePartners,
-    getPartners,
-    getPartners,
-  );
-
-  const isDetail = Boolean(id);
-  const partner = partners.find((item) => item.id === id);
-
-  const [isEditing, setIsEditing] = useState(false);
   const [values, setValues] = useState<FormValues>(createEmptyValues);
-  const [originalValues, setOriginalValues] =
-    useState<FormValues | null>(null);
-
-  const readOnly = isDetail && !isEditing;
-
-  useEffect(() => {
-    if (!isDetail || !partner) return;
-
-    const initial = createEmptyValues();
-
-    initial.partnerType = partner.partnerType;
-    initial.loginCode = partner.partnerCode;
-    initial.cardCode = partner.cardCode;
-    initial.companyNameVi = partner.name;
-    initial.category1 = partner.category;
-
-    initial.personalInfo = {
-      ...initial.personalInfo,
-      partnerCode: partner.partnerCode,
-      cardCode: partner.cardCode,
-      fullName: partner.name,
-      emailRegion: partner.category,
-    };
-
-    setValues(initial);
-    setOriginalValues(initial);
-    setIsEditing(false);
-  }, [isDetail, partner]);
+  const [additionalContacts, setAdditionalContacts] = useState<ContactInfo[]>(
+    [],
+  );
 
   const updateValue = <K extends keyof FormValues>(
     key: K,
     value: FormValues[K],
   ) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setValues((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
   };
 
   const handlePersonalInfoChange = (
@@ -179,30 +156,32 @@ const PartnerCreate = () => {
     }));
   };
 
-  const handleCancel = () => {
-    if (isDetail && isEditing) {
-      if (originalValues) {
-        setValues({
-          ...originalValues,
-          personalInfo: { ...originalValues.personalInfo },
-          industryInfo: { ...originalValues.industryInfo },
-        });
-      }
-
-      setIsEditing(false);
-      return;
-    }
-
-    navigate(LIST_PATH);
+  const handleAddContact = () => {
+    setAdditionalContacts((prev) => [
+      ...prev,
+      createEmptyContact(),
+    ]);
   };
 
-  const handleEdit = () => {
-    setOriginalValues({
-      ...values,
-      personalInfo: { ...values.personalInfo },
-      industryInfo: { ...values.industryInfo },
-    });
-    setIsEditing(true);
+  const handleAdditionalContactChange = (
+    index: number,
+    field: keyof ContactInfo,
+    value: string,
+  ) => {
+    setAdditionalContacts((prev) =>
+      prev.map((contact, i) =>
+        i === index
+          ? {
+              ...contact,
+              [field]: value,
+            }
+          : contact,
+      ),
+    );
+  };
+
+  const handleCancel = () => {
+    navigate(LIST_PATH);
   };
 
   const handleSave = () => {
@@ -229,344 +208,392 @@ const PartnerCreate = () => {
       : values.category1;
 
     if (!partnerCode || !name || !category) {
-      window.alert("Vui lòng điền đầy đủ mã đối tác, tên và phân loại.");
+      window.alert(
+        "Vui lòng điền đầy đủ mã đối tác, tên và phân loại.",
+      );
       return;
     }
 
-    if (!isDetail) {
-      addPartner({
-        partnerCode,
-        cardCode,
-        name,
-        partnerType: isIndividual ? "individual" : "company",
-        category: category as "vn" | "intl",
-        isActive: true,
-      });
-
-      navigate(LIST_PATH);
-      return;
-    }
-
-    updatePartner(id!, {
+    addPartner({
       partnerCode,
       cardCode,
       name,
       partnerType: isIndividual ? "individual" : "company",
       category: category as "vn" | "intl" | "",
+      isActive: true,
     });
 
-  setIsEditing(false);
-  navigate(LIST_PATH);
+    navigate(LIST_PATH);
   };
-
-  if (isDetail && !partner) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <h1 className={styles.title}>Không tìm thấy đối tác</h1>
-          <div className={styles.actions}>
-            <Button
-              text="Đóng"
-              primary={false}
-              onClick={() => navigate(LIST_PATH)}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const fieldProps = readOnly ? { readOnly: true } : {};
 
   return (
     <div className={styles.container}>
       <div className={styles.content}>
-        <h1 className={styles.title}>
-          {isDetail ? "Chi tiết đối tác" : "Thêm đối tác"}
-        </h1>
+        <h1 className={styles.title}>Thêm đối tác</h1>
 
-        <fieldset
-          disabled={readOnly}
-          className={`${styles.detailFieldset} ${
-            readOnly ? styles.detailReadOnly : ""
-          }`}
-        >
-          <div className={styles.formGrid}>
-            <div className={styles.leftColumn}>
+        <div className={styles.formGrid}>
+          <div className={styles.leftColumn}>
+            <section className={styles.sectionGroup}>
+              <h2 className={styles.sectionTitle}>Loại đối tác</h2>
+
+              <PartnerTypeSection
+                value={values.partnerType}
+                onChange={(value) => updateValue("partnerType", value)}
+              />
+            </section>
+
+            {values.partnerType === "individual" ? (
               <section className={styles.sectionGroup}>
-                <h2 className={styles.sectionTitle}>Loại đối tác</h2>
-                <PartnerTypeSection
-                  value={values.partnerType}
-                  onChange={(v) => updateValue("partnerType", v)}
+                <h2 className={styles.sectionTitle}>
+                  1. Thông tin cá nhân
+                </h2>
+
+                <PersonalInfoSection
+                  values={values.personalInfo}
+                  onChange={handlePersonalInfoChange}
                 />
               </section>
+            ) : (
+              <section className={styles.sectionGroup}>
+                <h2 className={styles.sectionTitle}>
+                  1. Thông tin doanh nghiệp
+                </h2>
 
-              {values.partnerType === "individual" ? (
-                <section className={styles.sectionGroup}>
-                  <h2 className={styles.sectionTitle}>
-                    1. Thông tin cá nhân
-                  </h2>
-                  <PersonalInfoSection
-                    values={values.personalInfo}
-                    onChange={handlePersonalInfoChange}
+                <div className={styles.sectionCard}>
+                  <Input
+                    label="Mã đăng nhập"
+                    value={values.loginCode}
+                    onChange={(value) => updateValue("loginCode", value)}
+                    placeholder="Nhập mã Khách hàng"
+                    required
                   />
-                </section>
-              ) : (
+
+                  <Input
+                    label="Mã thẻ"
+                    value={values.cardCode}
+                    onChange={(value) => updateValue("cardCode", value)}
+                    placeholder="Nhập mã thẻ"
+                  />
+
+                  <Input
+                    label="Tên doanh nghiệp (Tiếng Việt)"
+                    value={values.companyNameVi}
+                    onChange={(value) =>
+                      updateValue("companyNameVi", value)
+                    }
+                    placeholder="Nhập tên doanh nghiệp"
+                    required
+                  />
+
+                  <Input
+                    label="Tên doanh nghiệp (Tiếng Anh)"
+                    value={values.companyNameEn}
+                    onChange={(value) =>
+                      updateValue("companyNameEn", value)
+                    }
+                    placeholder="Nhập tên doanh nghiệp"
+                  />
+
+                  <Input
+                    label="Tên doanh nghiệp (Tên viết tắt)"
+                    value={values.companyNameShort}
+                    onChange={(value) =>
+                      updateValue("companyNameShort", value)
+                    }
+                    placeholder="Nhập tên doanh nghiệp"
+                  />
+
+                  <div className={styles.fieldRow}>
+                    <Radio
+                      label="Phân loại"
+                      required
+                      name="category1"
+                      options={regionOptions}
+                      value={values.category1}
+                      onChange={(value) =>
+                        updateValue("category1", value)
+                      }
+                    />
+                  </div>
+
+                  <Input
+                    label="Địa chỉ trụ sở chính"
+                    value={values.headquartersAddress}
+                    onChange={(value) =>
+                      updateValue("headquartersAddress", value)
+                    }
+                    placeholder="Nhập địa chỉ trụ sở chính"
+                    required
+                  />
+
+                  <Input
+                    label="Địa chỉ văn phòng giao dịch"
+                    value={values.branchAddress}
+                    onChange={(value) =>
+                      updateValue("branchAddress", value)
+                    }
+                    placeholder="Nhập địa chỉ văn phòng giao dịch"
+                  />
+
+                  <Input
+                    label="Mã số thuế"
+                    value={values.taxCode}
+                    onChange={(value) => updateValue("taxCode", value)}
+                    placeholder="Nhập mã số thuế"
+                  />
+
+                  <Input
+                    label="Số điện thoại"
+                    value={values.companyPhone}
+                    onChange={(value) =>
+                      updateValue("companyPhone", value)
+                    }
+                    placeholder="Nhập số điện thoại"
+                  />
+
+                  <Input
+                    label="Website"
+                    value={values.website}
+                    onChange={(value) => updateValue("website", value)}
+                    placeholder="Nhập website"
+                  />
+                </div>
+              </section>
+            )}
+          </div>
+
+          <div className={styles.rightColumn}>
+            {values.partnerType === "individual" ? (
+              <section className={styles.sectionGroup}>
+                <h2 className={styles.sectionTitle}>
+                  2. Ngành - Lĩnh vực
+                </h2>
+
+                <IndustrySection
+                  values={values.industryInfo}
+                  onChange={handleIndustryInfoChange}
+                />
+              </section>
+            ) : (
+              <>
                 <section className={styles.sectionGroup}>
                   <h2 className={styles.sectionTitle}>
-                    1. Thông tin doanh nghiệp
+                    3. Lãnh đạo đơn vị
                   </h2>
 
-                  <div className={styles.sectionCard}>
+                  <div
+                    className={`${styles.sectionCard} ${styles.leaderCard}`}
+                  >
                     <Input
-                      label="Mã đăng nhập"
-                      value={values.loginCode}
-                      onChange={(v) => updateValue("loginCode", v)}
-                      placeholder="Nhập mã Khách hàng"
-                      required
-                      {...fieldProps}
+                      label="Họ và tên"
+                      value={values.leaderName}
+                      onChange={(value) =>
+                        updateValue("leaderName", value)
+                      }
+                      placeholder="Nhập họ và tên"
                     />
 
                     <Input
-                      label="Mã thẻ"
-                      value={values.cardCode}
-                      onChange={(v) => updateValue("cardCode", v)}
-                      placeholder="Nhập mã thẻ"
-                      {...fieldProps}
-                    />
-
-                    <Input
-                      label="Tên doanh nghiệp (Tiếng Việt)"
-                      value={values.companyNameVi}
-                      onChange={(v) => updateValue("companyNameVi", v)}
-                      placeholder="Nhập tên doanh nghiệp"
-                      required
-                      {...fieldProps}
-                    />
-
-                    <Input
-                      label="Tên doanh nghiệp (Tiếng Anh)"
-                      value={values.companyNameEn}
-                      onChange={(v) => updateValue("companyNameEn", v)}
-                      placeholder="Nhập tên doanh nghiệp"
-                      {...fieldProps}
-                    />
-
-                    <Input
-                      label="Tên doanh nghiệp (Tên viết tắt)"
-                      value={values.companyNameShort}
-                      onChange={(v) => updateValue("companyNameShort", v)}
-                      placeholder="Nhập tên doanh nghiệp"
-                      {...fieldProps}
-                    />
-
-                    <div className={styles.fieldRow}>
-                      <Radio
-                        label="Phân loại"
-                        required
-                        name="category1"
-                        options={regionOptions}
-                        value={values.category1}
-                        onChange={(v) => updateValue("category1", v)}
-                      />
-                    </div>
-
-                    <Input
-                      label="Địa chỉ trụ sở chính"
-                      value={values.headquartersAddress}
-                      onChange={(v) => updateValue("headquartersAddress", v)}
-                      placeholder="Nhập địa chỉ trụ sở chính"
-                      required
-                      {...fieldProps}
-                    />
-
-                    <Input
-                      label="Địa chỉ văn phòng giao dịch"
-                      value={values.branchAddress}
-                      onChange={(v) => updateValue("branchAddress", v)}
-                      placeholder="Nhập địa chỉ văn phòng giao dịch"
-                      {...fieldProps}
-                    />
-
-                    <Input
-                      label="Mã số thuế"
-                      value={values.taxCode}
-                      onChange={(v) => updateValue("taxCode", v)}
-                      placeholder="Nhập mã số thuế"
-                      {...fieldProps}
+                      label="Chức vụ"
+                      value={values.leaderPosition}
+                      onChange={(value) =>
+                        updateValue("leaderPosition", value)
+                      }
+                      placeholder="Nhập chức vụ"
                     />
 
                     <Input
                       label="Số điện thoại"
-                      value={values.companyPhone}
-                      onChange={(v) => updateValue("companyPhone", v)}
+                      value={values.leaderPhone}
+                      onChange={(value) =>
+                        updateValue("leaderPhone", value)
+                      }
                       placeholder="Nhập số điện thoại"
-                      {...fieldProps}
                     />
 
+                    <div className={styles.fieldRow}>
+                      <Radio
+                        label="Giới tính"
+                        name="leaderGender"
+                        options={genderOptions}
+                        value={values.leaderGender}
+                        onChange={(value) =>
+                          updateValue("leaderGender", value)
+                        }
+                      />
+                    </div>
+
                     <Input
-                      label="Website"
-                      value={values.website}
-                      onChange={(v) => updateValue("website", v)}
-                      placeholder="Nhập website"
-                      {...fieldProps}
+                      label="Email liên hệ trực tiếp"
+                      value={values.leaderEmail}
+                      onChange={(value) =>
+                        updateValue("leaderEmail", value)
+                      }
+                      placeholder="Nhập địa chỉ email"
+                      required
                     />
                   </div>
                 </section>
-              )}
-            </div>
 
-            <div className={styles.rightColumn}>
-              {values.partnerType === "individual" ? (
                 <section className={styles.sectionGroup}>
                   <h2 className={styles.sectionTitle}>
-                    2. Ngành - Lĩnh vực
+                    4. Phụ trách kết nối
                   </h2>
-                  <IndustrySection
-                    values={values.industryInfo}
-                    onChange={handleIndustryInfoChange}
-                  />
+
+                  <div
+                    className={`${styles.sectionCard} ${styles.connectionCard}`}
+                  >
+                    <Input
+                      label="Họ và tên"
+                      value={values.contactName}
+                      onChange={(value) =>
+                        updateValue("contactName", value)
+                      }
+                      placeholder="Nhập họ và tên"
+                    />
+
+                    <Input
+                      label="Chức vụ"
+                      value={values.contactPosition}
+                      onChange={(value) =>
+                        updateValue("contactPosition", value)
+                      }
+                      placeholder="Nhập chức vụ"
+                    />
+
+                    <Input
+                      label="Số điện thoại"
+                      value={values.contactPhone}
+                      onChange={(value) =>
+                        updateValue("contactPhone", value)
+                      }
+                      placeholder="Nhập số điện thoại"
+                    />
+
+                    <div className={styles.fieldRow}>
+                      <Radio
+                        label="Giới tính"
+                        name="contactGender"
+                        options={genderOptions}
+                        value={values.contactGender}
+                        onChange={(value) =>
+                          updateValue("contactGender", value)
+                        }
+                      />
+                    </div>
+
+                    <Input
+                      label="Email liên hệ trực tiếp"
+                      value={values.contactEmail}
+                      onChange={(value) =>
+                        updateValue("contactEmail", value)
+                      }
+                      placeholder="Nhập địa chỉ email"
+                      required
+                    />
+
+                    {additionalContacts.map((contact, index) => (
+                      <div
+                        key={index}
+                        className={styles.additionalContact}
+                      >
+                        <h3 className={styles.sectionTitle}>
+                          Người phụ trách {index + 2}
+                        </h3>
+
+                        <Input
+                          label="Họ và tên"
+                          value={contact.name}
+                          onChange={(value) =>
+                            handleAdditionalContactChange(
+                              index,
+                              "name",
+                              value,
+                            )
+                          }
+                          placeholder="Nhập họ và tên"
+                        />
+
+                        <Input
+                          label="Chức vụ"
+                          value={contact.position}
+                          onChange={(value) =>
+                            handleAdditionalContactChange(
+                              index,
+                              "position",
+                              value,
+                            )
+                          }
+                          placeholder="Nhập chức vụ"
+                        />
+
+                        <Input
+                          label="Số điện thoại"
+                          value={contact.phone}
+                          onChange={(value) =>
+                            handleAdditionalContactChange(
+                              index,
+                              "phone",
+                              value,
+                            )
+                          }
+                          placeholder="Nhập số điện thoại"
+                        />
+
+                        <div className={styles.fieldRow}>
+                          <Radio
+                            label="Giới tính"
+                            name={`additionalContactGender-${index}`}
+                            options={genderOptions}
+                            value={contact.gender}
+                            onChange={(value) =>
+                              handleAdditionalContactChange(
+                                index,
+                                "gender",
+                                value,
+                              )
+                            }
+                          />
+                        </div>
+
+                        <Input
+                          label="Email liên hệ trực tiếp"
+                          value={contact.email}
+                          onChange={(value) =>
+                            handleAdditionalContactChange(
+                              index,
+                              "email",
+                              value,
+                            )
+                          }
+                          placeholder="Nhập địa chỉ email"
+                        />
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      className={styles.addMoreBtn}
+                      onClick={handleAddContact}
+                    >
+                      <img src={Component1} alt="" />
+                      <span>Thêm người phụ trách</span>
+                    </button>
+                  </div>
                 </section>
-              ) : (
-                <>
-                  <section className={styles.sectionGroup}>
-                    <h2 className={styles.sectionTitle}>
-                      3. Lãnh đạo đơn vị
-                    </h2>
-
-                    <div className={styles.sectionCard}>
-                      <Input
-                        label="Họ và tên"
-                        value={values.leaderName}
-                        onChange={(v) => updateValue("leaderName", v)}
-                        placeholder="Nhập họ và tên"
-                        {...fieldProps}
-                      />
-                      <Input
-                        label="Chức vụ"
-                        value={values.leaderPosition}
-                        onChange={(v) => updateValue("leaderPosition", v)}
-                        placeholder="Nhập chức vụ"
-                        {...fieldProps}
-                      />
-                      <Input
-                        label="Số điện thoại"
-                        value={values.leaderPhone}
-                        onChange={(v) => updateValue("leaderPhone", v)}
-                        placeholder="Nhập số điện thoại"
-                        {...fieldProps}
-                      />
-
-                      <div className={styles.fieldRow}>
-                        <Radio
-                          label="Giới tính"
-                          name="leaderGender"
-                          options={genderOptions}
-                          value={values.leaderGender}
-                          onChange={(v) => updateValue("leaderGender", v)}
-                        />
-                      </div>
-
-                      <Input
-                        label="Email liên hệ trực tiếp"
-                        value={values.leaderEmail}
-                        onChange={(v) => updateValue("leaderEmail", v)}
-                        placeholder="Nhập địa chỉ email"
-                        required
-                        {...fieldProps}
-                      />
-                    </div>
-                  </section>
-
-                  <section className={styles.sectionGroup}>
-                    <h2 className={styles.sectionTitle}>
-                      4. Phụ trách kết nối
-                    </h2>
-
-                    <div className={styles.sectionCard}>
-                      <Input
-                        label="Họ và tên"
-                        value={values.contactName}
-                        onChange={(v) => updateValue("contactName", v)}
-                        placeholder="Nhập họ và tên"
-                        {...fieldProps}
-                      />
-                      <Input
-                        label="Chức vụ"
-                        value={values.contactPosition}
-                        onChange={(v) => updateValue("contactPosition", v)}
-                        placeholder="Nhập chức vụ"
-                        {...fieldProps}
-                      />
-                      <Input
-                        label="Số điện thoại"
-                        value={values.contactPhone}
-                        onChange={(v) => updateValue("contactPhone", v)}
-                        placeholder="Nhập số điện thoại"
-                        {...fieldProps}
-                      />
-
-                      <div className={styles.fieldRow}>
-                        <Radio
-                          label="Giới tính"
-                          name="contactGender"
-                          options={genderOptions}
-                          value={values.contactGender}
-                          onChange={(v) => updateValue("contactGender", v)}
-                        />
-                      </div>
-
-                      <Input
-                        label="Email liên hệ trực tiếp"
-                        value={values.contactEmail}
-                        onChange={(v) => updateValue("contactEmail", v)}
-                        placeholder="Nhập địa chỉ email"
-                        required
-                        {...fieldProps}
-                      />
-
-                      {!readOnly && (
-                        <button
-                          type="button"
-                          className={styles.addMoreBtn}
-                        >
-                          <img src={Component1} alt="" />
-                          <span>Thêm người phụ trách</span>
-                        </button>
-                      )}
-                    </div>
-                  </section>
-                </>
-              )}
-            </div>
+              </>
+            )}
           </div>
-        </fieldset>
+        </div>
 
         <div className={styles.actions}>
-          {isDetail ? (
-            <>
-              <Button
-                text={isEditing ? "Hủy" : "Đóng"}
-                primary={false}
-                onClick={handleCancel}
-              />
+          <Button
+            text="Huỷ"
+            primary={false}
+            onClick={handleCancel}
+          />
 
-              {isEditing ? (
-                <Button text="Lưu" onClick={handleSave} />
-              ) : (
-                <Button text="Chỉnh sửa" onClick={handleEdit} />
-              )}
-            </>
-          ) : (
-            <>
-              <Button
-                text="Huỷ"
-                primary={false}
-                onClick={handleCancel}
-              />
-              <Button text="Thêm" onClick={handleSave} />
-            </>
-          )}
+          <Button text="Thêm" onClick={handleSave} />
         </div>
       </div>
     </div>

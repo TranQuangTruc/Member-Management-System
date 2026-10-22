@@ -32,7 +32,10 @@ import EditCommitteeMember from "../pages/EditCommitteeMember/EditCommitteeMembe
 import CommitteeMemberSponsorHistory from "../pages/CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory";
 
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
-import MemberCommitteeDonationHistory from "../pages/MemberCommitteeDonationHistory/MemberCommitteeDonationHistory";
+import DonationHistory from "../pages/DonationHistory/DonationHistory";
+import PartnerCreateDetail from "../pages/PartnerCreate/PartnerCreateDetail";
+import PartnerFeeHistory from "../pages/PartnerFeeHistory/PartnerFeeHistory";
+
 import CommitteeMemberFeeHistory from "../pages/CommitteeMemberFeeHistory/CommitteeMemberFeeHistory";
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
@@ -161,7 +164,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/partners/:id/sponsor-history",
-        element: <MemberCommitteeDonationHistory />,
+        element: <DonationHistory />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -172,12 +175,23 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/partners/:id/detail",
-        element: <PartnerCreate />,
+        element: <PartnerCreateDetail />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
             { label: "Đối tác", to: "/customers/partners" },
             { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "customers/partners/:id/fee-history",
+        element: <PartnerFeeHistory />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Đối tác", to: "/customers/partners" },
+            { label: "Lịch sử đóng hội phí" },
           ],
         },
       },

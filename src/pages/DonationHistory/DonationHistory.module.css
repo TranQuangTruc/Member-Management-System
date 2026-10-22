@@ -1,3 +1,4 @@
+
 .container {
   box-sizing: border-box;
   width: 100%;
@@ -18,16 +19,12 @@
   box-sizing: border-box;
 }
 
-/* Tiêu đề */
+/* Tieu de */
 .title {
   margin: 0 0 var(--sp-24);
-  color: #803b03;
-  font-size: var(--fs-32);
-  font-weight: var(--fw-700);
-  line-height: 1.2;
 }
 
-/* Tổng đóng góp */
+/* Tong dong gop */
 .summaryCard {
   display: flex;
   align-items: center;
@@ -37,7 +34,7 @@
   min-width: 0;
   margin-bottom: var(--sp-24);
   padding: var(--sp-20);
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
   background: var(--color-white);
   box-shadow: 0 0 calc(5px * var(--s)) rgba(204, 239, 252, 0.2);
@@ -59,7 +56,7 @@
 }
 
 .summaryLabel {
-  color: #803b03;
+  color: var(--color-orange-700);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
@@ -67,14 +64,14 @@
 }
 
 .summaryAmount {
-  color: #803b03;
+  color: var(--color-orange-700);
   font-size: var(--fs-24);
   font-weight: var(--fw-700);
   line-height: 1.2;
   white-space: nowrap;
 }
 
-/* Thanh công cụ: lọc ngày + tìm kiếm */
+/* Thanh cong cu: loc ngay va tim kiem */
 .toolbar {
   display: flex;
   align-items: flex-end;
@@ -98,7 +95,7 @@
   min-width: 0;
 }
 
-.dateLabel {
+.dateFilterLabel {
   color: var(--color-orange-600);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
@@ -112,7 +109,7 @@
   min-width: 0;
 }
 
-/* Ô chọn ngày */
+/* O chon ngay */
 .datePicker {
   position: relative;
   display: flex;
@@ -124,7 +121,7 @@
   min-width: 0;
   height: calc(44px * var(--s));
   padding: var(--sp-08) var(--sp-16);
-  border: 1px solid #c2c2c2;
+  border: 1px solid var(--color-gray-200);
   border-radius: var(--r-08);
   background: var(--color-white);
   cursor: pointer;
@@ -148,7 +145,7 @@
 }
 
 .dateTextPlaceholder {
-  color: #c2c2c2;
+  color: var(--color-gray-200);
 }
 
 .dateNative {
@@ -181,14 +178,14 @@
   object-fit: contain;
 }
 
-/* Search component dùng chung */
+/* Search component dung chung */
 .search {
   flex: 0 1 calc(350px * var(--s));
   width: calc(350px * var(--s));
   min-width: calc(180px * var(--s));
 }
 
-/* Bảng */
+/* Bang lich su tai tro */
 .tableContainer {
   width: 100%;
   min-width: 0;
@@ -213,7 +210,7 @@
 .donationTable :global(th) {
   height: calc(48px * var(--s));
   padding: var(--sp-08);
-  color: #803b03;
+  color: var(--color-orange-700);
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
   line-height: 1.25;
@@ -224,7 +221,7 @@
 .donationTable :global(td) {
   height: calc(48px * var(--s));
   padding: var(--sp-08);
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--color-gray-50);
   color: var(--color-gray-700);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
@@ -239,28 +236,27 @@
 }
 
 .donationTable :global(tbody tr:hover) {
-  background: #fffaf6;
+  background: var(--color-orange-50);
 }
 
+/* Nhan ngay dong gop */
 .donationDateLabel {
-  color: var(--orange-600, #bf5805);
-  font-family: Roboto, sans-serif;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  width: 178px;
-  line-height: normal;
+  color: var(--color-orange-600);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  line-height: 1.25;
 }
 
-/* Ghi chú / tệp đính kèm */
-.attachmentLink {
+/* Ghi chu va tep dinh kem */
+.attachmentLink,
+.attachmentText {
   display: inline-block;
   max-width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #803b03;
+  color: var(--color-orange-700);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-style: italic;
@@ -272,6 +268,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.attachmentLink {
   cursor: pointer;
 }
 
@@ -284,12 +283,8 @@
   outline-offset: 2px;
 }
 
-/* Màn hình nhỏ */
+/* Man hinh nho */
 @media (max-width: 1400px) {
-  .toolbar {
-    align-items: flex-end;
-  }
-
   .search {
     flex-basis: calc(280px * var(--s));
   }
@@ -321,7 +316,6 @@
 
   .title {
     margin-bottom: var(--sp-16);
-    font-size: var(--fs-24);
   }
 
   .summaryCard {
