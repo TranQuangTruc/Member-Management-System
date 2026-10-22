@@ -1,0 +1,99 @@
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-08);
+  width: fit-content;
+  font-family: var(--font);
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox__input {
+  appearance: none;
+  -webkit-appearance: none;
+
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+
+  border: 1.5px solid var(--color-orange-500);
+  border-radius: var(--r-04, 0.4rem);
+  background: var(--color-white);
+
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+/* Kich thuoc checkbox */
+.checkbox__input--small {
+  width: 16px;
+  height: 16px;
+}
+
+.checkbox__input--medium {
+  width: 20px;
+  height: 20px;
+}
+
+.checkbox__input--large {
+  width: 24px;
+  height: 24px;
+}
+
+/* Trang thai duoc chon */
+.checkbox__input:checked {
+  background: var(--color-orange-500);
+  border-color: var(--color-orange-500);
+}
+
+/* Dau tick */
+.checkbox__input:checked::after {
+  content: "";
+  position: absolute;
+  top: 42%;
+  left: 50%;
+
+  width: 28%;
+  height: 52%;
+
+  border: solid var(--color-white);
+  border-width: 0 2px 2px 0;
+
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Focus bang ban phim */
+.checkbox__input:focus-visible {
+  outline: 2px solid var(--color-orange-300);
+  outline-offset: 2px;
+}
+
+/* Hieu ung hover */
+.checkbox:not(.checkbox--disabled):hover .checkbox__input:not(:checked) {
+  background: var(--color-orange-50);
+}
+
+/* Trang thai vo hieu hoa */
+.checkbox--disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.checkbox--disabled .checkbox__input {
+  cursor: not-allowed;
+}
+
+.checkbox__label {
+  color: var(--color-gray-600);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
+  line-height: normal;
+}
+
+.checkbox--disabled .checkbox__label {
+  cursor: not-allowed;
+}
