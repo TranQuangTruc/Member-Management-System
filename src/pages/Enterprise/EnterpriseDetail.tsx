@@ -4,6 +4,7 @@ import CustomerNotFound from "../../features/customers/CustomerNotFound/Customer
 import { getEnterpriseValues } from "../../data/customers.mock";
 import EnterpriseForm from "./EnterpriseForm";
 
+// Trang xem chi tiết khách hàng theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseDetail = () => {
   const { id } = useParams();
   const values = getEnterpriseValues(id);

@@ -37,7 +37,7 @@ import {
 } from "../../../utils/optionsCustomer";
 import { downloadCsv } from "../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
-import { searchItems, NO_DATA_MESSAGE } from "../../../utils/search";
+import { searchItems } from "../../../utils/search";
 
 const PAGE_SIZE = 6;
 
@@ -56,6 +56,7 @@ const marketFilterOptions = filterList(marketOptions);
 const targetFilterOptions = filterList(targetCustomerOptions);
 const addressFilterOptions = filterList(addressOptions);
 
+// Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
 const getMenuItems = (id: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/enterprise/${id}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/enterprise/${id}/edit` },
@@ -71,9 +72,11 @@ const getMenuItems = (id: string): ActionMenuOption[] => [
   },
 ];
 
+// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
+// Trang danh sách khách hàng doanh nghiệp: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
 const BusinessCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
@@ -126,6 +129,8 @@ const BusinessCustomer = () => {
   }, [enterprises, field, market, target, address, keyword]);
 
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  // Nhập khách hàng từ file CSV: bỏ dòng thiếu mã/tên hoặc trùng mã, thêm các dòng hợp lệ và báo kết quả.
   const importCsv = async (file: File) => {
     const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
 
@@ -161,6 +166,8 @@ const BusinessCustomer = () => {
     setPage(1);
     alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
   };
+
+  // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
   useEffect(() => {
     setActions([
       {
@@ -199,6 +206,7 @@ const BusinessCustomer = () => {
     return () => setActions([]);
   }, [setActions, navigate, rows, enterprises]);
 
+  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
   const onFilter =
     (setter: (value: string) => void) => (value: string | string[]) => {
       setter(asString(value));

@@ -18,6 +18,7 @@ type ContactFieldsProps = {
   required?: Array<keyof Contact>;
 };
 
+// Nhóm các ô nhập thông tin liên hệ (họ tên, ngày sinh, chức vụ, SĐT, giới tính, email), hỗ trợ chế độ chỉ xem.
 const ContactFields = ({
   value,
   onChange,
@@ -27,7 +28,9 @@ const ContactFields = ({
   showBirthday = false,
   required = [],
 }: ContactFieldsProps) => {
+  // Kiểm tra trường có nằm trong danh sách bắt buộc nhập hay không.
   const isRequired = (field: keyof Contact) => required.includes(field);
+  // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-" thay cho gợi ý nhập.
   const ph = (text: string) => (readOnly ? "-" : text);
 
   return (
@@ -45,7 +48,7 @@ const ContactFields = ({
       {showBirthday && (
         <Input
           label="Ngày sinh"
-          placeholder={ph("Nhập ngày sinh (dd/mm/yyyy)")}
+          placeholder={ph("Nhập ngày sinh")}
           readOnly={readOnly}
           value={value.birthday}
           onChange={(v) => onChange("birthday", formatDateInput(v))}

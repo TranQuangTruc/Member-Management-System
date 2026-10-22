@@ -4,6 +4,7 @@ import CustomerNotFound from "../../features/customers/CustomerNotFound/Customer
 import { getIndividualValues } from "../../data/customers.mock";
 import IndividualForm from "./IndividualForm";
 
+// Trang chỉnh sửa khách hàng cá nhân theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualEdit = () => {
   const { id } = useParams();
   const values = getIndividualValues(id);

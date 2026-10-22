@@ -7,6 +7,7 @@ type FormSectionProps = {
   className?: string;
 };
 
+// Khối nhóm nội dung trong form: gồm tiêu đề mục và khung chứa các phần tử con.
 const FormSection = ({ title, children, className = "" }: FormSectionProps) => {
   return (
     <section className={`${styles.section} ${className}`}>

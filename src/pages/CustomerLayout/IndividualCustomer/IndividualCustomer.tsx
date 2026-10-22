@@ -33,10 +33,11 @@ import {
 } from "../../../utils/optionsCustomer";
 import { downloadCsv } from "../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
-import { searchItems, NO_DATA_MESSAGE } from "../../../utils/search";
+import { searchItems } from "../../../utils/search";
 
 const PAGE_SIZE = 6;
 
+// Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
 const getMenuItems = (id: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/individual/${id}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${id}/edit` },
@@ -67,9 +68,11 @@ const industryFilterOptions = filterList(industryOptions);
 const fieldFilterOptions = filterList(fieldOptions);
 const boardTitleFilterOptions = filterList(boardTitleOptions);
 
+// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
+// Trang danh sách khách hàng cá nhân: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
 const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
@@ -119,6 +122,7 @@ const IndividualCustomer = () => {
 
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  // Nhập khách hàng từ file CSV: bỏ dòng thiếu mã/tên hoặc trùng mã, thêm các dòng hợp lệ và báo kết quả.
   const importCsv = async (file: File) => {
     const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
 
@@ -160,6 +164,7 @@ const IndividualCustomer = () => {
     alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
   };
 
+  // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
   useEffect(() => {
     setActions([
       {
@@ -200,6 +205,7 @@ const IndividualCustomer = () => {
     return () => setActions([]);
   }, [setActions, navigate, rows, individuals]);
 
+  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
   const onFilter = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     setPage(1);

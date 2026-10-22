@@ -22,6 +22,7 @@ const SEARCH_FIELDS: Array<keyof SponsorRecord> = [
   "amount",
 ];
 
+// Chuẩn hóa chuỗi để so sánh: cắt khoảng trắng, bỏ dấu tiếng Việt, đổi sang chữ thường.
 const normalize = (value: string) =>
   value
     .trim()
@@ -29,12 +30,15 @@ const normalize = (value: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase();
 
+// Đổi ngày từ dạng yyyy-mm-dd sang dd/mm/yyyy.
 const formatDate = (value: string) => {
   const [year, month, day] = value.split("-");
   return `${day}/${month}/${year}`;
 };
 
+// Định dạng số theo kiểu Việt Nam (dấu chấm phân cách hàng nghìn).
 const formatNumber = (value: number) => value.toLocaleString("vi-VN");
+// Quy đổi độ rộng cột từ px sang giá trị co giãn theo biến CSS --s.
 const colWidth = (px: number) => `calc(${px}px * var(--s))`;
 
 const columns: TableColumn<SponsorRecord>[] = [
@@ -88,12 +92,24 @@ const columns: TableColumn<SponsorRecord>[] = [
     dataIndex: "note",
     width: colWidth(266),
     render: (value) =>
-      value ? <span className="cmsh-note">{String(value)}</span> : "",
+      value ? (
+        <a
+          className="cmsh-note"
+          href={String(value)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Xem file đính kèm
+        </a>
+      ) : (
+        ""
+      ),
   },
 ];
 
 type Props = { type: CustomerType };
 
+// Trang lịch sử tài trợ của khách hàng: hiển thị tổng đóng góp, bộ lọc ngày/từ khóa và bảng chi tiết.
 const CustomerSponsorHistory: React.FC<Props> = ({ type }) => {
   const { id } = useParams();
   const navigate = useNavigate();

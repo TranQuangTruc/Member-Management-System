@@ -64,7 +64,7 @@ type IndividualFormProps = {
   initialValues?: IndividualFormValues;
 };
 
-/** Form Khách hàng cá nhân (KHCN), dùng cho Thêm mới / Chi tiết / Chỉnh sửa. */
+// Form khách hàng cá nhân (KHCN) dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   const navigate = useNavigate();
   const readOnly = mode === "view";
@@ -75,6 +75,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   );
   const [errors, setErrors] = useState<Errors>({});
 
+  // Cập nhật giá trị một trường của form và xóa lỗi tương ứng.
   const set = <K extends keyof IndividualFormValues>(
     key: K,
     value: IndividualFormValues[K],
@@ -89,6 +90,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   };
 
   /* -------------------------------- hành động ------------------------------- */
+  // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
   const handleSubmit = () => {
     const nextErrors = validateIndividual(values, mode);
     setErrors(nextErrors);
@@ -104,14 +106,17 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     }
   };
 
+  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
     if (mode === "edit" && id) navigate(`/customers/individual/${id}`);
     else navigate(LIST_PATH);
   };
 
   /* --------------------------------- render --------------------------------- */
+  // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
   const ph = (text: string) => (readOnly ? "-" : text);
 
+  // Tạo ô nhập văn bản cho một trường, tự định dạng khi nhập (ngày sinh, số điện thoại).
   const text = (
     key: TextKey,
     label: string,
@@ -129,6 +134,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     />
   );
 
+  // Tạo ô chọn cho chức danh/nhiệm kỳ ban chấp hành, kèm thông báo lỗi bên dưới.
   const boardSelect = (
     key: "boardTitle" | "boardTerm",
     label: string,
