@@ -92,6 +92,26 @@
   outline-offset: 3px;
 }
 
+/* readOnly */
+.radio-option--readonly,
+.radio-option--readonly .radio-circle,
+.radio-option--readonly .radio-option-label {
+  cursor: not-allowed;
+}
+
+.radio-option--readonly .radio-circle {
+  border-color: #a3a3a3;
+  background-color: #e0e0e0;
+}
+
+.radio-option--readonly .radio-input:checked + .radio-circle::after {
+  background-color: #a3a3a3;
+}
+
+.radio-option--readonly .radio-input:focus-visible + .radio-circle {
+  outline-color: #a3a3a3;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .radio-field {
