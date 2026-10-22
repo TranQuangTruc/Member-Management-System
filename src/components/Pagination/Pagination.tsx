@@ -61,13 +61,13 @@ function Pagination({
           viewBox="0 0 8 12"
           fill="none"
         >
-          <path d="M7 1L1 6L7 11" fill="#A3A3A3" />
+          <path d="M7 1L1 6L7 11" fill="currentColor" />
           <path
             d="M7 1L1 6L7 11L7 1Z"
-            stroke="#A3A3A3"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       </button>
@@ -108,13 +108,13 @@ function Pagination({
           viewBox="0 0 8 12"
           fill="none"
         >
-          <path d="M1 11L7 6L1 1" fill="#858585" />
+          <path d="M1 11L7 6L1 1" fill="currentColor" />
           <path
             d="M1 11L7 6L1 1L1 11Z"
-            stroke="#858585"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
       </button>

@@ -19,7 +19,9 @@
   color: #858585;
   font: inherit;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .button:hover:not(:disabled):not(.active) {
@@ -40,12 +42,12 @@
 }
 
 .arrow {
-  color: #a3a3a3;
+  color: #858585;
 }
 
 .arrow:disabled {
   color: #a3a3a3;
-  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .ellipsis {
