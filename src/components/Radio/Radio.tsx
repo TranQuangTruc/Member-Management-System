@@ -33,18 +33,17 @@ const Radio = ({
   };
 
   return (
-    <div className={`radio-field ${className}`}>
+    <fieldset className={`radio-field ${className}`}>
       {label && (
-        <label className="radio-label">
+        <legend className="radio-label">
           {label}
           {required && <span className="radio-required"> *</span>}
-        </label>
+        </legend>
       )}
 
       <div
         className="radio-options"
         role="radiogroup"
-        aria-label={label || name}
         aria-readonly={readOnly || undefined}
       >
         {options.map((option) => (
@@ -59,7 +58,6 @@ const Radio = ({
               value={option.value}
               checked={value === option.value}
               required={required}
-              aria-readonly={readOnly || undefined}
               onClick={(e) => {
                 if (readOnly) e.preventDefault();
               }}
@@ -67,12 +65,11 @@ const Radio = ({
             />
 
             <span className="radio-circle" aria-hidden="true" />
-
             <span className="radio-option-label">{option.label}</span>
           </label>
         ))}
       </div>
-    </div>
+    </fieldset>
   );
 };
 

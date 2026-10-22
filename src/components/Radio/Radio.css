@@ -4,15 +4,19 @@
   width: 100%;
   min-width: 0;
   gap: var(--sp-10);
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-family: var(--font);
   box-sizing: border-box;
 }
 
 /* Label của nhóm */
 .radio-label {
+  float: left;
   flex: 0 0 calc(15rem * var(--s));
   width: calc(15rem * var(--s));
-
+  padding: 0;
   color: #4d4d4d;
   font-family: var(--font);
   font-size: var(--fs-16);
