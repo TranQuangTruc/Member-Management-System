@@ -17,7 +17,6 @@ export type SelectProps = {
   className?: string;
   name?: string;
   readOnly?: boolean;
-  disabled?: boolean;
   id?: string;
 };
 
@@ -33,7 +32,6 @@ const Select: React.FC<SelectProps> = ({
   className = "",
   name,
   readOnly = false,
-  disabled = false,
   id,
 }) => {
   const generatedId = useId();
@@ -56,14 +54,14 @@ const Select: React.FC<SelectProps> = ({
     ? selectedOptions.map((option) => option.label).join(", ")
     : selectedOptions[0]?.label || "";
 
-  // Đóng dropdown khi Select bị khóa
+  // Đóng dropdown khi Select ở chế độ readOnly
   useEffect(() => {
-    if (disabled || readOnly) {
+    if (readOnly) {
       setIsOpen(false);
     }
-  }, [disabled, readOnly]);
+  }, [readOnly]);
 
-  //Đóng dropdown khi click bên ngoài hoặc nhấn Escape
+  // Đóng dropdown khi click bên ngoài hoặc nhấn Escape
   useEffect(() => {
     if (!isOpen) return;
 
@@ -103,9 +101,9 @@ const Select: React.FC<SelectProps> = ({
     };
   }, [isOpen]);
 
-  //Tự xác định hướng mở của dropdown
+  // Tự xác định hướng mở của dropdown
   const handleToggle = () => {
-    if (disabled || readOnly) return;
+    if (readOnly) return;
 
     if (!isOpen && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
@@ -123,7 +121,7 @@ const Select: React.FC<SelectProps> = ({
 
   // Chọn một giá trị hoặc nhiều giá trị
   const handleSelect = (optionValue: string) => {
-    if (disabled || readOnly) return;
+    if (readOnly) return;
 
     if (multiple) {
       const nextValues = selectedValues.includes(optionValue)
@@ -180,15 +178,14 @@ const Select: React.FC<SelectProps> = ({
           type="button"
           className={`select-trigger ${isOpen ? "select-trigger-open" : ""}`}
           onClick={handleToggle}
-          disabled={disabled}
-          aria-disabled={disabled || readOnly}
+          aria-disabled={readOnly || undefined}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-controls={isOpen ? `${selectId}-options` : undefined}
           aria-label={label || placeholder}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-              if (disabled || readOnly) return;
+              if (readOnly) return;
 
               event.preventDefault();
 
@@ -212,7 +209,7 @@ const Select: React.FC<SelectProps> = ({
           />
         </button>
 
-        {/*Dropdown tùy chỉnh cho cả hai chế độ */}
+        {/* Dropdown tùy chỉnh cho cả hai chế độ */}
         {isOpen && (
           <div
             id={`${selectId}-options`}
@@ -239,7 +236,7 @@ const Select: React.FC<SelectProps> = ({
                   onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   onClick={() => handleSelect(option.value)}
                 >
-                  {/*Chỉ hiện checkbox khi multiple=true */}
+                  {/* Chỉ hiện checkbox khi multiple=true */}
                   {multiple && (
                     <span
                       className={`select-checkbox ${
@@ -262,9 +259,8 @@ const Select: React.FC<SelectProps> = ({
           </div>
         )}
 
-        {/*Lưu giá trị vào form khi có name */}
+        {/* Lưu giá trị vào form khi có name */}
         {name &&
-          !disabled &&
           (multiple ? (
             selectedValues.map((selectedValue) => (
               <input
@@ -272,10 +268,16 @@ const Select: React.FC<SelectProps> = ({
                 type="hidden"
                 name={name}
                 value={selectedValue}
+                readOnly
               />
             ))
           ) : (
-            <input type="hidden" name={name} value={selectedValues[0] || ""} />
+            <input
+              type="hidden"
+              name={name}
+              value={selectedValues[0] || ""}
+              readOnly
+            />
           ))}
       </div>
     </div>

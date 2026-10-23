@@ -36,7 +36,7 @@
   min-width: 0;
 }
 
-/* SỬA: TRIGGER DÙNG CHUNG */
+/* SELECT TRIGGER */
 .select-trigger {
   display: flex;
   align-items: center;
@@ -63,8 +63,7 @@
   cursor: pointer;
 }
 
-/* FOCUS / HOVER / OPEN */
-.select-trigger:hover,
+/* FOCUS / OPEN: KHÔNG ĐỔI BORDER KHI HOVER */
 .select-trigger:focus-visible,
 .select-trigger-open {
   border-color: var(--color-orange-500);
@@ -73,6 +72,24 @@
 .select-trigger:focus-visible {
   outline: 1px solid var(--color-orange-500);
   outline-offset: 1px;
+}
+
+/* READONLY */
+.select-trigger[aria-disabled="true"] {
+  background: var(--color-gray-50);
+  color: var(--color-gray-400);
+  border-color: var(--color-gray-50);
+  cursor: not-allowed;
+}
+
+/* PLACEHOLDER KHI READONLY */
+.select-trigger[aria-disabled="true"] .select-placeholder {
+  color: var(--color-gray-400);
+}
+
+/* MŨI TÊN KHI READONLY */
+.select-trigger[aria-disabled="true"] .select-arrow {
+  border-color: var(--color-gray-400);
 }
 
 /* PLACEHOLDER */
@@ -88,6 +105,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* MŨI TÊN */
 .select-arrow {
   display: block;
   flex-shrink: 0;
@@ -109,7 +128,7 @@
   transform: rotate(225deg);
 }
 
-/*KHUNG DROPDOWN */
+/* KHUNG DROPDOWN */
 .select-options {
   position: absolute;
   z-index: 100;
@@ -137,7 +156,7 @@
   bottom: calc(100% + var(--sp-04));
 }
 
-/*TỪNG LỰA CHỌN */
+/* TỪNG LỰA CHỌN */
 .select-option {
   display: flex;
   align-items: center;
@@ -163,7 +182,7 @@
   cursor: pointer;
 }
 
-/* HOVER GIỐNG FIGMA */
+/* HOVER / FOCUS OPTION */
 .select-option:hover,
 .select-option:focus-visible {
   background-color: var(--color-orange-50);
@@ -187,7 +206,7 @@
   text-align: left;
 }
 
-/*CHECKBOX CHỈ DÀNH CHO MULTIPLE */
+/* CHECKBOX CHỈ DÀNH CHO MULTIPLE */
 .select-checkbox {
   display: flex;
   flex-shrink: 0;
@@ -220,20 +239,6 @@
   text-align: center;
 }
 
-/* DISABLED */
-.select-trigger:disabled,
-.select-trigger[aria-disabled="true"] {
-  background: var(--color-gray-50);
-  color: var(--color-gray-400);
-  cursor: not-allowed;
-}
-
-/* DISABLED ARROW */
-.select-trigger:disabled .select-arrow,
-.select-trigger[aria-disabled="true"] .select-arrow {
-  border-color: var(--color-gray-400);
-}
-
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .select-field {
@@ -252,6 +257,8 @@
     width: 100%;
   }
 }
+
+/* GIẢM CHUYỂN ĐỘNG */
 @media (prefers-reduced-motion: reduce) {
   .select-arrow {
     transition: none;
