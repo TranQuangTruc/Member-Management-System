@@ -1,19 +1,19 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Button from "../../components/Button/Button";
-import Input from "../../components/Input/Input";
-import Radio from "../../components/Radio/Radio";
-import Select from "../../components/Select/Select";
-import Status from "../../components/Status/Status";
-import ContactFields from "../../features/customers/ContactFields/ContactFields";
-import CustomerFormLayout from "../../features/customers/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../features/customers/FormSection/FormSection";
+import Button from "../../../components/Button/Button";
+import Input from "../../../components/Input/Input";
+import Radio from "../../../components/Radio/Radio";
+import Select from "../../../components/Select/Select";
+import Status from "../../../components/Status/Status";
+import ContactFields from "../../../features/customers/ContactFields/ContactFields";
+import CustomerFormLayout from "../../../features/customers/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../../features/customers/FormSection/FormSection";
 import {
   addEnterprise,
   emptyContact,
   emptyEnterprise,
   updateEnterprise,
-} from "../../data/customers.mock";
+} from "../../../data/customers.mock";
 import {
   activeOptions,
   certificateOptions,
@@ -23,21 +23,21 @@ import {
   marketOptions,
   sizeOptions,
   targetCustomerOptions,
-} from "../../data/options.mock";
+} from "../../../data/options.mock";
 import type {
   Contact,
   EnterpriseFormValues,
   Errors,
   FormMode,
-} from "../../types/typesCustomer";
+} from "../../../types/typesCustomer";
 import {
   asArray,
   asString,
   formatDateInput,
   formatMoneyInput,
   formatPhoneInput,
-} from "../../utils/formatCustomer";
-import { validateEnterprise } from "../../utils/validateCustomer";
+} from "../../../utils/formatCustomer";
+import { validateEnterprise } from "../../../utils/validateCustomer";
 import styles from "./EnterpriseForm.module.css";
 
 const LIST_PATH = "/customers/enterprise";
@@ -160,9 +160,9 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     }
   };
 
-  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
+  // Hủy thao tác: quay lại trang trước khi sửa, hoặc về danh sách khi tạo mới.
   const handleCancel = () => {
-    if (mode === "edit" && id) navigate(`/customers/enterprise/${id}`);
+    if (mode === "edit") navigate(-1);
     else navigate(LIST_PATH);
   };
 

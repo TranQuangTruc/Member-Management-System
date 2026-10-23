@@ -19,3 +19,17 @@
   flex: 0 0 calc(350px * var(--s));
   margin-left: auto;
 }
+
+.wrapSearch {
+  flex-wrap: wrap;
+}
+
+.wrapSearch .filters {
+  flex-wrap: wrap;
+}
+
+.wrapSearch .search {
+  flex: 1 1 calc(350px * var(--s));
+  min-width: 0;
+  margin-left: 0;
+}
