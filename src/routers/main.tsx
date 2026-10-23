@@ -30,7 +30,6 @@ import IndividualCreate from "../pages/Individual/IndividualCreate";
 import CommitteeDetail from "../pages/Committee/CommitteeDetail";
 import CommitteeCreate from "../pages/Committee/CommitteeCreate";
 import CommitteeEdit from "../pages/Committee/CommitteeEdit";
-import CommitteeFeeHistory from "../pages/Committee/CommitteeFeeHistory";
 
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import SponsorHistory from "../pages/SponsorHistory/SponsorHistory";
@@ -38,9 +37,6 @@ import PartnerCreateDetail from "../pages/PartnerCreate/PartnerCreateDetail";
 
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
-
-import CustomerSponsorHistory from "../pages/CustomerSponsorHistory/CustomerSponsorHistory";
-import CustomerFeeHistory from "../pages/CustomerFeeHistory/CustomerFeeHistory";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
