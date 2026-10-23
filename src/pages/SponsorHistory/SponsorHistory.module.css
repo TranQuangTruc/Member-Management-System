@@ -127,21 +127,33 @@
   cursor: pointer;
 }
 
+.datePicker:hover {
+  border-color: var(--color-orange-500);
+}
+
 .datePicker:focus-within {
   border-color: var(--color-orange-500);
 }
 
 .dateText {
+  position: relative;
+  z-index: 2;
   flex: 1;
+  width: 100%;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
   overflow: hidden;
   color: var(--color-gray-700);
+  font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .dateTextPlaceholder {
@@ -158,7 +170,7 @@
   padding: 0;
   border: 0;
   opacity: 0;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .dateIcon {

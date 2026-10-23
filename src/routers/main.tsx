@@ -1,3 +1,4 @@
+
 import { createBrowserRouter } from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
@@ -29,15 +30,17 @@ import IndividualCreate from "../pages/Individual/IndividualCreate";
 import CommitteeDetail from "../pages/Committee/CommitteeDetail";
 import CommitteeCreate from "../pages/Committee/CommitteeCreate";
 import CommitteeEdit from "../pages/Committee/CommitteeEdit";
-import CommitteeSponsorHistory from "../pages/Committee/CommitteeSponsorHistory";
+import CommitteeFeeHistory from "../pages/Committee/CommitteeFeeHistory";
 
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
-import DonationHistory from "../pages/DonationHistory/DonationHistory";
+import SponsorHistory from "../pages/SponsorHistory/SponsorHistory";
 import PartnerCreateDetail from "../pages/PartnerCreate/PartnerCreateDetail";
 
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
+
 import CustomerSponsorHistory from "../pages/CustomerSponsorHistory/CustomerSponsorHistory";
+import CustomerFeeHistory from "../pages/CustomerFeeHistory/CustomerFeeHistory";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
@@ -76,7 +79,7 @@ export const router = createBrowserRouter([
         element: <Club />,
       },
 
-      // Khách hàng và đối tác
+      // Khach hang va doi tac
       {
         path: "customers",
         element: <CustomerLayout />,
@@ -112,14 +115,14 @@ export const router = createBrowserRouter([
         ],
       },
 
-      // Chi tiết ban chấp hành
+      // Chi tiet ban chap hanh
       {
         path: "customers/committee-members/create",
         element: <CommitteeCreate />,
       },
       {
         path: "customers/committee-members/:id/sponsor-history",
-        element: <CommitteeSponsorHistory />,
+        element: <SponsorHistory type="committee" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -162,14 +165,14 @@ export const router = createBrowserRouter([
         },
       },
 
-      // Đối tác
+      // Doi tac
       {
         path: "customers/partners/create",
         element: <PartnerCreate />,
       },
       {
         path: "customers/partners/:id/sponsor-history",
-        element: <DonationHistory />,
+        element: <SponsorHistory type="partner" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -207,7 +210,10 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            {
+              label: "Khách hàng doanh nghiệp",
+              to: "/customers/enterprise",
+            },
             { label: "Thêm mới" },
           ],
         },
@@ -218,7 +224,10 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            {
+              label: "Khách hàng doanh nghiệp",
+              to: "/customers/enterprise",
+            },
             { label: "Chi tiết" },
           ],
         },
@@ -229,18 +238,24 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            {
+              label: "Khách hàng doanh nghiệp",
+              to: "/customers/enterprise",
+            },
             { label: "Chỉnh sửa" },
           ],
         },
       },
       {
         path: "customers/enterprise/:id/sponsor-history",
-        element: <CustomerSponsorHistory type="enterprise" />,
+        element: <SponsorHistory type="enterprise" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            {
+              label: "Khách hàng doanh nghiệp",
+              to: "/customers/enterprise",
+            },
             { label: "Lịch sử tài trợ" },
           ],
         },
@@ -251,7 +266,10 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers/enterprise" },
+            {
+              label: "Khách hàng doanh nghiệp",
+              to: "/customers/enterprise",
+            },
             { label: "Lịch sử đóng hội phí" },
           ],
         },
@@ -262,7 +280,10 @@ export const router = createBrowserRouter([
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
-            { label: "Khách hàng doanh nghiệp", to: "/customers/individual" },
+            {
+              label: "Khách hàng doanh nghiệp",
+              to: "/customers/individual",
+            },
             { label: "Thêm mới" },
           ],
         },
@@ -291,7 +312,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/individual/:id/sponsor-history",
-        element: <CustomerSponsorHistory type="individual" />,
+        element: <SponsorHistory type="individual" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -312,7 +333,7 @@ export const router = createBrowserRouter([
         },
       },
 
-      // Các trang chức năng khác
+      // Cac trang chuc nang khac
       {
         path: "activities",
         element: <Activity />,
@@ -334,7 +355,7 @@ export const router = createBrowserRouter([
         element: <Calendar />,
       },
 
-      // Cài đặt
+      // Cai dat
       {
         path: "settings/membership-levels",
         element: <MembershipLevel />,

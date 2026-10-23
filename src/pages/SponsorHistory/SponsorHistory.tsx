@@ -12,10 +12,16 @@ import history from "../../assets/icons/history.svg";
 import Calendar from "../../assets/icons/Calendar.svg";
 import arrowRight from "../../assets/icons/arrow-right.svg";
 
-import styles from "./DonationHistory.module.css";
+import styles from "./SponsorHistory.module.css";
 
-import type { DonationRecord } from "../../types/typesDonation";
-import { donationData } from "../../data/donation.mock";
+import type {
+  SponsorHistoryRecord,
+  SponsorHistoryType,
+} from "../../types/typesDonation";
+
+import { getSponsorHistory } from "../../data/sponsor-history.mock";
+import { searchItems } from "../../utils/search";
+import { formatDateInput } from "../../utils/formatCustomer";
 
 // Dinh dang ngay tu YYYY-MM-DD sang DD/MM/YYYY
 const formatDate = (date: string) => {
@@ -25,22 +31,54 @@ const formatDate = (date: string) => {
   return `${day}/${month}/${year}`;
 };
 
+// Chuyen ngay DD/MM/YYYY sang YYYY-MM-DD neu hop le
+const parseDateInput = (value: string): string | null => {
+  const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+  if (!match) return null;
+
+  const [, day, month, year] = match;
+  const date = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+  );
+
+  if (
+    date.getFullYear() !== Number(year) ||
+    date.getMonth() !== Number(month) - 1 ||
+    date.getDate() !== Number(day)
+  ) {
+    return null;
+  }
+
+  return `${year}-${month}-${day}`;
+};
+
 // Dinh dang so tien theo dinh dang tien te Viet Nam
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("vi-VN").format(amount);
 
-// Hien thi lich su tai tro cua doi tac
-const DonationHistory = () => {
+type SponsorHistoryProps = {
+  type: SponsorHistoryType;
+};
+
+// Hien thi lich su tai tro cho cac loai doi tuong
+const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   const { id } = useParams();
 
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  // Loc lich su tai tro theo doi tac dang xem
-  const partnerDonations = useMemo(
-    () => donationData.filter((record) => record.partnerId === id),
-    [id],
+  // Gia tri ngay dang hien thi trong o nhap
+  const [startDateText, setStartDateText] = useState("");
+  const [endDateText, setEndDateText] = useState("");
+
+  // Lay lich su tai tro theo loai doi tuong va ID
+  const sponsorHistory = useMemo(
+    () => getSponsorHistory(type, id),
+    [type, id],
   );
 
   // Ref cho hai o chon ngay
@@ -77,55 +115,117 @@ const DonationHistory = () => {
     openDatePicker(endDateInputRef);
   };
 
-  // Tinh tong tien tai tro cua doi tac
-  const totalAmount = useMemo(
-    () =>
-      partnerDonations.reduce(
-        (total, record) => total + record.amount,
-        0,
-      ),
-    [partnerDonations],
-  );
+  // Xu ly khi nhap ngay bat dau
+  const handleStartDateTextChange = (value: string) => {
+    const formatted = formatDateInput(value);
+    setStartDateText(formatted);
 
-  // Tim kiem va loc lich su theo ngay
+    if (!formatted.trim()) {
+      setStartDate("");
+      return;
+    }
+
+    const parsedDate = parseDateInput(formatted);
+
+    if (!parsedDate) {
+      setStartDate("");
+      return;
+    }
+
+    if (endDate && parsedDate > endDate) {
+      setStartDate("");
+      return;
+    }
+
+    setStartDate(parsedDate);
+  };
+
+  // Xu ly khi nhap ngay ket thuc
+  const handleEndDateTextChange = (value: string) => {
+    const formatted = formatDateInput(value);
+    setEndDateText(formatted);
+
+    if (!formatted.trim()) {
+      setEndDate("");
+      return;
+    }
+
+    const parsedDate = parseDateInput(formatted);
+
+    if (!parsedDate) {
+      setEndDate("");
+      return;
+    }
+
+    if (startDate && parsedDate < startDate) {
+      setEndDate("");
+      return;
+    }
+
+    setEndDate(parsedDate);
+  };
+
+  // Xu ly khi chon ngay bat dau tu lich native
+  const handleStartDateChange = (value: string) => {
+    if (endDate && value && value > endDate) return;
+
+    setStartDate(value);
+    setStartDateText(value ? formatDate(value) : "");
+  };
+
+  // Xu ly khi chon ngay ket thuc tu lich native
+  const handleEndDateChange = (value: string) => {
+    if (startDate && value && value < startDate) return;
+
+    setEndDate(value);
+    setEndDateText(value ? formatDate(value) : "");
+  };
+
+  // Tim kiem va loc lich su theo tu khoa va ngay
   const filteredData = useMemo(() => {
-    const normalizedKeyword = keyword.trim().toLowerCase();
-
-    return partnerDonations.filter((record) => {
-      const searchableValues: string[] = [
+    // Tim kiem khong phan biet chu hoa, chu thuong va dau tieng Viet
+    const searchedData = searchItems(
+      sponsorHistory,
+      keyword,
+      (record): (string | number | undefined)[] => [
         record.date,
         formatDate(record.date),
         record.content,
         record.product,
         record.unit,
-        String(record.quantity),
+        record.quantity,
+        record.amount,
         formatCurrency(record.amount),
         record.recipient,
-        record.attachment ?? "",
-      ];
+        record.attachment,
+        record.attachmentUrl,
+      ],
+    );
 
-      const matchesKeyword =
-        !normalizedKeyword ||
-        searchableValues.some((value) =>
-          value.toLowerCase().includes(normalizedKeyword),
-        );
-
+    // Loc theo khoang ngay
+    return searchedData.filter((record) => {
       const matchesStartDate =
         !startDate || record.date >= startDate;
 
       const matchesEndDate =
         !endDate || record.date <= endDate;
 
-      return (
-        matchesKeyword &&
-        matchesStartDate &&
-        matchesEndDate
-      );
+      return matchesStartDate && matchesEndDate;
     });
-  }, [partnerDonations, keyword, startDate, endDate]);
+  }, [sponsorHistory, keyword, startDate, endDate]);
+
+  // Tinh tong tien theo cac dong dang hien thi
+  const totalAmount = useMemo(
+    () =>
+      filteredData.reduce(
+        (total, record) => total + record.amount,
+        0,
+      ),
+    [filteredData],
+  );
 
   // Cau hinh cac cot cua bang
-  const columns: TableColumn<DonationRecord>[] = [
+  const columns: TableColumn<SponsorHistoryRecord>[] = [
     {
       key: "index",
       title: "STT",
@@ -174,10 +274,7 @@ const DonationHistory = () => {
       dataIndex: "amount",
       width: "12.67%",
       align: "right",
-      render: (value) => {
-        const amount = Number(value);
-        return amount > 0 ? formatCurrency(amount) : "-";
-      },
+      render: (value) => formatCurrency(Number(value ?? 0)),
     },
     {
       key: "recipient",
@@ -194,16 +291,16 @@ const DonationHistory = () => {
         value ? (
           <a
             className={styles.attachmentLink}
-            href={`/attachments/${record.id}.pdf`}
+            href={record.attachmentUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
             {String(value)}
           </a>
         ) : (
-       ""
+          ""
         ),
-      },
+    },
   ];
 
   return (
@@ -228,6 +325,7 @@ const DonationHistory = () => {
           <span className={styles.summaryLabel}>
             Tổng đóng góp
           </span>
+
           <strong className={styles.summaryAmount}>
             {formatCurrency(totalAmount)} VNĐ
           </strong>
@@ -239,7 +337,7 @@ const DonationHistory = () => {
         <div className={styles.dateFilters}>
           <div className={styles.dateFilter}>
             <label
-              htmlFor="donation-start-date"
+              htmlFor="donation-start-date-text"
               className={styles.dateFilterLabel}
             >
               <span className={styles.donationDateLabel}>
@@ -259,28 +357,35 @@ const DonationHistory = () => {
                   ref={startDateInputRef}
                   id="donation-start-date"
                   type="date"
-                  aria-label="Từ ngày"
+                  aria-label="Chọn từ ngày bằng lịch"
                   value={startDate}
                   max={endDate || undefined}
                   onChange={(event) =>
-                    setStartDate(event.target.value)
+                    handleStartDateChange(event.target.value)
                   }
                   className={styles.dateNative}
                   tabIndex={-1}
                 />
 
-                <span
-                  className={
-                    startDate
-                      ? styles.dateText
-                      : `${styles.dateText} ${styles.dateTextPlaceholder}`
+                <input
+                  id="donation-start-date-text"
+                  type="text"
+                  aria-label="Từ ngày"
+                  placeholder="Từ ngày"
+                  value={startDateText}
+                  onChange={(event) =>
+                    handleStartDateTextChange(event.target.value)
                   }
-                  aria-hidden="true"
-                >
-                  {startDate
-                    ? formatDate(startDate)
-                    : "Từ ngày"}
-                </span>
+                  onClick={(event) => event.stopPropagation()}
+                  onFocus={undefined}
+                  className={`${styles.dateText} ${
+                    startDateText
+                      ? ""
+                      : styles.dateTextPlaceholder
+                  }`}
+                  autoComplete="off"
+                  inputMode="numeric"
+                />
 
                 <img
                   src={Calendar}
@@ -308,28 +413,34 @@ const DonationHistory = () => {
                   ref={endDateInputRef}
                   id="donation-end-date"
                   type="date"
-                  aria-label="Đến ngày"
+                  aria-label="Chọn đến ngày bằng lịch"
                   value={endDate}
                   min={startDate || undefined}
                   onChange={(event) =>
-                    setEndDate(event.target.value)
+                    handleEndDateChange(event.target.value)
                   }
                   className={styles.dateNative}
                   tabIndex={-1}
                 />
 
-                <span
-                  className={
-                    endDate
-                      ? styles.dateText
-                      : `${styles.dateText} ${styles.dateTextPlaceholder}`
+                <input
+                  id="donation-end-date-text"
+                  type="text"
+                  aria-label="Đến ngày"
+                  placeholder="Đến ngày"
+                  value={endDateText}
+                  onChange={(event) =>
+                    handleEndDateTextChange(event.target.value)
                   }
-                  aria-hidden="true"
-                >
-                  {endDate
-                    ? formatDate(endDate)
-                    : "Đến ngày"}
-                </span>
+                  onClick={(event) => event.stopPropagation()}
+                  className={`${styles.dateText} ${
+                    endDateText
+                      ? ""
+                      : styles.dateTextPlaceholder
+                  }`}
+                  autoComplete="off"
+                  inputMode="numeric"
+                />
 
                 <img
                   src={Calendar}
@@ -350,7 +461,7 @@ const DonationHistory = () => {
         />
       </section>
 
-      {/* Bang lich su dong gop */}
+      {/* Bang lich su tai tro */}
       <div className={styles.tableArea}>
         <Table
           columns={columns}
@@ -363,4 +474,4 @@ const DonationHistory = () => {
   );
 };
 
-export default DonationHistory;
+export default SponsorHistory;

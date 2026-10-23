@@ -1,6 +1,13 @@
-export type DonationRecord = {
-  id: number;
-  partnerId: string;
+export type SponsorHistoryType =
+  | "committee"
+  | "partner"
+  | "enterprise"
+  | "individual";
+  
+export type SponsorHistoryRecord = {
+  id: string;
+  entityId: string;
+  entityType: SponsorHistoryType;
   date: string;
   content: string;
   product: string;
