@@ -38,7 +38,6 @@
 }
 
 /* ---- SECTION ---- */
-
 .ccm-section-title {
   margin: 0 0 var(--sp-16);
   color: var(--color-orange-700);
@@ -159,9 +158,7 @@
   background-color: var(--color-white);
   box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033);
   cursor: pointer;
-  transition:
-    opacity 0.2s ease,
-    transform 0.1s ease;
+  transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
 .ccm-uploader-remove:hover {
@@ -183,7 +180,6 @@
 }
 
 /* ---- LỖI ---- */
-
 .ccm-select-wrap {
   width: 100%;
 }
@@ -198,7 +194,6 @@
 }
 
 /* ---- ACTIONS ---- */
-
 .ccm-actions {
   display: flex;
   justify-content: center;
@@ -208,9 +203,7 @@
 
 .ccm-actions .button {
   width: calc(132px * var(--s));
-  transition:
-    opacity 0.2s ease,
-    transform 0.1s ease;
+  transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
 .ccm-actions .button:active {
@@ -222,9 +215,7 @@
   outline-offset: 2px;
 }
 
-/* ---- OVERRIDE component dùng chung (giữ nguyên file gốc) ---- */
-
-/* Cột label Figma là 181/182/183px, component mặc định 150px; bỏ gap 10px */
+/* ---- OVERRIDE component dùng chung ---- */
 .ccm .input-field,
 .ccm .radio-field,
 .ccm .select-field {
@@ -252,9 +243,9 @@
   width: calc(182px * var(--s));
 }
 
-/* Placeholder Figma #C2C2C2, component mặc định #B5B5B5 */
+/* Placeholder */
 .ccm .input-element::placeholder {
-  color: var(--color-gray-200);
+  background-color: var(--color-gray-50);
 }
 
 @media screen and (max-width: 1400px) {
@@ -396,8 +387,6 @@
   gap: var(--sp-24);
 }
 
-/* ---- SECTION ---- */
-
 .cmd-section-title {
   margin: 0 0 var(--sp-16);
   color: var(--color-orange-700);
@@ -500,14 +489,11 @@
   outline-offset: 1px;
 }
 
-/* Status: component dùng #00C853/#EFFFF0, Figma dùng #0BDA06/#E1FFE4 */
 .cmd .status--success {
   color: var(--color-green);
   border-color: var(--color-green);
   background: var(--E1FFE4);
 }
-
-/* ---- ACTIONS ---- */
 
 .cmd-actions {
   display: flex;
@@ -517,9 +503,7 @@
 
 .cmd-actions .button {
   width: calc(132px * var(--s));
-  transition:
-    opacity 0.2s ease,
-    transform 0.1s ease;
+  transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
 .cmd-actions .button:active {
@@ -615,15 +599,12 @@
 }
 
 /* --- Edit --- */
-/* MainScreen đặt .main-content { width:100%; margin-left } nên tràn 32px sang phải.
-   .ecm bù lại để card luôn nằm trọn trong viewport. */
 .ecm {
   width: auto;
   padding-bottom: var(--sp-24);
   margin-right: 0;
 }
 
-/* Card chính — Figma 1556x893 */
 .ecm-card {
   position: relative;
   width: 100%;
@@ -642,7 +623,6 @@
   line-height: 1.2;
 }
 
-/* Cột trái 689px | gap 40px | cột phải 687px */
 .ecm-columns {
   display: grid;
   grid-template-columns: calc(689px * var(--s)) calc(687px * var(--s));
@@ -657,8 +637,6 @@
   gap: var(--sp-24);
 }
 
-/* ---- SECTION ---- */
-
 .ecm-section-title {
   margin: 0 0 var(--sp-16);
   color: var(--color-orange-700);
@@ -667,7 +645,6 @@
   line-height: 1.2;
 }
 
-/* Cả 4 card trong Figma đều dùng viền #DEE1E2 */
 .ecm-section-card {
   padding: var(--sp-24);
   border: 1px solid var(--color-grey-3);
@@ -681,8 +658,6 @@
   align-items: flex-start;
   gap: var(--sp-16);
 }
-
-/* ---- ROW: upload ảnh ---- */
 
 .ecm-row {
   display: flex;
@@ -712,7 +687,6 @@
 }
 
 /* ---- UPLOAD ẢNH ĐẠI DIỆN ---- */
-
 .ecm-uploader {
   position: relative;
   display: flex;
@@ -737,8 +711,6 @@
   margin-left: 0;
 }
 
-/* Vùng bấm để mở hộp thoại chọn file. Nút xóa nằm NGOÀI label
-   nên không kích hoạt hộp thoại khi bấm. */
 .ecm-uploader-frame {
   display: flex;
   align-items: center;
@@ -772,7 +744,6 @@
   object-position: center 17%;
 }
 
-/* Lớp phủ tối + camera trắng: Figma dùng cho trạng thái "đã có ảnh" */
 .ecm-uploader-overlay {
   position: absolute;
   inset: 0;
@@ -790,7 +761,6 @@
   height: calc(54px * var(--s));
 }
 
-/* Nút xóa đặt absolute nên không làm thay đổi kích thước khung upload */
 .ecm-uploader-remove {
   position: absolute;
   top: var(--sp-06);
@@ -827,8 +797,7 @@
   height: calc(14px * var(--s));
 }
 
-/* ---- LỖI ---- */
-
+/* ---- LỖI / TRẠNG THÁI ---- */
 .ecm-select-wrap {
   width: 100%;
 }
@@ -842,8 +811,6 @@
   line-height: 1.5;
 }
 
-/* ---- TRẠNG THÁI KHÔNG TÌM THẤY ---- */
-
 .ecm-empty {
   margin: var(--sp-24) var(--sp-24) 0;
   color: var(--color-gray-600);
@@ -856,7 +823,6 @@
 }
 
 /* ---- ACTIONS ---- */
-
 .ecm-actions {
   display: flex;
   justify-content: center;
@@ -878,9 +844,7 @@
   outline-offset: 2px;
 }
 
-/* ---- OVERRIDE component dùng chung (giữ nguyên file gốc) ---- */
-
-/* Cột label Figma là 179/180/183px, component mặc định 150px; bỏ gap 10px */
+/* ---- OVERRIDE component dùng chung ---- */
 .ecm .input-field,
 .ecm .radio-field,
 .ecm .select-field {
@@ -908,11 +872,7 @@
   width: calc(179px * var(--s));
 }
 
-/* ---- RESPONSIVE ----
- * Figma chỉ có 1 frame 1920x1080. Các ngưỡng dưới đây là SUY LUẬN:
- * - 2 cột cần ~1417px (s=1) hoặc ~1134px (s=0.8) + sidebar 233px + margin 26px ≈ 1393px
- *   nên thu gọn dưới 1400px và gộp cột dưới 1024px.
- */
+/* ---- RESPONSIVE ---- */
 @media screen and (max-width: 1400px) {
   .ecm-columns {
     column-gap: var(--sp-24);
@@ -1001,6 +961,7 @@
   }
 }
 
+/* Reduce duplicate motion rules into one shared media query */
 @media (prefers-reduced-motion: reduce) {
   .ecm-actions .button,
   .ecm-uploader-remove {
@@ -1011,6 +972,43 @@
   .ecm-uploader-remove:active {
     transform: none;
   }
+}
+
+/* ---- INPUT COLORS: Edit page ---- */
+/* Mã đăng nhập, Mã thẻ, Email: nền xám nhưng vẫn nhập liệu bình thường.
+   Input component cần truyền className xuống wrapper hoặc input tương ứng. */
+.ecm .input-element {
+  background-color: var(--color-white);
+  color: var(--color-gray-500);
+}
+
+/* Dùng được khi className gắn lên wrapper của Input */
+.ecm .ecm-input-gray .input-element,
+.ecm .ecm-input-gray .input-element.input-filled {
+  background-color: var(--color-gray-50);
+  border: 0;
+  color: var(--color-gray-500);
+  cursor: text;
+}
+
+/* Giữ nền trắng cho input thông thường khi focus */
+.ecm .input-element:focus {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-orange-500);
+}
+
+/* Thông tin đăng nhập là read-only */
+.ecm .input-element:read-only {
+  background-color: var(--color-gray-50);
+  color: var(--color-gray-500);
+  border: 0;
+  cursor: not-allowed;
+}
+
+/* Các field nền xám vẫn giữ nền xám khi focus */
+.ecm .ecm-input-gray .input-element:focus {
+  background-color: var(--color-gray-50);
+  border: 1px solid var(--color-orange-500);
 }
 
 /* --- Sponsor history --- */
@@ -1038,8 +1036,6 @@
   font-weight: var(--fw-700);
   line-height: 1.2;
 }
-
-/* ---- THẺ TỔNG ĐÓNG GÓP — Figma 297x102 ---- */
 
 .cmsh-total {
   display: inline-flex;
@@ -1080,7 +1076,6 @@
 }
 
 /* ---- BỘ LỌC NGÀY + Ô TÌM KIẾM ---- */
-
 .cmsh-filters {
   margin-top: var(--sp-24);
 }
@@ -1146,7 +1141,6 @@
 }
 
 /* ---- BẢNG ---- */
-
 .cmsh-table {
   margin-top: var(--sp-16);
 }
@@ -1196,9 +1190,7 @@
 
 .cmsh-actions .button {
   width: calc(132px * var(--s));
-  transition:
-    opacity 0.2s ease,
-    transform 0.1s ease;
+  transition: opacity 0.2s ease, transform 0.1s ease;
 }
 
 .cmsh-actions .button:active {

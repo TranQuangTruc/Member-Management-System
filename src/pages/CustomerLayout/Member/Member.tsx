@@ -1,13 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
-import "./Member.css";
 import { useNavigate, useOutletContext } from "react-router-dom";
+
+import "./Member.css";
+
 import { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import ActionMenu from "../../../components/ActionMenu/ActionMenu";
 import Filter from "../../../components/Filter/Filter";
 import Pagination from "../../../components/Pagination/Pagination";
 import Search from "../../../components/Search/Search";
 import Status from "../../../components/Status/Status";
-import Table, { type TableColumn } from "../../../components/Table/Table";
+import Table, {
+  type TableColumn,
+} from "../../../components/Table/Table";
+
 import {
   memberRecords,
   memberStatusMap,
@@ -16,107 +21,67 @@ import {
   removeCommitteeMembers,
   type MemberRecord,
 } from "../../../data/committee.mock";
+
 import { normalizeText } from "../../../utils/search";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
 
 const pageSize = 6;
 
-/* Co giãn các cột cố định theo hệ số thiết kế. */
 const columnWidth = (value: number) => `calc(${value}px * var(--s))`;
 
-const columns: TableColumn<MemberRecord>[] = [
-  {
-    key: "stt",
-    title: "STT",
-    width: columnWidth(58),
-    align: "center",
-    render: (_value, _record, index) => index + 1,
-  },
-  {
-    key: "code",
-    title: "Mã",
-    dataIndex: "code",
-    width: columnWidth(124),
-    align: "center",
-  },
-  {
-    key: "name",
-    title: "Họ và tên",
-    dataIndex: "name",
-  },
-  {
-    key: "email",
-    title: "Email",
-    dataIndex: "email",
-  },
-  {
-    key: "organisation",
-    title: "Tên đơn vị",
-    dataIndex: "organisation",
-  },
-  {
-    key: "position",
-    title: "Chức vụ",
-    dataIndex: "position",
-  },
-  {
-    key: "status",
-    title: "Tình trạng hoạt động",
-    width: columnWidth(190),
-    render: (_value, record) => {
-      const status = memberStatusMap[record.status];
-      return <Status text={status.label} status={status.type} />;
-    },
-  },
-  {
-    key: "actions",
-    title: "Hành động",
-    width: columnWidth(158),
-    align: "center",
-    render: (_value, record) => (
-      <ActionMenu
-        items={[
-          {
-            key: "detail",
-            label: "Chi tiết",
-            path: `/customers/committee-members/${record.id}`,
-          },
-          {
-            key: "edit",
-            label: "Chỉnh sửa",
-            path: `/customers/committee-members/${record.id}/edit`,
-          },
-          {
-            key: "sponsor-history",
-            label: "Lịch sử tài trợ",
-            path: `/customers/committee-members/${record.id}/sponsor-history`,
-          },
-          {
-            key: "fee-history",
-            label: "Lịch sử đóng hội phí",
-            path: `/customers/committee-members/${record.id}/fee-history`,
-          },
-        ]}
-      />
-    ),
-  },
-];
+type MemberAction =
+  | "detail"
+  | "edit"
+  | "sponsor-history"
+  | "fee-history";
 
-/* Hiển thị danh sách ban chấp hành và các thao tác dữ liệu mẫu. */
 const Member = () => {
   const { setActions } = useOutletContext<MainContext>();
   const navigate = useNavigate();
+
   const [status, setStatus] = useState("Tất cả");
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [records, setRecords] = useState(memberRecords);
+
+  const handleMemberAction = (
+    action: string,
+    member: MemberRecord,
+  ) => {
+    switch (action as MemberAction) {
+      case "detail":
+        navigate(`/customers/committee-members/${member.id}`);
+        break;
+
+      case "edit":
+        navigate(`/customers/committee-members/${member.id}/edit`);
+        break;
+
+      case "sponsor-history":
+        navigate(
+          `/customers/committee-members/${member.id}/sponsor-history`,
+        );
+        break;
+
+      case "fee-history":
+        navigate(
+          `/customers/committee-members/${member.id}/fee-history`,
+        );
+        break;
+
+      default:
+        break;
+    }
+  };
 
   const filteredMembers = useMemo(() => {
     const query = normalizeText(keyword);
 
     return records.filter((member) => {
       const statusMatches =
-        status === "Tất cả" || memberStatusMap[member.status].label === status;
+        status === "Tất cả" ||
+        memberStatusMap[member.status].label === status;
+
       const keywordMatches =
         !query ||
         normalizeText(
@@ -133,8 +98,93 @@ const Member = () => {
     });
   }, [keyword, records, status]);
 
+  const columns: TableColumn<MemberRecord>[] = [
+    {
+      key: "stt",
+      title: "STT",
+      width: columnWidth(58),
+      align: "center",
+      render: (_value, _record, index) => index + 1,
+    },
+    {
+      key: "code",
+      title: "Mã",
+      dataIndex: "code",
+      width: columnWidth(124),
+      align: "center",
+    },
+    {
+      key: "name",
+      title: "Họ và tên",
+      dataIndex: "name",
+    },
+    {
+      key: "email",
+      title: "Email",
+      dataIndex: "email",
+    },
+    {
+      key: "organisation",
+      title: "Tên đơn vị",
+      dataIndex: "organisation",
+    },
+    {
+      key: "position",
+      title: "Chức vụ",
+      dataIndex: "position",
+    },
+    {
+      key: "status",
+      title: "Tình trạng hoạt động",
+      width: columnWidth(190),
+      render: (_value, record) => {
+        const memberStatus = memberStatusMap[record.status];
+
+        return (
+          <Status
+            text={memberStatus.label}
+            status={memberStatus.type}
+          />
+        );
+      },
+    },
+    {
+      key: "actions",
+      title: "Hành động",
+      width: columnWidth(158),
+      align: "center",
+      render: (_value, record) => (
+        <div className="member-action-cell">
+          <ActionMenu
+            variant="secondary"
+            items={[
+              {
+                key: "detail",
+                label: "Chi tiết",
+              },
+              {
+                key: "edit",
+                label: "Chỉnh sửa",
+              },
+              {
+                key: "sponsor-history",
+                label: "Lịch sử tài trợ",
+              },
+              {
+                key: "fee-history",
+                label: "Lịch sử đóng hội phí",
+              },
+            ]}
+            onSelect={(action) =>
+              handleMemberAction(action, record)
+            }
+          />
+        </div>
+      ),
+    },
+  ];
+
   useEffect(() => {
-    /* Xuất các hội viên đang được lọc thành CSV UTF-8. */
     const exportCsv = () => {
       const header = [
         "Mã",
@@ -144,6 +194,7 @@ const Member = () => {
         "Chức vụ",
         "Tình trạng hoạt động",
       ];
+
       const rows = filteredMembers.map((member) => [
         member.code,
         member.name,
@@ -152,19 +203,26 @@ const Member = () => {
         member.position,
         memberStatusMap[member.status].label,
       ]);
+
       const csv = [header, ...rows]
         .map((row) =>
-          row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(","),
+          row
+            .map((cell) => `"${cell.replaceAll('"', '""')}"`)
+            .join(","),
         )
         .join("\r\n");
-      const url = URL.createObjectURL(
-        new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
-      );
-      const link = document.createElement("a");
 
+      const url = URL.createObjectURL(
+        new Blob([`\uFEFF${csv}`], {
+          type: "text/csv;charset=utf-8",
+        }),
+      );
+
+      const link = document.createElement("a");
       link.href = url;
       link.download = "danh-sach-khach-hang.csv";
       link.click();
+
       URL.revokeObjectURL(url);
     };
 
@@ -181,6 +239,7 @@ const Member = () => {
       }
 
       const [, ...rows] = parseCsv(await file.text());
+
       const imported = rows
         .filter((row) => row.length >= 6 && row[0])
         .map((row, index) => ({
@@ -203,15 +262,19 @@ const Member = () => {
       }
     };
 
-    /* Xóa các bản ghi trong tập đang được lọc sau khi xác nhận. */
     const deleteFiltered = () => {
       if (filteredMembers.length === 0) return;
-      if (
-        !window.confirm("Bạn có chắc muốn xóa danh sách đang hiển thị không?")
-      )
-        return;
 
-      const deletedIds = new Set(filteredMembers.map((member) => member.id));
+      const confirmed = window.confirm(
+        "Bạn có chắc muốn xóa danh sách đang hiển thị không?",
+      );
+
+      if (!confirmed) return;
+
+      const deletedIds = new Set(
+        filteredMembers.map((member) => member.id),
+      );
+
       removeCommitteeMembers(deletedIds);
       setRecords([...memberRecords]);
       setPage(1);
@@ -220,7 +283,8 @@ const Member = () => {
     setActions([
       {
         type: "add",
-        onClick: () => navigate("/customers/committee-members/create"),
+        onClick: () =>
+          navigate("/customers/committee-members/create"),
       },
       {
         type: "upload",
@@ -235,10 +299,13 @@ const Member = () => {
         onClick: deleteFiltered,
       },
     ]);
+
     return () => setActions([]);
   }, [filteredMembers, navigate, setActions]);
 
-  useEffect(() => setPage(1), [keyword, status]);
+  useEffect(() => {
+    setPage(1);
+  }, [keyword, status]);
 
   const visibleMembers = filteredMembers.slice(
     (page - 1) * pageSize,
@@ -257,6 +324,7 @@ const Member = () => {
               value={status}
               onChange={setStatus}
             />
+
             <Search
               className="member-search"
               value={keyword}
