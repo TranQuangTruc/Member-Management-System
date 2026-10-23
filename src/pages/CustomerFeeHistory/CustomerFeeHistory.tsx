@@ -1,7 +1,6 @@
+import "../Committee/Committee.css";
 import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import "../CommitteeMemberSponsorHistory/CommitteeMemberSponsorHistory.css";
-import "../CommitteeMemberFeeHistory/CommitteeMemberFeeHistory.css";
 import Select from "../../components/Select/Select";
 import Status from "../../components/Status/Status";
 import Button from "../../components/Button/Button";
@@ -130,10 +129,10 @@ const CustomerFeeHistory: React.FC<Props> = ({ type }) => {
         <h1 className="cmfh-title">Lịch sử đóng hội phí</h1>
 
         <div className="cmsh-total">
-          <img className="cmsh-total__icon" src={sponsorTotalIcon} alt="" />
-          <div className="cmsh-total__text">
-            <p className="cmsh-total__label">Tổng hội phí đã đóng</p>
-            <p className="cmsh-total__value">{formatNumber(totalPaid)} VNĐ</p>
+          <img className="cmsh-total-icon" src={sponsorTotalIcon} alt="" />
+          <div className="cmsh-total-text">
+            <p className="cmsh-total-label">Tổng hội phí đã đóng</p>
+            <p className="cmsh-total-value">{formatNumber(totalPaid)} VNĐ</p>
           </div>
         </div>
 

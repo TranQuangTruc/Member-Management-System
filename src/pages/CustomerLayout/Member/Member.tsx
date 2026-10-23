@@ -12,17 +12,17 @@ import {
   memberRecords,
   memberStatusMap,
   memberStatusOptions,
+  replaceCommitteeMembers,
+  removeCommitteeMembers,
   type MemberRecord,
-} from "../../../data/customer-member.mock";
+} from "../../../data/committee.mock";
+import { normalizeText } from "../../../utils/search";
+import { parseCsv } from "../../../utils/parseCsvCustomer";
 
-const PAGE_SIZE = 6;
+const pageSize = 6;
 
+/* Co giãn các cột cố định theo hệ số thiết kế. */
 const columnWidth = (value: number) => `calc(${value}px * var(--s))`;
-const normalizeSearch = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase();
 
 const columns: TableColumn<MemberRecord>[] = [
   {
@@ -78,7 +78,7 @@ const columns: TableColumn<MemberRecord>[] = [
         items={[
           {
             key: "detail",
-            label: "Xem chi tiết",
+            label: "Chi tiết",
             path: `/customers/committee-members/${record.id}`,
           },
           {
@@ -102,6 +102,7 @@ const columns: TableColumn<MemberRecord>[] = [
   },
 ];
 
+/* Hiển thị danh sách ban chấp hành và các thao tác dữ liệu mẫu. */
 const Member = () => {
   const { setActions } = useOutletContext<MainContext>();
   const navigate = useNavigate();
@@ -111,27 +112,38 @@ const Member = () => {
   const [records, setRecords] = useState(memberRecords);
 
   const filteredMembers = useMemo(() => {
-    const query = normalizeSearch(keyword);
+    const query = normalizeText(keyword);
 
     return records.filter((member) => {
       const statusMatches =
         status === "Tất cả" || memberStatusMap[member.status].label === status;
       const keywordMatches =
         !query ||
-        [member.code, member.name, member.email, member.organisation, member.position]
-          .join(" ")
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLocaleLowerCase()
-          .includes(query);
+        normalizeText(
+          [
+            member.code,
+            member.name,
+            member.email,
+            member.organisation,
+            member.position,
+          ].join(" "),
+        ).includes(query);
 
       return statusMatches && keywordMatches;
     });
   }, [keyword, records, status]);
 
   useEffect(() => {
+    /* Xuất các hội viên đang được lọc thành CSV UTF-8. */
     const exportCsv = () => {
-      const header = ["Mã", "Họ và tên", "Email", "Tên đơn vị", "Chức vụ", "Tình trạng hoạt động"];
+      const header = [
+        "Mã",
+        "Họ và tên",
+        "Email",
+        "Tên đơn vị",
+        "Chức vụ",
+        "Tình trạng hoạt động",
+      ];
       const rows = filteredMembers.map((member) => [
         member.code,
         member.name,
@@ -141,9 +153,13 @@ const Member = () => {
         memberStatusMap[member.status].label,
       ]);
       const csv = [header, ...rows]
-        .map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(","))
+        .map((row) =>
+          row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(","),
+        )
         .join("\r\n");
-      const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
+      const url = URL.createObjectURL(
+        new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
+      );
       const link = document.createElement("a");
 
       link.href = url;
@@ -153,9 +169,19 @@ const Member = () => {
     };
 
     const importCsv = async (file: File) => {
-      const lines = (await file.text()).trim().split(/\r?\n/).slice(1);
-      const imported = lines
-        .map((line, index) => line.split(",").map((cell) => cell.trim().replace(/^"|"$/g, "")))
+      const isCsv =
+        /\.csv$/i.test(file.name) &&
+        (!file.type ||
+          file.type === "text/csv" ||
+          file.type === "application/vnd.ms-excel");
+
+      if (!isCsv) {
+        window.alert("Vui lòng chọn file CSV hợp lệ.");
+        return;
+      }
+
+      const [, ...rows] = parseCsv(await file.text());
+      const imported = rows
         .filter((row) => row.length >= 6 && row[0])
         .map((row, index) => ({
           id: `imported-${Date.now()}-${index}`,
@@ -164,21 +190,30 @@ const Member = () => {
           email: row[2],
           organisation: row[3],
           position: row[4],
-          status: row[5] === "Ngưng hoạt động" ? ("inactive" as const) : ("active" as const),
+          status:
+            row[5] === "Ngưng hoạt động"
+              ? ("inactive" as const)
+              : ("active" as const),
         }));
 
       if (imported.length > 0) {
-        setRecords(imported);
+        replaceCommitteeMembers(imported);
+        setRecords([...memberRecords]);
         setPage(1);
       }
     };
 
+    /* Xóa các bản ghi trong tập đang được lọc sau khi xác nhận. */
     const deleteFiltered = () => {
       if (filteredMembers.length === 0) return;
-      if (!window.confirm("Bạn có chắc muốn xóa danh sách đang hiển thị không?")) return;
+      if (
+        !window.confirm("Bạn có chắc muốn xóa danh sách đang hiển thị không?")
+      )
+        return;
 
       const deletedIds = new Set(filteredMembers.map((member) => member.id));
-      setRecords((current) => current.filter((member) => !deletedIds.has(member.id)));
+      removeCommitteeMembers(deletedIds);
+      setRecords([...memberRecords]);
       setPage(1);
     };
 
@@ -206,14 +241,14 @@ const Member = () => {
   useEffect(() => setPage(1), [keyword, status]);
 
   const visibleMembers = filteredMembers.slice(
-    (page - 1) * PAGE_SIZE,
-    page * PAGE_SIZE,
+    (page - 1) * pageSize,
+    page * pageSize,
   );
 
   return (
     <div className="member-page">
       <div className="member-card">
-        <div className="member-main">
+        <div className="frame member-main">
           <div className="member-filters">
             <Filter
               className="member-status-filter"
@@ -238,13 +273,15 @@ const Member = () => {
           />
         </div>
 
-        <Pagination
-          className="member-pagination"
-          total={filteredMembers.length}
-          currentPage={page}
-          pageSize={PAGE_SIZE}
-          onChange={setPage}
-        />
+        <div className="member-pagination-area">
+          <Pagination
+            className="member-pagination"
+            total={filteredMembers.length}
+            currentPage={page}
+            pageSize={pageSize}
+            onChange={setPage}
+          />
+        </div>
       </div>
     </div>
   );

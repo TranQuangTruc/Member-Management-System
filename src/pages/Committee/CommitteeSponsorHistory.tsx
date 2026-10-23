@@ -1,18 +1,20 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import "./CommitteeMemberSponsorHistory.css";
+import "./Committee.css";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Button from "../../components/Button/Button";
 import sponsorTotalIcon from "../../assets/icons/sponsor-total.svg";
 import arrowRight from "../../assets/icons/arrow-right.svg";
+import { memberRecords } from "../../data/committee.mock";
+import { normalizeText } from "../../utils/search";
 import {
-  sponsorRecords as SPONSOR_RECORDS,
+  getSponsorHistoryForMember,
   type SponsorRecord,
-} from "../../data/committee-member-sponsor-history.mock";
+} from "../../data/committee-sponsor.mock";
 
 /* Các trường được đối chiếu từ khóa tìm kiếm */
-const SEARCH_FIELDS: Array<keyof SponsorRecord> = [
+const searchFields: Array<keyof SponsorRecord> = [
   "content",
   "product",
   "unit",
@@ -21,21 +23,14 @@ const SEARCH_FIELDS: Array<keyof SponsorRecord> = [
   "amount",
 ];
 
-/* Bỏ khoảng trắng thừa và không phân biệt hoa/thường khi so khớp */
-const normalize = (value: string) =>
-  value
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase();
-
+/* Tìm theo nội dung, số lượng và số tiền, không phân biệt dấu. */
 const matchesKeyword = (record: SponsorRecord, keyword: string) => {
-  const query = normalize(keyword);
+  const query = normalizeText(keyword);
 
   if (!query) return true;
 
-  return SEARCH_FIELDS.some((field) =>
-    normalize(String(record[field])).includes(query),
+  return searchFields.some((field) =>
+    normalizeText(record[field]).includes(query),
   );
 };
 
@@ -46,20 +41,23 @@ const isWithinRange = (date: string, from: string, to: string) => {
   return true;
 };
 
+/* Hiển thị ngày ISO theo định dạng ngày/tháng/năm. */
 const formatDate = (value: string) => {
   const [year, month, day] = value.split("-");
   return `${day}/${month}/${year}`;
 };
 
+/* Định dạng số tiền và số lượng theo tiếng Việt. */
 const formatNumber = (value: number) => value.toLocaleString("vi-VN");
 
-const colWidth = (px: number) => `calc(${px}px * var(--s))`;
+/* Co giãn cột theo hệ số thiết kế. */
+const columnWidth = (px: number) => `calc(${px}px * var(--s))`;
 
 const columns: TableColumn<SponsorRecord>[] = [
   {
     key: "stt",
     title: "STT",
-    width: colWidth(58),
+    width: columnWidth(58),
     align: "center",
     render: (_value, _record, index) => index + 1,
   },
@@ -67,7 +65,7 @@ const columns: TableColumn<SponsorRecord>[] = [
     key: "date",
     title: "Ngày đóng góp",
     dataIndex: "date",
-    width: colWidth(156),
+    width: columnWidth(156),
     align: "center",
     render: (value) => formatDate(String(value ?? "")),
   },
@@ -81,7 +79,7 @@ const columns: TableColumn<SponsorRecord>[] = [
     key: "product",
     title: "Sản phẩm đóng góp",
     dataIndex: "product",
-    width: colWidth(179),
+    width: columnWidth(179),
     align: "left",
   },
   {
@@ -101,7 +99,7 @@ const columns: TableColumn<SponsorRecord>[] = [
     key: "amount",
     title: "Thành tiền (VNĐ)",
     dataIndex: "amount",
-    width: colWidth(191),
+    width: columnWidth(191),
     align: "right",
     render: (value) => formatNumber(Number(value ?? 0)),
   },
@@ -109,32 +107,36 @@ const columns: TableColumn<SponsorRecord>[] = [
     key: "recipient",
     title: "Người nhận",
     dataIndex: "recipient",
-    width: colWidth(237),
+    width: columnWidth(237),
     align: "left",
   },
   {
     key: "note",
     title: "Ghi chú",
     dataIndex: "note",
-    width: colWidth(266),
+    width: columnWidth(266),
     align: "left",
-    render: (value) =>
-      value ? (
-        /* TODO: gắn URL file đính kèm khi có API — hiện chỉ hiển thị theo thiết kế */
-        <span className="cmsh-note" title="Chưa có dữ liệu file đính kèm">
-          {String(value)}
-        </span>
-      ) : (
-        ""
-      ),
+    render: (_value, record) =>
+      record.note ? (
+        <a
+          className="cmsh-note"
+          href={record.attachmentUrl ?? `/attachments/${record.id}.pdf`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {record.note}
+        </a>
+      ) : null,
   },
 ];
 
-const CommitteeMemberSponsorHistory: React.FC = () => {
+/* Hiển thị lịch sử tài trợ, kể cả khi hội viên chưa có bản ghi. */
+const CommitteeSponsorHistory: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const memberRecords = id ? SPONSOR_RECORDS[id] : undefined;
+  const member = memberRecords.find((record) => record.id === id);
+  const history = useMemo(() => getSponsorHistoryForMember(id), [id]);
 
   const [keyword, setKeyword] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -144,25 +146,23 @@ const CommitteeMemberSponsorHistory: React.FC = () => {
   const isRangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
 
   const filteredRecords = useMemo(() => {
-    if (!memberRecords) return [];
-
-    return memberRecords.filter((record) => {
+    return history.filter((record) => {
       if (!matchesKeyword(record, keyword)) return false;
       if (isRangeInvalid) return true;
 
       return isWithinRange(record.date, fromDate, toDate);
     });
-  }, [memberRecords, keyword, fromDate, toDate, isRangeInvalid]);
+  }, [history, keyword, fromDate, toDate, isRangeInvalid]);
 
   const totalAmount = useMemo(
     () => filteredRecords.reduce((sum, record) => sum + record.amount, 0),
     [filteredRecords],
   );
 
-  if (!memberRecords) {
+  if (!member) {
     return (
       <div className="cmsh">
-        <div className="cmsh-card cmsh-card--empty">
+        <div className="cmsh-card cmsh-card-empty">
           <h1 className="cmsh-title">Lịch sử tài trợ</h1>
 
           <p className="cmsh-empty">
@@ -184,25 +184,25 @@ const CommitteeMemberSponsorHistory: React.FC = () => {
 
   return (
     <div className="cmsh">
-      <div className="cmsh-card">
+      <div className={`cmsh-card${history.length === 0 ? " cmsh-card-empty" : ""}`}>
         <h1 className="cmsh-title">Lịch sử tài trợ</h1>
 
         <div className="cmsh-total">
-          <img className="cmsh-total__icon" src={sponsorTotalIcon} alt="" />
+          <img className="cmsh-total-icon" src={sponsorTotalIcon} alt="" />
 
-          <div className="cmsh-total__text">
-            <p className="cmsh-total__label">Tổng đóng góp</p>
-            <p className="cmsh-total__value">{formatNumber(totalAmount)} VNĐ</p>
+          <div className="cmsh-total-text">
+            <p className="cmsh-total-label">Tổng đóng góp</p>
+            <p className="cmsh-total-value">{formatNumber(totalAmount)} VNĐ</p>
           </div>
         </div>
 
         <div className="cmsh-filters">
-          <span className="cmsh-filters__label">Ngày đóng góp</span>
+          <span className="cmsh-filters-label">Ngày đóng góp</span>
 
-          <div className="cmsh-filters__row">
+          <div className="cmsh-filters-row">
             <div className="cmsh-date-range">
               <input
-                className="cmsh-date-range__input"
+                className="cmsh-date-range-input"
                 type="date"
                 value={fromDate}
                 onChange={(event) => setFromDate(event.target.value)}
@@ -210,13 +210,13 @@ const CommitteeMemberSponsorHistory: React.FC = () => {
               />
 
               <img
-                className="cmsh-date-range__arrow"
+                className="cmsh-date-range-arrow"
                 src={arrowRight}
                 alt=""
               />
 
               <input
-                className="cmsh-date-range__input"
+                className="cmsh-date-range-input"
                 type="date"
                 value={toDate}
                 onChange={(event) => setToDate(event.target.value)}
@@ -233,7 +233,7 @@ const CommitteeMemberSponsorHistory: React.FC = () => {
           </div>
 
           {isRangeInvalid && (
-            <span className="cmsh-filters__error" role="alert">
+            <span className="cmsh-filters-error" role="alert">
               Ngày bắt đầu không được lớn hơn ngày kết thúc. Khoảng ngày đang
               không được áp dụng.
             </span>
@@ -246,9 +246,20 @@ const CommitteeMemberSponsorHistory: React.FC = () => {
           data={filteredRecords}
           rowKey="id"
         />
+
+        {history.length === 0 && (
+          <div className="cmsh-actions">
+            <Button
+              text="Huỷ"
+              primary={false}
+              hover
+              onClick={() => navigate("/customers")}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
-export default CommitteeMemberSponsorHistory;
+export default CommitteeSponsorHistory;
