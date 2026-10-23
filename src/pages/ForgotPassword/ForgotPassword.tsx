@@ -135,6 +135,7 @@ const ForgotPassword = () => {
                       <img src={mailIcon} alt="" />
                     </span>
                     <Input
+                      name="email"
                       className={styles.authInput}
                       value={email}
                       onChange={setEmail}
@@ -156,6 +157,7 @@ const ForgotPassword = () => {
                       <img src={lockIcon} alt="" />
                     </span>
                     <Input
+                      name="code"
                       className={styles.authInput}
                       value={code}
                       onChange={(v) =>
@@ -180,6 +182,7 @@ const ForgotPassword = () => {
                         <img src={lockIcon} alt="" />
                       </span>
                       <Input
+                        name="newPassword"
                         className={`${styles.authInput} ${
                           showNewPassword ? "" : styles.masked
                         }`}
@@ -214,6 +217,7 @@ const ForgotPassword = () => {
                         <img src={lockIcon} alt="" />
                       </span>
                       <Input
+                        name="confirmPassword"
                         className={`${styles.authInput} ${
                           showConfirmPassword ? "" : styles.masked
                         }`}

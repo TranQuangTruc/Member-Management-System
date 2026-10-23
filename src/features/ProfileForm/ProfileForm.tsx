@@ -123,6 +123,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       <div className="profile-form-fields">
         <div className="profile-form-field">
           <Input
+            name="name"
             label="Tên người dùng"
             position="top"
             value={formData.name}
@@ -133,6 +134,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="profile-form-field">
           <Input
+            name="username"
             label="Tên đăng nhập"
             position="top"
             value={formData.username}
@@ -143,6 +145,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="profile-form-field">
           <Input
+            name="phone"
             label="Số điện thoại"
             position="top"
             value={formData.phone}
@@ -159,6 +162,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           <div className="profile-form-password">
             <input
               id="profile-password"
+              name="password"
               type={showPassword ? "text" : "password"}
               value={isEditing ? newPassword : "********"}
               placeholder={isEditing ? "Nhập mật khẩu mới" : ""}
@@ -216,6 +220,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="profile-form-field profile-form-field-full">
           <Input
+            name="email"
             label="Email"
             position="top"
             value={formData.email}
@@ -226,6 +231,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="profile-form-field profile-form-field-full">
           <Input
+            name="role"
             label="Vai trò"
             position="top"
             value={formData.role}

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -157,10 +156,7 @@ const PartnerCreate = () => {
   };
 
   const handleAddContact = () => {
-    setAdditionalContacts((prev) => [
-      ...prev,
-      createEmptyContact(),
-    ]);
+    setAdditionalContacts((prev) => [...prev, createEmptyContact()]);
   };
 
   const handleAdditionalContactChange = (
@@ -188,15 +184,11 @@ const PartnerCreate = () => {
     const isIndividual = values.partnerType === "individual";
 
     const partnerCode = (
-      isIndividual
-        ? values.personalInfo.partnerCode
-        : values.loginCode
+      isIndividual ? values.personalInfo.partnerCode : values.loginCode
     ).trim();
 
     const name = (
-      isIndividual
-        ? values.personalInfo.fullName
-        : values.companyNameVi
+      isIndividual ? values.personalInfo.fullName : values.companyNameVi
     ).trim();
 
     const cardCode = isIndividual
@@ -208,9 +200,7 @@ const PartnerCreate = () => {
       : values.category1;
 
     if (!partnerCode || !name || !category) {
-      window.alert(
-        "Vui lòng điền đầy đủ mã đối tác, tên và phân loại.",
-      );
+      window.alert("Vui lòng điền đầy đủ mã đối tác, tên và phân loại.");
       return;
     }
 
@@ -244,9 +234,7 @@ const PartnerCreate = () => {
 
             {values.partnerType === "individual" ? (
               <section className={styles.sectionGroup}>
-                <h2 className={styles.sectionTitle}>
-                  1. Thông tin cá nhân
-                </h2>
+                <h2 className={styles.sectionTitle}>1. Thông tin cá nhân</h2>
 
                 <PersonalInfoSection
                   values={values.personalInfo}
@@ -261,6 +249,7 @@ const PartnerCreate = () => {
 
                 <div className={styles.sectionCard}>
                   <Input
+                    name="loginCode"
                     label="Mã đăng nhập"
                     value={values.loginCode}
                     onChange={(value) => updateValue("loginCode", value)}
@@ -269,6 +258,7 @@ const PartnerCreate = () => {
                   />
 
                   <Input
+                    name="cardCode"
                     label="Mã thẻ"
                     value={values.cardCode}
                     onChange={(value) => updateValue("cardCode", value)}
@@ -276,30 +266,27 @@ const PartnerCreate = () => {
                   />
 
                   <Input
+                    name="companyNameVi"
                     label="Tên doanh nghiệp (Tiếng Việt)"
                     value={values.companyNameVi}
-                    onChange={(value) =>
-                      updateValue("companyNameVi", value)
-                    }
+                    onChange={(value) => updateValue("companyNameVi", value)}
                     placeholder="Nhập tên doanh nghiệp"
                     required
                   />
 
                   <Input
+                    name="companyNameEn"
                     label="Tên doanh nghiệp (Tiếng Anh)"
                     value={values.companyNameEn}
-                    onChange={(value) =>
-                      updateValue("companyNameEn", value)
-                    }
+                    onChange={(value) => updateValue("companyNameEn", value)}
                     placeholder="Nhập tên doanh nghiệp"
                   />
 
                   <Input
+                    name="companyNameShort"
                     label="Tên doanh nghiệp (Tên viết tắt)"
                     value={values.companyNameShort}
-                    onChange={(value) =>
-                      updateValue("companyNameShort", value)
-                    }
+                    onChange={(value) => updateValue("companyNameShort", value)}
                     placeholder="Nhập tên doanh nghiệp"
                   />
 
@@ -310,13 +297,12 @@ const PartnerCreate = () => {
                       name="category1"
                       options={regionOptions}
                       value={values.category1}
-                      onChange={(value) =>
-                        updateValue("category1", value)
-                      }
+                      onChange={(value) => updateValue("category1", value)}
                     />
                   </div>
 
                   <Input
+                    name="headquartersAddress"
                     label="Địa chỉ trụ sở chính"
                     value={values.headquartersAddress}
                     onChange={(value) =>
@@ -327,15 +313,15 @@ const PartnerCreate = () => {
                   />
 
                   <Input
+                    name="branchAddress"
                     label="Địa chỉ văn phòng giao dịch"
                     value={values.branchAddress}
-                    onChange={(value) =>
-                      updateValue("branchAddress", value)
-                    }
+                    onChange={(value) => updateValue("branchAddress", value)}
                     placeholder="Nhập địa chỉ văn phòng giao dịch"
                   />
 
                   <Input
+                    name="taxCode"
                     label="Mã số thuế"
                     value={values.taxCode}
                     onChange={(value) => updateValue("taxCode", value)}
@@ -343,15 +329,15 @@ const PartnerCreate = () => {
                   />
 
                   <Input
+                    name="companyPhone"
                     label="Số điện thoại"
                     value={values.companyPhone}
-                    onChange={(value) =>
-                      updateValue("companyPhone", value)
-                    }
+                    onChange={(value) => updateValue("companyPhone", value)}
                     placeholder="Nhập số điện thoại"
                   />
 
                   <Input
+                    name="website"
                     label="Website"
                     value={values.website}
                     onChange={(value) => updateValue("website", value)}
@@ -365,9 +351,7 @@ const PartnerCreate = () => {
           <div className={styles.rightColumn}>
             {values.partnerType === "individual" ? (
               <section className={styles.sectionGroup}>
-                <h2 className={styles.sectionTitle}>
-                  2. Ngành - Lĩnh vực
-                </h2>
+                <h2 className={styles.sectionTitle}>2. Ngành - Lĩnh vực</h2>
 
                 <IndustrySection
                   values={values.industryInfo}
@@ -377,37 +361,30 @@ const PartnerCreate = () => {
             ) : (
               <>
                 <section className={styles.sectionGroup}>
-                  <h2 className={styles.sectionTitle}>
-                    3. Lãnh đạo đơn vị
-                  </h2>
+                  <h2 className={styles.sectionTitle}>3. Lãnh đạo đơn vị</h2>
 
-                  <div
-                    className={`${styles.sectionCard} ${styles.leaderCard}`}
-                  >
+                  <div className={`${styles.sectionCard} ${styles.leaderCard}`}>
                     <Input
+                      name="leaderName"
                       label="Họ và tên"
                       value={values.leaderName}
-                      onChange={(value) =>
-                        updateValue("leaderName", value)
-                      }
+                      onChange={(value) => updateValue("leaderName", value)}
                       placeholder="Nhập họ và tên"
                     />
 
                     <Input
+                      name="leaderPosition"
                       label="Chức vụ"
                       value={values.leaderPosition}
-                      onChange={(value) =>
-                        updateValue("leaderPosition", value)
-                      }
+                      onChange={(value) => updateValue("leaderPosition", value)}
                       placeholder="Nhập chức vụ"
                     />
 
                     <Input
+                      name="leaderPhone"
                       label="Số điện thoại"
                       value={values.leaderPhone}
-                      onChange={(value) =>
-                        updateValue("leaderPhone", value)
-                      }
+                      onChange={(value) => updateValue("leaderPhone", value)}
                       placeholder="Nhập số điện thoại"
                     />
 
@@ -417,18 +394,15 @@ const PartnerCreate = () => {
                         name="leaderGender"
                         options={genderOptions}
                         value={values.leaderGender}
-                        onChange={(value) =>
-                          updateValue("leaderGender", value)
-                        }
+                        onChange={(value) => updateValue("leaderGender", value)}
                       />
                     </div>
 
                     <Input
+                      name="leaderEmail"
                       label="Email liên hệ trực tiếp"
                       value={values.leaderEmail}
-                      onChange={(value) =>
-                        updateValue("leaderEmail", value)
-                      }
+                      onChange={(value) => updateValue("leaderEmail", value)}
                       placeholder="Nhập địa chỉ email"
                       required
                     />
@@ -436,23 +410,21 @@ const PartnerCreate = () => {
                 </section>
 
                 <section className={styles.sectionGroup}>
-                  <h2 className={styles.sectionTitle}>
-                    4. Phụ trách kết nối
-                  </h2>
+                  <h2 className={styles.sectionTitle}>4. Phụ trách kết nối</h2>
 
                   <div
                     className={`${styles.sectionCard} ${styles.connectionCard}`}
                   >
                     <Input
+                      name="contactName"
                       label="Họ và tên"
                       value={values.contactName}
-                      onChange={(value) =>
-                        updateValue("contactName", value)
-                      }
+                      onChange={(value) => updateValue("contactName", value)}
                       placeholder="Nhập họ và tên"
                     />
 
                     <Input
+                      name="contactPosition"
                       label="Chức vụ"
                       value={values.contactPosition}
                       onChange={(value) =>
@@ -462,11 +434,10 @@ const PartnerCreate = () => {
                     />
 
                     <Input
+                      name="contactPhone"
                       label="Số điện thoại"
                       value={values.contactPhone}
-                      onChange={(value) =>
-                        updateValue("contactPhone", value)
-                      }
+                      onChange={(value) => updateValue("contactPhone", value)}
                       placeholder="Nhập số điện thoại"
                     />
 
@@ -483,38 +454,32 @@ const PartnerCreate = () => {
                     </div>
 
                     <Input
+                      name="contactEmail"
                       label="Email liên hệ trực tiếp"
                       value={values.contactEmail}
-                      onChange={(value) =>
-                        updateValue("contactEmail", value)
-                      }
+                      onChange={(value) => updateValue("contactEmail", value)}
                       placeholder="Nhập địa chỉ email"
                       required
                     />
 
                     {additionalContacts.map((contact, index) => (
-                      <div
-                        key={index}
-                        className={styles.additionalContact}
-                      >
+                      <div key={index} className={styles.additionalContact}>
                         <h3 className={styles.sectionTitle}>
                           Người phụ trách {index + 2}
                         </h3>
 
                         <Input
+                          name={`additionalContactName-${index}`}
                           label="Họ và tên"
                           value={contact.name}
                           onChange={(value) =>
-                            handleAdditionalContactChange(
-                              index,
-                              "name",
-                              value,
-                            )
+                            handleAdditionalContactChange(index, "name", value)
                           }
                           placeholder="Nhập họ và tên"
                         />
 
                         <Input
+                          name={`additionalContactPosition-${index}`}
                           label="Chức vụ"
                           value={contact.position}
                           onChange={(value) =>
@@ -528,14 +493,11 @@ const PartnerCreate = () => {
                         />
 
                         <Input
+                          name={`additionalContactPhone-${index}`}
                           label="Số điện thoại"
                           value={contact.phone}
                           onChange={(value) =>
-                            handleAdditionalContactChange(
-                              index,
-                              "phone",
-                              value,
-                            )
+                            handleAdditionalContactChange(index, "phone", value)
                           }
                           placeholder="Nhập số điện thoại"
                         />
@@ -557,14 +519,11 @@ const PartnerCreate = () => {
                         </div>
 
                         <Input
+                          name={`additionalContactEmail-${index}`}
                           label="Email liên hệ trực tiếp"
                           value={contact.email}
                           onChange={(value) =>
-                            handleAdditionalContactChange(
-                              index,
-                              "email",
-                              value,
-                            )
+                            handleAdditionalContactChange(index, "email", value)
                           }
                           placeholder="Nhập địa chỉ email"
                         />
@@ -587,11 +546,7 @@ const PartnerCreate = () => {
         </div>
 
         <div className={styles.actions}>
-          <Button
-            text="Huỷ"
-            primary={false}
-            onClick={handleCancel}
-          />
+          <Button text="Huỷ" primary={false} onClick={handleCancel} />
 
           <Button text="Thêm" onClick={handleSave} />
         </div>

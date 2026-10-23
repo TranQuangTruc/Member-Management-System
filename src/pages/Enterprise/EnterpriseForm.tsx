@@ -183,6 +183,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
     return (
       <Input
+        name={key}
         label={label}
         placeholder={ph(placeholder)}
         required={required}
@@ -275,6 +276,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="2. Ngành - Lĩnh vực">
             <Select
+              name="industry"
               label="Ngành"
               placeholder={ph("Chọn ngành")}
               options={industryOptions}
@@ -283,6 +285,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               readOnly={readOnly}
             />
             <Select
+              name="field"
               label="Lĩnh vực"
               placeholder={ph("Chọn lĩnh vực")}
               options={fieldOptions}
@@ -294,6 +297,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="3. Thị trường">
             <Select
+              name="markets"
               multiple
               label="Thị trường"
               placeholder={ph("Chọn thị trường")}
@@ -306,6 +310,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="4. Khách hàng mục tiêu">
             <Select
+              name="targetCustomers"
               multiple
               label="Khách hàng mục tiêu"
               placeholder={ph("Chọn khách hàng mục tiêu")}
@@ -332,6 +337,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
         <div className={styles.column}>
           <FormSection title="6. Chứng chỉ và giải thưởng">
             <Select
+              name="certificate"
               label="Chứng chỉ"
               placeholder={ph("Chọn chứng chỉ")}
               options={certificateOptions}
@@ -396,6 +402,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="9. Câu lạc bộ">
             <Select
+              name="clubs"
               multiple
               label="Câu lạc bộ"
               placeholder={
@@ -411,6 +418,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
           {mode !== "create" && (
             <FormSection title="10. Thông tin tài khoản">
               <Input
+                name="loginCode"
                 label="Thông tin đăng nhập"
                 readOnly
                 value={values.loginCode}

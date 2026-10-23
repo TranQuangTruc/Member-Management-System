@@ -219,10 +219,6 @@
   font-weight: var(--fw-500);
 }
 
-.profile-form-field input:read-only {
-  background: var(--color-gray-50);
-  color: var(--color-gray-500);
-}
 .profile-form-field input:not(:read-only):not(:disabled) {
   background: var(--color-white);
   color: var(--color-gray-700);

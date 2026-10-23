@@ -124,6 +124,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     required = false,
   ) => (
     <Input
+      name={key}
       label={label}
       placeholder={ph(placeholder)}
       required={required}
@@ -143,6 +144,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   ) => (
     <div>
       <Select
+        name={key}
         required
         label={label}
         placeholder={ph(placeholder)}
@@ -217,6 +219,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
         <div className={styles.column}>
           <FormSection title="2. Ngành - Lĩnh vực">
             <Select
+              name="industry"
               label="Ngành"
               placeholder={ph("Chọn ngành")}
               options={industryOptions}
@@ -225,6 +228,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               readOnly={readOnly}
             />
             <Select
+              name="field"
               label="Lĩnh vực"
               placeholder={ph("Chọn lĩnh vực")}
               options={fieldOptions}
@@ -266,6 +270,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
           {mode !== "create" && (
             <FormSection title="4. Thông tin tài khoản">
               <Input
+                name="loginCode"
                 label="Thông tin đăng nhập"
                 readOnly
                 value={values.loginCode}
