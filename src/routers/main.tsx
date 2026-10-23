@@ -35,14 +35,16 @@ import CommitteeFeeHistory from "../pages/Committee/CommitteeFeeHistory";
 import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import SponsorHistory from "../pages/SponsorHistory/SponsorHistory";
 import PartnerCreateDetail from "../pages/PartnerCreate/PartnerCreateDetail";
-import PartnerFeeHistory from "../pages/PartnerFeeHistory/PartnerFeeHistory";
 
 import IndividualDetail from "../pages/Individual/IndividualDetail";
 import IndividualEdit from "../pages/Individual/IndividualEdit";
+
+import CustomerSponsorHistory from "../pages/CustomerSponsorHistory/CustomerSponsorHistory";
 import CustomerFeeHistory from "../pages/CustomerFeeHistory/CustomerFeeHistory";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
+import FeeHistory from "../pages/FeeHistory/FeeHistory";
 
 const requireAuth = () => {
   const token = localStorage.getItem("token");
@@ -131,7 +133,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/committee-members/:id/fee-history",
-        element: <CommitteeFeeHistory />,
+        element: <FeeHistory variant="committee" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -192,7 +194,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/partners/:id/fee-history",
-        element: <PartnerFeeHistory />,
+        element: <FeeHistory variant="partner" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -260,7 +262,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/enterprise/:id/fee-history",
-        element: <CustomerFeeHistory type="enterprise" />,
+        element: <FeeHistory variant="enterprise" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
@@ -321,7 +323,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "customers/individual/:id/fee-history",
-        element: <CustomerFeeHistory type="individual" />,
+        element: <FeeHistory variant="individual" />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
