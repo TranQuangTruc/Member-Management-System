@@ -120,10 +120,11 @@ export type CommitteeMemberFormState = {
   avatar: string;
 };
 
-export const committeeMemberTermOptions = [
-  { label: "NK 1", value: "NK 1" },
-  { label: "NK 2", value: "NK 2" },
-];
+// Nhiệm kỳ mẫu để kiểm tra chọn nhiều và cuộn dropdown khi chưa có API.
+export const committeeMemberTermOptions = Array.from(
+  { length: 12 },
+  (_, index) => ({ label: `NK ${index + 1}`, value: `NK ${index + 1}` }),
+);
 
 export const committeeMemberGenderOptions = [
   { label: "Nam", value: "male" },
