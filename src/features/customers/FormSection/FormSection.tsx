@@ -11,7 +11,7 @@ type FormSectionProps = {
 const FormSection = ({ title, children, className = "" }: FormSectionProps) => {
   return (
     <section className={`${styles.section} ${className}`}>
-      <h2 className={styles.title}>{title}</h2>
+      <h2 className="h2">{title}</h2>
       <div className={styles.box}>{children}</div>
     </section>
   );

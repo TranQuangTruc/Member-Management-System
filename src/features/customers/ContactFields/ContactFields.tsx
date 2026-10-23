@@ -80,6 +80,7 @@ const ContactFields = ({
         name={`${fieldKey}-gender`}
         label="Giới tính"
         required={isRequired("gender")}
+        readOnly={readOnly}
         options={genderOptions}
         value={value.gender}
         onChange={(v) => onChange("gender", v as Gender)}
