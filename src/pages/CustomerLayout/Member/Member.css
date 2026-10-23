@@ -88,12 +88,6 @@
   width: max-content;
 }
 
-.member-table .action-menu__trigger {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
 @media screen and (max-width: 1024px) {
   .member-filters {
     align-items: stretch;
