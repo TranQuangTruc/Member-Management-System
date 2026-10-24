@@ -18,14 +18,14 @@ import Profile from "../pages/Profile/Profile";
 
 import CustomerLayout from "../pages/CustomerLayout/CustomerLayout";
 import Member from "../pages/CustomerLayout/Member/Member";
-import EnterpriseCustomer from "../pages/Customers/Enterprise/EnterpriseCustomer";
-import IndividualCustomer from "../pages/Customers/Individual/IndividualCustomer";
+import BusinessCustomer from "../pages/CustomerLayout/BusinessCustomer/BusinessCustomer";
+import IndividualCustomer from "../pages/CustomerLayout/IndividualCustomer/IndividualCustomer";
 import Partner from "../pages/CustomerLayout/Partner/Partner";
 
-import EnterpriseCreate from "../pages/Customers/Enterprise/EnterpriseCreate";
-import EnterpriseDetail from "../pages/Customers/Enterprise/EnterpriseDetail";
-import EnterpriseEdit from "../pages/Customers/Enterprise/EnterpriseEdit";
-import IndividualCreate from "../pages/Customers/Individual/IndividualCreate";
+import EnterpriseCreate from "../pages/Enterprise/EnterpriseCreate";
+import EnterpriseDetail from "../pages/Enterprise/EnterpriseDetail";
+import EnterpriseEdit from "../pages/Enterprise/EnterpriseEdit";
+import IndividualCreate from "../pages/Individual/IndividualCreate";
 
 import CommitteeDetail from "../pages/Committee/CommitteeDetail";
 import CommitteeCreate from "../pages/Committee/CommitteeCreate";
@@ -35,8 +35,8 @@ import PartnerCreate from "../pages/PartnerCreate/PartnerCreate";
 import SponsorHistory from "../pages/SponsorHistory/SponsorHistory";
 import PartnerCreateDetail from "../pages/PartnerCreate/PartnerCreateDetail";
 
-import IndividualDetail from "../pages/Customers/Individual/IndividualDetail";
-import IndividualEdit from "../pages/Customers/Individual/IndividualEdit";
+import IndividualDetail from "../pages/Individual/IndividualDetail";
+import IndividualEdit from "../pages/Individual/IndividualEdit";
 
 import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
 import Oops from "../pages/Oops/Oops";
@@ -86,7 +86,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "enterprise",
-            element: <EnterpriseCustomer />,
+            element: <BusinessCustomer />,
             handle: {
               breadcrumbs: [
                 { label: "Khách hàng và đối tác", to: "/customers" },
@@ -277,7 +277,7 @@ export const router = createBrowserRouter([
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
             {
-              label: "Khách hàng cá nhân",
+              label: "Khách hàng doanh nghiệp",
               to: "/customers/individual",
             },
             { label: "Thêm mới" },

@@ -36,7 +36,6 @@ const ContactFields = ({
   return (
     <>
       <Input
-        name={`${fieldKey}-fullName`}
         label="Họ và tên"
         placeholder={ph("Nhập họ và tên")}
         required={isRequired("fullName")}
@@ -48,7 +47,6 @@ const ContactFields = ({
 
       {showBirthday && (
         <Input
-          name={`${fieldKey}-birthday`}
           label="Ngày sinh"
           placeholder={ph("Nhập ngày sinh")}
           readOnly={readOnly}
@@ -59,7 +57,6 @@ const ContactFields = ({
       )}
 
       <Input
-        name={`${fieldKey}-position`}
         label="Chức vụ"
         placeholder={ph("Nhập chức vụ")}
         required={isRequired("position")}
@@ -70,7 +67,6 @@ const ContactFields = ({
       />
 
       <Input
-        name={`${fieldKey}-phone`}
         label="Số điện thoại"
         placeholder={ph("Nhập số điện thoại")}
         required={isRequired("phone")}
@@ -91,7 +87,6 @@ const ContactFields = ({
       />
 
       <Input
-        name={`${fieldKey}-email`}
         label="Email liên hệ trực tiếp"
         placeholder={ph("Nhập địa chỉ email")}
         required={isRequired("email")}

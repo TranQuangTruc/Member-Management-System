@@ -12,7 +12,6 @@ import Search from "../../components/Search/Search";
 import Select from "../../components/Select/Select";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
-import { searchItems } from "../../utils/search";
 
 import "./FileArchive.css";
 
@@ -56,11 +55,15 @@ const FileArchive: React.FC = () => {
 
   // lọc file theo định dạng
   const filteredFiles = useMemo(() => {
-    const byFormat = files.filter(
-      (file) => format === "all" || file.format === format,
-    );
+    return files.filter((file) => {
+      const matchKeyword = file.name
+        .toLowerCase()
+        .includes(keyword.trim().toLowerCase());
 
-    return searchItems(byFormat, keyword, (file) => [file.name]);
+      const matchFormat = format === "all" || file.format === format;
+
+      return matchKeyword && matchFormat;
+    });
   }, [files, keyword, format]);
   //Thêm file mới
   const handleAddFile = useCallback((file: File) => {
@@ -192,7 +195,6 @@ const FileArchive: React.FC = () => {
     <div className="file-archive">
       <div className="file-archive-toolbar">
         <Select
-          name="format"
           label="Định dạng"
           options={formatOptions}
           value={format}

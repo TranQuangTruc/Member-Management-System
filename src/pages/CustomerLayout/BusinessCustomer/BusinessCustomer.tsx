@@ -16,20 +16,24 @@ import type { ActionMenuOption } from "../../../components/ActionMenu/ActionMenu
 import {
   getCustomersState,
   subscribeCustomers,
-  addIndividuals,
-  emptyIndividual,
+  addEnterprises,
+  emptyEnterprise,
 } from "../../../data/customers.mock";
 import {
-  boardTitleOptions,
+  addressOptions,
   fieldOptions,
-  industryOptions,
+  marketOptions,
+  targetCustomerOptions,
 } from "../../../data/options.mock";
 import { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import { asString } from "../../../utils/formatCustomer";
+
 import {
   ALL,
   filterList,
   labelOf,
   valueOf,
+  valuesOf,
 } from "../../../utils/optionsCustomer";
 import { downloadCsv } from "../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
@@ -37,88 +41,92 @@ import { searchItems } from "../../../utils/search";
 
 const PAGE_SIZE = 6;
 
+type BusinessRow = {
+  id: string;
+  code: string;
+  name: string;
+  field: string;
+  markets: string;
+  targets: string;
+  isActive: boolean;
+};
+
+const fieldFilterOptions = filterList(fieldOptions);
+const marketFilterOptions = filterList(marketOptions);
+const targetFilterOptions = filterList(targetCustomerOptions);
+const addressFilterOptions = filterList(addressOptions);
+
 // Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
 const getMenuItems = (id: string): ActionMenuOption[] => [
-  { key: "detail", label: "Chi tiết", path: `/customers/individual/${id}` },
-  { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${id}/edit` },
+  { key: "detail", label: "Chi tiết", path: `/customers/enterprise/${id}` },
+  { key: "edit", label: "Chỉnh sửa", path: `/customers/enterprise/${id}/edit` },
   {
     key: "sponsor-history",
     label: "Lịch sử tài trợ",
-    path: `/customers/individual/${id}/sponsor-history`,
+    path: `/customers/enterprise/${id}/sponsor-history`,
   },
   {
     key: "fee-history",
     label: "Lịch sử đóng hội phí",
-    path: `/customers/individual/${id}/fee-history`,
+    path: `/customers/enterprise/${id}/fee-history`,
   },
 ];
-
-type IndividualRow = {
-  id: string;
-  code: string;
-  name: string;
-  position: string;
-  unit: string;
-  field: string;
-  boardTitle: string;
-  isActive: boolean;
-};
-
-const industryFilterOptions = filterList(industryOptions);
-const fieldFilterOptions = filterList(fieldOptions);
-const boardTitleFilterOptions = filterList(boardTitleOptions);
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// Trang danh sách khách hàng cá nhân: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
-const IndividualCustomer = () => {
+// Trang danh sách khách hàng doanh nghiệp: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
+const BusinessCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
-  const { individuals } = useSyncExternalStore(
+  const { enterprises } = useSyncExternalStore(
     subscribeCustomers,
     getCustomersState,
   );
 
-  const [industry, setIndustry] = useState(ALL);
   const [field, setField] = useState(ALL);
-  const [boardTitle, setBoardTitle] = useState(ALL);
+  const [market, setMarket] = useState(ALL);
+  const [target, setTarget] = useState(ALL);
+  const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
 
-  const rows = useMemo<IndividualRow[]>(() => {
-    const filtered = individuals
+  const rows = useMemo<BusinessRow[]>(() => {
+    const filtered = enterprises
       .map((c) => ({
         c,
-        industryLabel: labelOf(industryOptions, c.industry),
         fieldLabel: labelOf(fieldOptions, c.field),
-        boardTitleLabel:
-          c.isBoard === "yes" ? labelOf(boardTitleOptions, c.boardTitle) : "",
+        marketLabels: c.markets
+          .map((v) => labelOf(marketOptions, v))
+          .filter(Boolean),
+        targetLabels: c.targetCustomers
+          .map((v) => labelOf(targetCustomerOptions, v))
+          .filter(Boolean),
       }))
       .filter(
-        ({ industryLabel, fieldLabel, boardTitleLabel }) =>
-          (industry === ALL || industryLabel === industry) &&
+        ({ c, fieldLabel, marketLabels, targetLabels }) =>
           (field === ALL || fieldLabel === field) &&
-          (boardTitle === ALL || boardTitleLabel === boardTitle),
+          (market === ALL || marketLabels.includes(market)) &&
+          (target === ALL || targetLabels.includes(target)) &&
+          (address === ALL || c.headOffice.includes(address)),
       );
 
     return searchItems(filtered, keyword, ({ c }) => [
       c.loginCode,
-      c.fullName,
+      c.nameVi,
       c.email,
       c.phone,
-    ]).map(({ c, fieldLabel, boardTitleLabel }) => ({
+    ]).map(({ c, fieldLabel, marketLabels, targetLabels }) => ({
       id: c.id,
       code: c.loginCode,
-      name: c.fullName,
-      position: c.position,
-      unit: c.unit,
+      name: c.nameVi,
       field: fieldLabel,
-      boardTitle: boardTitleLabel,
+      markets: marketLabels.join(", "),
+      targets: targetLabels.join(", "),
       isActive: c.isActive,
     }));
-  }, [individuals, industry, field, boardTitle, keyword]);
+  }, [enterprises, field, market, target, address, keyword]);
 
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -126,40 +134,35 @@ const IndividualCustomer = () => {
   const importCsv = async (file: File) => {
     const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
 
-    const existingCodes = new Set(individuals.map((c) => c.loginCode));
+    const existingCodes = new Set(enterprises.map((c) => c.loginCode));
     const list = dataRows
       .map((cols) => {
         const [
           ,
           code = "",
-          fullName = "",
-          position = "",
-          unit = "",
+          name = "",
           fieldLabel = "",
-          boardTitleLabel = "",
+          markets = "",
+          targets = "",
           status = "",
         ] = cols.map((c) => c.trim());
 
-        const boardTitle = valueOf(boardTitleOptions, boardTitleLabel);
-
         return {
-          ...emptyIndividual(),
+          ...emptyEnterprise(),
           loginCode: code,
-          fullName,
-          position,
-          unit,
+          nameVi: name,
           field: valueOf(fieldOptions, fieldLabel),
-          isBoard: boardTitle ? ("yes" as const) : ("no" as const),
-          boardTitle,
+          markets: valuesOf(marketOptions, markets),
+          targetCustomers: valuesOf(targetCustomerOptions, targets),
           isActive: status !== statusText(false),
         };
       })
       // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
       .filter(
-        (v) => v.loginCode && v.fullName && !existingCodes.has(v.loginCode),
+        (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode),
       );
 
-    const added = addIndividuals(list);
+    const added = addEnterprises(list);
     setPage(1);
     alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
   };
@@ -169,7 +172,7 @@ const IndividualCustomer = () => {
     setActions([
       {
         type: "add",
-        onClick: () => navigate("/customers/individual/new"),
+        onClick: () => navigate("/customers/enterprise/new"),
       },
       {
         type: "upload",
@@ -178,40 +181,39 @@ const IndividualCustomer = () => {
       {
         type: "export",
         onClick: () =>
-          downloadCsv("khach-hang-ca-nhan.csv", [
+          downloadCsv("khach-hang-doanh-nghiep.csv", [
             [
               "STT",
               "Mã Khách hàng",
-              "Họ và tên",
-              "Chức vụ",
-              "Đơn vị",
+              "Tên Khách hàng",
               "Lĩnh vực",
-              "Chức danh BCH",
+              "Thị trường",
+              "Khách hàng mục tiêu",
               "Tình trạng hoạt động",
             ],
             ...rows.map((r, index) => [
               String(index + 1),
               r.code,
               r.name,
-              r.position,
-              r.unit,
               r.field,
-              r.boardTitle,
+              r.markets,
+              r.targets,
               statusText(r.isActive),
             ]),
           ]),
       },
     ]);
     return () => setActions([]);
-  }, [setActions, navigate, rows, individuals]);
+  }, [setActions, navigate, rows, enterprises]);
 
   // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
-  const onFilter = (setter: (value: string) => void) => (value: string) => {
-    setter(value);
-    setPage(1);
-  };
+  const onFilter =
+    (setter: (value: string) => void) => (value: string | string[]) => {
+      setter(asString(value));
+      setPage(1);
+    };
 
-  const columns: TableColumn<IndividualRow>[] = [
+  const columns: TableColumn<BusinessRow>[] = [
     {
       key: "index",
       title: "STT",
@@ -226,11 +228,26 @@ const IndividualCustomer = () => {
       width: "calc(140px * var(--s))",
       align: "center",
     },
-    { key: "name", title: "Họ và tên", dataIndex: "name" },
-    { key: "position", title: "Chức vụ", dataIndex: "position" },
-    { key: "unit", title: "Đơn vị", dataIndex: "unit" },
-    { key: "field", title: "Lĩnh vực", dataIndex: "field" },
-    { key: "boardTitle", title: "Chức danh BCH", dataIndex: "boardTitle" },
+    {
+      key: "name",
+      title: "Tên Khách hàng",
+      dataIndex: "name",
+    },
+    {
+      key: "field",
+      title: "Lĩnh vực",
+      dataIndex: "field",
+    },
+    {
+      key: "markets",
+      title: "Thị trường",
+      dataIndex: "markets",
+    },
+    {
+      key: "targets",
+      title: "Khách hàng mục tiêu",
+      dataIndex: "targets",
+    },
     {
       key: "status",
       title: "Tình trạng hoạt động",
@@ -257,7 +274,6 @@ const IndividualCustomer = () => {
     <>
       <div className="frame">
         <ListToolbar
-          wrapSearch
           keyword={keyword}
           onKeywordChange={(value) => {
             setKeyword(value);
@@ -265,25 +281,31 @@ const IndividualCustomer = () => {
           }}
         >
           <Filter
-            label="Ngành nghề"
-            filters={industryFilterOptions}
-            value={industry}
-            onChange={onFilter(setIndustry)}
-          />
-          <Filter
             label="Lĩnh vực"
             filters={fieldFilterOptions}
             value={field}
             onChange={onFilter(setField)}
           />
           <Filter
-            label="Chức danh BCH"
-            filters={boardTitleFilterOptions}
-            value={boardTitle}
-            onChange={onFilter(setBoardTitle)}
+            label="Thị trường"
+            filters={marketFilterOptions}
+            value={market}
+            onChange={onFilter(setMarket)}
+          />
+          <Filter
+            label="Khách hàng mục tiêu"
+            filters={targetFilterOptions}
+            value={target}
+            onChange={onFilter(setTarget)}
+          />
+          <Filter
+            label="Địa chỉ"
+            filters={addressFilterOptions}
+            value={address}
+            onChange={onFilter(setAddress)}
           />
         </ListToolbar>
-        <Table<IndividualRow> columns={columns} data={pageRows} rowKey="id" />
+        <Table<BusinessRow> columns={columns} data={pageRows} rowKey="id" />
       </div>
 
       <div>
@@ -298,4 +320,4 @@ const IndividualCustomer = () => {
   );
 };
 
-export default IndividualCustomer;
+export default BusinessCustomer;

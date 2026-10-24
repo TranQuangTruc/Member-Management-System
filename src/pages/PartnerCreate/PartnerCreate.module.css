@@ -1,3 +1,4 @@
+
 .container {
   box-sizing: border-box;
   width: auto;
@@ -245,6 +246,117 @@
   width: 100%;
   min-width: 0;
   margin-top: calc(40px * var(--s));
+}
+
+/* Fieldset trang chi tiet */
+.detailFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.detailFieldset:disabled {
+  opacity: 1;
+}
+
+/* Che do chi xem */
+.detailReadOnly {
+  opacity: 1;
+}
+
+.detailReadOnly :global(.radio-option) {
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+.detailReadOnly :global(.radio-circle) {
+  border-color: #d0d0d0;
+  background-color: #f3f3f3;
+}
+
+.detailReadOnly :global(.radio-input:checked + .radio-circle::after) {
+  background-color: #a8a8a8;
+}
+
+.detailReadOnly :global(.radio-label),
+.detailReadOnly :global(.radio-option-label) {
+  color: #8a8a8a;
+}
+
+/* Select khi chi xem */
+.detailReadOnly :global(.select-trigger) {
+  border-color: #d9d9d9;
+  background-color: #f3f3f3;
+  color: #8a8a8a;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.detailReadOnly :global(.select-trigger:hover),
+.detailReadOnly :global(.select-trigger-open),
+.detailReadOnly :global(.select-trigger:focus) {
+  border-color: #d9d9d9;
+  background-color: #f3f3f3;
+  color: #8a8a8a;
+  outline: none;
+  box-shadow: none;
+}
+
+.detailReadOnly :global(.select-placeholder) {
+  color: #8a8a8a;
+}
+
+.detailReadOnly :global(.select-arrow) {
+  border-color: #a8a8a8;
+}
+
+/* Input khi chi xem */
+.detailReadOnly :global(input[readonly]),
+.detailReadOnly :global(input:disabled),
+.detailReadOnly :global(textarea[readonly]),
+.detailReadOnly :global(textarea:disabled) {
+  background-color: #f3f3f3;
+  color: #8a8a8a;
+  border-color: #d9d9d9;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.detailReadOnly :global(input[readonly]:hover),
+.detailReadOnly :global(input[readonly]:focus),
+.detailReadOnly :global(textarea[readonly]:hover),
+.detailReadOnly :global(textarea[readonly]:focus) {
+  background-color: #f3f3f3;
+  color: #8a8a8a;
+  border-color: #d9d9d9;
+  outline: none;
+  box-shadow: none;
+}
+
+/* Khi chuyen sang che do chinh sua */
+.detailFieldset:not(:disabled) :global(input),
+.detailFieldset:not(:disabled) :global(textarea) {
+  background-color: #ffffff;
+  color: var(--color-gray-700);
+  border-color: #dee1e2;
+  cursor: text;
+  opacity: 1;
+}
+
+.detailFieldset:not(:disabled) :global(input[readonly]),
+.detailFieldset:not(:disabled) :global(textarea[readonly]) {
+  background-color: #ffffff;
+  color: var(--color-gray-700);
+  border-color: #dee1e2;
+  cursor: text;
+}
+
+.detailFieldset:not(:disabled) :global(input:focus),
+.detailFieldset:not(:disabled) :global(textarea:focus) {
+  background-color: #ffffff;
+  color: var(--color-gray-700);
+  opacity: 1;
 }
 
 .additionalContact {

@@ -76,7 +76,6 @@ const CommitteeForm = ({
         modifier={`${prefix}-section-personal`}
       >
         <Input
-          name="loginCode"
           label="Mã đăng nhập"
           value={form.loginCode}
           onChange={(value) => onChange("loginCode", value)}
@@ -88,7 +87,6 @@ const CommitteeForm = ({
         />
 
         <Input
-          name="cardCode"
           label="Mã thẻ"
           value={form.cardCode}
           onChange={(value) => onChange("cardCode", value)}
@@ -98,7 +96,6 @@ const CommitteeForm = ({
         />
 
         <Input
-          name="fullName"
           label="Họ và tên"
           value={form.fullName}
           onChange={(value) => onChange("fullName", value)}
@@ -109,7 +106,6 @@ const CommitteeForm = ({
         />
 
         <Input
-          name="dateOfBirth"
           label="Ngày sinh"
           value={form.dateOfBirth}
           onChange={(value) => onChange("dateOfBirth", value)}
@@ -126,7 +122,6 @@ const CommitteeForm = ({
         />
 
         <Input
-          name="phone"
           label="Số điện thoại"
           value={form.phone}
           onChange={(value) => onChange("phone", value)}
@@ -135,7 +130,6 @@ const CommitteeForm = ({
         />
 
         <Input
-          name="email"
           label="Email"
           value={form.email}
           onChange={(value) => onChange("email", value)}
@@ -230,7 +224,6 @@ const CommitteeForm = ({
           modifier={editing ? "" : `${prefix}-section-org`}
         >
           <Input
-            name="organisationName"
             label="Tên đơn vị"
             value={form.organisationName}
             onChange={(value) => onChange("organisationName", value)}
@@ -239,7 +232,6 @@ const CommitteeForm = ({
           />
 
           <Input
-            name="organisationRole"
             label="Chức vụ"
             value={form.organisationRole}
             onChange={(value) => onChange("organisationRole", value)}
@@ -254,7 +246,6 @@ const CommitteeForm = ({
           modifier={`${prefix}-section-term`}
         >
           <Input
-            name="position"
             label={editing ? "Chức vụ" : "Chức danh"}
             value={form.position}
             onChange={(value) => onChange("position", value)}
@@ -266,7 +257,6 @@ const CommitteeForm = ({
 
           <div className={`${prefix}-select-wrap`}>
             <Select
-              name="terms"
               label="Nhiệm kỳ"
               options={termOptions}
               value={form.terms}
@@ -295,7 +285,6 @@ const CommitteeForm = ({
         {editing && (
           <Section prefix={prefix} title="4. Thông tin tài khoản">
             <Input
-              name="loginInfo"
               label="Thông tin đăng nhập"
               value={form.loginInfo}
               onChange={(value) => onChange("loginInfo", value)}

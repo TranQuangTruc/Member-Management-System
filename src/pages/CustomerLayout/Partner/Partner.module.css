@@ -1,3 +1,4 @@
+
 /* Khu vuc bang doi tac */
 .tableWrapper {
   width: 100%;
@@ -53,6 +54,7 @@
   flex-wrap: wrap;
   gap: var(--sp-12);
 }
+
 
 @media (max-width: 900px) {
   .paginationArea {
