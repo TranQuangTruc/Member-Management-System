@@ -26,24 +26,33 @@ export type IndustryInfoValues = {
 type Props = {
   values: IndustryInfoValues;
   onChange: (field: keyof IndustryInfoValues, value: string | string[]) => void;
+  readOnly?: boolean;
 };
 
-const IndustrySection = ({ values, onChange }: Props) => (
+const IndustrySection = ({
+  values,
+  onChange,
+  readOnly = false,
+}: Props) => (
   <div className={styles.sectionCard}>
     <Select
+      name="industry"
       label="Ngành"
       value={values.industry}
       onChange={(value) => onChange("industry", value)}
       placeholder="Chọn ngành"
       options={industryOptions}
+      readOnly={readOnly}
     />
 
     <Select
+      name="field"
       label="Lĩnh vực"
       value={values.field}
       onChange={(value) => onChange("field", value)}
       placeholder="Chọn lĩnh vực"
       options={fieldOptions}
+      readOnly={readOnly}
     />
   </div>
 );

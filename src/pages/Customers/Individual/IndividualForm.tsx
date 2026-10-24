@@ -1,17 +1,17 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Button from "../../components/Button/Button";
-import Input from "../../components/Input/Input";
-import Radio from "../../components/Radio/Radio";
-import Select from "../../components/Select/Select";
-import CustomerFormLayout from "../../features/customers/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../features/customers/FormSection/FormSection";
+import Button from "../../../components/Button/Button";
+import Input from "../../../components/Input/Input";
+import Radio from "../../../components/Radio/Radio";
+import Select from "../../../components/Select/Select";
+import CustomerFormLayout from "../../../features/customers/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../../features/customers/FormSection/FormSection";
 import {
   addIndividual,
   emptyIndividual,
   updateIndividual,
-} from "../../data/customers.mock";
-import type { Option } from "../../data/options.mock";
+} from "../../../data/customers.mock";
+import type { Option } from "../../../data/options.mock";
 import {
   activeOptions,
   boardTermOptions,
@@ -20,19 +20,19 @@ import {
   genderOptions,
   industryOptions,
   yesNoOptions,
-} from "../../data/options.mock";
+} from "../../../data/options.mock";
 import type {
   Errors,
   FormMode,
   Gender,
   IndividualFormValues,
-} from "../../types/typesCustomer";
+} from "../../../types/typesCustomer";
 import {
   asString,
   formatDateInput,
   formatPhoneInput,
-} from "../../utils/formatCustomer";
-import { validateIndividual } from "../../utils/validateCustomer";
+} from "../../../utils/formatCustomer";
+import { validateIndividual } from "../../../utils/validateCustomer";
 import styles from "./IndividualForm.module.css";
 
 const LIST_PATH = "/customers/individual";
@@ -106,9 +106,9 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     }
   };
 
-  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
+  // Hủy thao tác: quay lại trang trước khi sửa, hoặc về danh sách khi tạo mới.
   const handleCancel = () => {
-    if (mode === "edit" && id) navigate(`/customers/individual/${id}`);
+    if (mode === "edit") navigate(-1);
     else navigate(LIST_PATH);
   };
 
@@ -124,6 +124,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     required = false,
   ) => (
     <Input
+      name={key}
       label={label}
       placeholder={ph(placeholder)}
       required={required}
@@ -143,6 +144,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   ) => (
     <div>
       <Select
+        name={key}
         required
         label={label}
         placeholder={ph(placeholder)}
@@ -217,6 +219,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
         <div className={styles.column}>
           <FormSection title="2. Ngành - Lĩnh vực">
             <Select
+              name="industry"
               label="Ngành"
               placeholder={ph("Chọn ngành")}
               options={industryOptions}
@@ -225,6 +228,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               readOnly={readOnly}
             />
             <Select
+              name="field"
               label="Lĩnh vực"
               placeholder={ph("Chọn lĩnh vực")}
               options={fieldOptions}
@@ -266,6 +270,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
           {mode !== "create" && (
             <FormSection title="4. Thông tin tài khoản">
               <Input
+                name="loginCode"
                 label="Thông tin đăng nhập"
                 readOnly
                 value={values.loginCode}

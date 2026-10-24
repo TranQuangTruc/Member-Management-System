@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import CustomerNotFound from "../../features/customers/CustomerNotFound/CustomerNotFound";
-import { getEnterpriseValues } from "../../data/customers.mock";
+import CustomerNotFound from "../../../features/customers/CustomerNotFound/CustomerNotFound";
+import { getEnterpriseValues } from "../../../data/customers.mock";
 import EnterpriseForm from "./EnterpriseForm";
 
 // Trang xem chi tiết khách hàng theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.

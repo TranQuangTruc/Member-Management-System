@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import CustomerNotFound from "../../features/customers/CustomerNotFound/CustomerNotFound";
-import { getIndividualValues } from "../../data/customers.mock";
+import CustomerNotFound from "../../../features/customers/CustomerNotFound/CustomerNotFound";
+import { getIndividualValues } from "../../../data/customers.mock";
 import IndividualForm from "./IndividualForm";
 
 // Trang chỉnh sửa khách hàng cá nhân theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.

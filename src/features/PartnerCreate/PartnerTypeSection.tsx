@@ -10,9 +10,14 @@ const options = [
 type Props = {
   value: string;
   onChange: (value: string) => void;
+  readOnly?: boolean;
 };
 
-const PartnerTypeSection = ({ value, onChange }: Props) => (
+const PartnerTypeSection = ({
+  value,
+  onChange,
+  readOnly = false,
+}: Props) => (
   <section className={styles.typeSection}>
     <Radio
       label="Phân loại"
@@ -21,6 +26,7 @@ const PartnerTypeSection = ({ value, onChange }: Props) => (
       options={options}
       value={value}
       onChange={onChange}
+      readOnly={readOnly}
     />
   </section>
 );

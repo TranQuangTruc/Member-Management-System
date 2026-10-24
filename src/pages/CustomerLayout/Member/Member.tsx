@@ -22,7 +22,7 @@ import {
   type MemberRecord,
 } from "../../../data/committee.mock";
 
-import { normalizeText } from "../../../utils/search";
+import { searchItems } from "../../../utils/search";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
 
 const pageSize = 6;
@@ -75,27 +75,19 @@ const Member = () => {
   };
 
   const filteredMembers = useMemo(() => {
-    const query = normalizeText(keyword);
-
-    return records.filter((member) => {
-      const statusMatches =
+    const statusFilteredMembers = records.filter(
+      (member) =>
         status === "Tất cả" ||
-        memberStatusMap[member.status].label === status;
+        memberStatusMap[member.status].label === status,
+    );
 
-      const keywordMatches =
-        !query ||
-        normalizeText(
-          [
-            member.code,
-            member.name,
-            member.email,
-            member.organisation,
-            member.position,
-          ].join(" "),
-        ).includes(query);
-
-      return statusMatches && keywordMatches;
-    });
+    return searchItems(statusFilteredMembers, keyword, (member) => [
+      member.code,
+      member.name,
+      member.email,
+      member.organisation,
+      member.position,
+    ]);
   }, [keyword, records, status]);
 
   const columns: TableColumn<MemberRecord>[] = [

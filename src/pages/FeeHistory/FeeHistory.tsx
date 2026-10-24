@@ -7,7 +7,7 @@ import Status from "../../components/Status/Status";
 import Button from "../../components/Button/Button";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import sponsorTotalIcon from "../../assets/icons/sponsor-total.svg";
-import { normalizeText } from "../../utils/search";
+import { searchItems } from "../../utils/search";
 import {
   getFeeHistoryForMember,
   getMemberSummaryForMember,
@@ -40,7 +40,15 @@ type FeeData = {
   notFoundText: string;
 };
 
-const searchFields: Array<keyof FeeRecord> = [
+type FeeSearchField =
+  | "year"
+  | "paidDate"
+  | "amount"
+  | "content"
+  | "recipient"
+  | "note";
+
+const searchFields: FeeSearchField[] = [
   "year",
   "paidDate",
   "amount",
@@ -165,19 +173,16 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   };
 
   const filteredRecords = useMemo<FeeRow[]>(() => {
-    const query = isCommittee ? normalizeText(keyword) : "";
-
-    return data.records
+    return searchItems(
+      data.records,
+      isCommittee ? keyword : "",
+      (record) => searchFields.map((field) => record[field]),
+    )
       .filter((record) => {
         const yearMatches =
           selectedYear === "all" || record.year === selectedYear;
-        const keywordMatches =
-          !query ||
-          searchFields.some((field) =>
-            normalizeText(String(record[field] ?? "")).includes(query),
-          );
 
-        return yearMatches && keywordMatches;
+        return yearMatches;
       })
       .map((record) => ({
         ...record,

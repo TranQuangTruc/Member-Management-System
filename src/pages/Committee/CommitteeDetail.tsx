@@ -32,7 +32,12 @@ const Section: React.FC<SectionProps> = ({
   </section>
 );
 
-type Field = { label: string; value: string; required?: boolean };
+type Field = {
+  name: string;
+  label: string;
+  value: string;
+  required?: boolean;
+};
 
 /* Trường chỉ đọc không cập nhật dữ liệu. */
 const ignoreChange = () => {};
@@ -41,6 +46,7 @@ const ignoreChange = () => {};
 const renderFields = (fields: Field[]) =>
   fields.map((field) => (
     <Input
+      name={field.name}
       key={field.label}
       label={field.label}
       value={field.value}
@@ -59,24 +65,56 @@ const CommitteeDetail: React.FC = () => {
     getCommitteeMember(id) ?? emptyCommitteeMemberForm;
 
   const personalFields: Field[] = [
-    { label: "Mã đăng nhập", value: member.loginCode, required: true },
-    { label: "Mã thẻ", value: member.cardCode },
-    { label: "Họ và tên", value: member.fullName, required: true },
-    { label: "Ngày sinh", value: member.dateOfBirth },
-    { label: "Giới tính", value: member.gender === "female" ? "Nữ" : "Nam" },
-    { label: "Số điện thoại", value: member.phone },
-    { label: "Email", value: member.email, required: true },
+    {
+      name: "loginCode",
+      label: "Mã đăng nhập",
+      value: member.loginCode,
+      required: true,
+    },
+    { name: "cardCode", label: "Mã thẻ", value: member.cardCode },
+    {
+      name: "fullName",
+      label: "Họ và tên",
+      value: member.fullName,
+      required: true,
+    },
+    { name: "dateOfBirth", label: "Ngày sinh", value: member.dateOfBirth },
+    {
+      name: "gender",
+      label: "Giới tính",
+      value: member.gender === "female" ? "Nữ" : "Nam",
+    },
+    { name: "phone", label: "Số điện thoại", value: member.phone },
+    { name: "email", label: "Email", value: member.email, required: true },
   ];
   const organisationFields: Field[] = [
-    { label: "Tên đơn vị", value: member.organisationName },
-    { label: "Chức vụ", value: member.organisationRole },
+    {
+      name: "organisationName",
+      label: "Tên đơn vị",
+      value: member.organisationName,
+    },
+    {
+      name: "organisationRole",
+      label: "Chức vụ",
+      value: member.organisationRole,
+    },
   ];
   const positionFields: Field[] = [
-    { label: "Chức vụ", value: member.position, required: true },
-    { label: "Nhiệm kỳ", value: member.terms.join("     "), required: true },
+    {
+      name: "position",
+      label: "Chức vụ",
+      value: member.position,
+      required: true,
+    },
+    {
+      name: "terms",
+      label: "Nhiệm kỳ",
+      value: member.terms.join("     "),
+      required: true,
+    },
   ];
   const accountFields: Field[] = [
-    { label: "Thông tin đăng nhập", value: member.loginInfo },
+    { name: "loginInfo", label: "Thông tin đăng nhập", value: member.loginInfo },
   ];
 
   return (
