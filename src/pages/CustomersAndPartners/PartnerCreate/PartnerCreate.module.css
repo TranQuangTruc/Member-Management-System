@@ -1,7 +1,5 @@
 @value input-field, input-position-left, input-label, input-control, input-element from "../../../components/Input/Input.module.css";
 @value radio-field, radio-label, radio-options, radio-option, radio-circle, radio-input, radio-option-label from "../../../components/Radio/Radio.module.css";
-@value select-trigger, select-trigger-open, select-placeholder, select-arrow from "../../../components/Select/Select.module.css";
-
 .container {
   box-sizing: border-box;
   width: auto;
@@ -14,12 +12,6 @@
   background: var(--color-white);
   color: var(--color-gray-700);
   font-family: var(--font);
-}
-
-.container *,
-.container *::before,
-.container *::after {
-  box-sizing: border-box;
 }
 
 .content {
@@ -91,117 +83,31 @@
   background: var(--color-white);
 }
 
-/* Input trong card */
-.sectionCard :global(.input-field) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--sp-12);
-  width: 100%;
-  min-width: 0;
-  font-family: var(--font);
-}
-
-.sectionCard :global(.input-position-left .input-label) {
+/* Override chiều rộng label trong layout 2 cột của trang */
+.sectionCard :global(.input-position-left .input-label),
+.typeSection :global(.radio-label),
+.sectionCard :global(.radio-label),
+.radioErrorWrapper :global(.radio-label) {
   flex: 0 0 36%;
   width: 36%;
-  min-width: 0;
-  padding-top: 0;
-  color: var(--gray-gray-600, #4d4d4d);
-  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.sectionCard :global(.input-control) {
+/* Override chiều rộng control trong layout 2 cột của trang */
+.sectionCard :global(.input-control),
+.typeSection :global(.radio-options),
+.sectionCard :global(.radio-options),
+.radioErrorWrapper :global(.radio-options) {
   flex: 1 1 0;
   width: auto;
   max-width: none;
   min-width: 0;
-}
-
-.sectionCard :global(.input-element) {
-  display: block;
-  width: 100%;
-  height: calc(40px * var(--s));
-  min-width: 0;
-  padding: var(--sp-10) var(--sp-12);
-  border: 1px solid #e0e0e0;
-  border-radius: var(--r-08);
-  background-color: var(--color-white);
-  color: var(--gray-gray-600, #4d4d4d);
-  font-family: var(--font);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-400);
-  line-height: normal;
-}
-
-.sectionCard :global(.input-element::placeholder) {
-  color: #c2c2c2;
-  opacity: 1;
-}
-
-.sectionCard :global(.input-element:focus) {
-  border-color: var(--color-orange-500);
-  outline: none;
 }
 
 /* Card loai doi tac */
 .typeSection {
   min-height: calc(72px * var(--s));
   justify-content: center;
-}
-
-/* Radio layout */
-.typeSection :global(.radio-field),
-.sectionCard :global(.radio-field),
-.radioErrorWrapper :global(.radio-field) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--sp-12);
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-}
-
-.typeSection :global(.radio-label),
-.sectionCard :global(.radio-label),
-.radioErrorWrapper :global(.radio-label) {
-  flex: 0 0 36%;
-  width: 36%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  color: var(--gray-gray-600, #4d4d4d);
-  line-height: 1.4;
-}
-
-.typeSection :global(.radio-options),
-.sectionCard :global(.radio-options),
-.radioErrorWrapper :global(.radio-options) {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-24);
-  width: auto;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-}
-
-.typeSection :global(.radio-option),
-.sectionCard :global(.radio-option),
-.radioErrorWrapper :global(.radio-option) {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-
-.typeSection :global(.radio-option-label),
-.sectionCard :global(.radio-option-label),
-.radioErrorWrapper :global(.radio-option-label) {
-  color: var(--gray-gray-600, #4d4d4d);
 }
 
 /* Wrapper Radio va loi validation */
@@ -290,128 +196,6 @@
   margin-top: calc(40px * var(--s));
 }
 
-/* Chi tiet: chan thao tac tren form */
-.detailReadOnly {
-  user-select: none;
-  opacity: 1;
-}
-
-.detailReadOnly,
-.detailReadOnly * {
-  cursor: not-allowed !important;
-}
-
-.detailReadOnly :global(input),
-.detailReadOnly :global(textarea),
-.detailReadOnly :global(select),
-.detailReadOnly :global(.select-trigger),
-.detailReadOnly :global(.radio-option) {
-  pointer-events: none;
-}
-
-/* Giu mau chu khi xem chi tiet */
-.detailReadOnly :global(.radio-option),
-.detailReadOnly :global(.radio-label),
-.detailReadOnly :global(.radio-option-label),
-.detailReadOnly :global(.input-label),
-.detailReadOnly :global(.input-element),
-.detailReadOnly :global(input[readonly]),
-.detailReadOnly :global(textarea[readonly]),
-.detailReadOnly :global(.select-trigger),
-.detailReadOnly :global(.select-placeholder) {
-  color: var(--gray-gray-600, #4d4d4d);
-}
-
-/* Radio khi chi xem */
-.detailReadOnly :global(.radio-option) {
-  cursor: not-allowed;
-}
-
-.detailReadOnly :global(.radio-circle) {
-  border-color: #d0d0d0;
-  background-color: #f3f3f3;
-}
-
-.detailReadOnly :global(.radio-input:checked + .radio-circle::after) {
-  background-color: #a8a8a8;
-}
-
-/* Input khi chi xem */
-.detailReadOnly :global(.input-element),
-.detailReadOnly :global(input[readonly]),
-.detailReadOnly :global(textarea[readonly]) {
-  border: 1px solid var(--gray-gray-50, #f0f0f0);
-  border-radius: var(--r-08);
-  background: var(--gray-gray-50, #f0f0f0);
-  color: var(--gray-gray-500, #666);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.detailReadOnly :global(.input-element:focus),
-.detailReadOnly :global(input[readonly]:focus),
-.detailReadOnly :global(textarea[readonly]:focus) {
-  border-color: var(--gray-gray-50, #f0f0f0);
-  background: var(--gray-gray-50, #f0f0f0);
-  color: var(--gray-gray-500, #666);
-  outline: none;
-  box-shadow: none;
-}
-
-/* Select khi chi xem */
-.detailReadOnly :global(.select-trigger) {
-  position: relative;
-  border-color: #e0e0e0;
-  background-color: #f3f3f3;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.detailReadOnly :global(.select-trigger:hover),
-.detailReadOnly :global(.select-trigger-open),
-.detailReadOnly :global(.select-trigger:focus) {
-  border-color: #e0e0e0;
-  background-color: #f3f3f3;
-  color: var(--gray-gray-500, #666);
-  outline: none;
-  box-shadow: none;
-}
-
-.detailReadOnly :global(.select-trigger)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  cursor: not-allowed;
-}
-
-.detailReadOnly :global(.select-placeholder) {
-  color: var(--gray-gray-600, #4d4d4d);
-}
-
-.detailReadOnly :global(.select-arrow) {
-  border-color: #a8a8a8;
-}
-
-/* Truong disabled khi chi xem */
-.detailReadOnly :global(input:disabled),
-.detailReadOnly :global(textarea:disabled) {
-  border-color: #f0f0f0;
-  background-color: #f0f0f0;
-  color: var(--gray-gray-500, #666);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-/* Loi validation */
-.fieldError {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-  color: #dc2626;
-  font-size: var(--fs-14);
-  line-height: 1.5;
-}
 
 /* Nguoi phu trach bo sung */
 .additionalContact {
@@ -422,21 +206,6 @@
   border-top: 1px solid var(--color-gray-200);
 }
 
-/* Input co loi validation */
-.sectionCard :global(.input-element.input-error),
-.sectionCard :global(.input-element[aria-invalid="true"]),
-.sectionCard :global(.input-element.error) {
-  border: 1px solid #dc2626 !important;
-}
-
-.sectionCard :global(.input-error-message) {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-  color: #dc2626;
-  font-size: var(--fs-14);
-  line-height: 1.5;
-}
 
 /* Responsive */
 @media (max-width: 1400px) {
@@ -498,14 +267,6 @@
   .sectionCard,
   .typeSection {
     padding: var(--sp-12);
-  }
-
-  .sectionCard :global(.input-field),
-  .typeSection :global(.radio-field),
-  .sectionCard :global(.radio-field),
-  .radioErrorWrapper :global(.radio-field) {
-    flex-direction: row;
-    align-items: center;
   }
 
   .sectionCard :global(.input-position-left .input-label),

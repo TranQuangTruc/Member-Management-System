@@ -26,18 +26,11 @@ export type IndustryInfoValues = {
 
 type Props = {
   values: IndustryInfoValues;
-  onChange: (
-    field: keyof IndustryInfoValues,
-    value: string | string[],
-  ) => void;
+  onChange: (field: keyof IndustryInfoValues, value: string | string[]) => void;
   readOnly?: boolean;
 };
 
-const IndustrySection = ({
-  values,
-  onChange,
-  readOnly = false,
-}: Props) => {
+const IndustrySection = ({ values, onChange, readOnly = false }: Props) => {
   const blockInteraction = (event: React.SyntheticEvent) => {
     if (readOnly) {
       event.preventDefault();
@@ -64,7 +57,8 @@ const IndustrySection = ({
           onChange={(value) => {
             if (!readOnly) onChange("industry", value);
           }}
-          placeholder={readOnly ? "" : "Chọn ngành"}
+          placeholder="Chọn ngành"
+          readOnly={readOnly}
           options={industryOptions}
         />
       </div>
@@ -82,7 +76,8 @@ const IndustrySection = ({
           onChange={(value) => {
             if (!readOnly) onChange("field", value);
           }}
-          placeholder={readOnly ? "" : "Chọn lĩnh vực"}
+          placeholder="Chọn lĩnh vực"
+          readOnly={readOnly}
           options={fieldOptions}
         />
       </div>

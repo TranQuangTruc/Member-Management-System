@@ -29,7 +29,7 @@
 .td {
   height: calc(48px * var(--s));
   padding: 0 var(--sp-16) 0 var(--sp-08);
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid --color-gray-50;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -47,7 +47,7 @@
 
 .rowClickable:hover,
 .rowClickable:focus-visible {
-  background: #f0f0f0;
+  background: --color-gray-50;
   outline: none;
 }
 

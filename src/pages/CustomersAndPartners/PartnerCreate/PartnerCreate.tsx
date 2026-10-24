@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -19,15 +18,14 @@ import styles from "./PartnerCreate.module.css";
 const LIST_PATH = "/customers/partners";
 const VALID_CATEGORIES = ["vn", "intl"];
 
-const getErrorMessage = (fieldName: string) =>
-  `Vui lòng nhập ${fieldName}`;
+const getErrorMessage = (fieldName: string) => `Vui lòng nhập ${fieldName}`;
 
 const PartnerCreate = () => {
   const navigate = useNavigate();
 
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [additionalContacts, setAdditionalContacts] = useState<ContactInfo[]>(
-    [],
+    []
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -43,7 +41,7 @@ const PartnerCreate = () => {
 
   const updateValue = <K extends keyof FormValues>(
     key: K,
-    value: FormValues[K],
+    value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     clearError(String(key));
@@ -51,7 +49,7 @@ const PartnerCreate = () => {
 
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
-    value: string,
+    value: string
   ) => {
     setValues((prev) => ({
       ...prev,
@@ -63,7 +61,7 @@ const PartnerCreate = () => {
 
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
-    value: string | string[],
+    value: string | string[]
   ) => {
     setValues((prev) => ({
       ...prev,
@@ -78,12 +76,12 @@ const PartnerCreate = () => {
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
-    value: string,
+    value: string
   ) => {
     setAdditionalContacts((prev) =>
       prev.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact,
-      ),
+        i === index ? { ...contact, [field]: value } : contact
+      )
     );
   };
 
@@ -142,14 +140,8 @@ const PartnerCreate = () => {
       ? values.personalInfo.emailRegion
       : values.category1;
 
-    if (!category || !VALID_CATEGORIES.includes(category)) {
-      const key = isIndividual
-        ? "personalInfo.emailRegion"
-        : "category1";
-
-      nextErrors[key] = isIndividual
-        ? "Vui lòng chọn phân loại Email"
-        : getErrorMessage("Phân loại");
+    if (!isIndividual && (!category || !VALID_CATEGORIES.includes(category))) {
+      nextErrors.category1 = getErrorMessage("Phân loại");
     }
 
     setErrors(nextErrors);
@@ -157,14 +149,17 @@ const PartnerCreate = () => {
     if (Object.keys(nextErrors).length > 0) return;
 
     addPartner({
-      partnerCode: (
-        isIndividual ? values.personalInfo.partnerCode : values.loginCode
+      partnerCode: (isIndividual
+        ? values.personalInfo.partnerCode
+        : values.loginCode
       ).trim(),
-      cardCode: (
-        isIndividual ? values.personalInfo.cardCode : values.cardCode
+      cardCode: (isIndividual
+        ? values.personalInfo.cardCode
+        : values.cardCode
       ).trim(),
-      name: (
-        isIndividual ? values.personalInfo.fullName : values.companyNameVi
+      name: (isIndividual
+        ? values.personalInfo.fullName
+        : values.companyNameVi
       ).trim(),
       partnerType: isIndividual ? "individual" : "company",
       category: category as "vn" | "intl",

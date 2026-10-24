@@ -34,15 +34,8 @@ const Input = ({
   const generatedId = useId();
   const inputId = id ?? generatedId;
 
-  // Khi readOnly và không có dữ liệu thì hiển thị dấu "-"
-  const displayValue = readOnly && !value.trim() ? "-" : value;
-
   return (
-    <div
-      className={`${styles["input-field"]} ${
-        styles[`input-position-${position}`]
-      } ${className}`}
-    >
+    <div className={`${styles["input-field"]} ${styles[`input-position-${position}`]} ${className}`}>
       {label && (
         <label className={styles["input-label"]} htmlFor={inputId}>
           {label}
@@ -52,24 +45,20 @@ const Input = ({
 
       <div className={styles["input-control"]}>
         <input
-          className={`${styles["input-element"]} ${
-            error ? styles["input-error"] : ""
-          } ${value ? styles["input-filled"] : ""}`}
+          className={`${styles["input-element"]} ${error ? styles["input-error"] : ""} ${value ? styles["input-filled"] : ""}`}
           id={inputId}
           type={type}
           name={name}
-          value={displayValue}
-          placeholder={readOnly ? undefined : placeholder}
+          value={value}
+          placeholder={readOnly ? "-" : placeholder}
           required={required}
           readOnly={readOnly}
-          spellCheck={false}
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(event.target.value)}
+          spellCheck={false}
         />
 
-        {error && (
-          <span className={styles["input-error-message"]}>{error}</span>
-        )}
+        {error && <span className={styles["input-error-message"]}>{error}</span>}
       </div>
     </div>
   );

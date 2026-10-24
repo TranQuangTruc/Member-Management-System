@@ -77,14 +77,14 @@
 /* READONLY */
 .select-trigger[aria-disabled="true"] {
   background: var(--color-gray-50);
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
   border-color: var(--color-gray-50);
   cursor: not-allowed;
 }
 
 /* PLACEHOLDER KHI READONLY */
 .select-trigger[aria-disabled="true"] .select-placeholder {
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
 }
 
 /* MŨI TÊN KHI READONLY */

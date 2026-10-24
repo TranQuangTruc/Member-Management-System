@@ -13,7 +13,7 @@ type Props = {
   readOnly?: boolean;
 };
 
-const PartnerTypeSection = ({ value, onChange, readOnly = false, }: Props) => (
+const PartnerTypeSection = ({ value, onChange, readOnly = false }: Props) => (
   <section className={styles.typeSection}>
     <Radio
       label="Phân loại"
@@ -22,6 +22,7 @@ const PartnerTypeSection = ({ value, onChange, readOnly = false, }: Props) => (
       options={options}
       value={value}
       onChange={onChange}
+      readOnly={readOnly}
     />
   </section>
 );

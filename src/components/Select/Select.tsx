@@ -207,7 +207,7 @@ const Select: React.FC<SelectProps> = ({
           <span
             className={`${styles["select-value"]} ${!displayValue ? styles["select-placeholder"] : ""}`}
           >
-            {displayValue || (readOnly ? "" : placeholder)}
+            {displayValue || (readOnly ? "-" : placeholder)}
           </span>
 
           <span

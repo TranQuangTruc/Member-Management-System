@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -68,7 +67,7 @@ const PartnerCreateDetail = () => {
   const partners = useSyncExternalStore(
     subscribePartners,
     getPartners,
-    getPartners,
+    getPartners
   );
 
   const partner = partners.find((item) => item.id === id);
@@ -78,7 +77,7 @@ const PartnerCreateDetail = () => {
     useState<FormValues>(createEmptyValues);
 
   const [additionalContacts, setAdditionalContacts] = useState<ContactInfo[]>(
-    [],
+    []
   );
   const [originalContacts, setOriginalContacts] = useState<ContactInfo[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -111,7 +110,7 @@ const PartnerCreateDetail = () => {
 
   const updateValue = <K extends keyof FormValues>(
     key: K,
-    value: FormValues[K],
+    value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     clearError(String(key));
@@ -119,7 +118,7 @@ const PartnerCreateDetail = () => {
 
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
-    value: string,
+    value: string
   ) => {
     setValues((prev) => ({
       ...prev,
@@ -131,7 +130,7 @@ const PartnerCreateDetail = () => {
 
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
-    value: string | string[],
+    value: string | string[]
   ) => {
     setValues((prev) => ({
       ...prev,
@@ -146,12 +145,12 @@ const PartnerCreateDetail = () => {
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
-    value: string,
+    value: string
   ) => {
     setAdditionalContacts((prev) =>
       prev.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact,
-      ),
+        i === index ? { ...contact, [field]: value } : contact
+      )
     );
   };
 
@@ -159,9 +158,7 @@ const PartnerCreateDetail = () => {
     if (!id) return;
 
     setOriginalValues(cloneValues(values));
-    setOriginalContacts(
-      additionalContacts.map((contact) => ({ ...contact })),
-    );
+    setOriginalContacts(additionalContacts.map((contact) => ({ ...contact })));
     setErrors({});
     setIsEditing(true);
 
@@ -175,9 +172,7 @@ const PartnerCreateDetail = () => {
     }
 
     setValues(cloneValues(originalValues));
-    setAdditionalContacts(
-      originalContacts.map((contact) => ({ ...contact })),
-    );
+    setAdditionalContacts(originalContacts.map((contact) => ({ ...contact })));
     setErrors({});
     setIsEditing(false);
 
@@ -241,14 +236,8 @@ const PartnerCreateDetail = () => {
       ? values.personalInfo.emailRegion
       : values.category1;
 
-    if (!VALID_CATEGORIES.includes(categoryValue)) {
-      const key = isIndividual
-        ? "personalInfo.emailRegion"
-        : "category1";
-
-      nextErrors[key] = isIndividual
-        ? "Vui lòng chọn phân loại Email"
-        : getErrorMessage("Phân loại");
+    if (!isIndividual && !VALID_CATEGORIES.includes(categoryValue)) {
+      nextErrors.category1 = getErrorMessage("Phân loại");
     }
 
     setErrors(nextErrors);
@@ -256,18 +245,19 @@ const PartnerCreateDetail = () => {
     if (Object.keys(nextErrors).length > 0) return;
 
     updatePartner(id, {
-      partnerCode: (
-        isIndividual ? values.personalInfo.partnerCode : values.loginCode
+      partnerCode: (isIndividual
+        ? values.personalInfo.partnerCode
+        : values.loginCode
       ).trim(),
-      cardCode: (
-        isIndividual ? values.personalInfo.cardCode : values.cardCode
+      cardCode: (isIndividual
+        ? values.personalInfo.cardCode
+        : values.cardCode
       ).trim(),
-      name: (
-        isIndividual ? values.personalInfo.fullName : values.companyNameVi
+      name: (isIndividual
+        ? values.personalInfo.fullName
+        : values.companyNameVi
       ).trim(),
-      partnerType: (
-        isIndividual ? "individual" : "company"
-      ) as PartnerType,
+      partnerType: (isIndividual ? "individual" : "company") as PartnerType,
       category: categoryValue as PartnerCategory,
       isActive: partner.isActive,
     });

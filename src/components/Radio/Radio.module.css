@@ -51,7 +51,6 @@
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 150%;
-
   cursor: pointer;
 }
 
@@ -65,6 +64,16 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+/* Error - đồng bộ với Input */
+.radio-error {
+  display: block;
+  margin-top: var(--sp-04);
+  color: var(--DC2626);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  line-height: 1.5;
 }
 
 /* Vòng tròn radio */

@@ -14,6 +14,7 @@ export type RadioProps = {
   label?: string;
   required?: boolean;
   readOnly?: boolean;
+  error?: string;
   className?: string;
 };
 
@@ -25,6 +26,7 @@ const Radio = ({
   label,
   required = false,
   readOnly = false,
+  error,
   className = "",
 }: RadioProps) => {
   const handleChange = (optionValue: string) => {
@@ -37,7 +39,9 @@ const Radio = ({
       {label && (
         <legend className={styles["radio-label"]}>
           {label}
-          {required && <span className={styles["radio-required"]}> *</span>}
+          {required && (
+            <span className={styles["radio-required"]}> *</span>
+          )}
         </legend>
       )}
 
@@ -45,10 +49,13 @@ const Radio = ({
         className={styles["radio-options"]}
         role="radiogroup"
         aria-readonly={readOnly || undefined}
+        aria-invalid={Boolean(error)}
       >
         {options.map((option) => (
           <label
-            className={`${styles["radio-option"]} ${readOnly ? styles["radio-option--readonly"] : ""}`}
+            className={`${styles["radio-option"]} ${
+              readOnly ? styles["radio-option--readonly"] : ""
+            }`}
             key={option.value}
           >
             <input
@@ -64,11 +71,23 @@ const Radio = ({
               onChange={() => handleChange(option.value)}
             />
 
-            <span className={styles["radio-circle"]} aria-hidden="true" />
-            <span className={styles["radio-option-label"]}>{option.label}</span>
+            <span
+              className={styles["radio-circle"]}
+              aria-hidden="true"
+            />
+
+            <span className={styles["radio-option-label"]}>
+              {option.label}
+            </span>
           </label>
         ))}
       </div>
+
+      {error && (
+        <span className={styles["radio-error"]} role="alert">
+          {error}
+        </span>
+      )}
     </fieldset>
   );
 };
