@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import ActionMenuItem from "./ActionMenuItem";
-import "./ActionMenu.css";
+import styles from "./ActionMenu.module.css";
 
 export type ActionMenuOption = {
   key: string;
@@ -95,7 +95,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
       <button
         ref={triggerRef}
         type="button"
-        className={`action-menu-trigger ${className}`}
+        className={`${styles["action-menu-trigger"]} ${className}`}
         aria-label="Mở menu hành động"
         aria-expanded={isOpen}
         onClick={handleToggle}
@@ -107,7 +107,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
         createPortal(
           <div
             ref={dropdownRef}
-            className="action-menu"
+            className={styles["action-menu"]}
             style={{
               position: "fixed",
               top: position.top,

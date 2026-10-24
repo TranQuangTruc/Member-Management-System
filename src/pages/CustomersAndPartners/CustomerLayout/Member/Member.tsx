@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
-import "./Member.css";
+import styles from "./Member.module.css";
 
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -436,23 +436,23 @@ const Member = () => {
         </ListToolbar>
 
         <Table
-          className="member-table"
+          className={styles["member-table"]}
           columns={columns}
           data={visibleMembers}
           rowKey="id"
         />
 
         {pendingImport && (
-          <section className="member-import" aria-label="Xem trước dữ liệu nhập">
+          <section className={styles["member-import"]} aria-label="Xem trước dữ liệu nhập">
             <h3>Xem trước dữ liệu nhập từ file</h3>
             <p>
               {pendingImport.fileName}: {pendingImport.members.filter((member) => !member.error).length}/{pendingImport.members.length} dòng hợp lệ.
               Chỉ những dòng hợp lệ được thêm vào danh sách sau khi xác nhận.
             </p>
-            <div className="member-import-table">
+            <div className={styles["member-import-table"]}>
               <Table columns={importColumns} data={pendingImport.members} rowKey="id" />
             </div>
-            <div className="member-import-actions">
+            <div className={styles["member-import-actions"]}>
               <Button text="Hủy" primary={false} onClick={() => setPendingImport(null)} />
               {pendingImport.members.some((member) => !member.error) ? (
                 <Button text="Xác nhận nhập" onClick={confirmImport} />

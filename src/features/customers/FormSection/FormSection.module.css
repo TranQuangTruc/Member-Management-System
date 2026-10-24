@@ -1,3 +1,7 @@
+@value input-position-left, input-label, input-control from "../../../components/Input/Input.module.css";
+@value select-label, select-control from "../../../components/Select/Select.module.css";
+@value radio-label from "../../../components/Radio/Radio.module.css";
+
 .section {
   display: flex;
   flex-direction: column;

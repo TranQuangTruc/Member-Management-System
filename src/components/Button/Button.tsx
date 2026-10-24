@@ -1,5 +1,5 @@
 import React from "react";
-import "./Button.css";
+import styles from "./Button.module.css";
 
 type ButtonProps = {
   text: string;
@@ -19,9 +19,9 @@ const Button = ({
   return (
     <button
       className={`
-        button
-        ${primary ? "button-primary" : "button-outline"}
-        ${hover ? "button-hover" : ""}
+        ${styles.button}
+        ${primary ? styles["button-primary"] : styles["button-outline"]}
+        ${hover ? styles["button-hover"] : ""}
         ${className}
       `}
       onClick={onClick}

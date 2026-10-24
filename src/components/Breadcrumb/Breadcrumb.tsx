@@ -1,6 +1,6 @@
 import { Link, useLocation, useMatches } from "react-router-dom";
 import ChevronRight from "../../assets/icons/fi_chevron-right.svg";
-import "./Breadcrumb.css";
+import styles from "./Breadcrumb.module.css";
 
 interface BreadcrumbProps {
   className?: string;
@@ -53,26 +53,26 @@ const Breadcrumb = ({ className }: BreadcrumbProps) => {
       }));
 
   return (
-    <div className={`breadcrumb${className ? ` ${className}` : ""}`}>
+    <div className={`${styles.breadcrumb}${className ? ` ${className}` : ""}`}>
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
 
         return (
-          <div key={`${item.label}-${index}`} className="breadcrumb-item">
+          <div key={`${item.label}-${index}`} className={styles["breadcrumb-item"]}>
             {/* Các cấp từ cấp thứ 2 trở đi hiển thị icon ngăn cách */}
             {index > 0 && (
               <img
                 src={ChevronRight}
                 alt="chevron-right"
-                className="breadcrumb-icon"
+                className={styles["breadcrumb-icon"]}
               />
             )}
 
             {/* Cấp cuối hiển thị màu cam và in đậm */}
             {isLast || !item.to ? (
-              <span className="breadcrumb-current">{item.label}</span>
+              <span className={styles["breadcrumb-current"]}>{item.label}</span>
             ) : (
-              <Link to={item.to} className="breadcrumb-link">
+              <Link to={item.to} className={styles["breadcrumb-link"]}>
                 {item.label}
               </Link>
             )}

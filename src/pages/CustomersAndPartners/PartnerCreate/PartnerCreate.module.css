@@ -1,3 +1,6 @@
+@value input-field, input-position-left, input-label, input-control, input-element from "../../../components/Input/Input.module.css";
+@value radio-field, radio-label, radio-options, radio-option, radio-circle, radio-input, radio-option-label from "../../../components/Radio/Radio.module.css";
+@value select-trigger, select-trigger-open, select-placeholder, select-arrow from "../../../components/Select/Select.module.css";
 
 .container {
   box-sizing: border-box;

@@ -1,3 +1,7 @@
+@value header from "../../components/Header/Header.module.css";
+@value action-button-text, action-button-logout from "../../components/ActionButton/ActionButton.module.css";
+@value input-field, input-control, input-element, input-label from "../../components/Input/Input.module.css";
+
 .profile-page {
   position: relative;
   isolation: isolate;
@@ -24,7 +28,7 @@
   left: calc(80px * var(--s));
   right: calc(112px * var(--s));
 }
-.profile-page-header .header {
+.profile-page-header :global(.header) {
   width: 100%;
   background: transparent;
 }
@@ -56,12 +60,12 @@
   background: var(--color-white);
 }
 /*Sửa lại theo yêu cầu */
-.profile-action .action-button-text {
+.profile-action :global(.action-button-text) {
   font-size: calc(12px * var(--s));
   white-space: nowrap;
 }
 
-.profile-action .action-button-logout {
+.profile-action :global(.action-button-logout) {
   color: var(--color-red-500);
 }
 
@@ -220,7 +224,7 @@
   grid-column: 1 / -1;
 }
 
-.profile-form-field .input-field {
+.profile-form-field :global(.input-field) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -231,7 +235,7 @@
   gap: var(--sp-08);
 }
 
-.profile-form-field .input-control {
+.profile-form-field :global(.input-control) {
   flex: none;
   width: 100%;
   height: auto;
@@ -240,7 +244,7 @@
   max-width: 100%;
 }
 
-.profile-form-field .input-element {
+.profile-form-field :global(.input-element) {
   width: 100%;
   max-width: 100%;
   height: calc(44px * var(--s));
@@ -248,7 +252,7 @@
   border-radius: 6px;
 }
 
-.profile-form-field .input-label {
+.profile-form-field :global(.input-label) {
   width: 100%;
   font-size: var(--fs-14);
   font-weight: var(--fw-500);

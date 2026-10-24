@@ -23,6 +23,7 @@ import {
   type CommitteeMemberFormState,
 } from "../../../data/committee.mock";
 import styles from "./CommitteeForm.module.css";
+import inputStyles from "../../../components/Input/Input.module.css";
 
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;
@@ -239,7 +240,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   const content = (
     <>
       {missing ? (
-        <p className="input-label">
+        <p className={inputStyles["input-label"]}>
           Không tìm thấy hội viên với mã <strong>"{id}"</strong>.
         </p>
       ) : (
@@ -282,8 +283,8 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
               placeholder: "Nhập/chọn địa chỉ email",
             })}
 
-            <div className="input-field input-position-left">
-              <span className="input-label">Ảnh đại diện</span>
+            <div className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}>
+              <span className={inputStyles["input-label"]}>Ảnh đại diện</span>
 
               {readOnly ? (
                 <img
@@ -335,7 +336,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                     )}
                   </div>
                   {errors.avatar && (
-                    <span className="input-error-message" role="alert">{errors.avatar}</span>
+                    <span className={inputStyles["input-error-message"]} role="alert">{errors.avatar}</span>
                   )}
                 </div>
               )}
@@ -375,7 +376,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                       required
                       multiple
                     />
-                    {errors.terms && <span className={`input-error-message ${styles["select-error"]}`}>{errors.terms}</span>}
+                    {errors.terms && <span className={`${inputStyles["input-error-message"]} ${styles["select-error"]}`}>{errors.terms}</span>}
                   </div>
                   <Radio
                     label="Quyền điểm danh"
@@ -394,8 +395,8 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                   placeholder: "Nhập thông tin đăng nhập",
                 })}
                 {readOnly ? (
-                  <div className={`input-field input-position-left ${styles["status-row"]}`}>
-                    <span className="input-label">Tình trạng hoạt động</span>
+                  <div className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]} ${styles["status-row"]}`}>
+                    <span className={inputStyles["input-label"]}>Tình trạng hoạt động</span>
                     <Status
                       text={form.activityStatus === "inactive" ? "Ngưng hoạt động" : "Đang hoạt động"}
                       status={form.activityStatus === "inactive" ? "error" : "success"}

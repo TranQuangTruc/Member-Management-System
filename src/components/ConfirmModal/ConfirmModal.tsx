@@ -1,6 +1,6 @@
 import React from "react";
 import Button from "../Button/Button";
-import "./ConfirmModal.css";
+import styles from "./ConfirmModal.module.css";
 import WarningIcon from "../../assets/icons/Warning.svg";
 
 type ConfirmModalProps = {
@@ -23,32 +23,32 @@ const ConfirmModal = ({
   if (!open) return null;
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
+    <div className={styles["modal-overlay"]} onClick={onCancel}>
       <div
-        className={`confirm-modal ${className}`}
+        className={`${styles["confirm-modal"]} ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header chứa icon (màu cam cho warning, màu đỏ cho danger) */}
-        <div className={`modal-header ${type}`}>
+        <div className={`${styles["modal-header"]} ${styles[type]}`}>
           <img 
             src={WarningIcon} 
             alt="warning icon" 
-            className="modal-icon"
+            className={styles["modal-icon"]}
           />
         </div>
 
         {/* Nội dung thông báo và các nút hành động */}
-        <div className="modal-body">
-          <p className="modal-message">
+        <div className={styles["modal-body"]}>
+          <p className={styles["modal-message"]}>
             {message}
           </p>
 
-          <div className="modal-actions">
+          <div className={styles["modal-actions"]}>
             <Button
               text="Hủy"
               primary={false}
               onClick={onCancel}
-              className="modal-cancel-button"
+              className={styles["modal-cancel-button"]}
             />
 
             <Button
@@ -56,9 +56,7 @@ const ConfirmModal = ({
               primary
               onClick={onConfirm}
               className={
-                type === "danger"
-                  ? "modal-danger-button"
-                  : ""
+                type === "danger" ? styles["modal-danger-button"] : ""
               }
             />
           </div>

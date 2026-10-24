@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import Checkbox from "../Checkbox/Checkbox";
-import "./Select.css";
+import styles from "./Select.module.css";
 
 export type SelectOption = {
   label: string;
@@ -172,20 +172,20 @@ const Select: React.FC<SelectProps> = ({
   };
 
   return (
-    <div className={`select-field ${className}`}>
+    <div className={`${styles["select-field"]} ${className}`}>
       {label && (
-        <label className="select-label" htmlFor={selectId}>
+        <label className={styles["select-label"]} htmlFor={selectId}>
           {label}
-          {required && <span className="select-required"> *</span>}
+          {required && <span className={styles["select-required"]}> *</span>}
         </label>
       )}
 
-      <div className="select-control" ref={controlRef}>
+      <div className={styles["select-control"]} ref={controlRef}>
         <button
           ref={triggerRef}
           id={selectId}
           type="button"
-          className={`select-trigger ${isOpen ? "select-trigger-open" : ""}`}
+          className={`${styles["select-trigger"]} ${isOpen ? styles["select-trigger-open"] : ""}`}
           onClick={handleToggle}
           aria-disabled={readOnly || undefined}
           aria-haspopup={multiple ? undefined : "listbox"}
@@ -205,15 +205,13 @@ const Select: React.FC<SelectProps> = ({
           }}
         >
           <span
-            className={`select-value ${
-              !displayValue ? "select-placeholder" : ""
-            }`}
+            className={`${styles["select-value"]} ${!displayValue ? styles["select-placeholder"] : ""}`}
           >
             {displayValue || (readOnly ? "" : placeholder)}
           </span>
 
           <span
-            className={`select-arrow ${isOpen ? "select-arrow-open" : ""}`}
+            className={`${styles["select-arrow"]} ${isOpen ? styles["select-arrow-open"] : ""}`}
             aria-hidden="true"
           />
         </button>
@@ -222,7 +220,7 @@ const Select: React.FC<SelectProps> = ({
         {isOpen && (
           <div
             id={`${selectId}-options`}
-            className={`select-options ${openUp ? "select-options-up" : ""}`}
+            className={`${styles["select-options"]} ${openUp ? styles["select-options-up"] : ""}`}
             role={multiple ? "group" : "listbox"}
             aria-label={label || placeholder}
           >
@@ -253,7 +251,7 @@ const Select: React.FC<SelectProps> = ({
                       checked={isSelected}
                       disabled={readOnly}
                       onChange={() => handleSelect(option.value)}
-                      className={`select-option ${isSelected ? "select-option-selected" : ""}`}
+                      className={`${styles["select-option"]} ${isSelected ? styles["select-option-selected"] : ""}`}
                     />
                   </div>
                 );
@@ -266,21 +264,19 @@ const Select: React.FC<SelectProps> = ({
                     optionRefs.current[index] = element;
                   }}
                   type="button"
-                  className={`select-option ${
-                    isSelected ? "select-option-selected" : ""
-                  }`}
+                  className={`${styles["select-option"]} ${isSelected ? styles["select-option-selected"] : ""}`}
                   role="option"
                   aria-selected={isSelected}
                   onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   onClick={() => handleSelect(option.value)}
                 >
-                  <span className="select-option-text">{option.label}</span>
+                  <span className={styles["select-option-text"]}>{option.label}</span>
                 </button>
               );
             })}
 
             {options.length === 0 && (
-              <div className="select-empty">Không có lựa chọn</div>
+              <div className={styles["select-empty"]}>Không có lựa chọn</div>
             )}
           </div>
         )}

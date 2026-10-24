@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import "./Checkbox.css";
+import styles from "./Checkbox.module.css";
 
 export interface CheckboxProps {
   checked?: boolean;
@@ -28,13 +28,11 @@ function Checkbox({
 }: CheckboxProps) {
   return (
     <label
-      className={`checkbox ${
-        disabled ? "checkbox--disabled" : ""
-      } ${className}`}
+      className={`${styles.checkbox} ${disabled ? styles["checkbox--disabled"] : ""} ${className}`}
       htmlFor={id}
     >
       <input
-        className="checkbox__input"
+        className={styles.checkbox__input}
         type="checkbox"
         id={id}
         name={name}
@@ -46,7 +44,7 @@ function Checkbox({
         onChange={onChange}
       />
 
-      {label && <span className="checkbox__label">{label}</span>}
+      {label && <span className={styles.checkbox__label}>{label}</span>}
     </label>
   );
 }

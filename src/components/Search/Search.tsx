@@ -1,5 +1,5 @@
 import React from "react";
-import "./Search.css";
+import styles from "./Search.module.css";
 import searchIcon from "../../assets/icons/fi_search.svg";
 type SearchProps = {
   value: string;
@@ -15,15 +15,15 @@ const Search: React.FC<SearchProps> = ({
   className = "",
 }) => {
   return (
-    <div className={`search ${className}`}>
+    <div className={`${styles.search} ${className}`}>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="search-input"
+        className={styles["search-input"]}
       />
-      <img src={searchIcon} alt="" className="search-icon" />
+      <img src={searchIcon} alt="" className={styles["search-icon"]} />
     </div>
   );
 };

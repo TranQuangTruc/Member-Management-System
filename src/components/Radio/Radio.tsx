@@ -1,5 +1,5 @@
 import React from "react";
-import "./Radio.css";
+import styles from "./Radio.module.css";
 
 export type RadioOption = {
   label: string;
@@ -33,26 +33,26 @@ const Radio = ({
   };
 
   return (
-    <fieldset className={`radio-field ${className}`}>
+    <fieldset className={`${styles["radio-field"]} ${className}`}>
       {label && (
-        <legend className="radio-label">
+        <legend className={styles["radio-label"]}>
           {label}
-          {required && <span className="radio-required"> *</span>}
+          {required && <span className={styles["radio-required"]}> *</span>}
         </legend>
       )}
 
       <div
-        className="radio-options"
+        className={styles["radio-options"]}
         role="radiogroup"
         aria-readonly={readOnly || undefined}
       >
         {options.map((option) => (
           <label
-            className={`radio-option ${readOnly ? "radio-option--readonly" : ""}`}
+            className={`${styles["radio-option"]} ${readOnly ? styles["radio-option--readonly"] : ""}`}
             key={option.value}
           >
             <input
-              className="radio-input"
+              className={styles["radio-input"]}
               type="radio"
               name={name}
               value={option.value}
@@ -64,8 +64,8 @@ const Radio = ({
               onChange={() => handleChange(option.value)}
             />
 
-            <span className="radio-circle" aria-hidden="true" />
-            <span className="radio-option-label">{option.label}</span>
+            <span className={styles["radio-circle"]} aria-hidden="true" />
+            <span className={styles["radio-option-label"]}>{option.label}</span>
           </label>
         ))}
       </div>

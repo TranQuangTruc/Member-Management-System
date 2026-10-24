@@ -31,10 +31,6 @@ import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
 
 import "../../../../styles/common.css";
-import "../../../../components/Search/Search.css";
-import "../../../../components/Filter/Filter.css";
-import "../../../../components/Status/Status.css";
-import "../../../../components/ActionMenu/ActionMenu.css";
 
 const PAGE_SIZE = 6;
 
