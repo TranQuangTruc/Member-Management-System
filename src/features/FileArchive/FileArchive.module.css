@@ -114,7 +114,14 @@
 }
 
 .file-archive-delete {
-  color: var(--color-red-600);
+  color: var(--color-red-500);
+}
+
+.file-archive-download img,
+.file-archive-delete img {
+  display: block;
+  width: var(--sp-24);
+  height: var(--sp-24);
 }
 
 @media (max-width: 700px) {

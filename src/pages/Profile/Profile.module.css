@@ -166,22 +166,23 @@
   align-items: center;
   justify-content: center;
 
-  width: var(--sp-36);
-  height: var(--sp-36);
+  width: calc(45px * var(--s));
+  height: calc(45px * var(--s));
   padding: 0;
 
-  border: 2px solid var(--color-white);
+  border: 0;
   border-radius: 50%;
 
-  background: var(--color-orange-600);
+  background: url("../../assets/icons/profile-camera-background.svg")
+    center / 100% 100% no-repeat;
   color: var(--color-white);
   cursor: pointer;
 }
 
-.profile-form-camera svg {
+.profile-form-camera img {
   display: block;
-  width: var(--sp-20);
-  height: var(--sp-20);
+  width: var(--sp-30);
+  height: var(--sp-30);
 }
 
 .profile-form-camera:disabled {
