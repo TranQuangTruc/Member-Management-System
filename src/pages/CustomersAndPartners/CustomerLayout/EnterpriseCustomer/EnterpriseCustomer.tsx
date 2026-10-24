@@ -41,7 +41,7 @@ import { searchItems } from "../../../../utils/search";
 
 const PAGE_SIZE = 6;
 
-type BusinessRow = {
+type EnterpriseRow = {
   id: string;
   code: string;
   name: string;
@@ -77,7 +77,7 @@ const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
 // Trang danh sách khách hàng doanh nghiệp: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
-const BusinessCustomer = () => {
+const EnterpriseCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const { enterprises } = useSyncExternalStore(
@@ -92,7 +92,7 @@ const BusinessCustomer = () => {
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
 
-  const rows = useMemo<BusinessRow[]>(() => {
+  const rows = useMemo<EnterpriseRow[]>(() => {
     const filtered = enterprises
       .map((c) => ({
         c,
@@ -213,7 +213,7 @@ const BusinessCustomer = () => {
       setPage(1);
     };
 
-  const columns: TableColumn<BusinessRow>[] = [
+  const columns: TableColumn<EnterpriseRow>[] = [
     {
       key: "index",
       title: "STT",
@@ -305,7 +305,7 @@ const BusinessCustomer = () => {
             onChange={onFilter(setAddress)}
           />
         </ListToolbar>
-        <Table<BusinessRow> columns={columns} data={pageRows} rowKey="id" />
+        <Table<EnterpriseRow> columns={columns} data={pageRows} rowKey="id" />
       </div>
 
       <div>
@@ -320,4 +320,4 @@ const BusinessCustomer = () => {
   );
 };
 
-export default BusinessCustomer;
+export default EnterpriseCustomer;

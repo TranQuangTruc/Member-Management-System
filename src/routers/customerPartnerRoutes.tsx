@@ -2,7 +2,7 @@ import type { RouteObject } from "react-router-dom";
 
 import CustomerLayout from "../pages/CustomersAndPartners/CustomerLayout/CustomerLayout";
 import Member from "../pages/CustomersAndPartners/CustomerLayout/Member/Member";
-import BusinessCustomer from "../pages/CustomersAndPartners/CustomerLayout/BusinessCustomer/BusinessCustomer";
+import EnterpriseCustomer from "../pages/CustomersAndPartners/CustomerLayout/EnterpriseCustomer/EnterpriseCustomer";
 import IndividualCustomer from "../pages/CustomersAndPartners/CustomerLayout/IndividualCustomer/IndividualCustomer";
 import Partner from "../pages/CustomersAndPartners/CustomerLayout/Partner/Partner";
 
@@ -39,7 +39,7 @@ export const customerPartnerRoutes: RouteObject[] = [
       },
       {
         path: "enterprise",
-        element: <BusinessCustomer />,
+        element: <EnterpriseCustomer />,
         handle: {
           breadcrumbs: [
             { label: "Khách hàng và đối tác", to: "/customers" },
