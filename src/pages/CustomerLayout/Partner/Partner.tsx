@@ -30,8 +30,7 @@ import { searchItems } from "../../../utils/search";
 import { downloadCsv } from "../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../utils/parseCsvCustomer";
 
-import styles from "./Partner.module.css";
-
+import "../../../styles/common.css";
 import "../../../components/Search/Search.css";
 import "../../../components/Filter/Filter.css";
 import "../../../components/Status/Status.css";
@@ -123,9 +122,7 @@ const getPartnerCategory = (
   return null;
 };
 
-const getPartnerStatus = (
-  value: string,
-): boolean | null => {
+const getPartnerStatus = (value: string): boolean | null => {
   if (value === "Đang hoạt động") return true;
   if (value === "Ngưng hoạt động") return false;
   return null;
@@ -182,11 +179,7 @@ const Partner = () => {
       partner.cardCode,
       partner.name,
       getPartnerTypeLabel(partner.partnerType),
-      partner.category === "vn"
-        ? "Việt Nam"
-        : partner.category === "intl"
-          ? "Quốc tế"
-          : "Không áp dụng",
+      getCategoryLabel(partner.category) || "Không áp dụng",
     ]);
   }, [partners, keyword, typeFilter, categoryFilter]);
 
@@ -226,10 +219,7 @@ const Partner = () => {
       partner.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
     ]);
 
-    downloadCsv("danh-sach-doi-tac.csv", [
-      CSV_HEADERS,
-      ...rows,
-    ]);
+    downloadCsv("danh-sach-doi-tac.csv", [CSV_HEADERS, ...rows]);
   };
 
   // Doc va kiem tra file CSV
@@ -352,7 +342,9 @@ const Partner = () => {
         setImportedPartners(validatedRows);
         setShowImportPreview(true);
       } catch {
-        window.alert("Không thể đọc dữ liệu CSV. Vui lòng kiểm tra lại file.");
+        window.alert(
+          "Không thể đọc dữ liệu CSV. Vui lòng kiểm tra lại file.",
+        );
       }
     };
 
@@ -382,7 +374,9 @@ const Partner = () => {
     );
 
     if (rowsToImport.length === 0) {
-      window.alert("Các mã đối tác hợp lệ đã tồn tại. Không có dòng nào được nhập.");
+      window.alert(
+        "Các mã đối tác hợp lệ đã tồn tại. Không có dòng nào được nhập.",
+      );
       return;
     }
 
@@ -503,16 +497,14 @@ const Partner = () => {
       title: "Tình trạng hoạt động",
       width: "21%",
       render: (_value, record) => (
-        <div className={styles.statusWrapper}>
-          <Status
-            text={
-              record.isActive
-                ? "Đang hoạt động"
-                : "Ngưng hoạt động"
-            }
-            status={record.isActive ? "success" : "error"}
-          />
-        </div>
+        <Status
+          text={
+            record.isActive
+              ? "Đang hoạt động"
+              : "Ngưng hoạt động"
+          }
+          status={record.isActive ? "success" : "error"}
+        />
       ),
     },
     {
@@ -521,30 +513,28 @@ const Partner = () => {
       width: "8%",
       align: "center",
       render: (_value, record) => (
-        <div className={styles.actionCell}>
-          <ActionMenu
-            variant="secondary"
-            items={[
-              { key: "detail", label: "Chi tiết" },
-              {
-                key: "sponsor-history",
-                label: "Lịch sử tài trợ",
-              },
-              {
-                key: "fee-history",
-                label: "Lịch sử đóng hội phí",
-              },
-              {
-                key: "delete",
-                label: "Xóa",
-                danger: true,
-              },
-            ]}
-            onSelect={(action) =>
-              handlePartnerAction(action, record)
-            }
-          />
-        </div>
+        <ActionMenu
+          variant="secondary"
+          items={[
+            { key: "detail", label: "Chi tiết" },
+            {
+              key: "sponsor-history",
+              label: "Lịch sử tài trợ",
+            },
+            {
+              key: "fee-history",
+              label: "Lịch sử đóng hội phí",
+            },
+            {
+              key: "delete",
+              label: "Xóa",
+              danger: true,
+            },
+          ]}
+          onSelect={(action) =>
+            handlePartnerAction(action, record)
+          }
+        />
       ),
     },
   ];
@@ -616,30 +606,28 @@ const Partner = () => {
         </ListToolbar>
 
         {/* Bang danh sach doi tac */}
-        <div className={styles.tableWrapper}>
+        <div>
           <Table
             columns={columns}
             data={pagePartners}
             rowKey="id"
-            className={styles.partnerTable}
           />
         </div>
 
         {/* Xem truoc du lieu CSV */}
         {showImportPreview && (
-          <div className={styles.importPreview}>
+          <div className="common-import-preview">
             <h3>Xem trước dữ liệu nhập từ file</h3>
 
-            <div className={styles.tableWrapper}>
+            <div>
               <Table
                 columns={importColumns}
                 data={importedPartners}
                 rowKey="partnerCode"
-                className={styles.partnerTable}
               />
             </div>
 
-            <div className={styles.importActions}>
+            <div className="common-import-actions">
               <Button
                 text="Hủy"
                 primary={false}
@@ -660,14 +648,12 @@ const Partner = () => {
       </div>
 
       {/* Phan trang */}
-      <div className={styles.paginationArea}>
-        <Pagination
-          total={filteredPartners.length}
-          currentPage={safeCurrentPage}
-          pageSize={PAGE_SIZE}
-          onChange={setCurrentPage}
-        />
-      </div>
+      <Pagination
+        total={filteredPartners.length}
+        currentPage={safeCurrentPage}
+        pageSize={PAGE_SIZE}
+        onChange={setCurrentPage}
+      />
 
       {/* Modal xac nhan xoa */}
       <ConfirmModal

@@ -34,7 +34,12 @@ const IndustrySection = ({
   onChange,
   readOnly = false,
 }: Props) => (
-  <div className={styles.sectionCard}>
+  <div
+  className={`${styles.sectionCard} ${
+    readOnly ? styles.industryReadOnly : ""
+  }`}
+>
+  <div className={readOnly ? styles.readOnlySelect : ""}>
     <Select
       name="industry"
       label="Ngành"
@@ -44,7 +49,9 @@ const IndustrySection = ({
       options={industryOptions}
       readOnly={readOnly}
     />
+  </div>
 
+  <div className={readOnly ? styles.readOnlySelect : ""}>
     <Select
       name="field"
       label="Lĩnh vực"
@@ -55,6 +62,7 @@ const IndustrySection = ({
       readOnly={readOnly}
     />
   </div>
+</div>
 );
 
 export default IndustrySection;

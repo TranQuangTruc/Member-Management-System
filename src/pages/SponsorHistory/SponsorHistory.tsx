@@ -291,7 +291,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         value ? (
           <a
             className={styles.attachmentLink}
-            href={record.attachmentUrl}
+            href={record.attachmentUrl ?? `/attachments/${record.id}.pdf`}
             target="_blank"
             rel="noopener noreferrer"
           >
