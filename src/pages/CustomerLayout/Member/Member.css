@@ -1,107 +1,39 @@
-.content:has(> .member-page) {
-  display: flex;
-  flex-direction: column;
-}
-
-.member-page {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.member-card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  width: 100%;
-  max-width: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.member-main {
-  flex: 1;
-  height: auto;
-  min-width: 0;
-}
-
-.member-pagination-area {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: center;
-}
-
-.member-filters {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-24);
-  margin-top: var(--sp-22);
-}
-
-.member-status-filter {
-  width: calc(178px * var(--s));
-}
-
-.member-status-filter .filter-select-wrapper {
-  height: calc(44px * var(--s));
-}
-
-.member-status-filter .filter-select {
-  width: 100%;
-  height: 100%;
-  padding: 0 var(--sp-12);
-  border: 1px solid var(--color-gray-200);
-  border-radius: var(--r-08);
-  background: var(--color-white);
-  color: var(--color-gray-600);
-  font-family: var(--font);
-  font-size: var(--fs-16);
-}
-
-.member-search {
-  flex: 0 1 calc(350px * var(--s));
-}
-
-.member-table {
-  margin-top: var(--sp-16);
-  min-width: 0;
-}
-
-.member-table th,
-.member-table td {
-  height: calc(48px * var(--s));
-}
-
-.member-table td {
-  color: var(--color-gray-500);
-}
-
+/* Giữ đủ chỗ cho nhãn trạng thái, các style bảng và bộ lọc dùng component chung. */
 .member-table td:nth-child(7) {
   overflow: visible;
   text-overflow: clip;
 }
 
-.member-table .status {
-  width: max-content;
+.member-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+  margin-top: var(--sp-24);
 }
 
-@media screen and (max-width: 1024px) {
-  .member-filters {
-    align-items: stretch;
-    flex-direction: column;
-  }
+.member-import h3 {
+  margin: 0;
+  color: var(--color-orange-700);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-600);
+  line-height: 1.2;
+}
 
-  .member-status-filter,
-  .member-search {
-    width: 100%;
-    max-width: none;
-  }
+.member-import-table {
+  max-height: calc(320px * var(--s));
+  overflow: auto;
+}
 
-  .member-search {
-    flex: none;
-  }
+.member-import-table td:last-child {
+  white-space: normal;
+}
+
+.member-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-16);
 }
 

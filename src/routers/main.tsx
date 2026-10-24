@@ -83,6 +83,12 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <Member />,
+            handle: {
+              breadcrumbs: [
+                { label: "Khách hàng và đối tác", to: "/customers" },
+                { label: "Ban chấp hành" },
+              ],
+            },
           },
           {
             path: "enterprise",
@@ -115,6 +121,13 @@ export const router = createBrowserRouter([
       {
         path: "customers/committee-members/create",
         element: <CommitteeCreate />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Ban chấp hành", to: "/customers" },
+            { label: "Thêm mới" },
+          ],
+        },
       },
       {
         path: "customers/committee-members/:id/sponsor-history",
