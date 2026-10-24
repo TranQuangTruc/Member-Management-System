@@ -1,7 +1,7 @@
 
 import Input from "../../components/Input/Input";
 import Radio from "../../components/Radio/Radio";
-import styles from "../../pages/PartnerCreate/PartnerCreate.module.css";
+import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 
 const regionOptions = [
   { label: "Việt Nam", value: "vn" },

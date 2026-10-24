@@ -1,6 +1,6 @@
 
 import Radio from "../../components/Radio/Radio";
-import styles from "../../pages/PartnerCreate/PartnerCreate.module.css";
+import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 
 const options = [
   { label: "Đối tác doanh nghiệp", value: "company" },

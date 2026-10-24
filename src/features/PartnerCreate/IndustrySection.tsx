@@ -1,6 +1,6 @@
 
 import Select from "../../components/Select/Select";
-import styles from "../../pages/PartnerCreate/PartnerCreate.module.css";
+import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 
 // TODO: Thay bang du lieu nganh va linh vuc tu API khi co.
 const industryOptions = [
