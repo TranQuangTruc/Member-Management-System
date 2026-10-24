@@ -1,3 +1,4 @@
+
 .container {
   box-sizing: border-box;
   width: auto;
@@ -103,7 +104,7 @@
   width: 36%;
   min-width: 0;
   padding-top: 0;
-  color: var(--gray-gray-600, #4D4D4D);
+  color: var(--gray-gray-600, #4d4d4d);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -125,7 +126,7 @@
   border: 1px solid #e0e0e0;
   border-radius: var(--r-08);
   background-color: var(--color-white);
-  color: var(--gray-gray-600, #4D4D4D);
+  color: var(--gray-gray-600, #4d4d4d);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
@@ -183,7 +184,7 @@
 .sectionCard :global(.radio-label),
 .typeSection :global(.radio-option-label),
 .sectionCard :global(.radio-option-label) {
-  color: var(--gray-gray-600, #4D4D4D);
+  color: var(--gray-gray-600, #4d4d4d);
 }
 
 /* Card lanh dao don vi */
@@ -213,14 +214,6 @@
   min-width: 0;
   margin: 0;
 }
- /* Bao radio va thong bao loi theo chieu doc
-.fieldRow {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 100%;
-  min-width: 0;
-} */
 
 /* Nut them nguoi phu trach */
 .addMoreBtn {
@@ -255,7 +248,6 @@
 .addMoreBtn span {
   color: inherit;
 }
-
 
 /* Nhom nut hanh dong */
 .actions {
@@ -296,7 +288,7 @@
 .detailReadOnly :global(textarea[readonly]),
 .detailReadOnly :global(.select-trigger),
 .detailReadOnly :global(.select-placeholder) {
-  color: var(--gray-gray-600, #4D4D4D);
+  color: var(--gray-gray-600, #4d4d4d);
 }
 
 /* Radio khi chi xem */
@@ -317,9 +309,9 @@
 .detailReadOnly :global(.input-element),
 .detailReadOnly :global(input[readonly]),
 .detailReadOnly :global(textarea[readonly]) {
-  border: 1px solid var(--gray-gray-50, #F0F0F0);
+  border: 1px solid var(--gray-gray-50, #f0f0f0);
   border-radius: 8px;
-  background: var(--gray-gray-50, #F0F0F0);
+  background: var(--gray-gray-50, #f0f0f0);
   color: var(--gray-gray-500, #666);
   box-shadow: none;
   cursor: default;
@@ -329,8 +321,8 @@
 .detailReadOnly :global(.input-element:focus),
 .detailReadOnly :global(input[readonly]:focus),
 .detailReadOnly :global(textarea[readonly]:focus) {
-  border-color: var(--gray-gray-50, #F0F0F0);
-  background: var(--gray-gray-50, #F0F0F0);
+  border-color: var(--gray-gray-50, #f0f0f0);
+  background: var(--gray-gray-50, #f0f0f0);
   color: var(--gray-gray-500, #666);
   outline: none;
   box-shadow: none;
@@ -354,8 +346,22 @@
   box-shadow: none;
 }
 
+.detailReadOnly :global(.select-placeholder) {
+  color: var(--gray-gray-600, #4d4d4d);
+}
+
 .detailReadOnly :global(.select-arrow) {
   border-color: #a8a8a8;
+}
+
+/* Input disabled khi chi xem */
+.detailReadOnly :global(input:disabled),
+.detailReadOnly :global(textarea:disabled) {
+  background-color: #f0f0f0;
+  color: var(--gray-gray-500, #666);
+  border-color: #f0f0f0;
+  box-shadow: none;
+  cursor: default;
 }
 
 /* Khi chuyen sang che do chinh sua */
@@ -446,8 +452,7 @@
   grid-column: 2;
   width: 100%;
   min-width: 0;
-} 
-
+}
 
 /* Responsive */
 @media (max-width: 1400px) {

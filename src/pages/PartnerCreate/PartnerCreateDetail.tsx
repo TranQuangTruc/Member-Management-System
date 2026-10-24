@@ -162,9 +162,9 @@ const PartnerCreateDetail = () => {
     setOriginalContacts(
       additionalContacts.map((contact) => ({ ...contact })),
     );
-
     setErrors({});
     setIsEditing(true);
+
     navigate(`${LIST_PATH}/${id}/edit`);
   };
 
@@ -178,9 +178,9 @@ const PartnerCreateDetail = () => {
     setAdditionalContacts(
       originalContacts.map((contact) => ({ ...contact })),
     );
-
     setErrors({});
     setIsEditing(false);
+
     navigate(`${LIST_PATH}/${id}/detail`);
   };
 
@@ -246,9 +246,9 @@ const PartnerCreateDetail = () => {
         ? "personalInfo.emailRegion"
         : "category1";
 
-      nextErrors[key] = getErrorMessage(
-        isIndividual ? "Email" : "Phân loại",
-      );
+      nextErrors[key] = isIndividual
+        ? "Vui lòng chọn phân loại Email"
+        : getErrorMessage("Phân loại");
     }
 
     setErrors(nextErrors);

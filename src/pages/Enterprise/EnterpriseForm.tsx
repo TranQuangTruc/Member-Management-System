@@ -1,19 +1,19 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Button from "../../../components/Button/Button";
-import Input from "../../../components/Input/Input";
-import Radio from "../../../components/Radio/Radio";
-import Select from "../../../components/Select/Select";
-import Status from "../../../components/Status/Status";
-import ContactFields from "../../../features/customers/ContactFields/ContactFields";
-import CustomerFormLayout from "../../../features/customers/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../../features/customers/FormSection/FormSection";
+import Button from "../../components/Button/Button";
+import Input from "../../components/Input/Input";
+import Radio from "../../components/Radio/Radio";
+import Select from "../../components/Select/Select";
+import Status from "../../components/Status/Status";
+import ContactFields from "../../features/customers/ContactFields/ContactFields";
+import CustomerFormLayout from "../../features/customers/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../features/customers/FormSection/FormSection";
 import {
   addEnterprise,
   emptyContact,
   emptyEnterprise,
   updateEnterprise,
-} from "../../../data/customers.mock";
+} from "../../data/customers.mock";
 import {
   activeOptions,
   certificateOptions,
@@ -23,21 +23,21 @@ import {
   marketOptions,
   sizeOptions,
   targetCustomerOptions,
-} from "../../../data/options.mock";
+} from "../../data/options.mock";
 import type {
   Contact,
   EnterpriseFormValues,
   Errors,
   FormMode,
-} from "../../../types/typesCustomer";
+} from "../../types/typesCustomer";
 import {
   asArray,
   asString,
   formatDateInput,
   formatMoneyInput,
   formatPhoneInput,
-} from "../../../utils/formatCustomer";
-import { validateEnterprise } from "../../../utils/validateCustomer";
+} from "../../utils/formatCustomer";
+import { validateEnterprise } from "../../utils/validateCustomer";
 import styles from "./EnterpriseForm.module.css";
 
 const LIST_PATH = "/customers/enterprise";
@@ -160,9 +160,9 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     }
   };
 
-  // Hủy thao tác: quay lại trang trước khi sửa, hoặc về danh sách khi tạo mới.
+  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
-    if (mode === "edit") navigate(-1);
+    if (mode === "edit" && id) navigate(`/customers/enterprise/${id}`);
     else navigate(LIST_PATH);
   };
 
@@ -183,7 +183,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
     return (
       <Input
-        name={key}
         label={label}
         placeholder={ph(placeholder)}
         required={required}
@@ -276,7 +275,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="2. Ngành - Lĩnh vực">
             <Select
-              name="industry"
               label="Ngành"
               placeholder={ph("Chọn ngành")}
               options={industryOptions}
@@ -285,7 +283,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               readOnly={readOnly}
             />
             <Select
-              name="field"
               label="Lĩnh vực"
               placeholder={ph("Chọn lĩnh vực")}
               options={fieldOptions}
@@ -297,7 +294,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="3. Thị trường">
             <Select
-              name="markets"
               multiple
               label="Thị trường"
               placeholder={ph("Chọn thị trường")}
@@ -310,7 +306,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="4. Khách hàng mục tiêu">
             <Select
-              name="targetCustomers"
               multiple
               label="Khách hàng mục tiêu"
               placeholder={ph("Chọn khách hàng mục tiêu")}
@@ -337,7 +332,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
         <div className={styles.column}>
           <FormSection title="6. Chứng chỉ và giải thưởng">
             <Select
-              name="certificate"
               label="Chứng chỉ"
               placeholder={ph("Chọn chứng chỉ")}
               options={certificateOptions}
@@ -402,7 +396,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
           <FormSection title="9. Câu lạc bộ">
             <Select
-              name="clubs"
               multiple
               label="Câu lạc bộ"
               placeholder={
@@ -418,7 +411,6 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
           {mode !== "create" && (
             <FormSection title="10. Thông tin tài khoản">
               <Input
-                name="loginCode"
                 label="Thông tin đăng nhập"
                 readOnly
                 value={values.loginCode}

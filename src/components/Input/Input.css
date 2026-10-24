@@ -68,7 +68,7 @@
 }
 
 .input-element::placeholder {
-  color: #b5b5b5;
+  color: var(--color-gray-200);
   opacity: 1;
 }
 
@@ -80,7 +80,7 @@
 /* Read only */
 .input-element:read-only {
   background-color: var(--color-gray-50);
-  color: #777777;
+  color: var(--color-gray-500);
   border: 0;
   cursor: not-allowed;
 }

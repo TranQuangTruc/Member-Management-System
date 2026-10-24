@@ -34,88 +34,86 @@ const PersonalInfoSection = ({
   onChange,
   readOnly = false,
   errors = {},
-}: Props) => {
-  return (
-    <div className={styles.sectionCard}>
-      <Input
-        name="partnerCode"
-        label="Mã đối tác"
-        value={values.partnerCode}
-        onChange={(value) => onChange("partnerCode", value)}
-        placeholder={readOnly ? undefined : "Nhập mã đối tác"}
-        required
-        readOnly={readOnly}
-        error={readOnly ? undefined : errors.partnerCode}
-      />
+}: Props) => (
+  <div className={styles.sectionCard}>
+    <Input
+      name="partnerCode"
+      label="Mã đối tác"
+      value={values.partnerCode}
+      onChange={(value) => onChange("partnerCode", value)}
+      placeholder={readOnly ? undefined : "Nhập mã đối tác"}
+      required
+      readOnly={readOnly}
+      error={readOnly ? undefined : errors.partnerCode}
+    />
 
-      <Input
-        name="cardCode"
-        label="Mã thẻ"
-        value={values.cardCode}
-        onChange={(value) => onChange("cardCode", value)}
-        placeholder={readOnly ? undefined : "Nhập mã thẻ"}
-        readOnly={readOnly}
-      />
+    <Input
+      name="cardCode"
+      label="Mã thẻ"
+      value={values.cardCode}
+      onChange={(value) => onChange("cardCode", value)}
+      placeholder={readOnly ? undefined : "Nhập mã thẻ"}
+      readOnly={readOnly}
+    />
 
-      <Input
-        name="fullName"
-        label="Họ và tên"
-        value={values.fullName}
-        onChange={(value) => onChange("fullName", value)}
-        placeholder={readOnly ? undefined : "Nhập họ và tên"}
-        required
-        readOnly={readOnly}
-        error={readOnly ? undefined : errors.fullName}
-      />
+    <Input
+      name="fullName"
+      label="Họ và tên"
+      value={values.fullName}
+      onChange={(value) => onChange("fullName", value)}
+      placeholder={readOnly ? undefined : "Nhập họ và tên"}
+      required
+      readOnly={readOnly}
+      error={readOnly ? undefined : errors.fullName}
+    />
 
-      <Input
-        name="position"
-        label="Chức vụ"
-        value={values.position}
-        onChange={(value) => onChange("position", value)}
-        placeholder={readOnly ? undefined : "Nhập chức vụ"}
-        readOnly={readOnly}
-      />
+    <Input
+      name="position"
+      label="Chức vụ"
+      value={values.position}
+      onChange={(value) => onChange("position", value)}
+      placeholder={readOnly ? undefined : "Nhập chức vụ"}
+      readOnly={readOnly}
+    />
 
-      <Input
-        name="phone"
-        label="Số điện thoại"
-        value={values.phone}
-        onChange={(value) => onChange("phone", value)}
-        placeholder={readOnly ? undefined : "Nhập số điện thoại"}
-        readOnly={readOnly}
-      />
+    <Input
+      name="phone"
+      label="Số điện thoại"
+      value={values.phone}
+      onChange={(value) => onChange("phone", value)}
+      placeholder={readOnly ? undefined : "Nhập số điện thoại"}
+      readOnly={readOnly}
+    />
 
-      <div className={styles.fieldRow}>
-        <div className={styles.radioErrorWrapper}>
-          <Radio
-            label="Email"
-            required
-            name="personalEmailRegion"
-            options={regionOptions}
-            value={values.emailRegion}
-            onChange={(value) => onChange("emailRegion", value)}
-            readOnly={readOnly}
-          />
+    <div className={styles.fieldRow}>
+      <div className={styles.radioErrorWrapper}>
+        <Radio
+          label="Email"
+          required
+          name="personalEmailRegion"
+          options={regionOptions}
+          value={values.emailRegion}
+          onChange={(value) => onChange("emailRegion", value)}
+          readOnly={readOnly}
+        />
 
-          {!readOnly && errors.emailRegion && (
-            <span className={styles.fieldError} role="alert">
-              {errors.emailRegion}
-            </span>
-          )}
-        </div>
+        {!readOnly && errors.emailRegion && (
+          <span className={styles.fieldError} role="alert">
+            {errors.emailRegion}
+          </span>
+        )}
       </div>
-
-      <Input
-        name="organization"
-        label="Đơn vị"
-        value={values.organization}
-        onChange={(value) => onChange("organization", value)}
-        placeholder={readOnly ? undefined : "Nhập tên đơn vị"}
-        readOnly={readOnly}
-      />
     </div>
-  );
-};
+
+    <Input
+      name="organization"
+      label="Đơn vị"
+      value={values.organization}
+      onChange={(value) => onChange("organization", value)}
+      placeholder={readOnly ? undefined : "Nhập tên đơn vị"}
+      readOnly={readOnly}
+    />
+  </div>
+);
 
 export default PersonalInfoSection;

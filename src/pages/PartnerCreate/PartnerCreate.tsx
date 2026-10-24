@@ -147,9 +147,9 @@ const PartnerCreate = () => {
         ? "personalInfo.emailRegion"
         : "category1";
 
-      nextErrors[key] = getErrorMessage(
-        isIndividual ? "Email" : "Phân loại",
-      );
+      nextErrors[key] = isIndividual
+        ? "Vui lòng chọn phân loại Email"
+        : getErrorMessage("Phân loại");
     }
 
     setErrors(nextErrors);

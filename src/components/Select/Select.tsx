@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import Checkbox from "../Checkbox/Checkbox";
 import "./Select.css";
 
 export type SelectOption = {
@@ -42,7 +43,7 @@ const Select: React.FC<SelectProps> = ({
 
   const controlRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const optionRefs = useRef<(HTMLButtonElement | HTMLInputElement | null)[]>([]);
 
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
 
@@ -83,8 +84,16 @@ const Select: React.FC<SelectProps> = ({
       }
     };
 
-    // Đóng khi thay đổi kích thước hoặc cuộn trang
-    const handleClose = () => {
+    // Giữ dropdown mở khi cuộn danh sách; chỉ đóng khi cuộn bên ngoài hoặc resize.
+    const handleClose = (event: Event) => {
+      if (
+        event.type === "scroll" &&
+        event.target instanceof Node &&
+        controlRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
       setIsOpen(false);
     };
 
@@ -130,7 +139,7 @@ const Select: React.FC<SelectProps> = ({
 
       onChange(nextValues);
     } else {
-      onChange(optionValue);
+      onChange(selectedValues.includes(optionValue) ? "" : optionValue);
       setIsOpen(false);
       triggerRef.current?.focus();
     }
@@ -138,7 +147,7 @@ const Select: React.FC<SelectProps> = ({
 
   // Điều hướng danh sách bằng bàn phím
   const handleOptionKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
+    event: React.KeyboardEvent<HTMLElement>,
     index: number,
   ) => {
     if (event.key === "ArrowDown") {
@@ -179,7 +188,7 @@ const Select: React.FC<SelectProps> = ({
           className={`select-trigger ${isOpen ? "select-trigger-open" : ""}`}
           onClick={handleToggle}
           aria-disabled={readOnly || undefined}
-          aria-haspopup="listbox"
+          aria-haspopup={multiple ? undefined : "listbox"}
           aria-expanded={isOpen}
           aria-controls={isOpen ? `${selectId}-options` : undefined}
           aria-label={label || placeholder}
@@ -200,7 +209,7 @@ const Select: React.FC<SelectProps> = ({
               !displayValue ? "select-placeholder" : ""
             }`}
           >
-            {displayValue || placeholder}
+            {displayValue || (readOnly ? "" : placeholder)}
           </span>
 
           <span
@@ -214,12 +223,41 @@ const Select: React.FC<SelectProps> = ({
           <div
             id={`${selectId}-options`}
             className={`select-options ${openUp ? "select-options-up" : ""}`}
-            role="listbox"
+            role={multiple ? "group" : "listbox"}
             aria-label={label || placeholder}
-            aria-multiselectable={multiple || undefined}
           >
             {options.map((option, index) => {
               const isSelected = selectedValues.includes(option.value);
+
+              if (multiple) {
+                return (
+                  <div
+                    key={option.value}
+                    ref={(element) => {
+                      optionRefs.current[index] =
+                        element?.querySelector<HTMLInputElement>('input[type="checkbox"]') ?? null;
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        handleSelect(option.value);
+                      } else {
+                        handleOptionKeyDown(event, index);
+                      }
+                    }}
+                  >
+                    <Checkbox
+                      id={`${selectId}-option-${index}`}
+                      label={option.label}
+                      value={option.value}
+                      checked={isSelected}
+                      disabled={readOnly}
+                      onChange={() => handleSelect(option.value)}
+                      className={`select-option ${isSelected ? "select-option-selected" : ""}`}
+                    />
+                  </div>
+                );
+              }
 
               return (
                 <button
@@ -236,18 +274,6 @@ const Select: React.FC<SelectProps> = ({
                   onKeyDown={(event) => handleOptionKeyDown(event, index)}
                   onClick={() => handleSelect(option.value)}
                 >
-                  {/* Chỉ hiện checkbox khi multiple=true */}
-                  {multiple && (
-                    <span
-                      className={`select-checkbox ${
-                        isSelected ? "select-checkbox-checked" : ""
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {isSelected ? "✓" : ""}
-                    </span>
-                  )}
-
                   <span className="select-option-text">{option.label}</span>
                 </button>
               );
