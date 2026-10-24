@@ -28,29 +28,6 @@
   width: 100%;
   background: transparent;
 }
-.profile-page-breadcrumb {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-04);
-}
-
-.profile-page-breadcrumb .breadcrumb-link {
-  font-size: var(--fs-14);
-  font-weight: var(--fw-400);
-  color: var(--color-gray-500);
-}
-
-.profile-page-breadcrumb .breadcrumb-current {
-  font-size: var(--fs-14);
-  font-weight: var(--fw-600);
-  color: var(--color-orange-500);
-}
-
-.profile-page-breadcrumb .breadcrumb-icon {
-  width: calc(16px * var(--s));
-  height: calc(16px * var(--s));
-}
-
 .profile-layout {
   position: relative;
   z-index: 1;
@@ -66,8 +43,8 @@
   flex: 1;
   min-width: 0;
   min-height: calc(464px * var(--s));
-  padding: calc(40px * var(--s)) calc(56px * var(--s)) calc(48px * var(--s));
-  border-radius: calc(16px * var(--s));
+  padding: var(--sp-40) calc(56px * var(--s)) calc(48px * var(--s));
+  border-radius: var(--r-16);
   background: var(--color-white);
 }
 
@@ -78,6 +55,16 @@
   border-radius: var(--r-08) 0 0 var(--r-08);
   background: var(--color-white);
 }
+/*Sửa lại theo yêu cầu */
+.profile-action .action-button-text {
+  font-size: calc(12px * var(--s));
+  white-space: nowrap;
+}
+
+.profile-action .action-button-logout {
+  color: var(--color-red-500);
+}
+
 .profile-action-hidden {
   visibility: hidden;
   pointer-events: none;
@@ -113,22 +100,70 @@
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 1;
   border-radius: 50%;
   object-fit: cover;
 }
+/*thêm preview avatar*/
+.profile-avatar-preview-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 50%;
+  cursor: zoom-in;
+}
+
+.profile-avatar-preview-trigger:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 4px;
+}
+
+.profile-avatar-dialog {
+  width: fit-content;
+  max-width: 95vw;
+  max-height: 95vh;
+  margin: auto;
+  padding: 36px;
+  border: 0;
+  background: transparent;
+}
+
+.profile-avatar-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.profile-avatar-dialog > img {
+  max-width: 80vw;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.profile-avatar-dialog-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--color-white);
+  font-size: 28px;
+}
+
+.profile-avatar-dialog-close:focus-visible {
+  outline: 2px solid var(--color-white);
+}
+
 .profile-form-camera {
   position: absolute;
-  right: calc(16px * var(--s));
-  bottom: calc(16px * var(--s));
+  right: var(--sp-16);
+  bottom: var(--sp-16);
   z-index: 2;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: calc(36px * var(--s));
-  height: calc(36px * var(--s));
+  width: var(--sp-36);
+  height: var(--sp-36);
   padding: 0;
 
   border: 2px solid var(--color-white);
@@ -141,8 +176,8 @@
 
 .profile-form-camera svg {
   display: block;
-  width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
+  width: var(--sp-20);
+  height: var(--sp-20);
 }
 
 .profile-form-camera:disabled {
@@ -151,8 +186,9 @@
 
 .profile-form-avatar-name {
   font-family: var(--font);
-  font-size: var(--fs-18);
-  font-weight: var(--fw-600);
+  font-size: var(--fs-24);
+  font-weight: var(--fw-500);
+  line-height: normal;
   color: var(--color-orange-700);
   text-align: center;
 }
@@ -197,7 +233,6 @@
 
 .profile-form-field .input-control {
   flex: none;
-  flex-basis: auto;
   width: 100%;
   height: auto;
   min-height: 0;
@@ -264,6 +299,10 @@
   border-color: var(--color-grey-1);
 }
 /* hiển thi va ẩn mk */
+.profile-form-password input[aria-invalid="true"] {
+  border-color: var(--DC2626);
+}
+
 .profile-form-eye {
   position: absolute;
   top: 50%;
@@ -274,21 +313,21 @@
   justify-content: center;
   align-items: center;
 
-  width: calc(28px * var(--s));
-  height: calc(28px * var(--s));
+  width: var(--sp-28);
+  height: var(--sp-28);
 
   padding: 0;
   border: none;
   background: transparent;
 
-  color: var(--color-gray-40);
+  color: var(--color-gray-500);
   cursor: pointer;
 }
 
 .profile-form-eye svg {
   display: block;
-  width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
+  width: var(--sp-20);
+  height: var(--sp-20);
 }
 
 .profile-form-eye:disabled {
