@@ -17,10 +17,12 @@ type ProfileFormProps = {
   onSave: () => void;
 };
 
+type ProfileErrors = Partial<Record<"name" | "phone" | "password", string>>;
+
 const initialProfile: ProfileData = {
   name: "Cát Tường",
   username: "tuong.nguyen@alta.edu.vn",
-  phone: "+84 250 137 008",
+  phone: "0250137008",
   email: "tuong.nguyen@alta.edu.vn",
   role: "Admin",
 };
@@ -36,7 +38,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   const [savedAvatar, setSavedAvatar] = useState(avatar);
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<ProfileErrors>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const avatarDialogRef = useRef<HTMLDialogElement>(null);
   // Cập nhật giá trị từng thông tin
   const handleChange = (field: keyof ProfileData, value: string) => {
     setFormData((prev) => ({
@@ -48,12 +52,38 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   const handleCancel = () => {
     setFormData({ ...savedData });
     setAvatarUrl(savedAvatar);
+    setErrors({});
+    setNewPassword("");
+    setShowPassword(false);
     onCancel();
   };
   //Lưu thông tin và ảnh đại diện
   const handleSave = () => {
-    setSavedData({ ...formData });
+    const nextErrors: ProfileErrors = {};
+
+    if (!formData.name.trim()) {
+      nextErrors.name = "Vui lòng nhập tên người dùng.";
+    }
+
+    if (!formData.phone) {
+      nextErrors.phone = "Vui lòng nhập số điện thoại.";
+    } else if (!/^[0-9]{10}$/.test(formData.phone)) {
+      nextErrors.phone = "Số điện thoại phải gồm đúng 10 chữ số.";
+    }
+
+    if (!newPassword.trim()) {
+      nextErrors.password = "Vui lòng nhập mật khẩu.";
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    const nextData = { ...formData, name: formData.name.trim() };
+    setSavedData(nextData);
+    setFormData(nextData);
     setSavedAvatar(avatarUrl);
+    setNewPassword("");
+    setShowPassword(false);
     onSave();
   };
   //thay đổi ảnh đại diện
@@ -80,11 +110,18 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     <div className="profile-form">
       <div className="profile-form-avatar">
         <div className="profile-form-avatar-wrap">
-          <img
-            src={avatarUrl}
-            alt="Ảnh đại diện"
-            className="profile-form-avatar-image"
-          />
+          <button
+            type="button"
+            className="profile-avatar-preview-trigger"
+            aria-label="Xem ảnh đại diện"
+            onClick={() => avatarDialogRef.current?.showModal()}
+          >
+            <img
+              src={avatarUrl}
+              alt="Ảnh đại diện"
+              className="profile-form-avatar-image"
+            />
+          </button>
 
           <button
             type="button"
@@ -126,7 +163,12 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             label="Tên người dùng"
             position="top"
             value={formData.name}
-            onChange={(value) => handleChange("name", value)}
+            onChange={(value) => {
+              handleChange("name", value);
+              setErrors((current) => ({ ...current, name: undefined }));
+            }}
+            error={errors.name}
+            required={isEditing}
             readOnly={!isEditing}
           />
         </div>
@@ -146,7 +188,13 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             label="Số điện thoại"
             position="top"
             value={formData.phone}
-            onChange={(value) => handleChange("phone", value)}
+            type="tel"
+            onChange={(value) => {
+              handleChange("phone", value.replace(/[^0-9]/g, "").slice(0, 10));
+              setErrors((current) => ({ ...current, phone: undefined }));
+            }}
+            error={errors.phone}
+            required={isEditing}
             readOnly={!isEditing}
           />
         </div>
@@ -159,6 +207,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           <div className="profile-form-password">
             <input
               id="profile-password"
+              required={isEditing}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "profile-password-error" : undefined}
               type={showPassword ? "text" : "password"}
               value={isEditing ? newPassword : "********"}
               placeholder={isEditing ? "Nhập mật khẩu mới" : ""}
@@ -166,6 +217,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
               onChange={(event) => {
                 if (isEditing) {
                   setNewPassword(event.target.value);
+                  setErrors((current) => ({ ...current, password: undefined }));
                 }
               }}
               autoComplete="new-password"
@@ -212,6 +264,11 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
               )}
             </button>
           </div>
+          {errors.password && (
+            <span id="profile-password-error" className="input-error-message" role="alert">
+              {errors.password}
+            </span>
+          )}
         </div>
 
         <div className="profile-form-field profile-form-field-full">
@@ -234,6 +291,27 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
       </div>
+
+      <dialog
+        ref={avatarDialogRef}
+        className="profile-avatar-dialog"
+        aria-label="Xem ảnh đại diện"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            event.currentTarget.close();
+          }
+        }}
+      >
+        <button
+          type="button"
+          className="profile-avatar-dialog-close"
+          aria-label="Đóng ảnh"
+          onClick={() => avatarDialogRef.current?.close()}
+        >
+          ×
+        </button>
+        <img src={avatarUrl} alt="Ảnh đại diện phóng lớn" />
+      </dialog>
 
       {isEditing && (
         <div className="profile-form-actions">
