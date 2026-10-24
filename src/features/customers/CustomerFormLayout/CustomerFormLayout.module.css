@@ -1,3 +1,5 @@
+@value input-element, input-filled from "../../../components/Input/Input.module.css";
+
 .page {
   display: flex;
   flex-direction: column;

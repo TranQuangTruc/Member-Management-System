@@ -1,3 +1,7 @@
+@value input-field, input-label from "../../components/Input/Input.module.css";
+@value select-field, select-label from "../../components/Select/Select.module.css";
+@value radio-field, radio-label from "../../components/Radio/Radio.module.css";
+
 /* Chỉ giữ bố trí cột và phần tải ảnh riêng của Committee. */
 .columns {
   display: grid;

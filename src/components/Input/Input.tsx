@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import "./Input.css";
+import styles from "./Input.module.css";
 
 export type InputProps = {
   value: string;
@@ -35,19 +35,17 @@ const Input = ({
   const inputId = id ?? generatedId;
 
   return (
-    <div className={`input-field input-position-${position} ${className}`}>
+    <div className={`${styles["input-field"]} ${styles[`input-position-${position}`]} ${className}`}>
       {label && (
-        <label className="input-label" htmlFor={inputId}>
+        <label className={styles["input-label"]} htmlFor={inputId}>
           {label}
-          {required && <span className="input-required"> *</span>}
+          {required && <span className={styles["input-required"]}> *</span>}
         </label>
       )}
 
-      <div className="input-control">
+      <div className={styles["input-control"]}>
         <input
-          className={`input-element ${error ? "input-error" : ""} ${
-            value ? "input-filled" : ""
-          }`}
+          className={`${styles["input-element"]} ${error ? styles["input-error"] : ""} ${value ? styles["input-filled"] : ""}`}
           id={inputId}
           type={type}
           name={name}
@@ -59,7 +57,7 @@ const Input = ({
           onChange={(event) => onChange(event.target.value)}
         />
 
-        {error && <span className="input-error-message">{error}</span>}
+        {error && <span className={styles["input-error-message"]}>{error}</span>}
       </div>
     </div>
   );

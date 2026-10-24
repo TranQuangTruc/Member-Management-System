@@ -1,3 +1,5 @@
+@value input-control, input-element, input-filled from "../../components/Input/Input.module.css";
+
 .page {
   position: relative;
   display: flex;

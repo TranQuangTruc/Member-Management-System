@@ -34,6 +34,7 @@ import {
 } from "../../../utils/formatCustomer";
 import { validateIndividual } from "../../../utils/validateCustomer";
 import styles from "./IndividualForm.module.css";
+import inputStyles from "../../components/Input/Input.module.css";
 
 const LIST_PATH = "/customers/individual";
 
@@ -153,7 +154,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
       />
       {errors[key] && (
         <div className={styles.boardRadio}>
-          <span className="input-error-message">{errors[key]}</span>
+          <span className={inputStyles["input-error-message"]}>{errors[key]}</span>
         </div>
       )}
     </div>

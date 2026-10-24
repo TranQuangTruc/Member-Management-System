@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import "./TabNavigation.css";
+import styles from "./TabNavigation.module.css";
 
 export type TabItem = {
   label: string;
@@ -12,14 +12,14 @@ type TabNavigationProps = {
 
 function TabNavigation({ tabs }: TabNavigationProps) {
   return (
-    <nav className="tab-navigation">
+    <nav className={styles["tab-navigation"]}>
       {tabs.map((tab) => (
         <NavLink
           key={tab.path}
           to={tab.path}
           end
           className={({ isActive }) =>
-            `tab-navigation-item ${isActive ? "active" : ""}`
+            `${styles["tab-navigation-item"]} ${isActive ? styles.active : ""}`
           }
         >
           {tab.label}

@@ -1,3 +1,4 @@
+@value button from "../Button/Button.module.css";
 
 .modal-overlay {
   position: fixed;
@@ -69,20 +70,20 @@
 }
 
 /* --- MẶC ĐỊNH (WARNING) --- */
-.button.modal-cancel-button {
+:global(.button).modal-cancel-button {
   background: #FFF;
   border: 1.5px solid #FF7506;
   color: #FF7506;
 }
 
-.button.modal-danger-button {
+:global(.button).modal-danger-button {
   background: #EF0000;
   border: none;
   color: #FFF;
 }
 
 /* --- DẠNG DANGER --- */
-.confirm-modal:has(.modal-header.danger) .button.modal-cancel-button {
+.confirm-modal:has(.modal-header.danger) :global(.button).modal-cancel-button {
   border: 1.5px solid #EF0000;
   color: #EF0000;
 }

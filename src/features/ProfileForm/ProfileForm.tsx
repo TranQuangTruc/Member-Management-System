@@ -2,6 +2,8 @@ import React, { useRef, useState } from "react";
 import Input from "../../components/Input/Input";
 import Button from "../../components/Button/Button";
 import avatar from "../../assets/images/avatar.png";
+import styles from "../../pages/Profile/Profile.module.css";
+import inputStyles from "../../components/Input/Input.module.css";
 
 type ProfileData = {
   name: string;
@@ -107,25 +109,25 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   };
 
   return (
-    <div className="profile-form">
-      <div className="profile-form-avatar">
-        <div className="profile-form-avatar-wrap">
+    <div className={styles["profile-form"]}>
+      <div className={styles["profile-form-avatar"]}>
+        <div className={styles["profile-form-avatar-wrap"]}>
           <button
             type="button"
-            className="profile-avatar-preview-trigger"
+            className={styles["profile-avatar-preview-trigger"]}
             aria-label="Xem ảnh đại diện"
             onClick={() => avatarDialogRef.current?.showModal()}
           >
             <img
               src={avatarUrl}
               alt="Ảnh đại diện"
-              className="profile-form-avatar-image"
+              className={styles["profile-form-avatar-image"]}
             />
           </button>
 
           <button
             type="button"
-            className="profile-form-camera"
+            className={styles["profile-form-camera"]}
             aria-label="Thay đổi ảnh đại diện"
             disabled={!isEditing}
             onClick={() => fileInputRef.current?.click()}
@@ -154,11 +156,11 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <span className="profile-form-avatar-name">{formData.name}</span>
+        <span className={styles["profile-form-avatar-name"]}>{formData.name}</span>
       </div>
 
-      <div className="profile-form-fields">
-        <div className="profile-form-field">
+      <div className={styles["profile-form-fields"]}>
+        <div className={styles["profile-form-field"]}>
           <Input
             label="Tên người dùng"
             position="top"
@@ -173,7 +175,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form-field">
+        <div className={styles["profile-form-field"]}>
           <Input
             label="Tên đăng nhập"
             position="top"
@@ -183,7 +185,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form-field">
+        <div className={styles["profile-form-field"]}>
           <Input
             label="Số điện thoại"
             position="top"
@@ -199,12 +201,12 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form-field">
-          <label className="profile-form-label" htmlFor="profile-password">
+        <div className={styles["profile-form-field"]}>
+          <label className={styles["profile-form-label"]} htmlFor="profile-password">
             Mật khẩu
           </label>
 
-          <div className="profile-form-password">
+          <div className={styles["profile-form-password"]}>
             <input
               id="profile-password"
               required={isEditing}
@@ -225,7 +227,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
             <button
               type="button"
-              className="profile-form-eye"
+              className={styles["profile-form-eye"]}
               aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
               disabled={!isEditing}
@@ -265,13 +267,13 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             </button>
           </div>
           {errors.password && (
-            <span id="profile-password-error" className="input-error-message" role="alert">
+            <span id="profile-password-error" className={inputStyles["input-error-message"]} role="alert">
               {errors.password}
             </span>
           )}
         </div>
 
-        <div className="profile-form-field profile-form-field-full">
+        <div className={`${styles["profile-form-field"]} ${styles["profile-form-field-full"]}`}>
           <Input
             label="Email"
             position="top"
@@ -281,7 +283,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className="profile-form-field profile-form-field-full">
+        <div className={`${styles["profile-form-field"]} ${styles["profile-form-field-full"]}`}>
           <Input
             label="Vai trò"
             position="top"
@@ -294,7 +296,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
 
       <dialog
         ref={avatarDialogRef}
-        className="profile-avatar-dialog"
+        className={styles["profile-avatar-dialog"]}
         aria-label="Xem ảnh đại diện"
         onClick={(event) => {
           if (event.target === event.currentTarget) {
@@ -304,7 +306,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       >
         <button
           type="button"
-          className="profile-avatar-dialog-close"
+          className={styles["profile-avatar-dialog-close"]}
           aria-label="Đóng ảnh"
           onClick={() => avatarDialogRef.current?.close()}
         >
@@ -314,7 +316,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       </dialog>
 
       {isEditing && (
-        <div className="profile-form-actions">
+        <div className={styles["profile-form-actions"]}>
           <Button text="Hủy" primary={false} onClick={handleCancel} />
           <Button text="Lưu" primary onClick={handleSave} />
         </div>

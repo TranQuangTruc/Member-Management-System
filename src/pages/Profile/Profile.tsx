@@ -7,7 +7,7 @@ import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import ProfileForm from "../../features/ProfileForm/ProfileForm";
 
 import BG from "../../assets/icons/BG.svg";
-import "./Profile.css";
+import styles from "./Profile.module.css";
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
@@ -49,18 +49,18 @@ const Profile: React.FC = () => {
   };
 
   return (
-    <main className="profile-page">
+    <main className={styles["profile-page"]}>
       {/* BACKGROUND */}
-      <img src={BG} alt="" className="profile-page-background" />
+      <img src={BG} alt="" className={styles["profile-page-background"]} />
 
       {/* HEADER DÙNG CHUNG VỚI HOME */}
-      <div className="profile-page-header">
+      <div className={styles["profile-page-header"]}>
         <Header />
       </div>
 
       {/* NỘI DUNG PROFILE */}
-      <div className="profile-layout">
-        <section className="profile-content">
+      <div className={styles["profile-layout"]}>
+        <section className={styles["profile-content"]}>
           <ProfileForm
             isEditing={isEditing}
             onCancel={handleCancelEdit}
@@ -70,9 +70,7 @@ const Profile: React.FC = () => {
 
         {/* CÁC NÚT HÀNH ĐỘNG */}
         <div
-          className={`profile-action ${
-            isEditing ? "profile-action-hidden" : ""
-          }`}
+          className={`${styles["profile-action"]} ${isEditing ? styles["profile-action-hidden"] : ""}`}
         >
           <ActionButton type="edit" onClick={handleEdit} />
           <ActionButton type="logout" onClick={handleLogoutClick} />

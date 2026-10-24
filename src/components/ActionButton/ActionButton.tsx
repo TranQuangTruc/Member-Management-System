@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import "./ActionButton.css";
+import styles from "./ActionButton.module.css";
 
 import addIcon from "../../assets/icons/u_plus.svg";
 import uploadIcon from "../../assets/icons/Vector.svg";
@@ -89,11 +89,11 @@ const ActionButton: React.FC<ActionButtonProps> = ({
     <>
       <button
         type="button"
-        className={`action-button action-button-${type} ${className}`}
+        className={`${styles["action-button"]} ${styles[`action-button-${type}`]} ${className}`}
         onClick={handleClick}
       >
-        <img src={action.icon} alt="" className="action-button-icon" />
-        <span className="action-button-text">{text ?? action.text}</span>
+        <img src={action.icon} alt="" className={styles["action-button-icon"]} />
+        <span className={styles["action-button-text"]}>{text ?? action.text}</span>
       </button>
       {type === "upload" && (
         <input

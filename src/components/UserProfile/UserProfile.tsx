@@ -1,4 +1,4 @@
-import "./UserProfile.css";
+import styles from "./UserProfile.module.css";
 
 interface UserProfileProps {
   user: {
@@ -17,21 +17,21 @@ const UserProfile = ({
 }: UserProfileProps) => {
   return (
     <div
-      className={`user-profile ${className ?? ""}`}
+      className={`${styles["user-profile"]} ${className ?? ""}`}
       onClick={onProfileClick}
     >
       <img
         src={user.avatar}
         alt={user.name}
-        className="user-avatar"
+        className={styles["user-avatar"]}
       />
 
-      <div className="user-info">
-        <p className="user-name">
+      <div className={styles["user-info"]}>
+        <p className={styles["user-name"]}>
           {user.name}
         </p>
 
-        <p className="user-role">
+        <p className={styles["user-role"]}>
           {user.role}
         </p>
       </div>

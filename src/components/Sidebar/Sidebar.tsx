@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import "./Sidebar.css";
+import styles from "./Sidebar.module.css";
 import Logo from "../../assets/images/Logo.svg";
 import Down from "../../assets/icons/Down.svg";
 
@@ -21,7 +21,7 @@ const settingItems = [
   { label: "Danh mục", path: "/settings/categories" },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ className = "" }: { className?: string }) => {
   const location = useLocation();
   const isSettingPath = location.pathname.startsWith("/settings");
 
@@ -59,11 +59,11 @@ const Sidebar = () => {
     }
   };
   return (
-    <aside className="sidebar">
-      <div className="sidebar-logo">
+    <aside className={`${styles.sidebar} ${className}`}>
+      <div className={styles["sidebar-logo"]}>
         <img src={Logo} alt="Alta Software" />
       </div>
-      <nav className="sidebar-nav">
+      <nav className={styles["sidebar-nav"]}>
         {menuItems.map((item) => (
           <NavLink
             key={item.path}
@@ -71,7 +71,7 @@ const Sidebar = () => {
             end={item.path === "/"}
             onClick={handleMainMenuClick}
             className={({ isActive }) =>
-              `sidebar-link ${isActive && !settingsActive ? "active" : ""}`
+              `${styles["sidebar-link"]} ${isActive && !settingsActive ? styles.active : ""}`
             }
           >
             {item.label}
@@ -79,25 +79,25 @@ const Sidebar = () => {
         ))}
         <button
           type="button"
-          className={`sidebar-settings ${settingsActive ? "active" : ""}`}
+          className={`${styles["sidebar-settings"]} ${settingsActive ? styles.active : ""}`}
           onClick={handleSettingsClick}
           aria-expanded={settingsOpen}
         >
           <span>Cài đặt</span>
           <img
             src={Down}
-            className={`settings-chevron ${settingsOpen ? "chevron-open" : ""}`}
+            className={`${styles["settings-chevron"]} ${settingsOpen ? styles["chevron-open"] : ""}`}
             alt=""
           />
         </button>
         {settingsOpen && (
-          <div className="sidebar-nav">
+          <div className={styles["sidebar-nav"]}>
             {settingItems.map((item) => (
               <NavLink
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `sidebar-sublink ${isActive ? "active" : ""}`
+                  `${styles["sidebar-sublink"]} ${isActive ? styles.active : ""}`
                 }
               >
                 {item.label}
@@ -106,7 +106,7 @@ const Sidebar = () => {
           </div>
         )}
       </nav>
-      <div className="sidebar-copyright">Copyright © 2020 Alta Software</div>
+      <div className={styles["sidebar-copyright"]}>Copyright © 2020 Alta Software</div>
     </aside>
   );
 };

@@ -1,6 +1,6 @@
 
 import { useId, useState, useRef, useEffect } from "react";
-import "./Filter.css";
+import styles from "./Filter.module.css";
 import Down from "../../assets/icons/Down.svg";
 
 interface FilterProps {
@@ -42,48 +42,44 @@ const Filter = ({
   }, []);
 
   return (
-    <div className={`filter-wrapper ${className}`}>
+    <div className={`${styles["filter-wrapper"]} ${className}`}>
       {label && (
-        <label className="filter-label" htmlFor={selectId}>
+        <label className={styles["filter-label"]} htmlFor={selectId}>
           {label}
         </label>
       )}
 
       <div
         ref={wrapperRef}
-        className={`filter-select-wrapper ${
-          isActive ? "is-active" : ""
-        } ${isOpen ? "is-open" : ""}`}
+        className={`${styles["filter-select-wrapper"]} ${isActive ? styles["is-active"] : ""} ${isOpen ? styles["is-open"] : ""}`}
       >
         <button
           id={selectId}
           type="button"
-          className="filter-select"
+          className={styles["filter-select"]}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           onClick={() => setIsOpen((prev) => !prev)}
         >
-          <span className="filter-select-value">{value}</span>
+          <span className={styles["filter-select-value"]}>{value}</span>
 
           <img
             src={Down}
-            className="filter-icon"
+            className={styles["filter-icon"]}
             alt=""
             aria-hidden="true"
           />
         </button>
 
         {isOpen && (
-          <ul className="filter-options" role="listbox">
+          <ul className={styles["filter-options"]} role="listbox">
             {filters.map((filter) => (
               <li key={filter} role="presentation">
                 <button
                   type="button"
                   role="option"
                   aria-selected={value === filter}
-                  className={`filter-option ${
-                    value === filter ? "selected" : ""
-                  }`}
+                  className={`${styles["filter-option"]} ${value === filter ? styles.selected : ""}`}
                   onClick={() => {
                     onChange(filter);
                     setIsOpen(false);

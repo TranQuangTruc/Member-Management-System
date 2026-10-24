@@ -1,4 +1,5 @@
 import React from "react";
+import styles from "./ActionMenu.module.css";
 
 type ActionMenuItemProps = {
   label: string;
@@ -16,9 +17,7 @@ const ActionMenuItem: React.FC<ActionMenuItemProps> = ({
   return (
     <button
       type="button"
-      className={`action-menu-item action-menu-item-${variant} ${
-        danger ? "action-menu-item-danger" : ""
-      }`}
+      className={`${styles["action-menu-item"]} ${styles[`action-menu-item-${variant}`]} ${danger ? styles["action-menu-item-danger"] : ""}`}
       onClick={(event) => {
         event.stopPropagation();
         onClick();

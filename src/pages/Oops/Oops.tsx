@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import "./Oops.css";
+import styles from "./Oops.module.css";
 import BG_404 from "../../assets/images/BG_404.png";
 import logo from "../../assets/images/Logo.svg";
 import illustration404 from "../../assets/images/object_404.png";
@@ -18,35 +18,35 @@ const Oops: React.FC = () => {
   };
 
   return (
-    <main className="oops-page">
-      <img className="oops-background" src={BG_404} alt="" aria-hidden="true" />
+    <main className={styles["oops-page"]}>
+      <img className={styles["oops-background"]} src={BG_404} alt="" aria-hidden="true" />
 
-      <header className="oops-header">
-        <img className="oops-logo" src={logo} alt="Alta Software" />
+      <header className={styles["oops-header"]}>
+        <img className={styles["oops-logo"]} src={logo} alt="Alta Software" />
       </header>
 
-      <section className="oops-content">
+      <section className={styles["oops-content"]}>
         <img
-          className="oops-illustration"
+          className={styles["oops-illustration"]}
           src={illustration404}
           alt="404 - Page not found"
         />
 
-        <h1 className="oops-title">OOPS! PAGE NOT FOUND</h1>
+        <h1 className={styles["oops-title"]}>OOPS! PAGE NOT FOUND</h1>
 
-        <p className="oops-description">
+        <p className={styles["oops-description"]}>
           Sorry, we couldn’t find the page you are looking for
         </p>
 
         <Button
           text="Go back"
           onClick={handleGoBack}
-          className="oops-back-button"
+          className={styles["oops-back-button"]}
           hover
         />
       </section>
 
-      <footer className="oops-footer">Copyright © 2020 Alta Software</footer>
+      <footer className={styles["oops-footer"]}>Copyright © 2020 Alta Software</footer>
     </main>
   );
 };

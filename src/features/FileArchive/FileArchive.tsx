@@ -13,7 +13,7 @@ import Select from "../../components/Select/Select";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 
-import "./FileArchive.css";
+import styles from "./FileArchive.module.css";
 
 type ArchiveFile = {
   id: number;
@@ -142,10 +142,10 @@ const FileArchive: React.FC = () => {
       title: "Hành động",
       width: "25%",
       render: (_, record) => (
-        <div className="file-archive-actions">
+        <div className={styles["file-archive-actions"]}>
           <button
             type="button"
-            className="file-archive-download"
+            className={styles["file-archive-download"]}
             title="Tải xuống"
             aria-label={`Tải ${record.name}`}
             onClick={() => handleDownload(record)}
@@ -167,7 +167,7 @@ const FileArchive: React.FC = () => {
 
           <button
             type="button"
-            className="file-archive-delete"
+            className={styles["file-archive-delete"]}
             title="Xóa"
             aria-label={`Xóa ${record.name}`}
             onClick={() => setDeleteFile(record)}
@@ -192,8 +192,8 @@ const FileArchive: React.FC = () => {
   ];
 
   return (
-    <div className="file-archive">
-      <div className="file-archive-toolbar">
+    <div className={styles["file-archive"]}>
+      <div className={styles["file-archive-toolbar"]}>
         <Select
           label="Định dạng"
           options={formatOptions}
@@ -203,14 +203,14 @@ const FileArchive: React.FC = () => {
               setFormat(value);
             }
           }}
-          className="file-archive-select"
+          className={styles["file-archive-select"]}
         />
 
         <Search
           value={keyword}
           onChange={setKeyword}
           placeholder="Từ khóa"
-          className="file-archive-search"
+          className={styles["file-archive-search"]}
         />
       </div>
 
