@@ -1,7 +1,8 @@
+
 import Select from "../../components/Select/Select";
 import styles from "../../pages/PartnerCreate/PartnerCreate.module.css";
 
-// TODO: Thay bằng dữ liệu ngành / lĩnh vực thực tế từ API khi có.
+// TODO: Thay bang du lieu nganh va linh vuc tu API khi co.
 const industryOptions = [
   { label: "Công nghệ thông tin", value: "it" },
   { label: "Tài chính - Ngân hàng", value: "finance" },
@@ -25,26 +26,42 @@ export type IndustryInfoValues = {
 
 type Props = {
   values: IndustryInfoValues;
-  onChange: (field: keyof IndustryInfoValues, value: string | string[]) => void;
+  onChange: (
+    field: keyof IndustryInfoValues,
+    value: string | string[],
+  ) => void;
+  readOnly?: boolean;
 };
 
-const IndustrySection = ({ values, onChange }: Props) => (
-  <div className={styles.sectionCard}>
-    <Select
-      label="Ngành"
-      value={values.industry}
-      onChange={(value) => onChange("industry", value)}
-      placeholder="Chọn ngành"
-      options={industryOptions}
-    />
+const IndustrySection = ({
+  values,
+  onChange,
+  readOnly = false,
+}: Props) => (
+  <div
+    className={`${styles.sectionCard} ${
+      readOnly ? styles.industryReadOnly : ""
+    }`}
+  >
+    <div className={readOnly ? styles.readOnlySelect : ""}>
+      <Select
+        label="Ngành"
+        value={values.industry}
+        onChange={(value) => onChange("industry", value)}
+        placeholder={readOnly ? "" : "Chọn ngành"}
+        options={industryOptions}
+      />
+    </div>
 
-    <Select
-      label="Lĩnh vực"
-      value={values.field}
-      onChange={(value) => onChange("field", value)}
-      placeholder="Chọn lĩnh vực"
-      options={fieldOptions}
-    />
+    <div className={readOnly ? styles.readOnlySelect : ""}>
+      <Select
+        label="Lĩnh vực"
+        value={values.field}
+        onChange={(value) => onChange("field", value)}
+        placeholder={readOnly ? "" : "Chọn lĩnh vực"}
+        options={fieldOptions}
+      />
+    </div>
   </div>
 );
 

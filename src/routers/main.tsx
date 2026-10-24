@@ -212,6 +212,17 @@ export const router = createBrowserRouter([
           ],
         },
       },
+      {
+        path: "customers/partners/:id/edit",
+        element: <PartnerCreateDetail />,
+        handle: {
+          breadcrumbs: [
+            { label: "Khách hàng và đối tác", to: "/customers" },
+            { label: "Đối tác", to: "/customers/partners" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
 
       {
         path: "customers/enterprise/new",
