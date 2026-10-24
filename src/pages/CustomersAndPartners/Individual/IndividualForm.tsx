@@ -34,7 +34,7 @@ import {
 } from "../../../utils/formatCustomer";
 import { validateIndividual } from "../../../utils/validateCustomer";
 import styles from "./IndividualForm.module.css";
-import inputStyles from "../../components/Input/Input.module.css";
+import inputStyles from "../../../components/Input/Input.module.css";
 
 const LIST_PATH = "/customers/individual";
 

@@ -1,5 +1,4 @@
 @value button from "../Button/Button.module.css";
-
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -14,7 +13,7 @@
   width: calc(466px * var(--s));
   border-radius: var(--r-16);
   overflow: hidden;
-  background: #FFF;
+  background: #fff;
 }
 
 /* HEADER */
@@ -28,11 +27,11 @@
 }
 
 .modal-header.warning {
-  background: #FF7506;
+  background: #ff7506;
 }
 
 .modal-header.danger {
-  background: #EF0000;
+  background: #ef0000;
 }
 
 /* SVG */
@@ -60,7 +59,7 @@
   font-style: normal;
   font-weight: var(--fw-400);
   line-height: 120%;
-  color: #4D4D4D;
+  color: #4d4d4d;
 }
 
 .modal-actions {
@@ -71,19 +70,19 @@
 
 /* --- MẶC ĐỊNH (WARNING) --- */
 :global(.button).modal-cancel-button {
-  background: #FFF;
-  border: 1.5px solid #FF7506;
-  color: #FF7506;
+  background: #fff;
+  border: 1.5px solid #ff7506;
+  color: #ff7506;
 }
 
 :global(.button).modal-danger-button {
-  background: #EF0000;
+  background: #ef0000;
   border: none;
-  color: #FFF;
+  color: #fff;
 }
 
 /* --- DẠNG DANGER --- */
 .confirm-modal:has(.modal-header.danger) :global(.button).modal-cancel-button {
-  border: 1.5px solid #EF0000;
-  color: #EF0000;
+  border: 1.5px solid #ef0000;
+  color: #ef0000;
 }

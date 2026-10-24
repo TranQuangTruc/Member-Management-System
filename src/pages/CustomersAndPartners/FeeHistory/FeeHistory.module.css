@@ -1,5 +1,5 @@
-@value status--success, status--warning from "../../components/Status/Status.module.css";
-@value button from "../../components/Button/Button.module.css";
+@value status--success, status--warning from "../../../components/Status/Status.module.css";
+@value button from "../../../components/Button/Button.module.css";
 
 .page {
   width: 100%;

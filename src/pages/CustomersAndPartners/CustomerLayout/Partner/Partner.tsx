@@ -30,20 +30,7 @@ import { searchItems } from "../../../../utils/search";
 import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
 
-<<<<<<< Updated upstream:src/pages/CustomersAndPartners/CustomerLayout/Partner/Partner.tsx
 import "../../../../styles/common.css";
-import "../../../../components/Search/Search.css";
-import "../../../../components/Filter/Filter.css";
-import "../../../../components/Status/Status.css";
-import "../../../../components/ActionMenu/ActionMenu.css";
-=======
-import styles from "./Partner.module.css";
-
-import "../../../components/Search/Search.module.css";
-import "../../../components/Filter/Filter.module.css";
-import "../../../components/Status/Status.module.css";
-import "../../../components/ActionMenu/ActionMenu.module.css";
->>>>>>> Stashed changes:src/pages/CustomerLayout/Partner/Partner.tsx
 
 const PAGE_SIZE = 6;
 

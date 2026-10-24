@@ -23,7 +23,7 @@ import {
   type CommitteeMemberFormState,
 } from "../../../data/committee.mock";
 import styles from "./CommitteeForm.module.css";
-import inputStyles from "../../components/Input/Input.module.css";
+import inputStyles from "../../../components/Input/Input.module.css";
 
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;
