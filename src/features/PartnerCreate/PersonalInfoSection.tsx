@@ -84,26 +84,30 @@ const PersonalInfoSection = ({
       placeholder={readOnly ? undefined : "Nhập số điện thoại"}
       readOnly={readOnly}
     />
+ 
+<div className={styles.fieldRow}>
+  <div className={styles.radioErrorWrapper}>
+    <Radio
+      label="Email"
+      required
+      name="personalEmailRegion"
+      options={regionOptions}
+      value={values.emailRegion}
+      onChange={(value) => {
+        if (!readOnly) {
+          onChange("emailRegion", value);
+        }
+      }}
+      readOnly={readOnly}
+    />
 
-    <div className={styles.fieldRow}>
-      <div className={styles.radioErrorWrapper}>
-        <Radio
-          label="Email"
-          required
-          name="personalEmailRegion"
-          options={regionOptions}
-          value={values.emailRegion}
-          onChange={(value) => onChange("emailRegion", value)}
-          readOnly={readOnly}
-        />
-
-        {!readOnly && errors.emailRegion && (
-          <span className={styles.fieldError} role="alert">
-            {errors.emailRegion}
-          </span>
-        )}
-      </div>
-    </div>
+    {!readOnly && errors.emailRegion && (
+      <span className={styles.fieldError} role="alert">
+        {errors.emailRegion}
+      </span>
+    )}
+  </div>
+</div>
 
     <Input
       name="organization"

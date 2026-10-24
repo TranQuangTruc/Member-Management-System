@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
@@ -29,6 +28,8 @@ import type {
 import { searchItems } from "../../../../utils/search";
 import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
+
+import styles from "./Partner.module.css";
 
 import "../../../../styles/common.css";
 
@@ -623,7 +624,7 @@ const Partner = () => {
               />
             </div>
 
-            <div className="common-import-actions">
+            <div className={styles.importActions}>
               <Button
                 text="Hủy"
                 primary={false}

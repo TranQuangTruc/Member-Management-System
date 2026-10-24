@@ -1,4 +1,4 @@
-
+import React from "react";
 import Select from "../../components/Select/Select";
 import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 
@@ -37,32 +37,57 @@ const IndustrySection = ({
   values,
   onChange,
   readOnly = false,
-}: Props) => (
-  <div
-    className={`${styles.sectionCard} ${
-      readOnly ? styles.industryReadOnly : ""
-    }`}
-  >
-    <div className={readOnly ? styles.readOnlySelect : ""}>
-      <Select
-        label="Ngành"
-        value={values.industry}
-        onChange={(value) => onChange("industry", value)}
-        placeholder={readOnly ? "" : "Chọn ngành"}
-        options={industryOptions}
-      />
-    </div>
+}: Props) => {
+  const blockInteraction = (event: React.SyntheticEvent) => {
+    if (readOnly) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
 
-    <div className={readOnly ? styles.readOnlySelect : ""}>
-      <Select
-        label="Lĩnh vực"
-        value={values.field}
-        onChange={(value) => onChange("field", value)}
-        placeholder={readOnly ? "" : "Chọn lĩnh vực"}
-        options={fieldOptions}
-      />
+  return (
+    <div
+      className={`${styles.sectionCard} ${
+        readOnly ? styles.industryReadOnly : ""
+      }`}
+    >
+      <div
+        className={readOnly ? styles.readOnlySelect : undefined}
+        onMouseDownCapture={blockInteraction}
+        onClickCapture={blockInteraction}
+        onKeyDownCapture={blockInteraction}
+        title={readOnly ? "Không thể chỉnh sửa ở chế độ chi tiết" : undefined}
+      >
+        <Select
+          label="Ngành"
+          value={values.industry}
+          onChange={(value) => {
+            if (!readOnly) onChange("industry", value);
+          }}
+          placeholder={readOnly ? "" : "Chọn ngành"}
+          options={industryOptions}
+        />
+      </div>
+
+      <div
+        className={readOnly ? styles.readOnlySelect : undefined}
+        onMouseDownCapture={blockInteraction}
+        onClickCapture={blockInteraction}
+        onKeyDownCapture={blockInteraction}
+        title={readOnly ? "Không thể chỉnh sửa ở chế độ chi tiết" : undefined}
+      >
+        <Select
+          label="Lĩnh vực"
+          value={values.field}
+          onChange={(value) => {
+            if (!readOnly) onChange("field", value);
+          }}
+          placeholder={readOnly ? "" : "Chọn lĩnh vực"}
+          options={fieldOptions}
+        />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default IndustrySection;

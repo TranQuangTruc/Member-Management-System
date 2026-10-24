@@ -140,8 +140,8 @@ const PartnerForm = ({
   onAdditionalContactChange,
   onAddContact,
 }: PartnerFormProps) => {
-  const displayValue = (value: string) =>
-    readOnly && !value.trim() ? "-" : value;
+  // De trong neu gia tri rong, khong tu dong hien dau "-"
+  const displayValue = (value: string) => value;
 
   const displayPlaceholder = (placeholder: string) =>
     readOnly ? undefined : placeholder;
@@ -163,16 +163,26 @@ const PartnerForm = ({
         <section className={styles.sectionGroup}>
           <h2 className={styles.sectionTitle}>Loại đối tác</h2>
 
-          <PartnerTypeSection
-            value={values.partnerType}
-            onChange={(value) => onValueChange("partnerType", value)}
-            readOnly={readOnly}
-          />
+          <div
+            style={{
+              pointerEvents: readOnly ? "none" : "auto",
+            }}
+          >
+            <PartnerTypeSection
+              value={values.partnerType}
+              onChange={(value) =>
+                onValueChange("partnerType", value)
+              }
+              readOnly={readOnly}
+            />
+          </div>
         </section>
 
         {values.partnerType === "individual" ? (
           <section className={styles.sectionGroup}>
-            <h2 className={styles.sectionTitle}>1. Thông tin cá nhân</h2>
+            <h2 className={styles.sectionTitle}>
+              1. Thông tin cá nhân
+            </h2>
 
             <PersonalInfoSection
               values={values.personalInfo}
@@ -196,7 +206,9 @@ const PartnerForm = ({
                 name="loginCode"
                 label="Mã đăng nhập"
                 value={displayValue(values.loginCode)}
-                onChange={(value) => onValueChange("loginCode", value)}
+                onChange={(value) =>
+                  onValueChange("loginCode", value)
+                }
                 placeholder={displayPlaceholder("Nhập mã Khách hàng")}
                 required
                 readOnly={readOnly}
@@ -216,7 +228,9 @@ const PartnerForm = ({
                 name="companyNameVi"
                 label="Tên doanh nghiệp (Tiếng Việt)"
                 value={displayValue(values.companyNameVi)}
-                onChange={(value) => onValueChange("companyNameVi", value)}
+                onChange={(value) =>
+                  onValueChange("companyNameVi", value)
+                }
                 placeholder={displayPlaceholder("Nhập tên doanh nghiệp")}
                 required
                 readOnly={readOnly}
@@ -227,7 +241,9 @@ const PartnerForm = ({
                 name="companyNameEn"
                 label="Tên doanh nghiệp (Tiếng Anh)"
                 value={displayValue(values.companyNameEn)}
-                onChange={(value) => onValueChange("companyNameEn", value)}
+                onChange={(value) =>
+                  onValueChange("companyNameEn", value)
+                }
                 placeholder={displayPlaceholder("Nhập tên doanh nghiệp")}
                 readOnly={readOnly}
               />
@@ -236,19 +252,28 @@ const PartnerForm = ({
                 name="companyNameShort"
                 label="Tên doanh nghiệp (Tên viết tắt)"
                 value={displayValue(values.companyNameShort)}
-                onChange={(value) => onValueChange("companyNameShort", value)}
+                onChange={(value) =>
+                  onValueChange("companyNameShort", value)
+                }
                 placeholder={displayPlaceholder("Nhập tên doanh nghiệp")}
                 readOnly={readOnly}
               />
 
-              <div className={styles.radioErrorWrapper}>
+              <div
+                className={styles.radioErrorWrapper}
+                style={{
+                  pointerEvents: readOnly ? "none" : "auto",
+                }}
+              >
                 <Radio
                   label="Phân loại"
                   required
                   name="category1"
                   options={regionOptions}
                   value={values.category1}
-                  onChange={(value) => onValueChange("category1", value)}
+                  onChange={(value) =>
+                    onValueChange("category1", value)
+                  }
                   readOnly={readOnly}
                 />
                 {renderError("category1")}
@@ -275,7 +300,9 @@ const PartnerForm = ({
                 name="branchAddress"
                 label="Địa chỉ văn phòng giao dịch"
                 value={displayValue(values.branchAddress)}
-                onChange={(value) => onValueChange("branchAddress", value)}
+                onChange={(value) =>
+                  onValueChange("branchAddress", value)
+                }
                 placeholder={displayPlaceholder(
                   "Nhập địa chỉ văn phòng giao dịch",
                 )}
@@ -295,7 +322,9 @@ const PartnerForm = ({
                 name="companyPhone"
                 label="Số điện thoại"
                 value={displayValue(values.companyPhone)}
-                onChange={(value) => onValueChange("companyPhone", value)}
+                onChange={(value) =>
+                  onValueChange("companyPhone", value)
+                }
                 placeholder={displayPlaceholder("Nhập số điện thoại")}
                 readOnly={readOnly}
               />
@@ -316,7 +345,9 @@ const PartnerForm = ({
       <div className={styles.rightColumn}>
         {values.partnerType === "individual" ? (
           <section className={styles.sectionGroup}>
-            <h2 className={styles.sectionTitle}>2. Ngành - Lĩnh vực</h2>
+            <h2 className={styles.sectionTitle}>
+              2. Ngành - Lĩnh vực
+            </h2>
 
             <IndustrySection
               values={values.industryInfo}
@@ -327,7 +358,9 @@ const PartnerForm = ({
         ) : (
           <>
             <section className={styles.sectionGroup}>
-              <h2 className={styles.sectionTitle}>3. Lãnh đạo đơn vị</h2>
+              <h2 className={styles.sectionTitle}>
+                3. Lãnh đạo đơn vị
+              </h2>
 
               <div
                 className={`${styles.sectionCard} ${styles.leaderCard}`}
@@ -336,7 +369,9 @@ const PartnerForm = ({
                   name="leaderName"
                   label="Họ và tên"
                   value={displayValue(values.leaderName)}
-                  onChange={(value) => onValueChange("leaderName", value)}
+                  onChange={(value) =>
+                    onValueChange("leaderName", value)
+                  }
                   placeholder={displayPlaceholder("Nhập họ và tên")}
                   readOnly={readOnly}
                 />
@@ -345,7 +380,9 @@ const PartnerForm = ({
                   name="leaderPosition"
                   label="Chức vụ"
                   value={displayValue(values.leaderPosition)}
-                  onChange={(value) => onValueChange("leaderPosition", value)}
+                  onChange={(value) =>
+                    onValueChange("leaderPosition", value)
+                  }
                   placeholder={displayPlaceholder("Nhập chức vụ")}
                   readOnly={readOnly}
                 />
@@ -354,18 +391,27 @@ const PartnerForm = ({
                   name="leaderPhone"
                   label="Số điện thoại"
                   value={displayValue(values.leaderPhone)}
-                  onChange={(value) => onValueChange("leaderPhone", value)}
+                  onChange={(value) =>
+                    onValueChange("leaderPhone", value)
+                  }
                   placeholder={displayPlaceholder("Nhập số điện thoại")}
                   readOnly={readOnly}
                 />
 
-                <div className={styles.fieldRow}>
+                <div
+                  className={styles.fieldRow}
+                  style={{
+                    pointerEvents: readOnly ? "none" : "auto",
+                  }}
+                >
                   <Radio
                     label="Giới tính"
                     name="leaderGender"
                     options={genderOptions}
                     value={values.leaderGender}
-                    onChange={(value) => onValueChange("leaderGender", value)}
+                    onChange={(value) =>
+                      onValueChange("leaderGender", value)
+                    }
                     readOnly={readOnly}
                   />
                 </div>
@@ -374,7 +420,9 @@ const PartnerForm = ({
                   name="leaderEmail"
                   label="Email liên hệ trực tiếp"
                   value={displayValue(values.leaderEmail)}
-                  onChange={(value) => onValueChange("leaderEmail", value)}
+                  onChange={(value) =>
+                    onValueChange("leaderEmail", value)
+                  }
                   placeholder={displayPlaceholder("Nhập địa chỉ email")}
                   required
                   readOnly={readOnly}
@@ -384,7 +432,9 @@ const PartnerForm = ({
             </section>
 
             <section className={styles.sectionGroup}>
-              <h2 className={styles.sectionTitle}>4. Phụ trách kết nối</h2>
+              <h2 className={styles.sectionTitle}>
+                4. Phụ trách kết nối
+              </h2>
 
               <div
                 className={`${styles.sectionCard} ${styles.connectionCard}`}
@@ -393,7 +443,9 @@ const PartnerForm = ({
                   name="contactName"
                   label="Họ và tên"
                   value={displayValue(values.contactName)}
-                  onChange={(value) => onValueChange("contactName", value)}
+                  onChange={(value) =>
+                    onValueChange("contactName", value)
+                  }
                   placeholder={displayPlaceholder("Nhập họ và tên")}
                   readOnly={readOnly}
                 />
@@ -402,7 +454,9 @@ const PartnerForm = ({
                   name="contactPosition"
                   label="Chức vụ"
                   value={displayValue(values.contactPosition)}
-                  onChange={(value) => onValueChange("contactPosition", value)}
+                  onChange={(value) =>
+                    onValueChange("contactPosition", value)
+                  }
                   placeholder={displayPlaceholder("Nhập chức vụ")}
                   readOnly={readOnly}
                 />
@@ -411,18 +465,27 @@ const PartnerForm = ({
                   name="contactPhone"
                   label="Số điện thoại"
                   value={displayValue(values.contactPhone)}
-                  onChange={(value) => onValueChange("contactPhone", value)}
+                  onChange={(value) =>
+                    onValueChange("contactPhone", value)
+                  }
                   placeholder={displayPlaceholder("Nhập số điện thoại")}
                   readOnly={readOnly}
                 />
 
-                <div className={styles.fieldRow}>
+                <div
+                  className={styles.fieldRow}
+                  style={{
+                    pointerEvents: readOnly ? "none" : "auto",
+                  }}
+                >
                   <Radio
                     label="Giới tính"
                     name="contactGender"
                     options={genderOptions}
                     value={values.contactGender}
-                    onChange={(value) => onValueChange("contactGender", value)}
+                    onChange={(value) =>
+                      onValueChange("contactGender", value)
+                    }
                     readOnly={readOnly}
                   />
                 </div>
@@ -431,7 +494,9 @@ const PartnerForm = ({
                   name="contactEmail"
                   label="Email liên hệ trực tiếp"
                   value={displayValue(values.contactEmail)}
-                  onChange={(value) => onValueChange("contactEmail", value)}
+                  onChange={(value) =>
+                    onValueChange("contactEmail", value)
+                  }
                   placeholder={displayPlaceholder("Nhập địa chỉ email")}
                   required
                   readOnly={readOnly}
@@ -439,7 +504,10 @@ const PartnerForm = ({
                 />
 
                 {additionalContacts.map((contact, index) => (
-                  <div key={index} className={styles.additionalContact}>
+                  <div
+                    key={index}
+                    className={styles.additionalContact}
+                  >
                     <h3 className={styles.sectionTitle}>
                       Người phụ trách {index + 2}
                     </h3>
@@ -460,7 +528,11 @@ const PartnerForm = ({
                       label="Chức vụ"
                       value={displayValue(contact.position)}
                       onChange={(value) =>
-                        onAdditionalContactChange(index, "position", value)
+                        onAdditionalContactChange(
+                          index,
+                          "position",
+                          value,
+                        )
                       }
                       placeholder={displayPlaceholder("Nhập chức vụ")}
                       readOnly={readOnly}
@@ -477,14 +549,23 @@ const PartnerForm = ({
                       readOnly={readOnly}
                     />
 
-                    <div className={styles.fieldRow}>
+                    <div
+                      className={styles.fieldRow}
+                      style={{
+                        pointerEvents: readOnly ? "none" : "auto",
+                      }}
+                    >
                       <Radio
                         label="Giới tính"
                         name={`additionalContactGender-${index}`}
                         options={genderOptions}
                         value={contact.gender}
                         onChange={(value) =>
-                          onAdditionalContactChange(index, "gender", value)
+                          onAdditionalContactChange(
+                            index,
+                            "gender",
+                            value,
+                          )
                         }
                         readOnly={readOnly}
                       />
