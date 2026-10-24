@@ -12,6 +12,9 @@ import Search from "../../components/Search/Search";
 import Select from "../../components/Select/Select";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import { searchItems } from "../../utils/search";
+import downloadIcon from "../../assets/icons/fi_download.svg";
+import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
 import styles from "./FileArchive.module.css";
 
@@ -46,8 +49,9 @@ const FileArchive: React.FC = () => {
   const fileUrls = useRef<string[]>([]);
   //Thu hồi URL tạm khi component bị hủy
   useEffect(() => {
+    const urls = fileUrls.current;
     return () => {
-      fileUrls.current.forEach((url) => {
+      urls.forEach((url) => {
         URL.revokeObjectURL(url);
       });
     };
@@ -55,15 +59,11 @@ const FileArchive: React.FC = () => {
 
   // lọc file theo định dạng
   const filteredFiles = useMemo(() => {
-    return files.filter((file) => {
-      const matchKeyword = file.name
-        .toLowerCase()
-        .includes(keyword.trim().toLowerCase());
+    const searchedFiles = searchItems(files, keyword, (file) => [file.name]);
 
-      const matchFormat = format === "all" || file.format === format;
-
-      return matchKeyword && matchFormat;
-    });
+    return searchedFiles.filter(
+      (file) => format === "all" || file.format === format,
+    );
   }, [files, keyword, format]);
   //Thêm file mới
   const handleAddFile = useCallback((file: File) => {
@@ -114,6 +114,12 @@ const FileArchive: React.FC = () => {
 
     setFiles((prev) => prev.filter((file) => file.id !== deleteFile.id));
 
+    if (deleteFile.url) {
+      URL.revokeObjectURL(deleteFile.url);
+      const urlIndex = fileUrls.current.indexOf(deleteFile.url);
+      if (urlIndex >= 0) fileUrls.current.splice(urlIndex, 1);
+    }
+
     setDeleteFile(null);
   };
 
@@ -150,19 +156,7 @@ const FileArchive: React.FC = () => {
             aria-label={`Tải ${record.name}`}
             onClick={() => handleDownload(record)}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 3v12m-5-5 5 5 5-5" />
-              <path d="M4 17v4h16v-4" />
-            </svg>
+            <img src={downloadIcon} alt="" />
           </button>
 
           <button
@@ -172,19 +166,7 @@ const FileArchive: React.FC = () => {
             aria-label={`Xóa ${record.name}`}
             onClick={() => setDeleteFile(record)}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15" />
-              <path d="M10 10v7m4-7v7" />
-            </svg>
+            <img src={deleteIcon} alt="" />
           </button>
         </div>
       ),
