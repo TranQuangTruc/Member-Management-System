@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import Input from "../../components/Input/Input";
 import Button from "../../components/Button/Button";
 import avatar from "../../assets/images/avatar.png";
+import cameraIcon from "../../assets/icons/profile-camera.svg";
 import styles from "../../pages/Profile/Profile.module.css";
 import inputStyles from "../../components/Input/Input.module.css";
 
@@ -132,19 +133,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             disabled={!isEditing}
             onClick={() => fileInputRef.current?.click()}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M4 7h4l2-3h4l2 3h4v13H4V7Z" />
-              <circle cx="12" cy="13" r="3" />
-            </svg>
+            <img src={cameraIcon} alt="" />
           </button>
 
           <input
