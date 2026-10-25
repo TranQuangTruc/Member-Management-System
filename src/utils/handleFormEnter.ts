@@ -2,32 +2,39 @@ import type { KeyboardEvent } from "react";
 
 export const handleFormEnter = (e: KeyboardEvent<HTMLFormElement>) => {
   if (e.key !== "Enter") return;
+
   const target = e.target;
+
+  // Chỉ tự xử lý input.
+  // Button, select, ul, li và component custom giữ hành vi riêng.
   if (!(target instanceof HTMLInputElement)) return;
-  // Bỏ qua các input không cần chuyển focus
+
   if (
     target.disabled ||
     target.readOnly ||
-    target.type === "hidden" ||
-    target.type === "submit" ||
-    target.type === "button" ||
-    target.type === "checkbox"
+    ["hidden", "submit", "button", "checkbox", "radio", "reset"].includes(
+      target.type
+    )
   ) {
     return;
   }
+
   const form = e.currentTarget;
+
   const fields = Array.from(
     form.querySelectorAll<HTMLInputElement>(
-      'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([disabled]):not([readonly])'
+      'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]):not([type="reset"]):not(:disabled):not([readonly])'
     )
-  ).filter((field) => field.tabIndex !== -1);
+  ).filter((field) => field.tabIndex >= 0);
+
   const index = fields.indexOf(target);
+
   if (index === -1) return;
-  // Còn ô tiếp theo thì chuyển focus
+
   if (index < fields.length - 1) {
     e.preventDefault();
     fields[index + 1].focus();
   }
-  // Nếu là ô cuối cùng thì không chặn Enter.
-  // Trình duyệt sẽ tự gửi form.
+
+  // Nếu là input cuối cùng, không chặn Enter.
 };
