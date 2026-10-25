@@ -22,6 +22,7 @@ const LoginScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [allowShowPassword, setAllowShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,6 +42,7 @@ const LoginScreen = () => {
     setError("");
     setLoading(true);
     try {
+      // await new Promise((resolve) => setTimeout(resolve, 2000));
       const accessToken = await loginApi(email, password);
       // console.log(accessToken);
       if (!accessToken) {
@@ -52,6 +54,17 @@ const LoginScreen = () => {
       setError("Đăng nhập thất bại");
     } finally {
       setLoading(false);
+    }
+  };
+  //handleShowPassword
+  const handleShowPassword = (e: any) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      setShowPassword(false);
+      setAllowShowPassword(false);
+      return;
+    }
+    if ((e.key.length === 1 || e.key === "Process") && password.length === 0) {
+      setAllowShowPassword(true);
     }
   };
 
@@ -91,17 +104,20 @@ const LoginScreen = () => {
                 }`}
                 value={password}
                 onChange={setPassword}
+                onKeyDown={handleShowPassword}
                 placeholder="Mật khẩu"
-                type="password"
+                type={showPassword ? "text" : "password"}
               />
-              <button
-                type="button"
-                className={styles.eyeBtn}
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              >
-                <img src={showPassword ? eyeIcon : eyeOffIcon} alt="" />
-              </button>
+              {allowShowPassword && password.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.eyeBtn}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                >
+                  <img src={showPassword ? eyeIcon : eyeOffIcon} alt="" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -139,6 +155,7 @@ const LoginScreen = () => {
               primary={true}
               hover={true}
               className={styles.submit}
+              disabled={loading}
             />
           </div>
         </form>

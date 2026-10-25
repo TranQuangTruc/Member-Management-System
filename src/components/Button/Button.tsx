@@ -7,6 +7,7 @@ type ButtonProps = {
   primary?: boolean;
   className?: string;
   hover?: boolean;
+  disabled?: boolean;
 };
 
 const Button = ({
@@ -15,9 +16,11 @@ const Button = ({
   primary = true,
   className = "",
   hover = false,
+  disabled = false,
 }: ButtonProps) => {
   return (
     <button
+      type="submit"
       className={`
         ${styles.button}
         ${primary ? styles["button-primary"] : styles["button-outline"]}
@@ -25,6 +28,7 @@ const Button = ({
         ${className}
       `}
       onClick={onClick}
+      disabled={disabled}
     >
       {text}
     </button>

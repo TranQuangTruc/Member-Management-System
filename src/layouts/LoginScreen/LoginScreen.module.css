@@ -96,10 +96,6 @@
   color: #c2c2c2;
 }
 
-.masked :global(.input-element) {
-  -webkit-text-security: disc;
-}
-
 .eyeBtn {
   display: flex;
   align-items: center;
