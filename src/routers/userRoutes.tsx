@@ -1,4 +1,3 @@
-
 import type { RouteObject } from "react-router-dom";
 
 import User from "../pages/User/User";
@@ -46,7 +45,7 @@ export const userRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
-            { label: "Chi tiết người dùng" },
+            { label: "Chi tiết" },
           ],
         },
       },
@@ -57,7 +56,7 @@ export const userRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
-            { label: "Chỉnh sửa người dùng" },
+            { label: "Chỉnh sửa" },
           ],
         },
       },
@@ -68,7 +67,7 @@ export const userRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
-            { label: "Thêm vai trò" },
+            { label: "Thêm mới" },
           ],
         },
       },
@@ -79,21 +78,18 @@ export const userRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
-            { label: "Chi tiết vai trò" },
+            { label: "Chi tiết" },
           ],
         },
       },
       {
-      path: "roles/:id/edit",
-      element: <RoleForm />,
-      handle: {
-        breadcrumbs: [
-          { label: "Cài đặt", to: "/settings" },
-          {
-            label: "Quản lý người dùng",
-            to: "/settings/users",
-          },
-          { label: "Chỉnh sửa vai trò" },
+        path: "roles/:id/edit",
+        element: <RoleForm />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            { label: "Chỉnh sửa" },
           ],
         },
       },

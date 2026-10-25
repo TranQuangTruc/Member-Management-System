@@ -101,7 +101,7 @@ function User() {
 
   // Tra ve tieu de tuong ung voi route hien tai.
   const getTitle = () => {
-    if (isAdminCreate) return "Thêm tài khoản";
+    if (isAdminCreate) return "Thêm người dùng";
     if (isAdminEdit) return "Chỉnh sửa người dùng";
     if (isAdminDetail) return "Chi tiết người dùng";
     if (isAdminAccount) return "Danh sách người dùng";
