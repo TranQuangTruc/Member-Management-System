@@ -1,6 +1,5 @@
 
-import { useMemo, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import Search from "../../../components/Search/Search";
@@ -9,8 +8,7 @@ import Table, {
 } from "../../../components/Table/Table";
 
 import history from "../../../assets/icons/history.svg";
-import Calendar from "../../../assets/icons/Calendar.svg";
-import arrowRight from "../../../assets/icons/arrow-right.svg";
+import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
 
 import styles from "./SponsorHistory.module.css";
 
@@ -21,7 +19,6 @@ import type {
 
 import { getSponsorHistory } from "../../../data/sponsor-history.mock";
 import { searchItems } from "../../../utils/search";
-import { formatDateInput } from "../../../utils/formatCustomer";
 
 // Dinh dang ngay tu YYYY-MM-DD sang DD/MM/YYYY
 const formatDate = (date: string) => {
@@ -29,30 +26,6 @@ const formatDate = (date: string) => {
 
   const [year, month, day] = date.split("-");
   return `${day}/${month}/${year}`;
-};
-
-// Chuyen ngay DD/MM/YYYY sang YYYY-MM-DD neu hop le
-const parseDateInput = (value: string): string | null => {
-  const match = value.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-
-  if (!match) return null;
-
-  const [, day, month, year] = match;
-  const date = new Date(
-    Number(year),
-    Number(month) - 1,
-    Number(day),
-  );
-
-  if (
-    date.getFullYear() !== Number(year) ||
-    date.getMonth() !== Number(month) - 1 ||
-    date.getDate() !== Number(day)
-  ) {
-    return null;
-  }
-
-  return `${year}-${month}-${day}`;
 };
 
 // Dinh dang so tien theo dinh dang tien te Viet Nam
@@ -71,115 +44,11 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  // Gia tri ngay dang hien thi trong o nhap
-  const [startDateText, setStartDateText] = useState("");
-  const [endDateText, setEndDateText] = useState("");
-
   // Lay lich su tai tro theo loai doi tuong va ID
   const sponsorHistory = useMemo(
     () => getSponsorHistory(type, id),
     [type, id],
   );
-
-  // Ref cho hai o chon ngay
-  const startDateInputRef = useRef<HTMLInputElement>(null);
-  const endDateInputRef = useRef<HTMLInputElement>(null);
-
-  // Mo lich chon ngay tu input duoc truyen vao
-  const openDatePicker = (
-    inputRef: RefObject<HTMLInputElement | null>,
-  ) => {
-    const dateInput = inputRef.current;
-
-    if (!dateInput) return;
-
-    try {
-      if (typeof dateInput.showPicker === "function") {
-        dateInput.showPicker();
-      } else {
-        dateInput.focus();
-        dateInput.click();
-      }
-    } catch {
-      dateInput.focus();
-    }
-  };
-
-  // Mo lich chon ngay bat dau
-  const openStartDatePicker = () => {
-    openDatePicker(startDateInputRef);
-  };
-
-  // Mo lich chon ngay ket thuc
-  const openEndDatePicker = () => {
-    openDatePicker(endDateInputRef);
-  };
-
-  // Xu ly khi nhap ngay bat dau
-  const handleStartDateTextChange = (value: string) => {
-    const formatted = formatDateInput(value);
-    setStartDateText(formatted);
-
-    if (!formatted.trim()) {
-      setStartDate("");
-      return;
-    }
-
-    const parsedDate = parseDateInput(formatted);
-
-    if (!parsedDate) {
-      setStartDate("");
-      return;
-    }
-
-    if (endDate && parsedDate > endDate) {
-      setStartDate("");
-      return;
-    }
-
-    setStartDate(parsedDate);
-  };
-
-  // Xu ly khi nhap ngay ket thuc
-  const handleEndDateTextChange = (value: string) => {
-    const formatted = formatDateInput(value);
-    setEndDateText(formatted);
-
-    if (!formatted.trim()) {
-      setEndDate("");
-      return;
-    }
-
-    const parsedDate = parseDateInput(formatted);
-
-    if (!parsedDate) {
-      setEndDate("");
-      return;
-    }
-
-    if (startDate && parsedDate < startDate) {
-      setEndDate("");
-      return;
-    }
-
-    setEndDate(parsedDate);
-  };
-
-  // Xu ly khi chon ngay bat dau tu lich native
-  const handleStartDateChange = (value: string) => {
-    if (endDate && value && value > endDate) return;
-
-    setStartDate(value);
-    setStartDateText(value ? formatDate(value) : "");
-  };
-
-  // Xu ly khi chon ngay ket thuc tu lich native
-  const handleEndDateChange = (value: string) => {
-    if (startDate && value && value < startDate) return;
-
-    setEndDate(value);
-    setEndDateText(value ? formatDate(value) : "");
-  };
 
   // Tim kiem va loc lich su theo tu khoa va ngay
   const filteredData = useMemo(() => {
@@ -334,124 +203,14 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
       {/* Bo loc ngay va tim kiem */}
       <section className={styles.toolbar}>
-        <div className={styles.dateFilters}>
-          <div className={styles.dateFilter}>
-            <label
-              htmlFor="donation-start-date-text"
-              className={styles.dateFilterLabel}
-            >
-              <span className={styles.donationDateLabel}>
-                Ngày đóng góp
-              </span>
-            </label>
-
-            <div className={styles.dateRange}>
-              {/* Tu ngay */}
-              <div
-                className={styles.datePicker}
-                onClick={openStartDatePicker}
-                role="group"
-                aria-label="Chọn từ ngày"
-              >
-                <input
-                  ref={startDateInputRef}
-                  id="donation-start-date"
-                  type="date"
-                  aria-label="Chọn từ ngày bằng lịch"
-                  value={startDate}
-                  max={endDate || undefined}
-                  onChange={(event) =>
-                    handleStartDateChange(event.target.value)
-                  }
-                  className={styles.dateNative}
-                  tabIndex={-1}
-                />
-
-                <input
-                  id="donation-start-date-text"
-                  type="text"
-                  aria-label="Từ ngày"
-                  placeholder="Từ ngày"
-                  value={startDateText}
-                  onChange={(event) =>
-                    handleStartDateTextChange(event.target.value)
-                  }
-                  onClick={(event) => event.stopPropagation()}
-                  onFocus={undefined}
-                  className={`${styles.dateText} ${
-                    startDateText
-                      ? ""
-                      : styles.dateTextPlaceholder
-                  }`}
-                  autoComplete="off"
-                  inputMode="numeric"
-                />
-
-                <img
-                  src={Calendar}
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.dateIcon}
-                />
-              </div>
-
-              <img
-                src={arrowRight}
-                alt=""
-                aria-hidden="true"
-                className={styles.dateArrow}
-              />
-
-              {/* Den ngay */}
-              <div
-                className={styles.datePicker}
-                onClick={openEndDatePicker}
-                role="group"
-                aria-label="Chọn đến ngày"
-              >
-                <input
-                  ref={endDateInputRef}
-                  id="donation-end-date"
-                  type="date"
-                  aria-label="Chọn đến ngày bằng lịch"
-                  value={endDate}
-                  min={startDate || undefined}
-                  onChange={(event) =>
-                    handleEndDateChange(event.target.value)
-                  }
-                  className={styles.dateNative}
-                  tabIndex={-1}
-                />
-
-                <input
-                  id="donation-end-date-text"
-                  type="text"
-                  aria-label="Đến ngày"
-                  placeholder="Đến ngày"
-                  value={endDateText}
-                  onChange={(event) =>
-                    handleEndDateTextChange(event.target.value)
-                  }
-                  onClick={(event) => event.stopPropagation()}
-                  className={`${styles.dateText} ${
-                    endDateText
-                      ? ""
-                      : styles.dateTextPlaceholder
-                  }`}
-                  autoComplete="off"
-                  inputMode="numeric"
-                />
-
-                <img
-                  src={Calendar}
-                  alt=""
-                  aria-hidden="true"
-                  className={styles.dateIcon}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <DateRangePicker
+          label="Ngày đóng góp"
+          value={{ startDate, endDate }}
+          onChange={(value) => {
+            setStartDate(value.startDate);
+            setEndDate(value.endDate);
+          }}
+        />
 
         <Search
           value={keyword}

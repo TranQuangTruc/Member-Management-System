@@ -82,114 +82,6 @@
   margin-bottom: var(--sp-16);
 }
 
-.dateFilters {
-  display: flex;
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.dateFilter {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-08);
-  min-width: 0;
-}
-
-.dateFilterLabel {
-  color: var(--color-orange-600);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-500);
-  line-height: 1.25;
-}
-
-.dateRange {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-04);
-  min-width: 0;
-}
-
-/* O chon ngay */
-.datePicker {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-08);
-  flex: 0 1 calc(180px * var(--s));
-  width: calc(180px * var(--s));
-  min-width: 0;
-  height: calc(44px * var(--s));
-  padding: var(--sp-08) var(--sp-16);
-  border: 1px solid var(--color-gray-200);
-  border-radius: var(--r-08);
-  background: var(--color-white);
-  cursor: pointer;
-}
-
-.datePicker:hover {
-  border-color: var(--color-orange-500);
-}
-
-.datePicker:focus-within {
-  border-color: var(--color-orange-500);
-}
-
-.dateText {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  overflow: hidden;
-  color: var(--color-gray-700);
-  font-family: var(--font);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-400);
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: auto;
-}
-
-.dateTextPlaceholder {
-  color: var(--color-gray-200);
-}
-
-.dateNative {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.dateIcon {
-  display: block;
-  flex: 0 0 auto;
-  width: calc(24px * var(--s));
-  height: calc(24px * var(--s));
-  object-fit: contain;
-  pointer-events: none;
-}
-
-.dateArrow {
-  display: block;
-  flex: 0 0 auto;
-  width: calc(18px * var(--s));
-  height: calc(16px * var(--s));
-  object-fit: contain;
-}
-
 /* Search component dung chung */
 .search {
   flex: 0 1 calc(350px * var(--s));
@@ -251,14 +143,6 @@
   background: var(--color-orange-50);
 }
 
-/* Nhan ngay dong gop */
-.donationDateLabel {
-  color: var(--color-orange-600);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-500);
-  line-height: 1.25;
-}
-
 /* Ghi chu va tep dinh kem */
 .attachmentLink,
 .attachmentText {
@@ -311,10 +195,6 @@
     flex-wrap: wrap;
   }
 
-  .dateFilters {
-    flex: 1 1 auto;
-  }
-
   .search {
     flex: 1 1 calc(240px * var(--s));
   }
@@ -332,15 +212,6 @@
 
   .summaryCard {
     padding: var(--sp-12);
-  }
-
-  .dateRange {
-    flex-wrap: wrap;
-  }
-
-  .datePicker {
-    flex: 1 1 calc(140px * var(--s));
-    width: auto;
   }
 
   .toolbar {
