@@ -67,7 +67,16 @@ const isValidDate = (value: string): boolean => {
     date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
-// Kiểm tra trường bắt buộc và định dạng ngày sinh trước khi thêm hoặc sửa.
+// Kiểm tra số điện thoại Việt Nam trong phạm vi form Committee.
+const validatePhone = (value: string): string | undefined => {
+  if (!value.trim()) return undefined;
+  const normalized = value.trim().replace(/[\s.()-]/g, "");
+  return /^(?:0|\+?84)(?:[35789]\d{8}|2\d{9})$/.test(normalized)
+    ? undefined
+    : "Số điện thoại Việt Nam không hợp lệ (ví dụ: 0903123456 hoặc 02838221234).";
+};
+
+// Kiểm tra trường bắt buộc, ngày sinh và số điện thoại trước khi lưu.
 const validate = (form: FormState, mode: FormMode): FormErrors => {
   const messages = {
     loginCode: "Vui lòng nhập mã đăng nhập",
@@ -90,6 +99,9 @@ const validate = (form: FormState, mode: FormMode): FormErrors => {
     errors.dateOfBirth = "Ngày sinh không hợp lệ (dd/mm/yyyy)";
   }
 
+  const phoneError = validatePhone(form.phone);
+  if (phoneError) errors.phone = phoneError;
+
   return errors;
 };
 
@@ -109,6 +121,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef("");
   const avatarId = useId();
+  const termId = useId();
 
   // Giải phóng URL xem trước do form tạo khi rời trang.
   useEffect(() => {
@@ -135,7 +148,13 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
     if (readOnly || (editing && lockedFields.has(key))) return;
 
     setForm((previous) => ({ ...previous, [key]: value }));
-    clearError(key);
+    if (key === "terms" && Array.isArray(value) && value.length === 0) {
+      setErrors((previous) => ({ ...previous, terms: "Vui lòng chọn nhiệm kỳ" }));
+    } else if (key === "phone" && typeof value === "string" && errors.phone) {
+      setErrors((previous) => ({ ...previous, phone: validatePhone(value) }));
+    } else {
+      clearError(key);
+    }
   };
 
   // Kiểm tra MIME ảnh trước khi tạo URL xem trước.
@@ -215,6 +234,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
         key,
         key === "dateOfBirth" ? formatDateInput(nextValue) : nextValue,
       )}
+      type={key === "phone" ? "tel" : "text"}
       placeholder={placeholder}
       required={required}
       readOnly={readOnly || (editing && lockedFields.has(key))}
@@ -366,17 +386,31 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                 />
               ) : (
                 <>
-                  <div>
-                    <Select
-                      label="Nhiệm kỳ"
-                      options={termOptions}
-                      value={form.terms}
-                      onChange={(value) => updateField("terms", value as string | string[])}
-                      placeholder="Chọn nhiệm kỳ (được phép chọn nhiều)"
-                      required
-                      multiple
-                    />
-                    {errors.terms && <span className={`${inputStyles["input-error-message"]} ${styles["select-error"]}`}>{errors.terms}</span>}
+                  <div
+                    className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
+                    role="group"
+                    aria-labelledby={`${termId}-label`}
+                    aria-describedby={errors.terms ? `${termId}-error` : undefined}
+                  >
+                    <label id={`${termId}-label`} htmlFor={termId} className={inputStyles["input-label"]}>
+                      Nhiệm kỳ<span className={inputStyles["input-required"]}> *</span>
+                    </label>
+                    <div className={inputStyles["input-control"]}>
+                      <Select
+                        id={termId}
+                        options={termOptions}
+                        value={form.terms}
+                        onChange={(value) => updateField("terms", value)}
+                        placeholder="Chọn nhiệm kỳ (được phép chọn nhiều)"
+                        required
+                        multiple
+                      />
+                      {errors.terms && (
+                        <span id={`${termId}-error`} className={inputStyles["input-error-message"]} role="alert">
+                          {errors.terms}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <Radio
                     label="Quyền điểm danh"
