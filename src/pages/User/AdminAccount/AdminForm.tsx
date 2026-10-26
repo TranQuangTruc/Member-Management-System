@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import {
   useLocation,
@@ -12,7 +11,7 @@ import type { UserPageContext } from "../User";
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 
 import { formatPhoneInput } from "../../../utils/formatCustomer";
-import { handleFormEnter } from "../../../utils/handleFormEnter";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
@@ -158,40 +157,28 @@ function AdminForm() {
         }
 
         if (field === "password" || field === "confirmPassword") {
-          if (creating) {
-            if (!nextValues.password.trim()) {
-              next.password = "Vui lòng nhập mật khẩu.";
-            } else {
-              delete next.password;
-            }
-
-            if (!nextValues.confirmPassword.trim()) {
-              next.confirmPassword = "Vui lòng xác nhận mật khẩu.";
-            } else if (
-              nextValues.password !== nextValues.confirmPassword
-            ) {
-              next.confirmPassword = "Mật khẩu xác nhận không khớp.";
-            } else {
-              delete next.confirmPassword;
-            }
+          if (!nextValues.password.trim()) {
+            next.password = creating
+              ? "Vui lòng nhập mật khẩu."
+              : "Vui lòng nhập mật khẩu mới.";
+          } else if (nextValues.password.length < 8) {
+            next.password = "Mật khẩu phải có ít nhất 8 ký tự.";
           } else {
-            if (!nextValues.password.trim()) {
-              next.password = "Vui lòng nhập mật khẩu mới.";
-            } else if (nextValues.password.length < 8) {
-              next.password = "Mật khẩu phải có ít nhất 8 ký tự.";
-            } else {
-              delete next.password;
-            }
+            delete next.password;
+          }
 
-            if (!nextValues.confirmPassword.trim()) {
-              next.confirmPassword = "Vui lòng nhập lại mật khẩu mới.";
-            } else if (
-              nextValues.password !== nextValues.confirmPassword
-            ) {
-              next.confirmPassword = "Mật khẩu nhập lại không khớp.";
-            } else {
-              delete next.confirmPassword;
-            }
+          if (!nextValues.confirmPassword.trim()) {
+            next.confirmPassword = creating
+              ? "Vui lòng xác nhận mật khẩu."
+              : "Vui lòng nhập lại mật khẩu mới.";
+          } else if (
+            nextValues.password !== nextValues.confirmPassword
+          ) {
+            next.confirmPassword = creating
+              ? "Mật khẩu xác nhận không khớp."
+              : "Mật khẩu nhập lại không khớp.";
+          } else {
+            delete next.confirmPassword;
           }
         }
 
@@ -290,30 +277,22 @@ function AdminForm() {
         "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
     }
 
-    if (creating) {
-      if (!values.password.trim()) {
-        nextErrors.password = "Vui lòng nhập mật khẩu.";
-      } else if (values.password.length < 8) {
-        nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
-      }
+    if (!values.password.trim()) {
+      nextErrors.password = creating
+        ? "Vui lòng nhập mật khẩu."
+        : "Vui lòng nhập mật khẩu mới.";
+    } else if (values.password.length < 8) {
+      nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
+    }
 
-      if (!values.confirmPassword.trim()) {
-        nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu.";
-      } else if (values.password !== values.confirmPassword) {
-        nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp.";
-      }
-    } else {
-      if (!values.password.trim()) {
-        nextErrors.password = "Vui lòng nhập mật khẩu mới.";
-      } else if (values.password.length < 8) {
-        nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
-      }
-
-      if (!values.confirmPassword.trim()) {
-        nextErrors.confirmPassword = "Vui lòng nhập lại mật khẩu mới.";
-      } else if (values.password !== values.confirmPassword) {
-        nextErrors.confirmPassword = "Mật khẩu nhập lại không khớp.";
-      }
+    if (!values.confirmPassword.trim()) {
+      nextErrors.confirmPassword = creating
+        ? "Vui lòng xác nhận mật khẩu."
+        : "Vui lòng nhập lại mật khẩu mới.";
+    } else if (values.password !== values.confirmPassword) {
+      nextErrors.confirmPassword = creating
+        ? "Mật khẩu xác nhận không khớp."
+        : "Mật khẩu nhập lại không khớp.";
     }
 
     if (!values.role) {
@@ -327,6 +306,73 @@ function AdminForm() {
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
+
+  // Kiem tra mot truong khi di chuyen bang Enter.
+  const validateField = (field: string, input: HTMLInputElement) => {
+    if (input.readOnly || input.disabled) return true;
+
+    let error = "";
+
+    if (field === "username" && creating && !values.username.trim()) {
+      error = "Vui lòng nhập tên đăng nhập.";
+    } else if (
+      field === "fullName" &&
+      creating &&
+      !values.fullName.trim()
+    ) {
+      error = "Vui lòng nhập tên người dùng.";
+    } else if (field === "email") {
+      if (!values.email.trim()) {
+        error = "Vui lòng nhập email người dùng.";
+      } else if (!EMAIL_REGEX.test(values.email.trim())) {
+        error = "Email không đúng định dạng.";
+      }
+    } else if (field === "phone") {
+      if (!values.phone.trim()) {
+        error = "Vui lòng nhập số điện thoại.";
+      } else if (!PHONE_REGEX.test(values.phone)) {
+        error =
+          "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
+      }
+    } else if (field === "password") {
+      if (!values.password.trim()) {
+        error = creating
+          ? "Vui lòng nhập mật khẩu."
+          : "Vui lòng nhập mật khẩu mới.";
+      } else if (values.password.length < 8) {
+        error = "Mật khẩu phải có ít nhất 8 ký tự.";
+      }
+    } else if (field === "confirmPassword") {
+      if (!values.confirmPassword.trim()) {
+        error = creating
+          ? "Vui lòng xác nhận mật khẩu."
+          : "Vui lòng nhập lại mật khẩu mới.";
+      } else if (values.confirmPassword !== values.password) {
+        error = creating
+          ? "Mật khẩu xác nhận không khớp."
+          : "Mật khẩu nhập lại không khớp.";
+      }
+    }
+
+    setErrors((current) => {
+      const next = { ...current };
+
+      if (error) {
+        next[field as keyof FormErrors] = error;
+      } else {
+        delete next[field as keyof FormErrors];
+      }
+
+      return next;
+    });
+
+    return !error;
+  };
+
+  // Xu ly Enter va phim mui ten theo helper dung chung.
+  const handleKeyDown = createFormKeyDown({
+    validateField,
+  });
 
   // Bat dau chinh sua va luu du lieu de co the huy.
   const handleEdit = () => {
@@ -415,11 +461,19 @@ function AdminForm() {
 
   return (
     <div className={styles.form}>
-      <form onKeyDown={handleFormEnter}>
+      <form
+        noValidate
+        onKeyDown={handleKeyDown}
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSave();
+        }}
+      >
         <div className={styles.formGrid}>
           {/* Cot thong tin tai khoan */}
           <div className={styles.formColumn}>
             <Input
+              name="username"
               label="Tên đăng nhập"
               value={creating ? values.username : account?.username ?? ""}
               onChange={(value) => updateField("username", value)}
@@ -430,6 +484,7 @@ function AdminForm() {
             />
 
             <Input
+              name="fullName"
               label="Tên người dùng"
               value={creating ? values.fullName : account?.fullName ?? ""}
               onChange={(value) => updateField("fullName", value)}
@@ -440,6 +495,7 @@ function AdminForm() {
             />
 
             <Input
+              name="email"
               label="Email người dùng"
               type="email"
               value={values.email}
@@ -454,6 +510,7 @@ function AdminForm() {
               <>
                 <AdminPassword
                   id="admin-password"
+                  name="password"
                   label={creating ? "Mật khẩu" : "Mật khẩu mới"}
                   value={values.password}
                   onChange={(value) => updateField("password", value)}
@@ -465,6 +522,7 @@ function AdminForm() {
 
                 <AdminPassword
                   id="admin-confirm-password"
+                  name="confirmPassword"
                   label={creating ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
                   value={values.confirmPassword}
                   onChange={(value) =>
@@ -484,6 +542,7 @@ function AdminForm() {
           {/* Cot thong tin bo sung */}
           <div className={styles.formColumn}>
             <Input
+              name="phone"
               label="Số điện thoại"
               type="tel"
               value={values.phone}
@@ -500,7 +559,9 @@ function AdminForm() {
                   label="Vai trò"
                   options={roleOptions}
                   value={values.role}
-                  onChange={(value) => updateField("role",             String(value ?? ""))}
+                  onChange={(value) =>
+                    updateField("role", String(value ?? ""))
+                  }
                   placeholder="Chọn vai trò"
                   className={styles.roleSelect}
                 />
@@ -515,7 +576,7 @@ function AdminForm() {
               )}
 
               {editing && errors.role && (
-                <span className={styles.roleError}             role="alert">
+                <span className={styles.roleError} role="alert">
                   {errors.role}
                 </span>
               )}
@@ -523,14 +584,22 @@ function AdminForm() {
 
             <div className={styles.statusGroup}>
               {editing ? (
-                <Radio
-                  label="Trạng thái"
-                  name="account-status"
-                  options={STATUS_OPTIONS}
-                  value={values.status}
-                  onChange={(value) => updateField("status",value)}
-                  className={styles.statusRadio}
-                />
+                <>
+                  <Radio
+                    label="Trạng thái"
+                    name="account-status"
+                    options={STATUS_OPTIONS}
+                    value={values.status}
+                    onChange={(value) => updateField("status", value)}
+                    className={styles.statusRadio}
+                  />
+
+                  {errors.status && (
+                    <span className={styles.statusError}             role="alert">
+                      {errors.status}
+                    </span>
+                  )}
+                </>
               ) : (
                 <>
                   <span className={styles.formLabel}>Trạng thái</span>
@@ -545,12 +614,6 @@ function AdminForm() {
                     />
                   </div>
                 </>
-              )}
-
-              {editing && errors.status && (
-                <span className={styles.statusError} role="alert">
-                  {errors.status}
-                </span>
               )}
             </div>
 

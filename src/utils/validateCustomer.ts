@@ -50,6 +50,7 @@ const validateContact = (
     position: "Vui lòng nhập chức vụ",
     phone: "Vui lòng nhập số điện thoại",
     email: "Vui lòng nhập email",
+    gender: "Vui lòng chọn giới tính",
   };
 
   required.forEach((field) => {
@@ -97,6 +98,7 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
       "fullName",
       "position",
       "phone",
+      "gender",
     ]),
   );
 

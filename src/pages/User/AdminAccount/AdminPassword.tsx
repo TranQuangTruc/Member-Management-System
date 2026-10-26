@@ -7,6 +7,7 @@ import styles from "./AdminPassword.module.css";
 
 type AdminPasswordProps = {
   id: string;
+  name: string;
   label: string;
   value: string;
   placeholder: string;
@@ -16,6 +17,7 @@ type AdminPasswordProps = {
 
 function AdminPassword({
   id,
+  name,
   label,
   value,
   placeholder,
@@ -40,6 +42,7 @@ function AdminPassword({
         <div className={styles.passwordInputWrap}>
           <input
             id={id}
+            name={name}
             className={`${styles.passwordInput} ${
               error ? styles.passwordInputError : ""
             }`}

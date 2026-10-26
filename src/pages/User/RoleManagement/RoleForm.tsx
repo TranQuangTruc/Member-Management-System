@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   useLocation,
@@ -6,12 +5,13 @@ import {
   useOutletContext,
   useParams,
 } from "react-router-dom";
+import type { KeyboardEvent } from "react";
 
 import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
 import Component1 from "../../../assets/icons/Component1.svg";
-import { handleFormEnter } from "../../../utils/handleFormEnter";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 
 import type { Role } from "../../../types/typesRole";
 import type { UserPageContext } from "../User";
@@ -131,24 +131,17 @@ function RoleForm() {
   );
 
   const [values, setValues] = useState<RoleValues>(getEmptyValues);
-  const [savedValues, setSavedValues] = useState<RoleValues>(getEmptyValues);
   const [errors, setErrors] = useState<RoleErrors>({
     code: "",
     name: "",
   });
 
-  // Dong bo form khi mo mot vai tro khac hoac vao trang them moi.
+  // Dong bo form khi mo vai tro khac hoac vao trang them moi.
   useEffect(() => {
     if (role) {
-      const initialValues = getRoleValues(role);
-
-      setValues(initialValues);
-      setSavedValues(initialValues);
+      setValues(getRoleValues(role));
     } else if (!isDetailPage) {
-      const initialValues = getEmptyValues();
-
-      setValues(initialValues);
-      setSavedValues(initialValues);
+      setValues(getEmptyValues());
     }
 
     setErrors({ code: "", name: "" });
@@ -250,26 +243,18 @@ function RoleForm() {
     });
   };
 
-  // Chuyen sang URL chinh sua va luu lai du lieu ban dau.
+  // Chuyen sang trang chinh sua va xoa loi cu.
   const handleEdit = () => {
     if (!id) return;
 
-    setSavedValues({
-      ...values,
-      permissionGroups: clonePermissionGroups(values.permissionGroups),
-    });
     setErrors({ code: "", name: "" });
-
     navigate(`/settings/users/roles/${id}/edit`);
   };
 
-  // Huy chinh sua va khoi phuc du lieu da luu.
+  // Huy chinh sua va khoi phuc du lieu ban dau.
   const handleCancel = () => {
     if (isDetailPage && role && id) {
-      const initialValues = getRoleValues(role);
-
-      setValues(initialValues);
-      setSavedValues(initialValues);
+      setValues(getRoleValues(role));
       setErrors({ code: "", name: "" });
 
       navigate(`/settings/users/roles/${id}`);
@@ -279,7 +264,7 @@ function RoleForm() {
     navigate("/settings/users");
   };
 
-  // Kiem tra thong tin truoc khi luu.
+  // Kiem tra thong tin bat buoc truoc khi luu.
   const validate = () => {
     const nextErrors: RoleErrors = {
       code: values.code.trim() ? "" : "Vui lòng nhập mã vai trò",
@@ -291,9 +276,28 @@ function RoleForm() {
     return !nextErrors.code && !nextErrors.name;
   };
 
+  // Kiem tra tung truong khi nhan Enter.
+  const validateField = (field: string): boolean => {
+    if (field !== "name" && field !== "code") return true;
+
+    const value = values[field];
+    const error = value.trim()
+      ? ""
+      : field === "name"
+        ? "Vui lòng nhập tên vai trò"
+        : "Vui lòng nhập mã vai trò";
+
+    setErrors((current) => ({
+      ...current,
+      [field]: error,
+    }));
+
+    return !error;
+  };
+
   // Luu vai tro moi hoac cap nhat vai tro hien tai.
   const handleSubmit = () => {
-    if (!validate()) return;
+    if (readOnly || !validate()) return;
 
     const savedPermissionGroups = clonePermissionGroups(
       values.permissionGroups,
@@ -313,14 +317,11 @@ function RoleForm() {
         ),
       );
 
-      const nextValues: RoleValues = {
+      setValues({
         code: values.code.trim(),
         name: values.name.trim(),
         permissionGroups: savedPermissionGroups,
-      };
-
-      setValues(nextValues);
-      setSavedValues(nextValues);
+      });
       setErrors({ code: "", name: "" });
 
       navigate(`/settings/users/roles/${id}`);
@@ -337,6 +338,41 @@ function RoleForm() {
     setRoles((currentRoles) => [...currentRoles, newRole]);
 
     navigate("/settings/users");
+  };
+
+  // Xu ly Enter va phim mui ten cho cac truong trong form.
+  const handleKeyDown = createFormKeyDown({
+    validateField: (field) => validateField(field),
+  });
+
+  // Dieu huong giua cac checkbox va xu ly Enter tai checkbox cuoi.
+  const handleFormKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    handleKeyDown(event);
+
+    if (
+      event.defaultPrevented ||
+      event.key !== "Enter" ||
+      !(event.target instanceof HTMLInputElement) ||
+      event.target.type !== "checkbox"
+    ) {
+      return;
+    }
+
+    const currentGroup = event.target.closest("[data-checkbox-group]");
+    if (!currentGroup) return;
+
+    const checkboxes = Array.from(
+      currentGroup.querySelectorAll<HTMLInputElement>(
+        'input[type="checkbox"]:not(:disabled)',
+      ),
+    );
+
+    const lastCheckbox = checkboxes[checkboxes.length - 1];
+
+    if (event.target === lastCheckbox) {
+      event.preventDefault();
+      handleSubmit();
+    }
   };
 
   if (isDetailPage && !role) {
@@ -358,30 +394,39 @@ function RoleForm() {
 
   return (
     <div className={styles.page}>
-      <form onKeyDown={handleFormEnter}>
+      <form
+        noValidate
+        onKeyDown={handleFormKeyDown}
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSubmit();
+        }}
+      >
         <div className={styles.formGrid}>
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Thông tin</h2>
 
             <div className={styles.infoBox}>
               <Input
+                name="name"
                 label="Tên vai trò"
                 value={values.name}
                 onChange={(value) => updateField("name", value)}
                 placeholder="Nhập tên vai trò"
                 readOnly={readOnly}
                 required
-                error={errors.name}
+                error={readOnly ? undefined : errors.name}
               />
 
               <Input
+                name="code"
                 label="Mã vai trò"
                 value={values.code}
                 onChange={(value) => updateField("code", value)}
                 placeholder="Nhập mã vai trò"
                 readOnly={readOnly}
                 required
-                error={errors.code}
+                error={readOnly ? undefined : errors.code}
               />
             </div>
           </section>
@@ -392,11 +437,17 @@ function RoleForm() {
             <div className={styles.permissionBox}>
               <div className={styles.permissionList}>
                 {values.permissionGroups.map((group) => {
+                  const selectedCount = group.permissions.filter(
+                    (permission) =>
+                      group.selectedPermissions.includes(permission),
+                  ).length;
+
                   const isAllSelected =
                     group.permissions.length > 0 &&
-                    group.permissions.every((permission) =>
-                      group.selectedPermissions.includes(permission),
-                    );
+                    selectedCount === group.permissions.length;
+
+                  const isPartiallySelected =
+                    selectedCount > 0 && !isAllSelected;
 
                   return (
                     <div
@@ -405,12 +456,18 @@ function RoleForm() {
                     >
                       <h3 className={styles.groupTitle}>{group.name}</h3>
 
-                      <div className={styles.permissionContent}>
+                      <div
+                        className={styles.permissionContent}
+                        data-checkbox-group={group.id}
+                        role="group"
+                        aria-label={group.name}
+                      >
                         <div className={styles.selectAll}>
                           <Checkbox
                             id={`group-${group.id}-all`}
                             label="Chọn tất cả"
                             checked={isAllSelected}
+                            indeterminate={isPartiallySelected}
                             disabled={readOnly}
                             onChange={(event) =>
                               handleToggleAll(

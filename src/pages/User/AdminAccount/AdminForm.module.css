@@ -40,7 +40,7 @@
 /* Loi vai tro */
 .roleError {
   display: block;
-  margin-left: calc(160px * var(--s) + var(--sp-08));
+  margin-left: calc(150px * var(--s) + var(--sp-08));
   color: var(--DC2626, #dc2626);
   font-family: var(--font);
   font-size: var(--fs-14);
@@ -50,25 +50,31 @@
 
 .statusGroup {
   display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  gap: var(--sp-08);
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 /* Radio chiem phan dien tich con lai */
+.statusGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Radio dung component chung */
 .statusRadio {
-  flex: 0 1 auto;
   width: 100%;
   min-width: 0;
   margin: 0;
 }
 
-/* Loi hien thi ben canh radio */
+/* Loi trang thai nam ben duoi nhom radio */
 .statusError {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0;
+  display: block;
+  margin-top: var(--sp-04);
+  margin-left: calc(15rem * var(--s) + var(--sp-10));
   color: var(--DC2626, #dc2626);
   font-family: var(--font);
   font-size: var(--fs-14);
