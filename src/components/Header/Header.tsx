@@ -5,9 +5,8 @@ import Breadcrumb from "../Breadcrumb/Breadcrumb";
 import Avt from "../../assets/images/noAvatar.jpg";
 import UserProfile from "../UserProfile/UserProfile";
 
-const Header = () => {
+const Header = (user : any) => {
   const navigate = useNavigate();
-
   const userData = {
     name: "Tài",
     role: "Admin",
@@ -21,7 +20,6 @@ const Header = () => {
   return (
     <div className={styles.header}>
       <Breadcrumb className={styles.breadcrumb} />
-
       <UserProfile user={userData} onProfileClick={handleProfileClick} />
     </div>
   );

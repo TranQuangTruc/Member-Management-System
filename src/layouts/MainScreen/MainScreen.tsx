@@ -1,5 +1,5 @@
 import styles from "./MainScreen.module.css";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLoaderData } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import BG from "../../assets/icons/BG.svg";
 import ActionButton, {
@@ -24,13 +24,15 @@ const MainScreen = () => {
   const setActions = useCallback((nextActions: PageAction[]) => {
     setActionsState(nextActions);
   }, []);
+  const user = useLoaderData();
+
   return (
     <div className={styles["main-screen"]}>
       <img src={BG} alt="" className={styles["background-shape"]} />
       <Sidebar className={styles.sidebar} />
       <div className={styles["main-right"]}>
         <div className={styles["header-main"]}>
-          <Header />
+          <Header user={user} />
         </div>
         <div className={styles["main-body"]}>
           <main className={styles["main-content"]}>

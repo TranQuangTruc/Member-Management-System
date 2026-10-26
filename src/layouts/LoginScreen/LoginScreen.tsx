@@ -1,7 +1,6 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./LoginScreen.module.css";
-import { AuthUser, login, saveSession } from "../../services/authService";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 
@@ -12,46 +11,60 @@ import lockIcon from "../../assets/icons/Lock.svg";
 import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
+import loginApi from "../../services/loginApi";
+import { handleFormEnter } from "../../utils/handleFormEnter";
+import Checkbox from "../../components/Checkbox/Checkbox";
 
-interface LoginScreenProps {
-  onLoginSuccess?: (user: AuthUser) => void;
-}
+const emailRegex =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
+const LoginScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [allowShowPassword, setAllowShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleLogin = async (e: any) => {
     e.preventDefault();
-    setError("");
-
     if (!email.trim() || !password) {
       setError("Vui lòng nhập email và mật khẩu");
       return;
     }
-    if (!EMAIL_REGEX.test(email.trim())) {
-      setError("Email không hợp lệ");
+    if (!emailRegex.test(email.trim())) {
+      setError("Địa chỉ email không đúng định dạng.");
       return;
     }
-
+    setError("");
     setLoading(true);
     try {
-      const user = await login(email, password);
-      saveSession(user, remember);
-      onLoginSuccess?.(user);
-      navigate("/");
+      // await new Promise((resolve) => setTimeout(resolve, 2000));
+      const accessToken = await loginApi(email, password);
+      // console.log(accessToken);
+      if (!accessToken) {
+        setError("Email hoặc mật khẩu không chính xác.");
+        return;
+      }
+      navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng nhập thất bại");
+      setError("Đăng nhập thất bại");
     } finally {
       setLoading(false);
+    }
+  };
+  //handleShowPassword
+  const handleShowPassword = (e: any) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      setShowPassword(false);
+      setAllowShowPassword(false);
+      return;
+    }
+    if ((e.key.length === 1 || e.key === "Process") && password.length === 0) {
+      setAllowShowPassword(true);
     }
   };
 
@@ -59,10 +72,12 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
     <div className={styles.page}>
       <section className={styles.left}>
         <img className={styles.logo} src={logo} alt="Logo" />
-
         <h1 className="h1">Đăng nhập</h1>
-
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form
+          className={styles.form}
+          onSubmit={handleLogin}
+          onKeyDown={handleFormEnter}
+        >
           <div
             className={`${styles.fields} ${error ? styles.fieldsError : ""}`}
           >
@@ -75,6 +90,7 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
                 value={email}
                 onChange={setEmail}
                 placeholder="Email"
+                type="email"
               />
             </div>
 
@@ -88,16 +104,20 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
                 }`}
                 value={password}
                 onChange={setPassword}
+                onKeyDown={handleShowPassword}
                 placeholder="Mật khẩu"
+                type={showPassword ? "text" : "password"}
               />
-              <button
-                type="button"
-                className={styles.eyeBtn}
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              >
-                <img src={showPassword ? eyeIcon : eyeOffIcon} alt="" />
-              </button>
+              {allowShowPassword && password.length > 0 && (
+                <button
+                  type="button"
+                  className={styles.eyeBtn}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                >
+                  <img src={showPassword ? eyeIcon : eyeOffIcon} alt="" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -109,7 +129,7 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
           )}
 
           <div className={styles.options}>
-            <label className={styles.remember}>
+            {/* <label className={styles.remember}>
               <input
                 type="checkbox"
                 className={styles.checkbox}
@@ -117,7 +137,13 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
                 onChange={(e) => setRemember(e.target.checked)}
               />
               <span>Ghi nhớ mật khẩu</span>
-            </label>
+            </label> */}
+            <Checkbox
+              className={styles.checkbox}
+              label="Ghi nhớ mật khẩu"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
             <Link className={styles.forgot} to="/forgot-password">
               Quên mật khẩu?
             </Link>
@@ -129,6 +155,7 @@ const LoginScreen = ({ onLoginSuccess }: LoginScreenProps) => {
               primary={true}
               hover={true}
               className={styles.submit}
+              disabled={loading}
             />
           </div>
         </form>

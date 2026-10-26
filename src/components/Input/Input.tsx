@@ -14,6 +14,8 @@ export type InputProps = {
   error?: string;
   className?: string;
   position?: "left" | "top";
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  autoComplete?: string;
 };
 
 /* Hiển thị ô nhập có nhãn liên kết truy cập được và giữ API onChange hiện có. */
@@ -30,12 +32,18 @@ const Input = ({
   error,
   className = "",
   position = "left",
+  onKeyDown,
+  autoComplete,
 }: InputProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
 
   return (
-    <div className={`${styles["input-field"]} ${styles[`input-position-${position}`]} ${className}`}>
+    <div
+      className={`${styles["input-field"]} ${
+        styles[`input-position-${position}`]
+      } ${className}`}
+    >
       {label && (
         <label className={styles["input-label"]} htmlFor={inputId}>
           {label}
@@ -45,7 +53,9 @@ const Input = ({
 
       <div className={styles["input-control"]}>
         <input
-          className={`${styles["input-element"]} ${error ? styles["input-error"] : ""} ${value ? styles["input-filled"] : ""}`}
+          className={`${styles["input-element"]} ${
+            error ? styles["input-error"] : ""
+          } ${value ? styles["input-filled"] : ""}`}
           id={inputId}
           type={type}
           name={name}
@@ -56,9 +66,13 @@ const Input = ({
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(event.target.value)}
           spellCheck={false}
+          onKeyDown={onKeyDown}
+          autoComplete={autoComplete}
         />
 
-        {error && <span className={styles["input-error-message"]}>{error}</span>}
+        {error && (
+          <span className={styles["input-error-message"]}>{error}</span>
+        )}
       </div>
     </div>
   );
