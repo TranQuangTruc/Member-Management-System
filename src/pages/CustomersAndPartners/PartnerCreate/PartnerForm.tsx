@@ -12,7 +12,7 @@ import IndustrySection, {
 } from "../../../features/PartnerCreate/IndustrySection";
 
 import styles from "./PartnerCreate.module.css";
-import { handleFormEnter } from "../../../utils/handleFormEnter";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 
 export type FormValues = {
   partnerType: string;
@@ -99,6 +99,7 @@ type PartnerFormProps = {
   values: FormValues;
   errors: Record<string, string>;
   readOnly?: boolean;
+  onValidateField?: (name: string) => boolean;
   additionalContacts: ContactInfo[];
   onValueChange: <K extends keyof FormValues>(
     key: K,
@@ -140,6 +141,7 @@ const PartnerForm = ({
   onIndustryInfoChange,
   onAdditionalContactChange,
   onAddContact,
+  onValidateField,
 }: PartnerFormProps) => {
   // De trong neu gia tri rong, khong tu dong hien dau "-"
   const displayValue = (value: string) => value;
@@ -155,7 +157,10 @@ const PartnerForm = ({
     ) : null;
 
   return (
-    <form onKeyDown={handleFormEnter}>
+    <form
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField: onValidateField })}
+    >
       <div
         className={`${styles.formGrid} ${
           readOnly ? styles.detailReadOnly : ""
