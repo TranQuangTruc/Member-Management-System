@@ -236,8 +236,12 @@ const PartnerCreateDetail = () => {
       ? values.personalInfo.emailRegion
       : values.category1;
 
-    if (!isIndividual && !VALID_CATEGORIES.includes(categoryValue)) {
-      nextErrors.category1 = getErrorMessage("Phân loại");
+    if (!VALID_CATEGORIES.includes(categoryValue)) {
+      if (isIndividual) {
+        nextErrors["personalInfo.emailRegion"] = "Vui lòng chọn Email";
+      } else {
+        nextErrors.category1 = "Vui lòng chọn Phân loại";
+      }
     }
 
     setErrors(nextErrors);
