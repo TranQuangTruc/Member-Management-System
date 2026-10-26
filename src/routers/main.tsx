@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, redirect } from "react-router-dom";
 
 import LoginScreen from "../layouts/LoginScreen/LoginScreen";
 import MainScreen from "../layouts/MainScreen/MainScreen";
@@ -18,11 +18,28 @@ import { calendarRoutes } from "./calendarRoutes";
 import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
+import authApi from "../services/authApi";
+
+const requireAuth = async () => {
+  // const res = await authApi();
+  // if (!res) {
+  //   throw redirect("/login");
+  // }
+  return null;
+};
+const guestOnly = async () => {
+  // const res = await authApi();
+  // if (res) {
+  //   throw redirect("/");
+  // }
+  return null;
+};
 
 export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginScreen />,
+    loader: guestOnly,
   },
   {
     path: "/forgot-password",
@@ -31,7 +48,8 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <MainScreen />,
-    // loader: requireAuth,
+    loader: requireAuth,
+    errorElement: <Oops />,
     children: [
       ...homeRoutes,
       ...clubRoutes,
@@ -49,6 +67,8 @@ export const router = createBrowserRouter([
   {
     path: "/profile",
     element: <Profile />,
+    loader: requireAuth,
+    errorElement: <Oops />,
     handle: {
       breadcrumbs: [
         { label: "Trang chủ", to: "/" },
