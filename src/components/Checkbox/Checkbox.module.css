@@ -135,7 +135,7 @@
 }
 
 .checkbox__label {
-  color: var(--color-gray-600);
+  color: var(--color-gray-500);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
