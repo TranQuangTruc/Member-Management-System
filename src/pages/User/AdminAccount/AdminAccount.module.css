@@ -26,8 +26,8 @@
 
 .iconButton img {
   display: block;
-  width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
   object-fit: contain;
 }
 

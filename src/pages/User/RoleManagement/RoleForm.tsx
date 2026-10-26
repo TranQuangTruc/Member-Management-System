@@ -11,6 +11,7 @@ import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
 import Component1 from "../../../assets/icons/Component1.svg";
+import { handleFormEnter } from "../../../utils/handleFormEnter";
 
 import type { Role } from "../../../types/typesRole";
 import type { UserPageContext } from "../User";
@@ -357,107 +358,109 @@ function RoleForm() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.formGrid}>
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Thông tin</h2>
+      <form onKeyDown={handleFormEnter}>
+        <div className={styles.formGrid}>
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Thông tin</h2>
 
-          <div className={styles.infoBox}>
-            <Input
-              label="Tên vai trò"
-              value={values.name}
-              onChange={(value) => updateField("name", value)}
-              placeholder="Nhập tên vai trò"
-              readOnly={readOnly}
-              required={!readOnly}
-              error={errors.name}
-            />
+            <div className={styles.infoBox}>
+              <Input
+                label="Tên vai trò"
+                value={values.name}
+                onChange={(value) => updateField("name", value)}
+                placeholder="Nhập tên vai trò"
+                readOnly={readOnly}
+                required
+                error={errors.name}
+              />
 
-            <Input
-              label="Mã vai trò"
-              value={values.code}
-              onChange={(value) => updateField("code", value)}
-              placeholder="Nhập mã vai trò"
-              readOnly={readOnly}
-              required={!readOnly}
-              error={errors.code}
-            />
-          </div>
-        </section>
+              <Input
+                label="Mã vai trò"
+                value={values.code}
+                onChange={(value) => updateField("code", value)}
+                placeholder="Nhập mã vai trò"
+                readOnly={readOnly}
+                required
+                error={errors.code}
+              />
+            </div>
+          </section>
 
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Phân quyền</h2>
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>Phân quyền</h2>
 
-          <div className={styles.permissionBox}>
-            <div className={styles.permissionList}>
-              {values.permissionGroups.map((group) => {
-                const isAllSelected =
-                  group.permissions.length > 0 &&
-                  group.permissions.every((permission) =>
-                    group.selectedPermissions.includes(permission),
-                  );
+            <div className={styles.permissionBox}>
+              <div className={styles.permissionList}>
+                {values.permissionGroups.map((group) => {
+                  const isAllSelected =
+                    group.permissions.length > 0 &&
+                    group.permissions.every((permission) =>
+                      group.selectedPermissions.includes(permission),
+                    );
 
-                return (
-                  <div
-                    className={styles.permissionGroup}
-                    key={group.id}
-                  >
-                    <h3 className={styles.groupTitle}>{group.name}</h3>
+                  return (
+                    <div
+                      className={styles.permissionGroup}
+                      key={group.id}
+                    >
+                      <h3 className={styles.groupTitle}>{group.name}</h3>
 
-                    <div className={styles.permissionContent}>
-                      <div className={styles.selectAll}>
-                        <Checkbox
-                          id={`group-${group.id}-all`}
-                          label="Chọn tất cả"
-                          checked={isAllSelected}
-                          disabled={readOnly}
-                          onChange={(event) =>
-                            handleToggleAll(
-                              group.id,
-                              event.target.checked,
-                            )
-                          }
-                        />
-                      </div>
-
-                      <div className={styles.permissionItems}>
-                        {group.permissions.map((permission, index) => (
+                      <div className={styles.permissionContent}>
+                        <div className={styles.selectAll}>
                           <Checkbox
-                            key={`${group.id}-${index}`}
-                            id={`group-${group.id}-permission-${index}`}
-                            label={permission}
-                            checked={group.selectedPermissions.includes(
-                              permission,
-                            )}
+                            id={`group-${group.id}-all`}
+                            label="Chọn tất cả"
+                            checked={isAllSelected}
                             disabled={readOnly}
                             onChange={(event) =>
-                              handleTogglePermission(
+                              handleToggleAll(
                                 group.id,
-                                permission,
                                 event.target.checked,
                               )
                             }
                           />
-                        ))}
+                        </div>
+
+                        <div className={styles.permissionItems}>
+                          {group.permissions.map((permission, index) => (
+                            <Checkbox
+                              key={`${group.id}-${index}`}
+                              id={`group-${group.id}-permission-${index}`}
+                              label={permission}
+                              checked={group.selectedPermissions.includes(
+                                permission,
+                              )}
+                              disabled={readOnly}
+                              onChange={(event) =>
+                                handleTogglePermission(
+                                  group.id,
+                                  permission,
+                                  event.target.checked,
+                                )
+                              }
+                            />
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
 
-            {!readOnly && (
-              <button
-                type="button"
-                className={styles.addMoreBtn}
-                onClick={handleAddGroup}
-              >
-                <img src={Component1} alt="" />
-                <span>Thêm nhóm chức năng</span>
-              </button>
-            )}
-          </div>
-        </section>
-      </div>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className={styles.addMoreBtn}
+                  onClick={handleAddGroup}
+                >
+                  <img src={Component1} alt="" />
+                  <span>Thêm nhóm chức năng</span>
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+      </form>
 
       <div className={styles.footer}>
         {isDetailPage ? (

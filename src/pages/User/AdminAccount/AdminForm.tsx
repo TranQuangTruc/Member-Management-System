@@ -1,21 +1,28 @@
-import { useRef, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from "react-router-dom";
 import type { ChangeEvent } from "react";
 
 import type { UserPageContext } from "../User";
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 
 import { formatPhoneInput } from "../../../utils/formatCustomer";
+import { handleFormEnter } from "../../../utils/handleFormEnter";
 
 import cameraWhite from "../../../assets/icons/camera-white.svg";
-import Eye from "../../../assets/icons/Eye.svg";
-import EyeOff from "../../../assets/icons/EyeOff.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 
 import Input from "../../../components/Input/Input";
 import Select from "../../../components/Select/Select";
 import Radio from "../../../components/Radio/Radio";
+import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
+import AdminPassword from "./AdminPassword";
 
 import styles from "./AdminForm.module.css";
 
@@ -40,8 +47,6 @@ type FormValues = {
   status: string;
 };
 
-type PasswordField = "password" | "confirmPassword";
-
 type FormErrors = Partial<Record<keyof FormValues | "avatar", string>>;
 
 const INITIAL_VALUES: FormValues = {
@@ -55,114 +60,154 @@ const INITIAL_VALUES: FormValues = {
   status: "",
 };
 
+// Tao gia tri ban dau tu tai khoan.
+function getInitialValues(account: AdminAccountModel): FormValues {
+  return {
+    username: account.username ?? "",
+    fullName: account.fullName ?? "",
+    email: account.email ?? "",
+    phone: account.phone ?? "",
+    password: "",
+    confirmPassword: "",
+    role: account.role ?? "",
+    status: account.isActive ? "active" : "inactive",
+  };
+}
+
 function AdminForm() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { id } = useParams();
+
   const { roles, accounts, setAccounts } =
     useOutletContext<UserPageContext>();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Xac dinh che do them, chi tiet hoac chinh sua.
+  const creating = !id;
+  const editing = creating || location.pathname.endsWith("/edit");
+
+  // Tim tai khoan theo ID tren URL.
+  const account = id
+    ? accounts.find((item) => item.id === Number(id))
+    : undefined;
+
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
+  const [savedValues, setSavedValues] = useState<FormValues>(INITIAL_VALUES);
   const [avatar, setAvatar] = useState("");
+  const [savedAvatar, setSavedAvatar] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
-  const [visiblePasswords, setVisiblePasswords] = useState<
-    Record<PasswordField, boolean>
-  >({
-    password: false,
-    confirmPassword: false,
-  });
 
   const roleOptions = roles.map((item) => ({
     label: item.name,
     value: item.name,
   }));
 
-  // Cap nhat gia tri truong va kiem tra loi lien quan.
-  // Cap nhat gia tri va kiem tra lai loi cua truong lien quan.
-const updateField = (field: keyof FormValues, rawValue: string) => {
-  const value =
-    field === "phone" ? formatPhoneInput(rawValue) : rawValue;
+  // Dong bo du lieu khi mo tai khoan can xem hoac chinh sua.
+  useEffect(() => {
+    if (creating || !account) return;
 
-  const nextValues = {
-    ...values,
-    [field]: value,
-  };
+    const initialValues = getInitialValues(account);
 
-  setValues(nextValues);
+    setValues(initialValues);
+    setSavedValues(initialValues);
+    setAvatar(account.avatar ?? "");
+    setSavedAvatar(account.avatar ?? "");
+    setErrors({});
+  }, [account, creating]);
 
-  setErrors((current) => {
-    const next = { ...current };
+  // Cap nhat truong va kiem tra loi lien quan.
+  const updateField = (field: keyof FormValues, rawValue: string) => {
+    const value =
+      field === "phone" ? formatPhoneInput(rawValue) : rawValue;
 
-    if (field === "username" && value.trim()) {
-      delete next.username;
-    }
+    setValues((current) => {
+      const nextValues = { ...current, [field]: value };
 
-    if (field === "fullName" && value.trim()) {
-      delete next.fullName;
-    }
+      setErrors((currentErrors) => {
+        const next = { ...currentErrors };
 
-    if (field === "email") {
-      if (!value.trim()) {
-        next.email = "Vui lòng nhập email người dùng.";
-      } else if (!EMAIL_REGEX.test(value.trim())) {
-        next.email = "Email không đúng định dạng.";
-      } else {
-        delete next.email;
-      }
-    }
-
-    if (field === "phone") {
-      if (!value.trim()) {
-        next.phone = "Vui lòng nhập số điện thoại.";
-      } else if (!PHONE_REGEX.test(value)) {
-        next.phone =
-          "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
-      } else {
-        delete next.phone;
-      }
-    }
-
-    if (field === "password" || field === "confirmPassword") {
-      if (!nextValues.password) {
-        next.password = "Vui lòng nhập mật khẩu.";
-      } else {
-        delete next.password;
-      }
-
-      if (!nextValues.confirmPassword) {
-        next.confirmPassword = next.confirmPassword
-          ? next.confirmPassword
-          : current.confirmPassword === "Vui lòng xác nhận mật khẩu."
-            ? current.confirmPassword
-            : "";
-        if (!next.confirmPassword) {
-          delete next.confirmPassword;
+        if (field === "username" && value.trim()) {
+          delete next.username;
         }
-      } else if (nextValues.password !== nextValues.confirmPassword) {
-        next.confirmPassword = "Mật khẩu xác nhận không khớp.";
-      } else {
-        delete next.confirmPassword;
-      }
-    }
 
-    if (field === "role" && value) {
-      delete next.role;
-    }
+        if (field === "fullName" && value.trim()) {
+          delete next.fullName;
+        }
 
-    if (field === "status" && value) {
-      delete next.status;
-    }
+        if (field === "email") {
+          if (!value.trim()) {
+            next.email = "Vui lòng nhập email người dùng.";
+          } else if (!EMAIL_REGEX.test(value.trim())) {
+            next.email = "Email không đúng định dạng.";
+          } else {
+            delete next.email;
+          }
+        }
 
-    return next;
-  });
-};
+        if (field === "phone") {
+          if (!value.trim()) {
+            next.phone = "Vui lòng nhập số điện thoại.";
+          } else if (!PHONE_REGEX.test(value)) {
+            next.phone =
+              "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
+          } else {
+            delete next.phone;
+          }
+        }
 
-  // An hoac hien noi dung mat khau.
-  const togglePassword = (field: PasswordField) => {
-    setVisiblePasswords((current) => ({
-      ...current,
-      [field]: !current[field],
-    }));
+        if (field === "password" || field === "confirmPassword") {
+          if (creating) {
+            if (!nextValues.password.trim()) {
+              next.password = "Vui lòng nhập mật khẩu.";
+            } else {
+              delete next.password;
+            }
+
+            if (!nextValues.confirmPassword.trim()) {
+              next.confirmPassword = "Vui lòng xác nhận mật khẩu.";
+            } else if (
+              nextValues.password !== nextValues.confirmPassword
+            ) {
+              next.confirmPassword = "Mật khẩu xác nhận không khớp.";
+            } else {
+              delete next.confirmPassword;
+            }
+          } else {
+            if (!nextValues.password.trim()) {
+              next.password = "Vui lòng nhập mật khẩu mới.";
+            } else if (nextValues.password.length < 8) {
+              next.password = "Mật khẩu phải có ít nhất 8 ký tự.";
+            } else {
+              delete next.password;
+            }
+
+            if (!nextValues.confirmPassword.trim()) {
+              next.confirmPassword = "Vui lòng nhập lại mật khẩu mới.";
+            } else if (
+              nextValues.password !== nextValues.confirmPassword
+            ) {
+              next.confirmPassword = "Mật khẩu nhập lại không khớp.";
+            } else {
+              delete next.confirmPassword;
+            }
+          }
+        }
+
+        if (field === "role" && value) {
+          delete next.role;
+        }
+
+        if (field === "status" && value) {
+          delete next.status;
+        }
+
+        return next;
+      });
+
+      return nextValues;
+    });
   };
 
   // Kiem tra va doc anh dai dien duoc chon.
@@ -218,16 +263,18 @@ const updateField = (field: keyof FormValues, rawValue: string) => {
     });
   };
 
-  // Kiem tra cac truong bat buoc truoc khi luu.
+  // Kiem tra du lieu truoc khi luu.
   const validate = () => {
     const nextErrors: FormErrors = {};
 
-    if (!values.username.trim()) {
-      nextErrors.username = "Vui lòng nhập tên đăng nhập.";
-    }
+    if (creating) {
+      if (!values.username.trim()) {
+        nextErrors.username = "Vui lòng nhập tên đăng nhập.";
+      }
 
-    if (!values.fullName.trim()) {
-      nextErrors.fullName = "Vui lòng nhập tên người dùng.";
+      if (!values.fullName.trim()) {
+        nextErrors.fullName = "Vui lòng nhập tên người dùng.";
+      }
     }
 
     if (!values.email.trim()) {
@@ -243,14 +290,30 @@ const updateField = (field: keyof FormValues, rawValue: string) => {
         "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
     }
 
-    if (!values.password.trim()) {
-      nextErrors.password = "Vui lòng nhập mật khẩu.";
-    }
+    if (creating) {
+      if (!values.password.trim()) {
+        nextErrors.password = "Vui lòng nhập mật khẩu.";
+      } else if (values.password.length < 8) {
+        nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
+      }
 
-    if (!values.confirmPassword) {
-      nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu.";
-    } else if (values.password !== values.confirmPassword) {
-      nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp.";
+      if (!values.confirmPassword.trim()) {
+        nextErrors.confirmPassword = "Vui lòng xác nhận mật khẩu.";
+      } else if (values.password !== values.confirmPassword) {
+        nextErrors.confirmPassword = "Mật khẩu xác nhận không khớp.";
+      }
+    } else {
+      if (!values.password.trim()) {
+        nextErrors.password = "Vui lòng nhập mật khẩu mới.";
+      } else if (values.password.length < 8) {
+        nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
+      }
+
+      if (!values.confirmPassword.trim()) {
+        nextErrors.confirmPassword = "Vui lòng nhập lại mật khẩu mới.";
+      } else if (values.password !== values.confirmPassword) {
+        nextErrors.confirmPassword = "Mật khẩu nhập lại không khớp.";
+      }
     }
 
     if (!values.role) {
@@ -265,315 +328,345 @@ const updateField = (field: keyof FormValues, rawValue: string) => {
     return Object.keys(nextErrors).length === 0;
   };
 
-  // Tao tai khoan moi va quay lai danh sach.
+  // Bat dau chinh sua va luu du lieu de co the huy.
+  const handleEdit = () => {
+    setSavedValues({ ...values });
+    setSavedAvatar(avatar);
+    setErrors({});
+    navigate(`${ACCOUNT_PATH}/${id}/edit`);
+  };
+
+  // Huy chinh sua va khoi phuc du lieu ban dau.
+  const handleCancelEdit = () => {
+    setValues({ ...savedValues });
+    setAvatar(savedAvatar);
+    setErrors({});
+    navigate(`${ACCOUNT_PATH}/${id}`);
+  };
+
+  // Luu tai khoan moi hoac cap nhat tai khoan hien tai.
   const handleSave = () => {
     if (!validate()) return;
 
-    const nextId =
-      Math.max(0, ...accounts.map((account) => account.id)) + 1;
+    if (creating) {
+      const nextId =
+        Math.max(0, ...accounts.map((item) => item.id)) + 1;
 
-    const newAccount: AdminAccountModel = {
-      id: nextId,
-      username: values.username.trim(),
-      fullName: values.fullName.trim(),
-      email: values.email.trim(),
-      phone: values.phone,
-      role: values.role,
-      isActive: values.status === "active",
-      lastAccess: "",
-      avatar,
+      const newAccount: AdminAccountModel = {
+        id: nextId,
+        username: values.username.trim(),
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+        phone: values.phone,
+        role: values.role,
+        isActive: values.status === "active",
+        lastAccess: "",
+        avatar,
+      };
+
+      setAccounts((current) => [...current, newAccount]);
+      navigate(ACCOUNT_PATH);
+      return;
+    }
+
+    if (!account) return;
+
+    setAccounts((current) =>
+      current.map((item) =>
+        item.id === account.id
+          ? {
+              ...item,
+              email: values.email.trim(),
+              phone: values.phone,
+              role: values.role,
+              isActive: values.status === "active",
+              avatar,
+            }
+          : item,
+      ),
+    );
+
+    const nextValues = {
+      ...values,
+      password: "",
+      confirmPassword: "",
     };
 
-    setAccounts((current) => [...current, newAccount]);
-    navigate(ACCOUNT_PATH);
+    setValues(nextValues);
+    setSavedValues(nextValues);
+    setSavedAvatar(avatar);
+    setErrors({});
+    navigate(`${ACCOUNT_PATH}/${id}`);
   };
 
-  return (
-    <div className={styles.form}>
-      <div className={styles.formGrid}>
-        {/* Cot thong tin tai khoan */}
-        <div className={styles.formColumn}>
-          <Input
-            label="Tên đăng nhập"
-            value={values.username}
-            onChange={(value) => updateField("username", value)}
-            placeholder="Nhập email"
-            error={errors.username}
-            position="left"
-          />
-
-          <Input
-            label="Tên người dùng"
-            value={values.fullName}
-            onChange={(value) => updateField("fullName", value)}
-            placeholder="Nhập tên người dùng"
-            error={errors.fullName}
-            position="left"
-          />
-
-          <Input
-            label="Email người dùng"
-            type="email"
-            value={values.email}
-            onChange={(value) => updateField("email", value)}
-            placeholder="Nhập email người dùng"
-            error={errors.email}
-            position="left"
-          />
-
-          {/* Mat khau */}
-          <div className={styles.passwordRow}>
-            <label
-              className={styles.passwordLabel}
-              htmlFor="admin-password"
-            >
-              Mật khẩu
-            </label>
-
-            <div className={styles.passwordInputWrap}>
-              <input
-                id="admin-password"
-                className={`${styles.passwordInput} ${
-                  errors.password ? styles.passwordInputError : ""
-                }`}
-                type={visiblePasswords.password ? "text" : "password"}
-                value={values.password}
-                onChange={(event) =>
-                  updateField("password", event.target.value)
-                }
-                placeholder="Nhập mật khẩu"
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={
-                  errors.password ? "admin-password-error" : undefined
-                }
-                autoComplete="new-password"
-              />
-
-              <button
-                type="button"
-                className={styles.passwordToggle}
-                onClick={() => togglePassword("password")}
-                aria-label={
-                  visiblePasswords.password ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-                }
-                title={
-                  visiblePasswords.password ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-                }
-              >
-                <img
-                  src={visiblePasswords.password ? Eye : EyeOff}
-                  alt=""
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-
-            {errors.password && (
-              <span
-                id="admin-password-error"
-                className={styles.errorMessage}
-                role="alert"
-              >
-                {errors.password}
-              </span>
-            )}
-          </div>
-
-          {/* Xac nhan mat khau */}
-          <div className={styles.passwordRow}>
-            <label
-              className={styles.passwordLabel}
-              htmlFor="admin-confirm-password"
-            >
-              Xác nhận mật khẩu
-            </label>
-
-            <div className={styles.passwordInputWrap}>
-              <input
-                id="admin-confirm-password"
-                className={`${styles.passwordInput} ${
-                  errors.confirmPassword ? styles.passwordInputError : ""
-                }`}
-                type={
-                  visiblePasswords.confirmPassword ? "text" : "password"
-                }
-                value={values.confirmPassword}
-                onChange={(event) =>
-                  updateField("confirmPassword", event.target.value)
-                }
-                placeholder="Vui lòng xác nhận mật khẩu"
-                aria-invalid={Boolean(errors.confirmPassword)}
-                aria-describedby={
-                  errors.confirmPassword
-                    ? "admin-confirm-password-error"
-                    : undefined
-                }
-                autoComplete="new-password"
-              />
-
-              <button
-                type="button"
-                className={styles.passwordToggle}
-                onClick={() => togglePassword("confirmPassword")}
-                aria-label={
-                  visiblePasswords.confirmPassword
-                    ? "Ẩn mật khẩu xác nhận"
-                    : "Hiện mật khẩu xác nhận"
-                }
-                title={
-                  visiblePasswords.confirmPassword
-                    ? "Ẩn mật khẩu xác nhận"
-                    : "Hiện mật khẩu xác nhận"
-                }
-              >
-                <img
-                  src={visiblePasswords.confirmPassword ? Eye : EyeOff}
-                  alt=""
-                  aria-hidden="true"
-                />
-              </button>
-            </div>
-
-            {errors.confirmPassword && (
-              <span
-                id="admin-confirm-password-error"
-                className={styles.errorMessage}
-                role="alert"
-              >
-                {errors.confirmPassword}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Cot thong tin bo sung */}
-        <div className={styles.formColumn}>
-          <Input
-            label="Số điện thoại"
-            type="tel"
-            value={values.phone}
-            onChange={(value) => updateField("phone", value)}
-            placeholder="Vui lòng nhập số điện thoại"
-            error={errors.phone}
-            position="left"
-          />
-
-          <div className={styles.selectGroup}>
-            <Select
-              label="Vai trò"
-              options={roleOptions}
-              value={values.role}
-              onChange={(value) =>
-                updateField("role", String(value ?? ""))
-              }
-              placeholder="Chọn vai trò"
-              className={styles.roleSelect}
-            />
-
-            {errors.role && (
-              <span className={styles.selectError} role="alert">
-                {errors.role}
-              </span>
-            )}
-          </div>
-
-          <div className={styles.statusGroup}>
-            <Radio
-              label="Trạng thái"
-              name="account-status"
-              options={STATUS_OPTIONS}
-              value={values.status}
-              onChange={(value) => updateField("status", value)}
-              className={styles.statusRadio}
-            />
-            {errors.status && (
-                <span className={styles.selectError} role="alert">
-                    {errors.status}
-                </span>
-            )}
-          </div>
-
-          {/* Anh dai dien */}
-          <div className={styles.avatarRow}>
-            <span className={styles.formLabel}>Ảnh đại diện</span>
-
-            <div className={styles.uploaderField}>
-              <div className={styles.uploader}>
-                <input
-                  ref={fileInputRef}
-                  id="admin-avatar"
-                  className={styles.uploaderInput}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                />
-
-                <label
-                  className={styles.uploaderFrame}
-                  htmlFor="admin-avatar"
-                >
-                  {avatar ? (
-                    <>
-                      <img
-                        className={styles.uploaderPreview}
-                        src={avatar}
-                        alt="Ảnh đại diện đã chọn"
-                      />
-                      <span
-                        className={styles.uploaderOverlay}
-                        aria-hidden="true"
-                      >
-                        <img src={cameraWhite} alt="" />
-                      </span>
-                    </>
-                  ) : (
-                    <img
-                      className={styles.uploaderIcon}
-                      src={cameraWhite}
-                      alt=""
-                    />
-                  )}
-                </label>
-
-                {avatar && (
-                  <button
-                    type="button"
-                    className={styles.uploaderRemove}
-                    onClick={handleAvatarRemove}
-                    aria-label="Xóa ảnh đại diện"
-                  >
-                    <img
-                      className={styles.uploaderRemoveIcon}
-                      src={deleteIcon}
-                      alt=""
-                    />
-                  </button>
-                )}
-              </div>
-
-              {errors.avatar && (
-                <span className={styles.selectError} role="alert">
-                  {errors.avatar}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className={styles.formActions}>
+  if (!creating && !account) {
+    return (
+      <div className={styles.notFound}>
+        Không tìm thấy tài khoản.
         <Button
-          text="Hủy"
+          text="Quay lại"
           primary={false}
           hover
           onClick={() => navigate(ACCOUNT_PATH)}
         />
+      </div>
+    );
+  }
 
-        <Button
-          text="Thêm"
-          hover
-          onClick={handleSave}
-        />
+  return (
+    <div className={styles.form}>
+      <form onKeyDown={handleFormEnter}>
+        <div className={styles.formGrid}>
+          {/* Cot thong tin tai khoan */}
+          <div className={styles.formColumn}>
+            <Input
+              label="Tên đăng nhập"
+              value={creating ? values.username : account?.username ?? ""}
+              onChange={(value) => updateField("username", value)}
+              placeholder={creating ? "Nhập tên đăng nhập" : ""}
+              error={creating ? errors.username : undefined}
+              readOnly={!creating}
+              position="left"
+            />
+
+            <Input
+              label="Tên người dùng"
+              value={creating ? values.fullName : account?.fullName ?? ""}
+              onChange={(value) => updateField("fullName", value)}
+              placeholder={creating ? "Nhập tên người dùng" : ""}
+              error={creating ? errors.fullName : undefined}
+              readOnly={!creating}
+              position="left"
+            />
+
+            <Input
+              label="Email người dùng"
+              type="email"
+              value={values.email}
+              onChange={(value) => updateField("email", value)}
+              placeholder={editing ? "Nhập email người dùng" : ""}
+              error={editing ? errors.email : undefined}
+              readOnly={!editing}
+              position="left"
+            />
+
+            {editing && (
+              <>
+                <AdminPassword
+                  id="admin-password"
+                  label={creating ? "Mật khẩu" : "Mật khẩu mới"}
+                  value={values.password}
+                  onChange={(value) => updateField("password", value)}
+                  placeholder={
+                    creating ? "Nhập mật khẩu" : "Nhập mật khẩu mới"
+                  }
+                  error={errors.password}
+                />
+
+                <AdminPassword
+                  id="admin-confirm-password"
+                  label={creating ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
+                  value={values.confirmPassword}
+                  onChange={(value) =>
+                    updateField("confirmPassword", value)
+                  }
+                  placeholder={
+                    creating
+                      ? "Vui lòng xác nhận mật khẩu"
+                      : "Nhập lại mật khẩu mới"
+                  }
+                  error={errors.confirmPassword}
+                />
+              </>
+            )}
+          </div>
+
+          {/* Cot thong tin bo sung */}
+          <div className={styles.formColumn}>
+            <Input
+              label="Số điện thoại"
+              type="tel"
+              value={values.phone}
+              onChange={(value) => updateField("phone", value)}
+              placeholder={editing ? "Vui lòng nhập số điện thoại" : ""}
+              error={editing ? errors.phone : undefined}
+              readOnly={!editing}
+              position="left"
+            />
+
+            <div className={styles.selectGroup}>
+              {editing ? (
+                <Select
+                  label="Vai trò"
+                  options={roleOptions}
+                  value={values.role}
+                  onChange={(value) => updateField("role",             String(value ?? ""))}
+                  placeholder="Chọn vai trò"
+                  className={styles.roleSelect}
+                />
+              ) : (
+                <Input
+                  label="Vai trò"
+                  value={values.role || "-"}
+                  onChange={() => {}}
+                  readOnly
+                  position="left"
+                />
+              )}
+
+              {editing && errors.role && (
+                <span className={styles.roleError}             role="alert">
+                  {errors.role}
+                </span>
+              )}
+            </div>
+
+            <div className={styles.statusGroup}>
+              {editing ? (
+                <Radio
+                  label="Trạng thái"
+                  name="account-status"
+                  options={STATUS_OPTIONS}
+                  value={values.status}
+                  onChange={(value) => updateField("status",value)}
+                  className={styles.statusRadio}
+                />
+              ) : (
+                <>
+                  <span className={styles.formLabel}>Trạng thái</span>
+                  <div className={styles.statusValue}>
+                    <Status
+                      status={values.status === "active" ? "success" : "error"}
+                      text={
+                        values.status === "active"
+                          ? "Đang hoạt động"
+                          : "Ngưng hoạt động"
+                      }
+                    />
+                  </div>
+                </>
+              )}
+
+              {editing && errors.status && (
+                <span className={styles.statusError} role="alert">
+                  {errors.status}
+                </span>
+              )}
+            </div>
+
+            {/* Anh dai dien */}
+            <div className={styles.avatarRow}>
+              <span className={styles.formLabel}>Ảnh đại diện</span>
+
+              <div className={styles.uploaderField}>
+                {editing ? (
+                  <div className={styles.uploader}>
+                    <input
+                      ref={fileInputRef}
+                      id="admin-avatar"
+                      className={styles.uploaderInput}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                    />
+
+                    <label
+                      className={styles.uploaderFrame}
+                      htmlFor="admin-avatar"
+                    >
+                      {avatar ? (
+                        <>
+                          <img
+                            className={styles.uploaderPreview}
+                            src={avatar}
+                            alt="Ảnh đại diện đã chọn"
+                          />
+                          <span
+                            className={styles.uploaderOverlay}
+                            aria-hidden="true"
+                          >
+                            <img src={cameraWhite} alt="" />
+                          </span>
+                        </>
+                      ) : (
+                        <img
+                          className={styles.uploaderIcon}
+                          src={cameraWhite}
+                          alt=""
+                        />
+                      )}
+                    </label>
+
+                    {avatar && (
+                      <button
+                        type="button"
+                        className={styles.uploaderRemove}
+                        onClick={handleAvatarRemove}
+                        aria-label="Xóa ảnh đại diện"
+                      >
+                        <img
+                          className={styles.uploaderRemoveIcon}
+                          src={deleteIcon}
+                          alt=""
+                        />
+                      </button>
+                    )}
+                  </div>
+                ) : avatar ? (
+                  <div className={styles.uploader}>
+                    <img
+                      className={styles.uploaderPreview}
+                      src={avatar}
+                      alt="Ảnh đại diện"
+                    />
+                  </div>
+                ) : (
+                  <span>-</span>
+                )}
+
+                {editing && errors.avatar && (
+                  <span className={styles.selectError} role="alert">
+                    {errors.avatar}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <div className={styles.formActions}>
+        {creating ? (
+          <>
+            <Button
+              text="Hủy"
+              primary={false}
+              hover
+              onClick={() => navigate(ACCOUNT_PATH)}
+            />
+            <Button text="Thêm" hover onClick={handleSave} />
+          </>
+        ) : editing ? (
+          <>
+            <Button
+              text="Hủy"
+              primary={false}
+              hover
+              onClick={handleCancelEdit}
+            />
+            <Button text="Lưu" hover onClick={handleSave} />
+          </>
+        ) : (
+          <>
+            <Button
+              text="Đóng"
+              primary={false}
+              hover
+              onClick={() => navigate(ACCOUNT_PATH)}
+            />
+            <Button text="Chỉnh sửa" hover onClick={handleEdit} />
+          </>
+        )}
       </div>
     </div>
   );

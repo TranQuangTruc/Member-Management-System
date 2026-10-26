@@ -1,3 +1,4 @@
+
 .formGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -12,124 +13,17 @@
 .formColumn {
   display: flex;
   flex-direction: column;
-  gap: calc(20px * var(--s));
+  gap: calc(16px * var(--s));
   min-width: 0;
 }
 
-.inputRow,
-.selectGroup,
-.statusGroup {
+.inputRow {
   width: 100%;
   min-width: 0;
 }
 
-/* Trường mật khẩu - Đồng bộ chuẩn với các input ở trên */
-.passwordRow {
-  display: grid;
-  grid-template-columns: calc(160px * var(--s)) minmax(0, 1fr);
-  align-items: start;
-  row-gap: var(--sp-04);
-  width: 100%;
-  min-width: 0;
-}
-
-.passwordLabel {
-  display: block;
-  padding-top: calc(10px * var(--s));
-  color: var(--color-gray-700);
-  font-family: var(--font);
-  font-size: var(--fs-14);
-  font-weight: var(--fw-400);
-  line-height: 1.5;
-  white-space: nowrap; /* Tránh bị xuống dòng nhãn nếu màn hình rộng */
-}
-
-.passwordInputWrap {
-  position: relative;
-  width: 100%;
-  max-width: 367px;
-  min-width: 0;
-}
-
-.passwordInput {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: calc(40px * var(--s));
-  padding: 0 calc(44px * var(--s)) 0 var(--sp-12);
-  box-sizing: border-box;
-  border: 1px solid var(--color-gray-100, #e0e0e0);
-  border-radius: var(--r-08);
-  outline: none;
-  background: var(--color-white, #fff);
-  color: var(--color-gray-700);
-  font-family: var(--font);
-  font-size: var(--fs-14);
-  font-weight: var(--fw-400);
-  line-height: 1.5;
-}
-
-.passwordInput::placeholder {
-  color: var(--color-gray-200);
-  opacity: 1;
-}
-
-.passwordInput:focus {
-  border-color: var(--color-orange-500);
-}
-
-.passwordInputError {
-  border-color: #DC2626;
-}
-
-.passwordInputError:focus {
-  border-color: #DC2626;
-}
-
-.passwordToggle {
-  position: absolute;
-  top: 50%;
-  right: var(--sp-08);
-  transform: translateY(-50%);
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(28px * var(--s));
-  height: calc(28px * var(--s));
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.passwordToggle img {
-  display: block;
-  width: var(--sp-20);
-  height: var(--sp-20);
-  object-fit: contain;
-}
-
-.passwordToggle:focus-visible {
-  outline: 2px solid var(--color-orange-500);
-  outline-offset: 1px;
-  border-radius: var(--r-04);
-}
-
-/* Thông báo lỗi thụt lề đúng cột với ô input */
-.errorMessage {
-  display: block;
-  grid-column: 2;
-  margin: 0;
-  color: #DC2626;
-  font-size: var(--fs-14);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-/* Select va thong bao loi */
-.selectGroup,
-.statusGroup{
+/* Nhom chon vai tro */
+.selectGroup {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -138,20 +32,66 @@
   min-width: 0;
 }
 
-.roleSelect,
-.statusRadio {
+.roleSelect {
   width: 100%;
   min-width: 0;
 }
 
-.selectError {
+/* Loi vai tro */
+.roleError {
   display: block;
-  width: 100%;
-  margin: 0;
-  color: var(--DC2626);
+  margin-left: calc(160px * var(--s) + var(--sp-08));
+  color: var(--DC2626, #dc2626);
+  font-family: var(--font);
   font-size: var(--fs-14);
   line-height: 1.5;
   overflow-wrap: anywhere;
+}
+
+.statusGroup {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: var(--sp-08);
+}
+
+/* Radio chiem phan dien tich con lai */
+.statusRadio {
+  flex: 0 1 auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Loi hien thi ben canh radio */
+.statusError {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--DC2626, #dc2626);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Trang thai khi xem chi tiet */
+.statusGroup:has(.statusValue) {
+  display: grid;
+  grid-template-columns: calc(15rem * var(--s)) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--sp-10);
+}
+
+.statusValue {
+  grid-column: 2;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Anh dai dien */
@@ -284,7 +224,8 @@
   border: 1px solid var(--color-gray-100, #e0e0e0);
   border-radius: 50%;
   background: var(--color-white, #fff);
-  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s))
+  box-shadow:
+    0 calc(2px * var(--s)) calc(6px * var(--s))
     var(--00000033, rgb(0 0 0 / 20%));
   cursor: pointer;
 }
@@ -310,11 +251,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: var(--sp-16);
   width: 100%;
-  margin-top: 0;
-  padding: 0 0 calc(24px * var(--s));
-  box-sizing: border-box;
+  min-width: 0;
+  margin-top: calc(40px * var(--s));
 }
 
 /* Responsive */
@@ -322,10 +263,6 @@
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--sp-24);
-  }
-
-  .errorMessage {
-    grid-column: 1;
   }
 
   .formActions {

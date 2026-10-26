@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Outlet,
@@ -22,9 +23,12 @@ export type UserPageContext = MainContext & {
   setAccounts: React.Dispatch<React.SetStateAction<AdminAccount[]>>;
 };
 
+const USER_PATH = "/settings/users";
+const ACCOUNT_PATH = `${USER_PATH}/accounts`;
+
 const userTabs = [
-  { label: "Quản lý vai trò", path: "/settings/users" },
-  { label: "Tài khoản quản trị", path: "/settings/users/accounts" },
+  { label: "Quản lý vai trò", path: USER_PATH },
+  { label: "Tài khoản quản trị", path: ACCOUNT_PATH },
 ];
 
 function User() {
@@ -37,28 +41,25 @@ function User() {
     ...initialAdminAccounts,
   ]);
 
-  const currentPath = location.pathname;
+  // Chuan hoa URL de xu ly ca truong hop co dau gach cheo cuoi.
+  const currentPath = location.pathname.replace(/\/+$/, "") || "/";
 
-  const isAdminAccount =
-    currentPath === "/settings/users/accounts";
+  const isAdminAccount = currentPath === ACCOUNT_PATH;
+  const isAdminCreate = currentPath === `${ACCOUNT_PATH}/create`;
+  const isAdminEdit = /^\/settings\/users\/accounts\/\d+\/edit$/.test(
+    currentPath,
+  );
+  const isAdminDetail = /^\/settings\/users\/accounts\/\d+$/.test(
+    currentPath,
+  );
 
-  const isAdminCreate =
-    currentPath === "/settings/users/accounts/create";
-
-  const isAdminEdit =
-    /^\/settings\/users\/accounts\/\d+\/edit\/?$/.test(currentPath);
-
-  const isAdminDetail =
-    /^\/settings\/users\/accounts\/\d+\/?$/.test(currentPath);
-
-  const isCreateRole =
-    currentPath === "/settings/users/create";
-
-  const isRoleEdit =
-    /^\/settings\/users\/roles\/\d+\/edit\/?$/.test(currentPath);
-
-  const isRoleDetail =
-    /^\/settings\/users\/roles\/\d+\/?$/.test(currentPath);
+  const isCreateRole = currentPath === `${USER_PATH}/create`;
+  const isRoleEdit = /^\/settings\/users\/roles\/\d+\/edit$/.test(
+    currentPath,
+  );
+  const isRoleDetail = /^\/settings\/users\/roles\/\d+$/.test(
+    currentPath,
+  );
 
   const isFormPage =
     isCreateRole ||
@@ -75,8 +76,7 @@ function User() {
         {
           type: "add",
           text: "Thêm tài khoản",
-          onClick: () =>
-            navigate("/settings/users/accounts/create"),
+          onClick: () => navigate(`${ACCOUNT_PATH}/create`),
         },
       ]);
     } else if (isFormPage) {
@@ -86,18 +86,13 @@ function User() {
         {
           type: "add",
           text: "Thêm vai trò",
-          onClick: () => navigate("/settings/users/create"),
+          onClick: () => navigate(`${USER_PATH}/create`),
         },
       ]);
     }
 
     return () => context.setActions([]);
-  }, [
-    context.setActions,
-    isAdminAccount,
-    isFormPage,
-    navigate,
-  ]);
+  }, [context.setActions, isAdminAccount, isFormPage, navigate]);
 
   // Tra ve tieu de tuong ung voi route hien tai.
   const getTitle = () => {
@@ -122,18 +117,14 @@ function User() {
   };
 
   return (
-    <div
-      className={`content ${
-        isFormPage ? "content-form-page" : ""
-      }`}
-    >
-      <h1 className="h1">{getTitle()}</h1>
+  <div className="content">
+    <h1 className="h1">{getTitle()}</h1>
 
-      {!isFormPage && <TabNavigation tabs={userTabs} />}
+    {!isFormPage && <TabNavigation tabs={userTabs} />}
 
-      <Outlet context={pageContext} />
-    </div>
-  );
+    <Outlet context={pageContext} />
+  </div>
+);
 }
 
 export default User;
