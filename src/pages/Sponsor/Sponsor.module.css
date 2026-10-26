@@ -40,7 +40,7 @@
   line-height: 1.25;
 }
 
-.table tbody tr:last-child td {
+.table tbody tr:last-child:not(:first-child) td {
   border-bottom: 0;
   background: var(--color-orange-100);
   color: var(--color-orange-700);

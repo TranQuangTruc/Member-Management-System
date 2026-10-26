@@ -46,7 +46,10 @@
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, calc(682px * var(--s))) minmax(0, calc(576px * var(--s)));
+  grid-template-columns: minmax(0, calc(682px * var(--s))) minmax(
+      0,
+      calc(576px * var(--s))
+    );
   justify-content: space-between;
   gap: var(--sp-32);
   margin: 0;

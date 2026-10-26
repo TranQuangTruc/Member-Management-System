@@ -182,10 +182,18 @@ const SponsorDetail = ({ record, onClose }: { record: SponsorListRecord; onClose
           <Input label="Đơn giá" value={record.unitPrice === undefined ? "--" : `${record.unitPrice.toLocaleString("vi-VN")} VNĐ`} readOnly onChange={() => {}} className={styles.field} />
           <Input label="Số lượng" value={record.quantity.toLocaleString("vi-VN")} readOnly onChange={() => {}} className={styles.field} />
           <Input label="Thành tiền" value={`${record.amount.toLocaleString("vi-VN")} VNĐ`} readOnly onChange={() => {}} className={styles.field} />
-          <div className={styles.field}>
-            <span className={styles.label}>Đính kèm</span>
-            {record.attachments?.length ? <SponsorAttachmentLinks files={record.attachments} boxed /> : record.attachmentUrl ? <a className={styles.attachmentLink} href={record.attachmentUrl} target="_blank" rel="noopener noreferrer">{record.attachment || "Xem file đính kèm"}</a> : <span className={styles.emptyAttachment}>--</span>}
-          </div>
+          {record.attachments?.length || record.attachmentUrl ? (
+            <div className={styles.field}>
+              <span className={styles.label}>Đính kèm</span>
+              {record.attachments?.length ? (
+                <SponsorAttachmentLinks files={record.attachments} boxed />
+              ) : (
+                <a className={styles.attachmentLink} href={record.attachmentUrl} target="_blank" rel="noopener noreferrer">{record.attachment || "Xem file đính kèm"}</a>
+              )}
+            </div>
+          ) : (
+            <Input label="Đính kèm" value="" readOnly onChange={() => {}} className={styles.field} />
+          )}
         </div>
       </div>
       <div className={styles.actions}><Button text="Đóng" primary={false} onClick={onClose} /></div>

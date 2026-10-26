@@ -18,7 +18,7 @@ import {
   type SponsorListRecord,
 } from "../../data/sponsor-history.mock";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
-import { NO_DATA_MESSAGE, searchItems } from "../../utils/search";
+import { searchItems } from "../../utils/search";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import styles from "./Sponsor.module.css";
@@ -53,11 +53,13 @@ const Sponsor = () => {
   ), [records, keyword, dateRange]);
   const total = filteredRecords.reduce((sum, record) => sum + record.amount, 0);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / pageSize)));
-  const rows: SponsorRow[] = [
-    ...filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-      .map((record): SponsorRow => ({ kind: "sponsor", record })),
-    { kind: "total", amount: total },
-  ];
+  const rows: SponsorRow[] = filteredRecords.length > 0
+    ? [
+        ...filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+          .map((record): SponsorRow => ({ kind: "sponsor", record })),
+        { kind: "total", amount: total },
+      ]
+    : [];
 
   const handleExport = useCallback(() => {
     downloadCsv("danh-sach-tai-tro.csv", [
@@ -143,7 +145,6 @@ const Sponsor = () => {
         <Search value={keyword} placeholder="Từ khóa" className={styles.search} onChange={(value) => { setKeyword(value); setPage(1); }} />
       </div>
       {notice && <p role="status" className={styles.notice}>{notice}</p>}
-      {filteredRecords.length === 0 && <p role="status" className={styles.empty}>{NO_DATA_MESSAGE}</p>}
       <Table columns={columns} data={rows} rowKey={(row) => row.kind === "sponsor" ? row.record.id : "total"} className={styles.table} />
       <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} className={styles.pagination} />
       <SponsorModal open={isAddOpen || Boolean(selectedRecord)} record={selectedRecord} onClose={() => { setIsAddOpen(false); setSelectedInfoId(null); }} onSubmit={handleAdd} />

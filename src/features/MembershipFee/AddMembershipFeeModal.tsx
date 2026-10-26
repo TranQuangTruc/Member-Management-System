@@ -3,7 +3,7 @@ import Button from "../../components/Button/Button";
 import Checkbox from "../../components/Checkbox/Checkbox";
 import Input from "../../components/Input/Input";
 import Select from "../../components/Select/Select";
-import plusIcon from "../../assets/icons/u_plus.svg";
+import plusIcon from "../../assets/icons/plus-circle.svg";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import {
   annualMembershipFee,

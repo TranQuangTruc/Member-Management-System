@@ -21,7 +21,7 @@ import {
 } from "../../data/membership-fee.mock";
 import type { MembershipFeePayment, MembershipFeeRecord } from "../../types/typesMembershipFee";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
-import { NO_DATA_MESSAGE, searchItems } from "../../utils/search";
+import { searchItems } from "../../utils/search";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
 
@@ -70,11 +70,13 @@ const MembershipFee = () => {
 
   const total = useMemo(() => filteredRecords.reduce((sum, record) => sum + record.amount, 0), [filteredRecords]);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / pageSize)));
-  const tableRows: ListRow[] = [
-    ...filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-      .map((fee): ListRow => ({ kind: "fee", fee })),
-    { kind: "total", amount: total },
-  ];
+  const tableRows: ListRow[] = filteredRecords.length > 0
+    ? [
+        ...filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+          .map((fee): ListRow => ({ kind: "fee", fee })),
+        { kind: "total", amount: total },
+      ]
+    : [];
 
   const handleExport = useCallback(() => {
     downloadCsv("quan-ly-hoi-phi.csv", [
@@ -146,7 +148,6 @@ const MembershipFee = () => {
         </div>
         <Search value={keyword} placeholder="Từ khóa" className={styles.search} onChange={(value) => { setKeyword(value); setPage(1); }} />
       </div>
-      {filteredRecords.length === 0 && <p role="status" className={styles.empty}>{NO_DATA_MESSAGE}</p>}
       {notice && <p role="status" className={styles.notice}>{notice}</p>}
       <Table columns={columns} data={tableRows} rowKey={(row) => row.kind === "fee" ? row.fee.id : "total"} className={styles.table} />
       <Pagination total={filteredRecords.length} currentPage={currentPage} onChange={setPage} pageSize={pageSize} className={styles.pagination} />
