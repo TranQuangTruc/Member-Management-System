@@ -1,0 +1,92 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(640px * var(--s));
+  overflow: hidden;
+  background: var(--color-orange-50);
+  border: 1px solid var(--color-orange-500);
+  border-radius: var(--r-08);
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-06) var(--sp-12);
+  font-family: var(--font);
+  color: #fff;
+  background: var(--color-orange-500);
+}
+
+.panel__lunar {
+  font-size: var(--fs-14);
+  line-height: 120%;
+}
+
+.panel__day {
+  font-size: var(--fs-24);
+  font-weight: var(--fw-500);
+  line-height: 120%;
+}
+
+.panel__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-08);
+}
+
+.panel__empty {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  color: var(--color-gray-400);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  padding: var(--sp-08) var(--sp-12);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  cursor: pointer;
+  border-left: 3px solid;
+}
+
+/* Màu thẻ theo loại: lịch họp xanh, lịch sự kiện vàng */
+.item--meeting {
+  background: #e1ffe4;
+  border-color: var(--color-green);
+}
+
+.item--event {
+  background: #ffb80070;
+  border-color: var(--color-yellow);
+}
+
+.item__title {
+  color: var(--color-black-400);
+  font-weight: var(--fw-700);
+}
+
+.item__name {
+  color: var(--color-gray-600);
+  font-weight: var(--fw-400);
+}
+
+/* Màu thẻ theo trạng thái (trang Lịch họp / Lịch sự kiện) */
+.item--ongoing {
+  background: #e1ffe4;
+  border-color: var(--color-green);
+}
+
+.item--upcoming {
+  background: #ffb80070;
+  border-color: var(--color-yellow);
+}
+
+.item--ended {
+  background: #ffe6e1;
+  border-color: var(--color-red-status);
+}
