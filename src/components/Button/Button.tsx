@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./Button.module.css";
 
 type ButtonProps = {
@@ -8,6 +7,7 @@ type ButtonProps = {
   className?: string;
   hover?: boolean;
   disabled?: boolean;
+  type?: "button" | "submit" | "reset";
 };
 
 const Button = ({
@@ -17,10 +17,11 @@ const Button = ({
   className = "",
   hover = false,
   disabled = false,
+  type = "button",
 }: ButtonProps) => {
   return (
     <button
-      type="submit"
+      type={type}
       className={`
         ${styles.button}
         ${primary ? styles["button-primary"] : styles["button-outline"]}

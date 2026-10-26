@@ -122,6 +122,8 @@
   width: auto;
   margin-top: var(--sp-04);
   margin-left: calc(36% + var(--sp-12));
+  color: #dc2626;
+  font-size: 12px;
 }
 
 /* Card lanh dao */
