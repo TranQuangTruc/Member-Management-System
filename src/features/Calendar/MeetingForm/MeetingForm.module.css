@@ -36,9 +36,9 @@
   flex: 0 0 calc(15rem * var(--s));
   width: calc(15rem * var(--s));
   padding-top: calc(1.2rem * var(--s));
-  color: var(--color-gray-600);
+  color: var(--color-orange-700);
   font-size: var(--fs-16);
-  font-weight: var(--fw-500);
+  font-weight: var(--fw-700);
 }
 
 .field__textarea {
@@ -64,13 +64,8 @@
   outline: none;
 }
 
-/* Nút "Hủy lịch": đỏ, thẳng hàng với ô nhập. Nhân đôi class để thắng .button-primary của Button */
-.form__cancel-meeting {
-  padding-left: calc(15rem * var(--s) + var(--sp-10));
-}
-
 .form__danger.form__danger {
-  background: #ef0000;
+  background: #ff0f00;
   color: var(--color-white);
 }
 
@@ -91,4 +86,9 @@
   display: flex;
   justify-content: center;
   gap: var(--sp-16);
+}
+
+.form .form__col label {
+  color: var(--color-orange-700);
+  font-weight: var(--fw-700);
 }

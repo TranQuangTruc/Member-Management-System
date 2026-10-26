@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import styles from "./MeetingForm.module.css";
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
@@ -6,6 +6,7 @@ import AttendeeTable from "../AttendeeTable/AttendeeTable";
 import AttendeeFilter from "./AttendeeFilter";
 import EmailList from "./EmailList";
 import TimeField from "./TimeField";
+import { handleFormEnter } from "../../../utils/handleFormEnter";
 import { EMPTY_FILTERS, EVENT_KIND_TEXT } from "../../../data/constantsMeeting";
 import {
   createEmptyForm,
@@ -27,7 +28,7 @@ type MeetingFormProps = {
   kind?: EventType; // meeting (mặc định) | event: đổi tiêu đề và nhãn
   attendees: Attendee[]; // Toàn bộ khách hàng để chọn
   initialValues?: MeetingFormValues; // Giá trị ban đầu (mode edit)
-  onSubmit: (values: MeetingFormValues) => void;
+  onSubmit: (values: MeetingFormValues) => void | Promise<void>;
   onCancel: () => void; // Nút Huỷ
   onCancelMeeting?: () => void; // Nút "Hủy lịch" (chỉ mode edit) - page nên mở ConfirmModal type="danger"
 };
@@ -51,12 +52,41 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [filters, setFilters] = useState<AttendeeFilters>(EMPTY_FILTERS);
   const [keyword, setKeyword] = useState("");
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+  const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
 
   // Danh sách sau khi lọc
   const shown = useMemo(
     () => filterAttendees(attendees, filters, keyword),
     [attendees, filters, keyword],
   );
+
+  // Enter ở ô ngay trước "Nội dung" -> focus vào textarea
+  const focusContentOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    e.stopPropagation(); // không cho handleFormEnter ở <form> chạy tiếp
+    contentRef.current?.focus();
+  };
+
+  // Enter: ô ngày kết thúc nhảy thẳng xuống ô email đầu tiên (bỏ qua ô tìm kiếm),
+  // các ô còn lại dùng handleFormEnter
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    const t = e.target;
+    if (
+      e.key === "Enter" &&
+      !e.nativeEvent.isComposing &&
+      t instanceof HTMLInputElement &&
+      t.name === "endDate"
+    ) {
+      e.preventDefault();
+      e.currentTarget
+        .querySelector<HTMLInputElement>('input[name="extraEmail0"]')
+        ?.focus();
+      return;
+    }
+    handleFormEnter(e);
+  };
 
   // Handler chung cho mọi Input/textarea (theo name field)
   const handleChange = (name: string, value: string) =>
@@ -91,14 +121,27 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const setEmails = (extraEmails: ExtraEmail[]) =>
     setValues((prev) => ({ ...prev, extraEmails }));
 
-  const handleSubmit = () => {
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (submitting) return;
     const errs = validateMeetingForm(values, mode, kind);
     setErrors(errs);
-    if (Object.keys(errs).length === 0) onSubmit(values);
+    if (Object.keys(errs).length > 0) return;
+    setSubmitting(true);
+    try {
+      await onSubmit(values);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className={styles.form}>
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+      onKeyDown={handleKeyDown}
+      noValidate
+    >
       <h1 className={styles["form__title"]}>
         {isEdit ? text.editTitle : text.createTitle}
       </h1>
@@ -121,6 +164,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             value={values.title}
             error={errors.title}
             onChange={(v) => handleChange("title", v)}
+            onKeyDown={isEdit ? focusContentOnEnter : undefined}
           />
           {!isEdit && (
             <Input
@@ -129,6 +173,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
               placeholder="Chọn/nhập mã chương trình"
               value={values.programCode}
               onChange={(v) => handleChange("programCode", v)}
+              onKeyDown={focusContentOnEnter}
             />
           )}
 
@@ -138,6 +183,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
               {text.content}
             </label>
             <textarea
+              ref={contentRef}
               id="meeting-content"
               name="content"
               className={styles["field__textarea"]}
@@ -215,9 +261,13 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
 
       <div className={styles["form__actions"]}>
         <Button text="Huỷ" primary={false} onClick={onCancel} />
-        <Button text={isEdit ? "Cập nhật" : "Thêm"} onClick={handleSubmit} />
+        <Button
+          text={isEdit ? "Cập nhật" : "Thêm"}
+          type="submit"
+          disabled={submitting}
+        />
       </div>
-    </div>
+    </form>
   );
 };
 

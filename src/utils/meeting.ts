@@ -122,6 +122,13 @@ export const validateMeetingForm = (
     errors.startDate = "Vui lòng nhập thời gian bắt đầu";
   } else if (!isValidTime(v.startHour, v.startMinute)) {
     errors.startDate = "Giờ (0-23) hoặc phút (0-59) không hợp lệ";
+  } else if (mode === "create") {
+    // Thêm mới: không cho đặt lịch ở quá khứ (so theo phút)
+    const now = new Date();
+    now.setSeconds(0, 0);
+    if (buildDateTime(v.startDate, v.startHour, v.startMinute) < now) {
+      errors.startDate = "Thời gian bắt đầu phải từ hiện tại trở đi";
+    }
   }
 
   const hasEndInput = v.endDate && v.endHour !== "" && v.endMinute !== "";

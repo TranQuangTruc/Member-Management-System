@@ -11,9 +11,9 @@
   flex: 0 0 calc(15rem * var(--s));
   width: calc(15rem * var(--s));
   padding-top: calc(1.2rem * var(--s));
-  color: var(--color-gray-600);
+  color: var(--color-orange-700);
   font-size: var(--fs-16);
-  font-weight: var(--fw-500);
+  font-weight: var(--fw-700);
 }
 
 .time__inputs {
@@ -39,4 +39,13 @@
   font-size: var(--fs-18);
   font-weight: var(--fw-700);
   color: var(--color-orange-500);
+}
+
+.time__date input[type="date"]::-webkit-calendar-picker-indicator {
+  width: calc(2rem * var(--s));
+  height: calc(2rem * var(--s));
+  padding: 0;
+  background: url("../../../assets/icons/Calendar.svg") no-repeat center /
+    contain;
+  cursor: pointer;
 }
