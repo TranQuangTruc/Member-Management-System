@@ -6,7 +6,7 @@ import AttendeeTable from "../AttendeeTable/AttendeeTable";
 import AttendeeFilter from "./AttendeeFilter";
 import EmailList from "./EmailList";
 import TimeField from "./TimeField";
-import { handleFormEnter } from "../../../utils/handleFormEnter";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { EMPTY_FILTERS, EVENT_KIND_TEXT } from "../../../data/constantsMeeting";
 import {
   createEmptyForm,
@@ -22,6 +22,15 @@ import type {
   FormMode,
   MeetingFormValues,
 } from "../../../types/typesMeeting";
+
+// name của <input> -> key lỗi trong validateMeetingForm (chỉ các trường cần kiểm tra khi nhấn Enter)
+const ENTER_VALIDATE_KEY: Record<string, string> = {
+  host: "host",
+  title: "title",
+  location: "location",
+  startDate: "startDate", // kiểm tra khi rời ô cuối của nhóm thời gian bắt đầu
+  endDate: "endDate",
+};
 
 type MeetingFormProps = {
   mode: FormMode; // create: Thêm mới, edit: Chỉnh sửa
@@ -61,31 +70,51 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     [attendees, filters, keyword],
   );
 
-  // Enter ở ô ngay trước "Nội dung" -> focus vào textarea
+  // Enter trên Input: kiểm tra trường, hiện lỗi tại trường; trả về false nếu không hợp lệ
+  const validateField = (name: string) => {
+    const key = ENTER_VALIDATE_KEY[name];
+    if (!key) return true;
+    const message = validateMeetingForm(values, mode, kind)[key];
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (message) next[key] = message;
+      else delete next[key];
+      return next;
+    });
+    return !message;
+  };
+
+  // Enter ở ô ngay trước "Nội dung" -> (hợp lệ) focus vào textarea
   const focusContentOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
     e.preventDefault();
-    e.stopPropagation(); // không cho handleFormEnter ở <form> chạy tiếp
+    e.stopPropagation(); // không cho form xử lý Enter lần nữa
+    if (!validateField(e.currentTarget.name)) return; // lỗi: giữ focus tại ô
     contentRef.current?.focus();
   };
 
+  const formKeyDown = createFormKeyDown({ validateField });
+
   // Enter: ô ngày kết thúc nhảy thẳng xuống ô email đầu tiên (bỏ qua ô tìm kiếm),
-  // các ô còn lại dùng handleFormEnter
+  // các phím/ô còn lại do createFormKeyDown xử lý
   const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     const t = e.target;
     if (
       e.key === "Enter" &&
+      !e.defaultPrevented &&
       !e.nativeEvent.isComposing &&
       t instanceof HTMLInputElement &&
       t.name === "endDate"
     ) {
       e.preventDefault();
-      e.currentTarget
-        .querySelector<HTMLInputElement>('input[name="extraEmail0"]')
-        ?.focus();
+      if (validateField("endDate")) {
+        e.currentTarget
+          .querySelector<HTMLInputElement>('input[name="extraEmail0"]')
+          ?.focus();
+      }
       return;
     }
-    handleFormEnter(e);
+    formKeyDown(e);
   };
 
   // Handler chung cho mọi Input/textarea (theo name field)
