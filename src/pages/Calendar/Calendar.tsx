@@ -14,7 +14,7 @@ import {
   MONTH_OPTIONS,
 } from "../../data/constantsMeeting";
 import { getAttendees, getMeetings } from "../../services/meetingService";
-import { getYearOptions, isDayInRange, isSameDay } from "../../utils/date";
+import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
 import { meetingToEvent } from "../../utils/meeting";
 import type { Attendee, EventType, Meeting } from "../../types/typesMeeting";

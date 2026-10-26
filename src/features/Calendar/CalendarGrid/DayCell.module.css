@@ -1,13 +1,20 @@
 .cell {
   display: flex;
   flex-direction: column;
-  min-height: calc(100px * var(--s));
-  padding: var(--sp-06) var(--sp-12) 0;
+  min-height: calc(102px * var(--s));
   overflow: hidden;
   background: var(--color-gray-50);
   border: 1px solid #f6f6f6;
   border-radius: var(--r-08);
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cell:hover {
+  transform: translateY(calc(-4px * var(--s)));
+  box-shadow: 0 calc(6px * var(--s)) calc(14px * var(--s))
+    rgba(0, 0, 0, 0.15);
+  z-index: 1;
 }
 
 .cell__head {
@@ -15,6 +22,7 @@
   align-items: center;
   justify-content: space-between;
   font-family: var(--font);
+  padding: var(--sp-06) var(--sp-12) 0;
 }
 
 .cell__lunar {
@@ -35,6 +43,7 @@
   flex-direction: column;
   gap: var(--sp-06);
   padding: var(--sp-08);
+  margin-inline: var(--sp-08);
   min-width: 0;
 }
 
@@ -58,7 +67,6 @@
   background: var(--color-orange-50);
 }
 .cell--selected .cell__head {
-  margin: calc(-1 * var(--sp-06)) calc(-1 * var(--sp-12)) 0;
   padding: var(--sp-06) var(--sp-12) 0;
   background: var(--color-orange-500);
 }
