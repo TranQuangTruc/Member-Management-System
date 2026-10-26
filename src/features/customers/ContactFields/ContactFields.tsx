@@ -7,6 +7,7 @@ import {
   formatDateInput,
   formatPhoneInput,
 } from "../../../utils/formatCustomer";
+import styles from "./ContactFields.module.css";
 
 type ContactFieldsProps = {
   value: Contact;
@@ -76,15 +77,23 @@ const ContactFields = ({
         error={errors[`${fieldKey}.phone`]}
       />
 
-      <Radio
-        name={`${fieldKey}-gender`}
-        label="Giới tính"
-        required={isRequired("gender")}
-        readOnly={readOnly}
-        options={genderOptions}
-        value={value.gender}
-        onChange={(v) => onChange("gender", v as Gender)}
-      />
+      <div className={styles.genderGroup}>
+        <Radio
+          name={`${fieldKey}-gender`}
+          label="Giới tính"
+          required={isRequired("gender")}
+          readOnly={readOnly}
+          options={genderOptions}
+          value={value.gender}
+          onChange={(v) => onChange("gender", v as Gender)}
+        />
+
+        {errors[`${fieldKey}.gender`] && (
+          <span className={styles.genderError}  role="alert">
+            {errors[`${fieldKey}.gender`]}
+          </span>
+        )}
+      </div>
 
       <Input
         label="Email liên hệ trực tiếp"
