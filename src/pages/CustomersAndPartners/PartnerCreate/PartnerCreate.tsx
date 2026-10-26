@@ -20,6 +20,63 @@ const VALID_CATEGORIES = ["vn", "intl"];
 
 const getErrorMessage = (fieldName: string) => `Vui lòng nhập ${fieldName}`;
 
+// name = thuộc tính name của <input> trong DOM, key = key trong errors
+type RequiredField = {
+  name: string;
+  key: string;
+  value: string;
+  label: string;
+};
+
+const getRequiredFields = (values: FormValues): RequiredField[] =>
+  values.partnerType === "individual"
+    ? [
+        {
+          name: "partnerCode",
+          key: "personalInfo.partnerCode",
+          value: values.personalInfo.partnerCode,
+          label: "Mã đối tác",
+        },
+        {
+          name: "fullName",
+          key: "personalInfo.fullName",
+          value: values.personalInfo.fullName,
+          label: "Họ và tên",
+        },
+      ]
+    : [
+        {
+          name: "loginCode",
+          key: "loginCode",
+          value: values.loginCode,
+          label: "Mã đăng nhập",
+        },
+        {
+          name: "companyNameVi",
+          key: "companyNameVi",
+          value: values.companyNameVi,
+          label: "Tên doanh nghiệp (Tiếng Việt)",
+        },
+        {
+          name: "headquartersAddress",
+          key: "headquartersAddress",
+          value: values.headquartersAddress,
+          label: "Địa chỉ trụ sở chính",
+        },
+        {
+          name: "leaderEmail",
+          key: "leaderEmail",
+          value: values.leaderEmail,
+          label: "Email liên hệ trực tiếp",
+        },
+        {
+          name: "contactEmail",
+          key: "contactEmail",
+          value: values.contactEmail,
+          label: "Email liên hệ trực tiếp",
+        },
+      ];
+
 const PartnerCreate = () => {
   const navigate = useNavigate();
 
@@ -89,48 +146,7 @@ const PartnerCreate = () => {
     const isIndividual = values.partnerType === "individual";
     const nextErrors: Record<string, string> = {};
 
-    const requiredFields = isIndividual
-      ? [
-          {
-            key: "personalInfo.partnerCode",
-            value: values.personalInfo.partnerCode,
-            label: "Mã đối tác",
-          },
-          {
-            key: "personalInfo.fullName",
-            value: values.personalInfo.fullName,
-            label: "Họ và tên",
-          },
-        ]
-      : [
-          {
-            key: "loginCode",
-            value: values.loginCode,
-            label: "Mã đăng nhập",
-          },
-          {
-            key: "companyNameVi",
-            value: values.companyNameVi,
-            label: "Tên doanh nghiệp (Tiếng Việt)",
-          },
-          {
-            key: "headquartersAddress",
-            value: values.headquartersAddress,
-            label: "Địa chỉ trụ sở chính",
-          },
-          {
-            key: "leaderEmail",
-            value: values.leaderEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-          {
-            key: "contactEmail",
-            value: values.contactEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-        ];
-
-    requiredFields.forEach(({ key, value, label }) => {
+    getRequiredFields(values).forEach(({ key, value, label }) => {
       if (!value.trim()) {
         nextErrors[key] = getErrorMessage(label);
       }
@@ -169,6 +185,18 @@ const PartnerCreate = () => {
     navigate(LIST_PATH);
   };
 
+  // Kiểm tra 1 trường bắt buộc khi nhấn Enter trên Input
+  const validateField = (name: string) => {
+    const field = getRequiredFields(values).find((item) => item.name === name);
+    if (!field || field.value.trim()) return true;
+
+    setErrors((prev) => ({
+      ...prev,
+      [field.key]: getErrorMessage(field.label),
+    }));
+    return false;
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.content}>
@@ -177,6 +205,7 @@ const PartnerCreate = () => {
         <PartnerForm
           values={values}
           errors={errors}
+          onValidateField={validateField}
           additionalContacts={additionalContacts}
           onValueChange={(key, value) => {
             updateValue(key, value);
