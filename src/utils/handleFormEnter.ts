@@ -39,17 +39,14 @@ const isNavigable = (el: HTMLElement) => {
 const getFieldStops = (form: HTMLFormElement) => {
   const stops: HTMLElement[][] = [];
   const groupIndex = new Map<string, number>();
-
   form.querySelectorAll<HTMLElement>(FIELD_SELECTOR).forEach((el) => {
     if (!isNavigable(el)) return;
-
     const groupKey =
       el instanceof HTMLInputElement &&
       (el.type === "radio" || el.type === "checkbox") &&
       el.name
         ? `${el.type}:${el.name}`
         : null;
-
     if (groupKey) {
       const existing = groupIndex.get(groupKey);
       if (existing !== undefined) {
@@ -58,10 +55,8 @@ const getFieldStops = (form: HTMLFormElement) => {
       }
       groupIndex.set(groupKey, stops.length);
     }
-
     stops.push([el]);
   });
-
   return stops;
 };
 
@@ -111,10 +106,8 @@ export const createFormKeyDown =
     ) {
       return;
     }
-
     const form = e.currentTarget;
     const target = e.target as HTMLElement;
-
     // Checkbox ←/→: chỉ di chuyển focus, KHÔNG bật/tắt
     if (
       (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
@@ -128,26 +121,20 @@ export const createFormKeyDown =
       group[(i + step + group.length) % group.length]?.focus();
       return;
     }
-
     // Radio ←/→: giữ hành vi mặc định của trình duyệt
-
     // ↑/↓ trên Input / Radio / Checkbox / Select đóng: trường trước / tiếp theo
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       const { stops, index } = findStop(form, target);
       if (index === -1) return;
-
       e.preventDefault();
       const next = stops[index + (e.key === "ArrowDown" ? 1 : -1)];
       if (next) focusStop(next);
       return;
     }
-
     // Enter trên Input: kiểm tra bắt buộc, hợp lệ thì sang trường tiếp theo
     if (e.key === "Enter" && isTextInput(target)) {
       if (target.readOnly || target.disabled) return;
-
       const isValid = validateField ? validateField(target.name, target) : true;
-
       if (!isValid) {
         e.preventDefault(); // giữ focus tại trường
         target.focus();
@@ -166,5 +153,35 @@ export const createFormKeyDown =
     }
   };
 
-/** Giữ tên cũ để LoginScreen không phải sửa. */
-export const handleFormEnter = createFormKeyDown();
+//Login
+  export const handleFormEnter = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.key !== "Enter") return;
+    const target = e.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    // Bỏ qua các input không cần chuyển focus
+    if (
+      target.disabled ||
+      target.readOnly ||
+      target.type === "hidden" ||
+      target.type === "submit" ||
+      target.type === "button" ||
+      target.type === "checkbox"
+    ) {
+      return;
+    }
+    const form = e.currentTarget;
+    const fields = Array.from(
+      form.querySelectorAll<HTMLInputElement>(
+        'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([disabled]):not([readonly])'
+      )
+    ).filter((field) => field.tabIndex !== -1);
+    const index = fields.indexOf(target);
+    if (index === -1) return;
+    // Còn ô tiếp theo thì chuyển focus
+    if (index < fields.length - 1) {
+      e.preventDefault();
+      fields[index + 1].focus();
+    }
+    // Nếu là ô cuối cùng thì không chặn Enter.
+    // Trình duyệt sẽ tự gửi form.
+  };

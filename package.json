@@ -1,5 +1,5 @@
 {
-  "proxy": "https://alta-api.local",
+  "proxy": "https://alta-api.local:5094",
   "name": "member-management",
   "version": "0.1.0",
   "private": true,
