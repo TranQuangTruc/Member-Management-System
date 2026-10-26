@@ -41,11 +41,10 @@ const Profile: React.FC = () => {
   // XÁC NHẬN ĐĂNG XUẤT
   const handleConfirmLogout = () => {
     setShowLogoutConfirm(false);
-
-    // TODO: Xóa token hoặc cập nhật trạng thái đăng nhập
-    // theo cơ chế xác thực thực tế của dự án.
-
+    localStorage.removeItem("accessToken");
     navigate("/login", { replace: true });
+    // const token = localStorage.getItem("accessToken")
+    // console.log(token);
   };
 
   return (
@@ -70,7 +69,9 @@ const Profile: React.FC = () => {
 
         {/* CÁC NÚT HÀNH ĐỘNG */}
         <div
-          className={`${styles["profile-action"]} ${isEditing ? styles["profile-action-hidden"] : ""}`}
+          className={`${styles["profile-action"]} ${
+            isEditing ? styles["profile-action-hidden"] : ""
+          }`}
         >
           <ActionButton type="edit" onClick={handleEdit} />
           <ActionButton type="logout" onClick={handleLogoutClick} />
