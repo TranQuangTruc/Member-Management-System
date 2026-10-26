@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
@@ -17,12 +17,13 @@ import {
 import {
   customerExists,
   getFeeRecords as getCustomerFeeRecords,
-  type CustomerType,
 } from "../../../data/customer-history.mock";
 import {
   partnerExists,
   getFeeRecords as getPartnerFeeRecords,
 } from "../../../data/partner-history.mock";
+import { getMembershipFeeSnapshot, subscribeMembershipFees } from "../../../data/membership-fee.mock";
+import type { MembershipFeeRecord } from "../../../types/typesMembershipFee";
 
 type FeeRow = FeeRecord & { amountLabel: string | null };
 
@@ -54,6 +55,20 @@ const formatAmount = (value: number) => value.toLocaleString("vi-VN");
 
 /* Co giãn các cột cố định theo hệ số thiết kế. */
 const columnWidth = (value: number) => `calc(${value}px * var(--s))`;
+
+const downloadFeeAttachment = (file: File) => {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  try {
+    link.href = url;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+};
 
 const columns: TableColumn<FeeRow>[] = [
   {
@@ -92,7 +107,18 @@ const columns: TableColumn<FeeRow>[] = [
     dataIndex: "note",
     width: columnWidth(224),
     render: (_value, record) =>
-      record.note ? (
+      record.attachments?.length ? (
+        <>
+          {record.attachments.map((file, index) => (
+            <React.Fragment key={`${file.name}-${file.size}-${file.lastModified}-${index}`}>
+              {index > 0 && ", "}
+              <button type="button" className={styles.note} onClick={() => downloadFeeAttachment(file)}>
+                {file.name}
+              </button>
+            </React.Fragment>
+          ))}
+        </>
+      ) : record.note ? (
         <a
           className={styles.note}
           href={record.attachmentUrl ?? `/attachments/${record.id}.pdf`}
@@ -109,14 +135,15 @@ const columns: TableColumn<FeeRow>[] = [
 const resolveFeeData = (
   variant: FeeHistoryProps["variant"],
   id?: string,
+  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
 ): FeeData => {
   switch (variant) {
     case "committee": {
-      const member = getMemberSummaryForMember(id);
+      const member = getMemberSummaryForMember(id, feeRecords);
       return {
         found: Boolean(member),
         member: member ?? undefined,
-        records: getFeeHistoryForMember(id),
+        records: getFeeHistoryForMember(id, feeRecords),
         listPath: "/customers",
         notFoundText: "Không tìm thấy hội viên.",
       };
@@ -152,15 +179,23 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   const [selectedYear, setSelectedYear] = useState("all");
   const [keyword, setKeyword] = useState("");
 
-  const data = useMemo(() => resolveFeeData(variant, id), [variant, id]);
+  const feeSnapshot = useSyncExternalStore(subscribeMembershipFees, getMembershipFeeSnapshot);
+  const data = useMemo(() => resolveFeeData(variant, id, feeSnapshot), [variant, id, feeSnapshot]);
+  const yearOptions = useMemo(() => isCommittee ? [
+    YEAR_OPTIONS[0],
+    ...Array.from(new Set(data.records.map((record) => record.year)))
+      .sort((left, right) => Number(right) - Number(left))
+      .map((year) => ({ label: year, value: year })),
+  ] : YEAR_OPTIONS, [isCommittee, data.records]);
+  const activeYear = yearOptions.some((option) => option.value === selectedYear) ? selectedYear : "all";
 
   // Filter hiển thị trực tiếp chuỗi nên dùng label, state vẫn giữ value.
-  const yearLabels = useMemo(() => YEAR_OPTIONS.map((o) => o.label), []);
+  const yearLabels = useMemo(() => yearOptions.map((o) => o.label), [yearOptions]);
   const selectedYearLabel =
-    YEAR_OPTIONS.find((o) => o.value === selectedYear)?.label ?? yearLabels[0];
+    yearOptions.find((o) => o.value === activeYear)?.label ?? yearLabels[0];
 
   const handleYearChange = (label: string) => {
-    const option = YEAR_OPTIONS.find((o) => o.label === label);
+    const option = yearOptions.find((o) => o.label === label);
     setSelectedYear(option?.value ?? "all");
   };
 
@@ -170,7 +205,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     return data.records
       .filter((record) => {
         const yearMatches =
-          selectedYear === "all" || record.year === selectedYear;
+          activeYear === "all" || record.year === activeYear;
         const keywordMatches =
           !query ||
           searchFields.some((field) =>
@@ -184,7 +219,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         amountLabel:
           record.amount === null ? null : formatAmount(record.amount),
       }));
-  }, [data.records, keyword, selectedYear, isCommittee]);
+  }, [data.records, keyword, activeYear, isCommittee]);
 
   // Tổng hội phí đã đóng: tính trên toàn bộ các năm, chỉ tính khoản hoàn thành.
   const totalPaid = useMemo(
