@@ -1,14 +1,4 @@
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-24);
-  width: calc(100% - var(--sp-32) - var(--sp-24));
-  min-width: 0;
-  padding: var(--sp-24) var(--sp-32) var(--sp-40);
-  border-radius: var(--r-16);
-  background: var(--color-white);
-}
-
+.card,
 .list-card,
 .people-card {
   display: flex;
@@ -46,7 +36,6 @@
   min-width: calc(1100px * var(--s));
 }
 
-.guest-table,
 .people-table {
   min-width: calc(1000px * var(--s));
 }
@@ -120,6 +109,11 @@
   min-width: 0;
 }
 
+/* Chỉ căn trái lựa chọn của Select Multi đối tượng, tránh wrapper Checkbox căn giữa theo cột. */
+.audience-select [data-select-dropdown] > div > div {
+  flex-direction: row;
+}
+
 .file-picker,
 .file-readonly {
   display: block;
@@ -159,14 +153,16 @@
   width: auto;
   min-width: calc(190px * var(--s));
   max-width: 100%;
+  box-shadow: none;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-400);
 }
 
 .participants-button {
   align-self: flex-start;
   width: auto;
   height: calc(40px * var(--s));
-  padding: var(--sp-08) var(--sp-12);
-  font-size: var(--fs-14);
+  padding: var(--sp-10) var(--sp-24);
 }
 
 .guest-section {
@@ -207,9 +203,9 @@
 
 .guest-heading h2 {
   grid-column: 2;
-  color: var(--color-orange-600);
+  color: var(--color-orange-500);
   font-size: var(--fs-16);
-  font-weight: var(--fw-500);
+  font-weight: var(--fw-700);
 }
 
 .guest-heading button {
@@ -246,13 +242,16 @@
   padding: var(--sp-08) var(--sp-08) 0;
   border: 1px solid var(--color-gray-100);
   border-radius: var(--r-08);
-  color: var(--color-text);
+  color: #000;
+  font-weight: var(--fw-400);
   text-align: center;
 }
 
 .stat-label {
   min-height: calc(38px * var(--s));
   font-size: var(--fs-16);
+  color: #000;
+  font-weight: var(--fw-400);
   line-height: 1.2;
 }
 
@@ -266,11 +265,6 @@
   flex-direction: column;
   gap: var(--sp-24);
   margin-top: auto;
-}
-
-.notice-card {
-  max-width: calc(1548px * var(--s));
-  min-height: calc(400px * var(--s));
 }
 
 .sr-only {
@@ -288,7 +282,6 @@
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-
 }
 
 @media (max-width: 768px) {

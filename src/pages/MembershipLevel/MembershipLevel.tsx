@@ -49,9 +49,9 @@ const MembershipLevel = () => {
   ];
 
   return (
-    <section className={`${styles.card} ${styles["list-card"]}`}>
+    <section className={`content ${styles.card}`}>
       <h1 className="h1">Danh sách hạng thành viên</h1>
-      <div className={`frame ${styles["list-content"]}`}>
+      <div className={styles["list-content"]}>
         <label className={styles["search-field"]}>
           <span>Tìm kiếm</span>
           <Search className={styles["search-control"]} value={keyword} onChange={setKeyword} />

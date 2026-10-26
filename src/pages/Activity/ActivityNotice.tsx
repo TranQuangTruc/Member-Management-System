@@ -12,7 +12,7 @@ const ActivityNotice = ({
 }: NoticeProps) => {
   const navigate = useNavigate();
   return (
-    <section className={`${styles.card} ${styles["notice-card"]}`}>
+    <section className={`content ${styles.card}`}>
       <h1 className="h1">{title}</h1>
       <p role="status">{message}</p>
       <div className={styles.footer}><Button text="Đóng" primary={false} onClick={() => navigate(backTo)} /></div>

@@ -3,6 +3,7 @@ import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import type { LevelValues } from "../../types/typesLevel";
 import { formatMoneyInput } from "../../utils/formatCustomer";
+import { createFormKeyDown } from "../../utils/handleFormEnter";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./LevelForm.module.css";
 
@@ -37,13 +38,27 @@ const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormPr
     }
   };
 
-  // Kiểm tra dữ liệu bắt buộc trước khi chuyển tiền định dạng sang giá trị số.
-  const handleSave = () => {
-    if (readOnly) return;
+  // Dùng cùng quy tắc bắt buộc khi nhấn Enter và khi lưu toàn bộ form.
+  const validateValues = (): FormErrors => {
     const nextErrors: FormErrors = {};
     if (!values.name.trim()) nextErrors.name = "Vui lòng nhập tên hạng thành viên.";
     if (!values.monthlyFee) nextErrors.monthlyFee = "Vui lòng nhập mức phí phải nộp.";
     if (!values.minimumContribution) nextErrors.minimumContribution = "Vui lòng nhập đóng góp tối thiểu.";
+    return nextErrors;
+  };
+
+  // Hiện lỗi riêng cho ô đang nhập, không làm xuất hiện lỗi của các ô khác.
+  const validateField = (name: string) => {
+    if (name !== "name" && name !== "monthlyFee" && name !== "minimumContribution") return true;
+    const error = validateValues()[name];
+    setErrors((current) => ({ ...current, [name]: error }));
+    return !error;
+  };
+
+  // Kiểm tra dữ liệu bắt buộc trước khi chuyển tiền định dạng sang giá trị số.
+  const handleSave = () => {
+    if (readOnly) return;
+    const nextErrors = validateValues();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -75,7 +90,15 @@ const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormPr
   );
 
   return (
-    <section className={styles.card}>
+    <form
+      className={`content ${styles.card}`}
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSave();
+      }}
+    >
       <h1 className="h1">{readOnly ? "Thông tin chi tiết" : "Chỉnh sửa thông tin chi tiết"}</h1>
       <div className={styles.columns}>
         <div className={styles.column}>
@@ -99,9 +122,9 @@ const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormPr
       </div>
       <div className={styles.footer}>
         <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={onClose} />
-        <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} onClick={readOnly ? onEdit : handleSave} />
+        <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? onEdit : undefined} />
       </div>
-    </section>
+    </form>
   );
 };
 

@@ -20,7 +20,7 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
 
   if (!level) {
     return (
-      <section className={`${styles.card} ${styles["form-card"]}`}>
+      <section className={`content ${styles.card}`}>
         <h1 className="h1">Không tìm thấy hạng thành viên</h1>
         <p>Hạng thành viên này không tồn tại.</p>
         <div className={styles.footer}>

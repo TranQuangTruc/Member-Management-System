@@ -5,6 +5,7 @@ import Select from "../../components/Select/Select";
 import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
+import { createFormKeyDown } from "../../utils/handleFormEnter";
 import {
   audienceOptions,
   audienceValues,
@@ -22,6 +23,7 @@ import {
   pageItems,
   pageNumber,
   validateActivity,
+  validateTimes,
 } from "./helpers";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Activity.module.css";
@@ -64,7 +66,7 @@ const GuestTable = ({
         </label>
         <Input
           id={inputId}
-          name={inputId}
+          name={`guests.${guest.id}.${field}`}
           type={field === "email" ? "email" : "text"}
           value={guest[field]}
           onChange={(value) => onChange(guest.id, field, value)}
@@ -79,9 +81,9 @@ const GuestTable = ({
     {
       key: "stt",
       title: "STT",
-      width: "7%",
+      width: "calc(64px * var(--s))",
       align: "center",
-      render: (_value, _guest, index) => (
+      render: (_value, _guest, index) => readOnly ? (currentPage - 1) * pageSize + index + 1 : (
         <div className={styles["guest-cell"]}>
           {(currentPage - 1) * pageSize + index + 1}
         </div>
@@ -109,7 +111,7 @@ const GuestTable = ({
     columns.push({
       key: "actions",
       title: "Hành động",
-      width: "13%",
+      width: "calc(120px * var(--s))",
       align: "center",
       render: (_value, guest) => (
         <div className={styles["guest-cell"]}>
@@ -149,7 +151,7 @@ const GuestTable = ({
           columns={columns}
           data={pageItems(guests, currentPage, pageSize)}
           rowKey="id"
-          className={`${styles["guest-table"]} ${!readOnly ? styles["editable-guests"] : ""}`}
+          className={!readOnly ? styles["editable-guests"] : undefined}
         />
       </div>
       {(showPagination || guests.length > pageSize) && (
@@ -225,15 +227,16 @@ const ActivityForm = ({
   }, [selectedFile]);
 
   // Giữ lỗi chưa hợp lệ và xóa lỗi đã được sửa, kể cả thời gian và các dòng khách mời.
-  const changeValues = (next: ActivityValues) => {
+  const changeValues = (next: ActivityValues, checkTimes = false) => {
     if (readOnly) return;
     setValues(next);
     setErrors((current) => {
-      const checked = validateActivity(next);
+      const checked = validateActivity(next, mode === "create");
       const remaining: ActivityErrors = {};
       Object.keys(current).forEach((key) => {
         if (checked[key]) remaining[key] = checked[key];
       });
+      if (checkTimes) Object.assign(remaining, validateTimes(next, mode === "create"));
       return remaining;
     });
   };
@@ -241,7 +244,7 @@ const ActivityForm = ({
   // Kiểm tra dữ liệu trước khi chuyển cho page thêm hoặc cập nhật cùng nguồn mock.
   const handleSave = () => {
     if (readOnly) return;
-    const nextErrors = validateActivity(values);
+    const nextErrors = validateActivity(values, mode === "create");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     const error = onSave({
@@ -254,6 +257,18 @@ const ActivityForm = ({
       })),
     });
     if (error) setErrors({ submit: error });
+  };
+
+  // Enter chỉ kiểm tra trường đang nhập và giữ focus tại lỗi trước khi chuyển ô.
+  const validateField = (name: string) => {
+    const error = validateActivity(values, mode === "create")[name];
+    setErrors((current) => {
+      const next = { ...current };
+      if (error) next[name] = error;
+      else delete next[name];
+      return next;
+    });
+    return !error;
   };
 
   // Ghép nhãn riêng theo bố cục Figma với Input chung, không chỉnh CSS của Input.
@@ -278,7 +293,7 @@ const ActivityForm = ({
             readOnly && dateField ? formatDateTime(values[key]) : values[key]
           }
           type={!readOnly && dateField ? "datetime-local" : "text"}
-          onChange={(value) => changeValues({ ...values, [key]: value })}
+          onChange={(value) => changeValues({ ...values, [key]: value }, dateField)}
           placeholder={placeholder}
           required={key === "name"}
           readOnly={readOnly}
@@ -289,7 +304,15 @@ const ActivityForm = ({
   };
 
   return (
-    <section className={styles.card}>
+    <form
+      className={`content ${styles.card}`}
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSave();
+      }}
+    >
       <h1 className="h1">{titles[mode]}</h1>
       <div className={styles["form-columns"]}>
         <div className={styles["form-panel"]}>
@@ -404,6 +427,7 @@ const ActivityForm = ({
                 <Select
                   id={`${fieldId}-audience`}
                   name="audience"
+                  className={styles["audience-select"]}
                   options={audienceOptions}
                   multiple
                   value={
@@ -472,11 +496,11 @@ const ActivityForm = ({
         {!readOnly && (
           <Button
             text={mode === "create" ? "Thêm" : "Cập nhật"}
-            onClick={handleSave}
+            type="submit"
           />
         )}
       </div>
-    </section>
+    </form>
   );
 };
 

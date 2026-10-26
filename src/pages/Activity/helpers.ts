@@ -41,17 +41,29 @@ export const pageItems = <T,>(items: T[], page: number, size: number): T[] => {
   return items.slice((current - 1) * size, current * size);
 };
 
-// Kiểm tra các trường được đánh dấu bắt buộc và dữ liệu người ngoài hệ thống đã thêm.
-export const validateActivity = (values: ActivityValues): ActivityErrors => {
+// Kiểm tra thứ tự thời gian; trang thêm mới không chấp nhận mốc trước phút hiện tại.
+export const validateTimes = (values: ActivityValues, futureOnly = false, now = Date.now()): ActivityErrors => {
   const errors: ActivityErrors = {};
-  if (!values.name.trim()) errors.name = "Vui lòng nhập tên hoạt động.";
-  if (!values.audience.length) errors.audience = "Vui lòng chọn đối tượng được tham gia.";
+  const currentMinute = Math.floor(now / 60000) * 60000;
   for (const key of ["startsAt", "endsAt"] as const) {
-    if (values[key] && !Number.isFinite(Date.parse(values[key]))) errors[key] = "Ngày giờ không hợp lệ.";
+    if (!values[key]) continue;
+    const time = Date.parse(values[key]);
+    if (!Number.isFinite(time)) errors[key] = "Ngày giờ không hợp lệ.";
+    else if (futureOnly && time < currentMinute) {
+      errors[key] = `Thời gian ${key === "startsAt" ? "bắt đầu" : "kết thúc"} không được ở quá khứ.`;
+    }
   }
   if (values.startsAt && values.endsAt && Date.parse(values.endsAt) < Date.parse(values.startsAt)) {
     errors.endsAt = "Thời gian kết thúc không được trước thời gian bắt đầu.";
   }
+  return errors;
+};
+
+// Kiểm tra các trường được đánh dấu bắt buộc và dữ liệu người ngoài hệ thống đã thêm.
+export const validateActivity = (values: ActivityValues, futureOnly = false): ActivityErrors => {
+  const errors = validateTimes(values, futureOnly);
+  if (!values.name.trim()) errors.name = "Vui lòng nhập tên hoạt động.";
+  if (!values.audience.length) errors.audience = "Vui lòng chọn đối tượng được tham gia.";
   values.guests.forEach((guest) => {
     if (!guest.name.trim()) errors[`guests.${guest.id}.name`] = "Vui lòng nhập họ và tên.";
     if (!guest.email.trim()) errors[`guests.${guest.id}.email`] = "Vui lòng nhập email.";

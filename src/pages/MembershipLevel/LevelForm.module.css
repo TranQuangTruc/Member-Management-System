@@ -2,15 +2,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-24);
-  width: calc(100% - var(--sp-32) - var(--sp-24));
   min-width: 0;
-  padding: var(--sp-24) var(--sp-32) var(--sp-40);
-  border-radius: var(--r-16);
-  background: var(--color-white);
-}
-
-.list-card {
-  min-height: calc(761px * var(--s));
+  max-width: calc(1556px * var(--s));
+  min-height: calc(458px * var(--s));
 }
 
 .list-content,

@@ -12,6 +12,7 @@ import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import defaultAvatar from "../../../assets/images/committee-member-avatar.png";
 import { formatDateInput } from "../../../utils/formatCustomer";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
   addCommitteeMember,
   updateCommitteeMember,
@@ -53,6 +54,12 @@ const titles: Record<FormMode, string> = {
   create: "Thêm ban chấp hành",
   edit: "Chỉnh sửa ban chấp hành",
   view: "Chi tiết ban chấp hành",
+};
+
+const autoCompleteValues: Partial<Record<TextKey, string>> = {
+  fullName: "name",
+  phone: "tel",
+  email: "email",
 };
 
 // Kiểm tra ngày thực tế, bao gồm số ngày trong tháng và năm nhuận.
@@ -220,6 +227,16 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
     }
   };
 
+  // Tái sử dụng validation hiện có để Enter không bỏ qua ô chưa hợp lệ.
+  const validateField = (name: string) => {
+    if (!(name in form)) return true;
+    const key = name as keyof FormState;
+    const error = validate(form, mode)[key];
+    if (error) setErrors((current) => ({ ...current, [key]: error }));
+    else clearError(key);
+    return !error;
+  };
+
   // Tạo ô nhập chung và khóa các trường chỉ đọc theo từng chế độ.
   const renderInput = (
     key: TextKey,
@@ -229,6 +246,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
     <Input
       label={label}
       name={key}
+      autoComplete={autoCompleteValues[key]}
       value={value ?? form[key]}
       onChange={(nextValue) => updateField(
         key,
@@ -252,7 +270,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
         onClick={() => navigate("/customers")}
       />
       {!readOnly && !missing && (
-        <Button text={editing ? "Lưu" : "Thêm"} hover onClick={handleSave} />
+        <Button text={editing ? "Lưu" : "Thêm"} hover type="submit" />
       )}
     </>
   );
@@ -456,11 +474,20 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   );
 
   return (
-    <CustomerFormLayout title={titles[mode]} footer={footer}>
-      {mode === "create" ? (
-        <div className={styles["create-fields"]}>{content}</div>
-      ) : content}
-    </CustomerFormLayout>
+    <form
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSave();
+      }}
+    >
+      <CustomerFormLayout title={titles[mode]} footer={footer}>
+        {mode === "create" ? (
+          <div className={styles["create-fields"]}>{content}</div>
+        ) : content}
+      </CustomerFormLayout>
+    </form>
   );
 };
 
