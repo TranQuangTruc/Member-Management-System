@@ -12,6 +12,7 @@ import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import defaultAvatar from "../../../assets/images/committee-member-avatar.png";
 import { formatDateInput } from "../../../utils/formatCustomer";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
   addCommitteeMember,
   updateCommitteeMember,
@@ -55,6 +56,12 @@ const titles: Record<FormMode, string> = {
   view: "Chi tiết ban chấp hành",
 };
 
+const autoCompleteValues: Partial<Record<TextKey, string>> = {
+  fullName: "name",
+  phone: "tel",
+  email: "email",
+};
+
 // Kiểm tra ngày thực tế, bao gồm số ngày trong tháng và năm nhuận.
 const isValidDate = (value: string): boolean => {
   if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return false;
@@ -67,7 +74,16 @@ const isValidDate = (value: string): boolean => {
     date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
-// Kiểm tra trường bắt buộc và định dạng ngày sinh trước khi thêm hoặc sửa.
+// Kiểm tra số điện thoại Việt Nam trong phạm vi form Committee.
+const validatePhone = (value: string): string | undefined => {
+  if (!value.trim()) return undefined;
+  const normalized = value.trim().replace(/[\s.()-]/g, "");
+  return /^(?:0|\+?84)(?:[35789]\d{8}|2\d{9})$/.test(normalized)
+    ? undefined
+    : "Số điện thoại Việt Nam không hợp lệ (ví dụ: 0903123456 hoặc 02838221234).";
+};
+
+// Kiểm tra trường bắt buộc, ngày sinh và số điện thoại trước khi lưu.
 const validate = (form: FormState, mode: FormMode): FormErrors => {
   const messages = {
     loginCode: "Vui lòng nhập mã đăng nhập",
@@ -90,6 +106,9 @@ const validate = (form: FormState, mode: FormMode): FormErrors => {
     errors.dateOfBirth = "Ngày sinh không hợp lệ (dd/mm/yyyy)";
   }
 
+  const phoneError = validatePhone(form.phone);
+  if (phoneError) errors.phone = phoneError;
+
   return errors;
 };
 
@@ -109,6 +128,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef("");
   const avatarId = useId();
+  const termId = useId();
 
   // Giải phóng URL xem trước do form tạo khi rời trang.
   useEffect(() => {
@@ -135,7 +155,13 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
     if (readOnly || (editing && lockedFields.has(key))) return;
 
     setForm((previous) => ({ ...previous, [key]: value }));
-    clearError(key);
+    if (key === "terms" && Array.isArray(value) && value.length === 0) {
+      setErrors((previous) => ({ ...previous, terms: "Vui lòng chọn nhiệm kỳ" }));
+    } else if (key === "phone" && typeof value === "string" && errors.phone) {
+      setErrors((previous) => ({ ...previous, phone: validatePhone(value) }));
+    } else {
+      clearError(key);
+    }
   };
 
   // Kiểm tra MIME ảnh trước khi tạo URL xem trước.
@@ -201,6 +227,16 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
     }
   };
 
+  // Tái sử dụng validation hiện có để Enter không bỏ qua ô chưa hợp lệ.
+  const validateField = (name: string) => {
+    if (!(name in form)) return true;
+    const key = name as keyof FormState;
+    const error = validate(form, mode)[key];
+    if (error) setErrors((current) => ({ ...current, [key]: error }));
+    else clearError(key);
+    return !error;
+  };
+
   // Tạo ô nhập chung và khóa các trường chỉ đọc theo từng chế độ.
   const renderInput = (
     key: TextKey,
@@ -210,11 +246,13 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
     <Input
       label={label}
       name={key}
+      autoComplete={autoCompleteValues[key]}
       value={value ?? form[key]}
       onChange={(nextValue) => updateField(
         key,
         key === "dateOfBirth" ? formatDateInput(nextValue) : nextValue,
       )}
+      type={key === "phone" ? "tel" : "text"}
       placeholder={placeholder}
       required={required}
       readOnly={readOnly || (editing && lockedFields.has(key))}
@@ -232,7 +270,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
         onClick={() => navigate("/customers")}
       />
       {!readOnly && !missing && (
-        <Button text={editing ? "Lưu" : "Thêm"} hover onClick={handleSave} />
+        <Button text={editing ? "Lưu" : "Thêm"} hover type="submit" />
       )}
     </>
   );
@@ -366,17 +404,31 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                 />
               ) : (
                 <>
-                  <div>
-                    <Select
-                      label="Nhiệm kỳ"
-                      options={termOptions}
-                      value={form.terms}
-                      onChange={(value) => updateField("terms", value as string | string[])}
-                      placeholder="Chọn nhiệm kỳ (được phép chọn nhiều)"
-                      required
-                      multiple
-                    />
-                    {errors.terms && <span className={`${inputStyles["input-error-message"]} ${styles["select-error"]}`}>{errors.terms}</span>}
+                  <div
+                    className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
+                    role="group"
+                    aria-labelledby={`${termId}-label`}
+                    aria-describedby={errors.terms ? `${termId}-error` : undefined}
+                  >
+                    <label id={`${termId}-label`} htmlFor={termId} className={inputStyles["input-label"]}>
+                      Nhiệm kỳ<span className={inputStyles["input-required"]}> *</span>
+                    </label>
+                    <div className={inputStyles["input-control"]}>
+                      <Select
+                        id={termId}
+                        options={termOptions}
+                        value={form.terms}
+                        onChange={(value) => updateField("terms", value)}
+                        placeholder="Chọn nhiệm kỳ (được phép chọn nhiều)"
+                        required
+                        multiple
+                      />
+                      {errors.terms && (
+                        <span id={`${termId}-error`} className={inputStyles["input-error-message"]} role="alert">
+                          {errors.terms}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <Radio
                     label="Quyền điểm danh"
@@ -422,11 +474,20 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   );
 
   return (
-    <CustomerFormLayout title={titles[mode]} footer={footer}>
-      {mode === "create" ? (
-        <div className={styles["create-fields"]}>{content}</div>
-      ) : content}
-    </CustomerFormLayout>
+    <form
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSave();
+      }}
+    >
+      <CustomerFormLayout title={titles[mode]} footer={footer}>
+        {mode === "create" ? (
+          <div className={styles["create-fields"]}>{content}</div>
+        ) : content}
+      </CustomerFormLayout>
+    </form>
   );
 };
 
