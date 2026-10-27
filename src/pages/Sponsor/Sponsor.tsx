@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import DateRangePicker, { type DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
+import DateRangePicker, {
+  type DateRangeValue,
+} from "../../components/DateRangePicker/DateRangePicker";
 import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -33,40 +41,80 @@ type SponsorRow =
 
 const Sponsor = () => {
   const { setActions } = useOutletContext<MainContext>();
+  //doc dữ liẹu bảng
   const snapshot = useSyncExternalStore(subscribeSponsors, getSponsorSnapshot);
+  //useMemo ghi nhớ kết quả giữa các lần render khi snapshot không đổi.
   const records = useMemo(() => getSponsorList(snapshot), [snapshot]);
+
   const [keyword, setKeyword] = useState("");
-  const [dateRange, setDateRange] = useState<DateRangeValue>({ startDate: "", endDate: "" });
+  const [dateRange, setDateRange] = useState<DateRangeValue>({
+    startDate: "",
+    endDate: "",
+  });
   const [page, setPage] = useState(1);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedInfoId, setSelectedInfoId] = useState<string | null>(null);
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+
   const selectedRecord = records.find((record) => record.id === selectedInfoId);
 
-  const filteredRecords = useMemo(() => searchItems(records, keyword, (record) => [
-    record.customerName, record.product, record.unit, record.quantity, record.amount,
-    formatAmount(record.amount), record.date, formatDate(record.date), record.recipient, record.content,
-  ]).filter((record) =>
-    (!dateRange.startDate || record.date >= dateRange.startDate) &&
-    (!dateRange.endDate || record.date <= dateRange.endDate),
-  ), [records, keyword, dateRange]);
+  const filteredRecords = useMemo(
+    () =>
+      searchItems(records, keyword, (record) => [
+        record.customerName,
+        record.product,
+        record.unit,
+        record.quantity,
+        record.amount,
+        formatAmount(record.amount),
+        record.date,
+        formatDate(record.date),
+        record.recipient,
+        record.content,
+      ]).filter(
+        (record) =>
+          (!dateRange.startDate || record.date >= dateRange.startDate) &&
+          (!dateRange.endDate || record.date <= dateRange.endDate),
+      ),
+    [records, keyword, dateRange],
+  );
   const total = filteredRecords.reduce((sum, record) => sum + record.amount, 0);
-  const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / pageSize)));
-  const rows: SponsorRow[] = filteredRecords.length > 0
-    ? [
-        ...filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-          .map((record): SponsorRow => ({ kind: "sponsor", record })),
-        { kind: "total", amount: total },
-      ]
-    : [];
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
+  );
+  const rows: SponsorRow[] =
+    filteredRecords.length > 0
+      ? [
+          ...filteredRecords
+            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .map((record): SponsorRow => ({ kind: "sponsor", record })),
+          { kind: "total", amount: total },
+        ]
+      : [];
 
   const handleExport = useCallback(() => {
     downloadCsv("danh-sach-tai-tro.csv", [
-      ["STT", "Tên Khách hàng", "Sản phẩm tài trợ", "Đơn vị", "Số lượng", "Thành tiền (VNĐ)", "Ngày tài trợ", "Người nhận"],
+      [
+        "STT",
+        "Tên Khách hàng",
+        "Sản phẩm tài trợ",
+        "Đơn vị",
+        "Số lượng",
+        "Thành tiền (VNĐ)",
+        "Ngày tài trợ",
+        "Người nhận",
+      ],
       ...filteredRecords.map((record, index) => [
-        String(index + 1), record.customerName, record.product, record.unit, String(record.quantity),
-        String(record.amount), formatDate(record.date), record.recipient,
+        String(index + 1),
+        record.customerName,
+        record.product,
+        record.unit,
+        String(record.quantity),
+        String(record.amount),
+        formatDate(record.date),
+        record.recipient,
       ]),
       ["", "", "Tổng cộng (VNĐ)", "", "", String(total), "", ""],
     ]);
@@ -91,74 +139,159 @@ const Sponsor = () => {
 
   const columns: TableColumn<SponsorRow>[] = [
     {
-      key: "index", title: "STT", width: "5%", align: "center",
-      render: (_, row, index) => row.kind === "sponsor" ? (currentPage - 1) * pageSize + index + 1 : "",
+      key: "index",
+      title: "STT",
+      width: "5%",
+      align: "center",
+      render: (_, row, index) =>
+        row.kind === "sponsor" ? (currentPage - 1) * pageSize + index + 1 : "",
     },
     {
-      key: "customer", title: "Tên Khách hàng", width: "16.5%",
-      render: (_, row) => row.kind === "sponsor" ? row.record.customerName : "",
+      key: "customer",
+      title: "Tên Khách hàng",
+      width: "16.5%",
+      render: (_, row) =>
+        row.kind === "sponsor" ? row.record.customerName : "",
     },
     {
-      key: "product", title: "Sản phẩm tài trợ", width: "12%",
-      render: (_, row) => row.kind === "sponsor" ? row.record.product : "Tổng cộng (VNĐ)",
+      key: "product",
+      title: "Sản phẩm tài trợ",
+      width: "12%",
+      render: (_, row) =>
+        row.kind === "sponsor" ? row.record.product : "Tổng cộng (VNĐ)",
     },
     {
-      key: "unit", title: "Đơn vị", width: "8.5%",
-      render: (_, row) => row.kind === "sponsor" ? row.record.unit : "",
+      key: "unit",
+      title: "Đơn vị",
+      width: "8.5%",
+      render: (_, row) => (row.kind === "sponsor" ? row.record.unit : ""),
     },
     {
-      key: "quantity", title: "Số lượng", width: "8.5%", align: "center",
-      render: (_, row) => row.kind === "sponsor" ? formatAmount(row.record.quantity) : "",
+      key: "quantity",
+      title: "Số lượng",
+      width: "8.5%",
+      align: "center",
+      render: (_, row) =>
+        row.kind === "sponsor" ? formatAmount(row.record.quantity) : "",
     },
     {
-      key: "amount", title: "Thành tiền (VNĐ)", width: "14%", align: "right",
-      render: (_, row) => formatAmount(row.kind === "sponsor" ? row.record.amount : row.amount),
+      key: "amount",
+      title: "Thành tiền (VNĐ)",
+      width: "14%",
+      align: "right",
+      render: (_, row) =>
+        formatAmount(row.kind === "sponsor" ? row.record.amount : row.amount),
     },
     {
-      key: "date", title: "Ngày tài trợ", width: "11%", align: "center",
-      render: (_, row) => row.kind === "sponsor" ? formatDate(row.record.date) : "",
+      key: "date",
+      title: "Ngày tài trợ",
+      width: "11%",
+      align: "center",
+      render: (_, row) =>
+        row.kind === "sponsor" ? formatDate(row.record.date) : "",
     },
     {
-      key: "recipient", title: "Người nhận", width: "13.5%",
-      render: (_, row) => row.kind === "sponsor" ? row.record.recipient : "",
+      key: "recipient",
+      title: "Người nhận",
+      width: "13.5%",
+      render: (_, row) => (row.kind === "sponsor" ? row.record.recipient : ""),
     },
     {
-      key: "actions", title: "Hành động", width: "11%", align: "center",
-      render: (_, row) => row.kind === "sponsor" ? (
-        <div className={styles.rowActions}>
-          <button type="button" className={styles.iconButton} aria-label={`Chi tiết tài trợ của ${row.record.customerName}`} onClick={() => setSelectedInfoId(row.record.id)}>
-            <img src={infoIcon} alt="" />
-          </button>
-          <button type="button" className={styles.iconButton} aria-label={`Xóa tài trợ của ${row.record.customerName}`} onClick={() => setSelectedDeleteId(row.record.id)}>
-            <img src={deleteIcon} alt="" />
-          </button>
-        </div>
-      ) : "",
+      key: "actions",
+      title: "Hành động",
+      width: "11%",
+      align: "center",
+      render: (_, row) =>
+        row.kind === "sponsor" ? (
+          <div className={styles.rowActions}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={`Chi tiết tài trợ của ${row.record.customerName}`}
+              onClick={() => setSelectedInfoId(row.record.id)}
+            >
+              <img src={infoIcon} alt="" />
+            </button>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={`Xóa tài trợ của ${row.record.customerName}`}
+              onClick={() => setSelectedDeleteId(row.record.id)}
+            >
+              <img src={deleteIcon} alt="" />
+            </button>
+          </div>
+        ) : (
+          ""
+        ),
     },
   ];
 
   return (
     <section className={styles.page} aria-labelledby="sponsor-title">
-      <h1 id="sponsor-title" className="h1">Danh sách tài trợ</h1>
+      <h1 id="sponsor-title" className="h1">
+        Danh sách tài trợ
+      </h1>
       <div className={styles.toolbar}>
-        <DateRangePicker label="Ngày tài trợ" value={dateRange} onChange={(value) => { setDateRange(value); setPage(1); }} />
-        <Search value={keyword} placeholder="Từ khóa" className={styles.search} onChange={(value) => { setKeyword(value); setPage(1); }} />
+        <DateRangePicker
+          label="Ngày tài trợ"
+          value={dateRange}
+          onChange={(value) => {
+            setDateRange(value);
+            setPage(1);
+          }}
+        />
+        <Search
+          value={keyword}
+          placeholder="Từ khóa"
+          className={styles.search}
+          onChange={(value) => {
+            setKeyword(value);
+            setPage(1);
+          }}
+        />
       </div>
-      {notice && <p role="status" className={styles.notice}>{notice}</p>}
-      <Table columns={columns} data={rows} rowKey={(row) => row.kind === "sponsor" ? row.record.id : "total"} className={styles.table} />
-      <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} className={styles.pagination} />
-      <SponsorModal open={isAddOpen || Boolean(selectedRecord)} record={selectedRecord} onClose={() => { setIsAddOpen(false); setSelectedInfoId(null); }} onSubmit={handleAdd} />
-      {createPortal(<ConfirmModal
-        open={selectedDeleteId !== null}
-        message="Bạn chắc chắn muốn xóa tài trợ này?"
-        onCancel={() => setSelectedDeleteId(null)}
-        onConfirm={() => {
-          if (!selectedDeleteId) return;
-          removeSponsor(selectedDeleteId);
-          setSelectedDeleteId(null);
-          setNotice("Đã xóa tài trợ thành công.");
+      {notice && (
+        <p role="status" className={styles.notice}>
+          {notice}
+        </p>
+      )}
+      <Table
+        columns={columns}
+        data={rows}
+        rowKey={(row) => (row.kind === "sponsor" ? row.record.id : "total")}
+        className={styles.table}
+      />
+      <Pagination
+        total={filteredRecords.length}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        onChange={setPage}
+        className={styles.pagination}
+      />
+      <SponsorModal
+        open={isAddOpen || Boolean(selectedRecord)}
+        record={selectedRecord}
+        onClose={() => {
+          setIsAddOpen(false);
+          setSelectedInfoId(null);
         }}
-      />, document.body)}
+        onSubmit={handleAdd}
+      />
+      {createPortal(
+        <ConfirmModal
+          open={selectedDeleteId !== null}
+          message="Bạn chắc chắn muốn xóa tài trợ này?"
+          onCancel={() => setSelectedDeleteId(null)}
+          onConfirm={() => {
+            if (!selectedDeleteId) return;
+            removeSponsor(selectedDeleteId);
+            setSelectedDeleteId(null);
+            setNotice("Đã xóa tài trợ thành công.");
+          }}
+        />,
+        document.body,
+      )}
     </section>
   );
 };
