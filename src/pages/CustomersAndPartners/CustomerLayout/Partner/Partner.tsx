@@ -9,7 +9,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import Status from "../../../../components/Status/Status";
-import ListToolbar from "../../../../features/customers/ListToolBar/ListToolBar";
+import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import Button from "../../../../components/Button/Button";
 
 import {
