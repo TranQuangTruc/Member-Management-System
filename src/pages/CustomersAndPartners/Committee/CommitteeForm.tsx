@@ -11,7 +11,7 @@ import cameraPlus from "../../../assets/icons/u_camera-plus.svg";
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import defaultAvatar from "../../../assets/images/committee-member-avatar.png";
-import { formatDateInput } from "../../../utils/formatCustomer";
+import { toDateKey } from "../../../utils/date";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
   addCommitteeMember,
@@ -78,6 +78,19 @@ const isValidDate = (value: string): boolean => {
   );
 };
 
+// Chuyển ngày đã lưu dd/MM/yyyy sang giá trị ISO dành riêng cho Input date.
+const birthdayInput = (value: string): string =>
+  isValidDate(value) ? value.split("/").reverse().join("-") : "";
+
+// Giữ định dạng lưu cũ và kiểm tra ngày sinh không ở tương lai.
+const validateBirthday = (value: string): string | undefined => {
+  if (!value.trim()) return undefined;
+  if (!isValidDate(value)) return "Ngày sinh không hợp lệ (dd/mm/yyyy)";
+  return birthdayInput(value) > toDateKey(new Date())
+    ? "Ngày sinh không được ở tương lai."
+    : undefined;
+};
+
 // Kiểm tra số điện thoại Việt Nam trong phạm vi form Committee.
 const validatePhone = (value: string): string | undefined => {
   if (!value.trim()) return undefined;
@@ -107,9 +120,8 @@ const validate = (form: FormState, mode: FormMode): FormErrors => {
     }
   });
 
-  if (form.dateOfBirth.trim() && !isValidDate(form.dateOfBirth)) {
-    errors.dateOfBirth = "Ngày sinh không hợp lệ (dd/mm/yyyy)";
-  }
+  const birthdayError = validateBirthday(form.dateOfBirth);
+  if (birthdayError) errors.dateOfBirth = birthdayError;
 
   const phoneError = validatePhone(form.phone);
   if (phoneError) errors.phone = phoneError;
@@ -167,6 +179,10 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
       }));
     } else if (key === "phone" && typeof value === "string" && errors.phone) {
       setErrors((previous) => ({ ...previous, phone: validatePhone(value) }));
+    } else if (key === "dateOfBirth" && typeof value === "string") {
+      const error = validateBirthday(value);
+      if (error) setErrors((previous) => ({ ...previous, dateOfBirth: error }));
+      else clearError(key);
     } else {
       clearError(key);
     }
@@ -255,14 +271,14 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
       label={label}
       name={key}
       autoComplete={autoCompleteValues[key]}
-      value={value ?? form[key]}
+      value={key === "dateOfBirth" && !readOnly ? birthdayInput(value ?? form[key]) : value ?? form[key]}
       onChange={(nextValue) =>
         updateField(
           key,
-          key === "dateOfBirth" ? formatDateInput(nextValue) : nextValue
+          key === "dateOfBirth" ? nextValue.split("-").reverse().join("/") : nextValue
         )
       }
-      type={key === "phone" ? "tel" : "text"}
+      type={key === "dateOfBirth" && !readOnly ? "date" : key === "phone" ? "tel" : "text"}
       placeholder={placeholder}
       required={required}
       readOnly={readOnly || (editing && lockedFields.has(key))}
