@@ -1,7 +1,7 @@
 
-import type { BusinessCategory } from "../types/typesBusinessCategory";
+import type { Category } from "../types/typesCategory";
 
-export const businessCategoryData: BusinessCategory[] = [
+export const businessCategoryData: Category[] = [
   {
     id: "1",
     code: "DN86",

@@ -1,7 +1,7 @@
 
-import type { Organization } from "../types/typesOrganization";
+import type { Category } from "../types/typesCategory";
 
-export const organizationData: Organization[] = [
+export const organizationData: Category[] = [
   {
     id: "1",
     code: "TC75",

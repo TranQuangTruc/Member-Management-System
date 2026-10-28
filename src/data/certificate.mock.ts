@@ -1,6 +1,6 @@
-import type { Certificate } from "../types/typesCertificate";
+import type { Category } from "../types/typesCategory";
 
-export const certificateData: Certificate[] = [
+export const certificateData: Category[] = [
   {
     id: "1",
     code: "CC52",

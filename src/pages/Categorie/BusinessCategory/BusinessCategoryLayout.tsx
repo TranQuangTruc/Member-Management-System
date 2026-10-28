@@ -1,14 +1,13 @@
-
 import { createContext, useState } from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
-import type { BusinessCategory } from "../../../types/typesBusinessCategory";
+import type { Category } from "../../../types/typesCategory";
 import { businessCategoryData } from "../../../data/businessCategory.mock";
 
 export type BusinessCategoryContextType = {
-  businessCategories: BusinessCategory[];
+  businessCategories: Category[];
   setBusinessCategories: React.Dispatch<
-    React.SetStateAction<BusinessCategory[]>
+    React.SetStateAction<Category[]>
   >;
 };
 
@@ -19,7 +18,7 @@ export const BusinessCategoryContext =
 function BusinessCategoryLayout() {
   const mainContext = useOutletContext<MainContext>();
   const [businessCategories, setBusinessCategories] =
-    useState<BusinessCategory[]>(businessCategoryData);
+    useState<Category[]>(businessCategoryData);
 
   const categoryContext: BusinessCategoryContextType = {
     businessCategories,

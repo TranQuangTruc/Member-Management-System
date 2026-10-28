@@ -2,22 +2,25 @@ import { createContext, useState } from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
-import type { Certificate } from "../../../types/typesCertificate";
+import type { Category } from "../../../types/typesCategory";
 import { certificateData } from "../../../data/certificate.mock";
 
 export type CertificateContextType = {
-  certificates: Certificate[];
-  setCertificates: React.Dispatch<React.SetStateAction<Certificate[]>>;
+  certificates: Category[];
+  setCertificates: React.Dispatch<
+    React.SetStateAction<Category[]>
+  >;
 };
 
 export const CertificateContext =
   createContext<CertificateContextType | null>(null);
 
+// Quan ly state va cung cap du lieu danh muc chung chi
 function CertificateLayout() {
   const mainContext = useOutletContext<MainContext>();
 
   const [certificates, setCertificates] =
-    useState<Certificate[]>(certificateData);
+    useState<Category[]>(certificateData);
 
   const certificateContext: CertificateContextType = {
     certificates,
