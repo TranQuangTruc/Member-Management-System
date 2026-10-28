@@ -1,13 +1,19 @@
-
 import { useContext, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import { OrganizationContext } from "./OrganizationLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
 import type {
   CategoryErrors,
   CategoryValues,
 } from "../CategoryForm/CategoryForm";
+
+const EMPTY_VALUES: CategoryValues = {
+  code: "",
+  name: "",
+  description: "",
+};
 
 // Xu ly them moi, xem chi tiet va chinh sua to chuc
 function OrganizationForm({
@@ -26,122 +32,197 @@ function OrganizationForm({
   }
 
   const { organizations, setOrganizations } = organizationContext;
+
   const currentOrganization = organizations.find(
     (item) => item.id === organizationId
   );
 
-  const [values, setValues] = useState<CategoryValues>({
-    code: "",
-    name: "",
-    description: "",
-  });
+  const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
 
   // Nap du lieu khi mo trang chi tiet hoac chinh sua
   useEffect(() => {
-    if (mode !== "create" && currentOrganization) {
+    if (mode === "create") {
+      setValues(EMPTY_VALUES);
+      setErrors({});
+      return;
+    }
+
+    if (currentOrganization) {
       setValues({
         code: currentOrganization.code,
         name: currentOrganization.name,
         description: currentOrganization.description,
       });
+      setErrors({});
     }
   }, [mode, currentOrganization]);
 
-  // Cap nhat mot truong trong form
+  // Cap nhat gia tri va xoa loi cua truong dang nhap
   function handleChange(
     field: keyof CategoryValues,
     value: string
   ) {
-    setValues((previous) => ({ ...previous, [field]: value }));
-    setErrors((previous) => ({ ...previous, [field]: undefined }));
+    setValues((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    setErrors((previous) => ({
+      ...previous,
+      [field]: "",
+    }));
   }
 
-  // Xu ly luu thong tin to chuc
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  // Kiem tra ten va ma to chuc
+  function validateForm() {
     const nextErrors: CategoryErrors = {};
+    const name = values.name.trim();
+    const code = values.code.trim();
 
-    if (!values.name.trim()) {
+    if (!name) {
       nextErrors.name = "Vui lòng nhập tên tổ chức";
     }
 
-    if (!values.code.trim()) {
+    if (!code) {
       nextErrors.code = "Vui lòng nhập mã tổ chức";
-    }
+    } else {
+      const isDuplicate = organizations.some(
+        (item) =>
+          item.id !== organizationId &&
+          item.code.trim().toLowerCase() === code.toLowerCase()
+      );
 
-    const duplicateCode = organizations.some(
-      (item) =>
-        item.code.trim().toLowerCase() ===
-          values.code.trim().toLowerCase() &&
-        item.id !== organizationId
-    );
-
-    if (values.code.trim() && duplicateCode) {
-      nextErrors.code = "Mã tổ chức đã tồn tại";
+      if (isDuplicate) {
+        nextErrors.code = "Mã tổ chức đã tồn tại";
+      }
     }
 
     setErrors(nextErrors);
-
-    if (Object.keys(nextErrors).length > 0) {
-      return;
-    }
-
-    if (mode === "edit" && currentOrganization) {
-      setOrganizations((previous) =>
-        previous.map((item) =>
-          item.id === currentOrganization.id
-            ? { ...item, ...values }
-            : item
-        )
-      );
-    } else if (mode === "create") {
-      const newOrganization = {
-        id: crypto.randomUUID(),
-        ...values,
-      };
-
-      setOrganizations((previous) => [
-        ...previous,
-        newOrganization,
-      ]);
-    }
-
-    navigate("/6");
+    return Object.keys(nextErrors).length === 0;
   }
 
-  // Xu ly phim Enter de chuyen den truong tiep theo
+  // Xu ly Enter de kiem tra truong va chuyen focus
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
     if (event.key !== "Enter") {
       return;
     }
 
-    const target = event.target as HTMLElement;
+    const target = event.target;
 
-    if (target.tagName === "TEXTAREA") {
+    if (target instanceof HTMLTextAreaElement) {
       return;
     }
 
-    if (target.tagName === "INPUT") {
-      event.preventDefault();
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
 
-      const inputs = Array.from(
-        event.currentTarget.querySelectorAll<HTMLInputElement>(
-          "input:not([readonly])"
-        )
+    if (target.readOnly || target.disabled) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const fieldName = target.name;
+    const value = target.value.trim();
+
+    // Kiem tra ten to chuc truoc khi chuyen sang ma
+    if (fieldName === "name") {
+      if (!value) {
+        setErrors((previous) => ({
+          ...previous,
+          name: "Vui lòng nhập tên tổ chức",
+        }));
+        return;
+      }
+
+      setErrors((previous) => ({
+        ...previous,
+        name: "",
+      }));
+
+      const codeInput = event.currentTarget.elements.namedItem("code");
+
+      if (codeInput instanceof HTMLInputElement) {
+        codeInput.focus();
+      }
+
+      return;
+    }
+
+    // Kiem tra ma to chuc truoc khi chuyen sang mo ta
+    if (fieldName === "code") {
+      if (!value) {
+        setErrors((previous) => ({
+          ...previous,
+          code: "Vui lòng nhập mã tổ chức",
+        }));
+        return;
+      }
+
+      const isDuplicate = organizations.some(
+        (item) =>
+          item.id !== organizationId &&
+          item.code.trim().toLowerCase() === value.toLowerCase()
       );
 
-      const currentIndex = inputs.indexOf(
-        target as HTMLInputElement
+      if (isDuplicate) {
+        setErrors((previous) => ({
+          ...previous,
+          code: "Mã tổ chức đã tồn tại",
+        }));
+        return;
+      }
+
+      setErrors((previous) => ({
+        ...previous,
+        code: "",
+      }));
+
+      const descriptionInput = event.currentTarget.querySelector(
+        'textarea[name="description"]'
       );
 
-      if (currentIndex >= 0 && currentIndex < inputs.length - 1) {
-        inputs[currentIndex + 1].focus();
-      } else if (currentIndex === inputs.length - 1) {
-        event.currentTarget.requestSubmit();
+      if (descriptionInput instanceof HTMLTextAreaElement) {
+        descriptionInput.focus();
       }
     }
+  }
+
+  // Luu to chuc moi hoac cap nhat to chuc hien tai
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    const savedValues = {
+      code: values.code.trim(),
+      name: values.name.trim(),
+      description: values.description.trim(),
+    };
+
+    if (mode === "edit" && currentOrganization) {
+      setOrganizations((previous) =>
+        previous.map((item) =>
+          item.id === currentOrganization.id
+            ? { ...item, ...savedValues }
+            : item
+        )
+      );
+    } else if (mode === "create") {
+      setOrganizations((previous) => [
+        ...previous,
+        {
+          id: crypto.randomUUID(),
+          ...savedValues,
+        },
+      ]);
+    }
+
+    navigate("/6");
   }
 
   // Quay lai danh sach to chuc
@@ -154,6 +235,7 @@ function OrganizationForm({
     navigate(`/6/${organizationId}/edit`);
   }
 
+  // Hien thi thong bao neu khong tim thay to chuc
   if (mode !== "create" && !currentOrganization) {
     return <p>Không tìm thấy tổ chức.</p>;
   }

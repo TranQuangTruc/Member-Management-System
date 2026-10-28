@@ -1,7 +1,7 @@
-
 import { useContext, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import { BusinessCategoryContext } from "./BusinessCategoryLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
 import type {
@@ -11,6 +11,12 @@ import type {
 
 type BusinessCategoryFormProps = {
   mode: "create" | "detail" | "edit";
+};
+
+const EMPTY_VALUES: CategoryValues = {
+  code: "",
+  name: "",
+  description: "",
 };
 
 // Xu ly them moi, xem chi tiet va chinh sua danh muc doanh nghiep
@@ -31,26 +37,28 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     (item) => item.id === businessCategoryId
   );
 
-  const [values, setValues] = useState<CategoryValues>({
-    code: "",
-    name: "",
-    description: "",
-  });
-
+  const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
 
-  // Nap du lieu khi xem chi tiet hoac chinh sua
+  // Nap du lieu khi mo trang chi tiet hoac chinh sua
   useEffect(() => {
-    if (mode !== "create" && currentCategory) {
+    if (mode === "create") {
+      setValues(EMPTY_VALUES);
+      setErrors({});
+      return;
+    }
+
+    if (currentCategory) {
       setValues({
         code: currentCategory.code,
         name: currentCategory.name,
         description: currentCategory.description,
       });
+      setErrors({});
     }
   }, [mode, currentCategory]);
 
-  // Cap nhat gia tri cua mot truong
+  // Cap nhat gia tri va xoa loi cua truong dang nhap
   function handleChange(
     field: keyof CategoryValues,
     value: string
@@ -62,57 +70,154 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
     setErrors((previous) => ({
       ...previous,
-      [field]: undefined,
+      [field]: "",
     }));
   }
 
-  // Kiem tra du lieu va luu danh muc doanh nghiep
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  // Kiem tra ten va ma doanh nghiep
+  function validateForm() {
     const nextErrors: CategoryErrors = {};
+    const name = values.name.trim();
+    const code = values.code.trim();
 
-    if (!values.name.trim()) {
+    if (!name) {
       nextErrors.name = "Vui lòng nhập tên doanh nghiệp";
     }
 
-    if (!values.code.trim()) {
+    if (!code) {
       nextErrors.code = "Vui lòng nhập mã doanh nghiệp";
-    }
+    } else {
+      const isDuplicate = businessCategories.some(
+        (item) =>
+          item.id !== businessCategoryId &&
+          item.code.trim().toLowerCase() === code.toLowerCase()
+      );
 
-    const duplicateCode = businessCategories.some(
-      (item) =>
-        item.code.trim().toLowerCase() ===
-          values.code.trim().toLowerCase() &&
-        item.id !== businessCategoryId
-    );
-
-    if (values.code.trim() && duplicateCode) {
-      nextErrors.code = "Mã doanh nghiệp đã tồn tại";
+      if (isDuplicate) {
+        nextErrors.code = "Mã doanh nghiệp đã tồn tại";
+      }
     }
 
     setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  }
 
-    if (Object.keys(nextErrors).length > 0) {
+  // Xu ly Enter de kiem tra truong va chuyen focus
+  function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key !== "Enter") {
       return;
     }
+
+    const target = event.target;
+
+    if (target instanceof HTMLTextAreaElement) {
+      return;
+    }
+
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    if (target.readOnly || target.disabled) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const fieldName = target.name;
+    const value = target.value.trim();
+
+    // Kiem tra ten doanh nghiep truoc khi chuyen sang ma
+    if (fieldName === "name") {
+      if (!value) {
+        setErrors((previous) => ({
+          ...previous,
+          name: "Vui lòng nhập tên doanh nghiệp",
+        }));
+        return;
+      }
+
+      setErrors((previous) => ({
+        ...previous,
+        name: "",
+      }));
+
+      const codeInput = event.currentTarget.elements.namedItem("code");
+
+      if (codeInput instanceof HTMLInputElement) {
+        codeInput.focus();
+      }
+
+      return;
+    }
+
+    // Kiem tra ma doanh nghiep truoc khi chuyen sang mo ta
+    if (fieldName === "code") {
+      if (!value) {
+        setErrors((previous) => ({
+          ...previous,
+          code: "Vui lòng nhập mã doanh nghiệp",
+        }));
+        return;
+      }
+
+      const isDuplicate = businessCategories.some(
+        (item) =>
+          item.id !== businessCategoryId &&
+          item.code.trim().toLowerCase() === value.toLowerCase()
+      );
+
+      if (isDuplicate) {
+        setErrors((previous) => ({
+          ...previous,
+          code: "Mã doanh nghiệp đã tồn tại",
+        }));
+        return;
+      }
+
+      setErrors((previous) => ({
+        ...previous,
+        code: "",
+      }));
+
+      const descriptionInput = event.currentTarget.querySelector(
+        'textarea[name="description"]'
+      );
+
+      if (descriptionInput instanceof HTMLTextAreaElement) {
+        descriptionInput.focus();
+      }
+    }
+  }
+
+  // Luu danh muc doanh nghiep moi hoac cap nhat danh muc hien tai
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
+
+    const savedValues = {
+      code: values.code.trim(),
+      name: values.name.trim(),
+      description: values.description.trim(),
+    };
 
     if (mode === "edit" && currentCategory) {
       setBusinessCategories((previous) =>
         previous.map((item) =>
           item.id === currentCategory.id
-            ? { ...item, ...values }
+            ? { ...item, ...savedValues }
             : item
         )
       );
-    }
-
-    if (mode === "create") {
+    } else if (mode === "create") {
       setBusinessCategories((previous) => [
         ...previous,
         {
           id: crypto.randomUUID(),
-          ...values,
+          ...savedValues,
         },
       ]);
     }
@@ -120,49 +225,17 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     navigate("/7");
   }
 
-  // Xu ly Enter de chuyen truong hoac gui form
-  function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
-    if (event.key !== "Enter") {
-      return;
-    }
-
-    const target = event.target as HTMLElement;
-
-    if (target.tagName === "TEXTAREA") {
-      return;
-    }
-
-    if (target.tagName !== "INPUT") {
-      return;
-    }
-
-    event.preventDefault();
-
-    const inputs = Array.from(
-      event.currentTarget.querySelectorAll<HTMLInputElement>(
-        "input:not([readonly])"
-      )
-    );
-
-    const currentIndex = inputs.indexOf(target as HTMLInputElement);
-
-    if (currentIndex >= 0 && currentIndex < inputs.length - 1) {
-      inputs[currentIndex + 1].focus();
-    } else if (currentIndex === inputs.length - 1) {
-      event.currentTarget.requestSubmit();
-    }
-  }
-
   // Quay lai danh sach doanh nghiep
   function handleCancel() {
     navigate("/7");
   }
 
-  // Mo trang chinh sua danh muc doanh nghiep
+  // Chuyen tu chi tiet sang chinh sua danh muc doanh nghiep
   function handleEdit() {
     navigate(`/7/${businessCategoryId}/edit`);
   }
 
+  // Hien thi thong bao neu khong tim thay danh muc doanh nghiep
   if (mode !== "create" && !currentCategory) {
     return <p>Không tìm thấy danh mục doanh nghiệp.</p>;
   }
