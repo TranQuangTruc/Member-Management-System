@@ -7,7 +7,7 @@ import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
-import ListToolbar from "../../../features/customers/ListToolBar/ListToolBar";
+import ListToolbar from "../../../features/Customers/ListToolBar/ListToolBar";
 
 import { searchItems } from "../../../utils/search";
 import type { Role } from "../../../types/typesRole";

@@ -8,7 +8,7 @@ import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import Filter from "../../../../components/Filter/Filter";
 import Pagination from "../../../../components/Pagination/Pagination";
 import Button from "../../../../components/Button/Button";
-import ListToolbar from "../../../../features/customers/ListToolBar/ListToolBar";
+import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import Status from "../../../../components/Status/Status";
 import Table, {
   type TableColumn,

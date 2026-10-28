@@ -243,7 +243,7 @@ export const customerPartnerRoutes: RouteObject[] = [
       breadcrumbs: [
         { label: "Khách hàng và đối tác", to: "/customers" },
         {
-          label: "Khách hàng doanh nghiệp",
+          label: "Khách hàng cá nhân",
           to: "/customers/individual",
         },
         { label: "Thêm mới" },
