@@ -10,7 +10,7 @@ import Filter from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
 import type { TableColumn } from "../../../../components/Table/Table";
-import ListToolbar from "../../../../features/Customers-temp/ListToolBar/ListToolBar";
+import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import {

@@ -5,9 +5,9 @@ import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import Status from "../../../components/Status/Status";
-import ContactFields from "../../../features/Customers-temp/ContactFields/ContactFields";
-import CustomerFormLayout from "../../../features/Customers-temp/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../../features/Customers-temp/FormSection/FormSection";
+import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../../features/Customers/FormSection/FormSection";
 import {
   addEnterprise,
   emptyContact,

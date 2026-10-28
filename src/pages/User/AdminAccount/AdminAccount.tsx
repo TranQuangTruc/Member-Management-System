@@ -10,7 +10,7 @@ import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Filter from "../../../components/Filter/Filter";
 import Status from "../../../components/Status/Status";
-import ListToolbar from "../../../features/Customers-temp/ListToolBar/ListToolBar";
+import ListToolbar from "../../../features/Customers/ListToolBar/ListToolBar";
 
 import { searchItems } from "../../../utils/search";
 

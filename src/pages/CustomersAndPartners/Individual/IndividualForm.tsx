@@ -4,8 +4,8 @@ import Button from "../../../components/Button/Button";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
-import CustomerFormLayout from "../../../features/Customers-temp/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../../features/Customers-temp/FormSection/FormSection";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../../features/Customers/FormSection/FormSection";
 import {
   addIndividual,
   emptyIndividual,
