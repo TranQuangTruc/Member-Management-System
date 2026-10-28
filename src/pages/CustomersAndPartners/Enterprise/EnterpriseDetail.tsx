@@ -1,6 +1,6 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
+import CustomerNotFound from "../../../features/Customers-temp/CustomerNotFound/CustomerNotFound";
 import { getEnterpriseValues } from "../../../data/customers.mock";
 import EnterpriseForm from "./EnterpriseForm";
 

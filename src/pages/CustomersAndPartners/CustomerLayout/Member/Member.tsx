@@ -8,11 +8,9 @@ import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import Filter from "../../../../components/Filter/Filter";
 import Pagination from "../../../../components/Pagination/Pagination";
 import Button from "../../../../components/Button/Button";
-import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
+import ListToolbar from "../../../../features/Customers-temp/ListToolBar/ListToolBar";
 import Status from "../../../../components/Status/Status";
-import Table, {
-  type TableColumn,
-} from "../../../../components/Table/Table";
+import Table, { type TableColumn } from "../../../../components/Table/Table";
 
 import {
   memberRecords,
@@ -55,20 +53,24 @@ const readMembers = (rows: string[][]): ImportRow[] => {
 
   const headers = rows[0].map(normalizeText);
   const missingHeaders = csvHeaders.filter(
-    (header) => !headers.includes(normalizeText(header)),
+    (header) => !headers.includes(normalizeText(header))
   );
 
   if (missingHeaders.length > 0) {
     throw new Error(`File thiếu cột: ${missingHeaders.join(", ")}.`);
   }
 
-  const indexes = csvHeaders.map((header) => headers.indexOf(normalizeText(header)));
+  const indexes = csvHeaders.map((header) =>
+    headers.indexOf(normalizeText(header))
+  );
   const codes = new Map<string, number>();
   rows.slice(1).forEach((row) => {
     const code = normalizeText(row[indexes[0]] ?? "");
     codes.set(code, (codes.get(code) ?? 0) + 1);
   });
-  const currentCodes = new Set(memberRecords.map((member) => normalizeText(member.code)));
+  const currentCodes = new Set(
+    memberRecords.map((member) => normalizeText(member.code))
+  );
   const importId = Date.now();
 
   return rows.slice(1).map<ImportRow>((row, index) => {
@@ -111,21 +113,17 @@ const readMembers = (rows: string[][]): ImportRow[] => {
       email: values[2],
       organisation: values[3],
       position: values[4],
-      status: status === normalizeText("Ngưng hoạt động") ? "inactive" : "active",
+      status:
+        status === normalizeText("Ngưng hoạt động") ? "inactive" : "active",
       statusLabel: values[5],
       error: errors.length > 0 ? errors.join(" ") : undefined,
     };
   });
 };
 
-
 const columnWidth = (value: number) => `calc(${value}px * var(--s))`;
 
-type MemberAction =
-  | "detail"
-  | "edit"
-  | "sponsor-history"
-  | "fee-history";
+type MemberAction = "detail" | "edit" | "sponsor-history" | "fee-history";
 
 const Member = () => {
   const { setActions } = useOutletContext<MainContext>();
@@ -135,12 +133,11 @@ const Member = () => {
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [records, setRecords] = useState(memberRecords);
-  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
+  const [pendingImport, setPendingImport] = useState<PendingImport | null>(
+    null
+  );
 
-  const handleMemberAction = (
-    action: string,
-    member: MemberRecord,
-  ) => {
+  const handleMemberAction = (action: string, member: MemberRecord) => {
     switch (action as MemberAction) {
       case "detail":
         navigate(`/customers/committee-members/${member.id}`);
@@ -151,15 +148,11 @@ const Member = () => {
         break;
 
       case "sponsor-history":
-        navigate(
-          `/customers/committee-members/${member.id}/sponsor-history`,
-        );
+        navigate(`/customers/committee-members/${member.id}/sponsor-history`);
         break;
 
       case "fee-history":
-        navigate(
-          `/customers/committee-members/${member.id}/fee-history`,
-        );
+        navigate(`/customers/committee-members/${member.id}/fee-history`);
         break;
 
       default:
@@ -172,8 +165,7 @@ const Member = () => {
 
     return records.filter((member) => {
       const statusMatches =
-        status === "Tất cả" ||
-        memberStatusMap[member.status].label === status;
+        status === "Tất cả" || memberStatusMap[member.status].label === status;
 
       const keywordMatches =
         !query ||
@@ -184,7 +176,7 @@ const Member = () => {
             member.email,
             member.organisation,
             member.position,
-          ].join(" "),
+          ].join(" ")
         ).includes(query);
 
       return statusMatches && keywordMatches;
@@ -233,12 +225,7 @@ const Member = () => {
       render: (_value, record) => {
         const memberStatus = memberStatusMap[record.status];
 
-        return (
-          <Status
-            text={memberStatus.label}
-            status={memberStatus.type}
-          />
-        );
+        return <Status text={memberStatus.label} status={memberStatus.type} />;
       },
     },
     {
@@ -268,9 +255,7 @@ const Member = () => {
                 label: "Lịch sử đóng hội phí",
               },
             ]}
-            onSelect={(action) =>
-              handleMemberAction(action, record)
-            }
+            onSelect={(action) => handleMemberAction(action, record)}
           />
         </div>
       ),
@@ -278,13 +263,31 @@ const Member = () => {
   ];
 
   const importColumns: TableColumn<ImportRow>[] = [
-    { key: "stt", title: "STT", width: columnWidth(58), render: (_value, _row, index) => index + 1 },
+    {
+      key: "stt",
+      title: "STT",
+      width: columnWidth(58),
+      render: (_value, _row, index) => index + 1,
+    },
     ...csvHeaders.map((title, index) => ({
-      key: ["code", "name", "email", "organisation", "position", "statusLabel"][index],
+      key: ["code", "name", "email", "organisation", "position", "statusLabel"][
+        index
+      ],
       title,
-      dataIndex: ["code", "name", "email", "organisation", "position", "statusLabel"][index] as keyof ImportRow,
+      dataIndex: [
+        "code",
+        "name",
+        "email",
+        "organisation",
+        "position",
+        "statusLabel",
+      ][index] as keyof ImportRow,
     })),
-    { key: "error", title: "Kiểm tra dữ liệu", render: (_value, row) => row.error ?? "Hợp lệ" },
+    {
+      key: "error",
+      title: "Kiểm tra dữ liệu",
+      render: (_value, row) => row.error ?? "Hợp lệ",
+    },
   ];
 
   useEffect(() => {
@@ -301,16 +304,14 @@ const Member = () => {
 
       const csv = [["STT", ...csvHeaders], ...rows]
         .map((row) =>
-          row
-            .map((cell) => `"${cell.replaceAll('"', '""')}"`)
-            .join(","),
+          row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(",")
         )
         .join("\r\n");
 
       const url = URL.createObjectURL(
         new Blob([`\uFEFF${csv}`], {
           type: "text/csv;charset=utf-8",
-        }),
+        })
       );
 
       const link = document.createElement("a");
@@ -341,7 +342,7 @@ const Member = () => {
         window.alert(
           error instanceof Error
             ? error.message
-            : "Không thể đọc dữ liệu CSV. Vui lòng kiểm tra lại file.",
+            : "Không thể đọc dữ liệu CSV. Vui lòng kiểm tra lại file."
         );
       }
     };
@@ -350,14 +351,12 @@ const Member = () => {
       if (filteredMembers.length === 0) return;
 
       const confirmed = window.confirm(
-        "Bạn có chắc muốn xóa danh sách đang hiển thị không?",
+        "Bạn có chắc muốn xóa danh sách đang hiển thị không?"
       );
 
       if (!confirmed) return;
 
-      const deletedIds = new Set(
-        filteredMembers.map((member) => member.id),
-      );
+      const deletedIds = new Set(filteredMembers.map((member) => member.id));
 
       removeCommitteeMembers(deletedIds);
       setRecords([...memberRecords]);
@@ -367,8 +366,7 @@ const Member = () => {
     setActions([
       {
         type: "add",
-        onClick: () =>
-          navigate("/customers/committee-members/create"),
+        onClick: () => navigate("/customers/committee-members/create"),
       },
       {
         type: "upload",
@@ -393,28 +391,38 @@ const Member = () => {
 
   const visibleMembers = filteredMembers.slice(
     (page - 1) * pageSize,
-    page * pageSize,
+    page * pageSize
   );
 
   // Chỉ thêm các dòng hợp lệ sau khi xem trước, kiểm tra lại mã tại thời điểm nhập.
   const confirmImport = () => {
     if (!pendingImport) return;
 
-    const codes = new Set(memberRecords.map((member) => normalizeText(member.code)));
-    const validMembers = pendingImport.members.filter((member) => !member.error);
+    const codes = new Set(
+      memberRecords.map((member) => normalizeText(member.code))
+    );
+    const validMembers = pendingImport.members.filter(
+      (member) => !member.error
+    );
     if (validMembers.some((member) => codes.has(normalizeText(member.code)))) {
       setPendingImport({
         ...pendingImport,
         members: pendingImport.members.map((member) => ({
           ...member,
-          error: member.error ?? (codes.has(normalizeText(member.code)) ? "Mã đã tồn tại trong danh sách." : undefined),
+          error:
+            member.error ??
+            (codes.has(normalizeText(member.code))
+              ? "Mã đã tồn tại trong danh sách."
+              : undefined),
         })),
       });
       return;
     }
     if (validMembers.length === 0) return;
 
-    const imported = validMembers.map(({ statusLabel, error, ...member }) => member);
+    const imported = validMembers.map(
+      ({ statusLabel, error, ...member }) => member
+    );
     replaceCommitteeMembers([...memberRecords, ...imported]);
     setRecords([...memberRecords]);
     setKeyword("");
@@ -443,21 +451,36 @@ const Member = () => {
         />
 
         {pendingImport && (
-          <section className={styles["member-import"]} aria-label="Xem trước dữ liệu nhập">
+          <section
+            className={styles["member-import"]}
+            aria-label="Xem trước dữ liệu nhập"
+          >
             <h3>Xem trước dữ liệu nhập từ file</h3>
             <p>
-              {pendingImport.fileName}: {pendingImport.members.filter((member) => !member.error).length}/{pendingImport.members.length} dòng hợp lệ.
-              Chỉ những dòng hợp lệ được thêm vào danh sách sau khi xác nhận.
+              {pendingImport.fileName}:{" "}
+              {pendingImport.members.filter((member) => !member.error).length}/
+              {pendingImport.members.length} dòng hợp lệ. Chỉ những dòng hợp lệ
+              được thêm vào danh sách sau khi xác nhận.
             </p>
             <div className={styles["member-import-table"]}>
-              <Table columns={importColumns} data={pendingImport.members} rowKey="id" />
+              <Table
+                columns={importColumns}
+                data={pendingImport.members}
+                rowKey="id"
+              />
             </div>
             <div className={styles["member-import-actions"]}>
-              <Button text="Hủy" primary={false} onClick={() => setPendingImport(null)} />
+              <Button
+                text="Hủy"
+                primary={false}
+                onClick={() => setPendingImport(null)}
+              />
               {pendingImport.members.some((member) => !member.error) ? (
                 <Button text="Xác nhận nhập" onClick={confirmImport} />
               ) : (
-                <p role="status">Không có dòng hợp lệ. Vui lòng kiểm tra lại file.</p>
+                <p role="status">
+                  Không có dòng hợp lệ. Vui lòng kiểm tra lại file.
+                </p>
               )}
             </div>
           </section>
@@ -472,7 +495,6 @@ const Member = () => {
           onChange={setPage}
         />
       </div>
-
     </>
   );
 };

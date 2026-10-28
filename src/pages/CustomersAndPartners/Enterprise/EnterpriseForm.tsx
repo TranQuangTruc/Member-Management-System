@@ -5,9 +5,9 @@ import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import Status from "../../../components/Status/Status";
-import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
-import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
-import FormSection from "../../../features/Customers/FormSection/FormSection";
+import ContactFields from "../../../features/Customers-temp/ContactFields/ContactFields";
+import CustomerFormLayout from "../../../features/Customers-temp/CustomerFormLayout/CustomerFormLayout";
+import FormSection from "../../../features/Customers-temp/FormSection/FormSection";
 import {
   addEnterprise,
   emptyContact,
@@ -89,7 +89,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   const readOnly = mode === "view";
 
   const [values, setValues] = useState<EnterpriseFormValues>(
-    () => initialValues ?? emptyEnterprise(),
+    () => initialValues ?? emptyEnterprise()
   );
   const [errors, setErrors] = useState<Errors>({});
 
@@ -106,7 +106,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   // Cập nhật giá trị một trường của form và xóa lỗi tương ứng.
   const set = <K extends keyof EnterpriseFormValues>(
     key: K,
-    value: EnterpriseFormValues[K],
+    value: EnterpriseFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     clearError(key);
@@ -125,12 +125,12 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   const updateContact = (
     index: number,
     field: keyof Contact,
-    value: string,
+    value: string
   ) => {
     setValues((prev) => ({
       ...prev,
       contacts: prev.contacts.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact,
+        i === index ? { ...contact, [field]: value } : contact
       ),
     }));
     clearError(`contacts.${index}.${field}`);
@@ -175,7 +175,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     key: TextKey,
     label: string,
     placeholder: string,
-    required = false,
+    required = false
   ) => {
     const raw = values[key];
     const display =
@@ -227,35 +227,35 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               "loginCode",
               mode === "create" ? "Mã đăng nhập" : "Mã Khách hàng",
               "Nhập mã Khách hàng",
-              true,
+              true
             )}
             {text("cardCode", "Mã thẻ", "Nhập mã thẻ")}
             {text(
               "nameVi",
               "Tên doanh nghiệp (Tiếng Việt)",
               "Nhập tên doanh nghiệp",
-              true,
+              true
             )}
             {text(
               "nameEn",
               "Tên doanh nghiệp (Tiếng Anh)",
-              "Nhập tên doanh nghiệp",
+              "Nhập tên doanh nghiệp"
             )}
             {text(
               "shortName",
               "Tên doanh nghiệp (Tên viết tắt)",
-              "Nhập tên doanh nghiệp",
+              "Nhập tên doanh nghiệp"
             )}
             {text(
               "headOffice",
               "Địa chỉ trụ sở chính",
               "Nhập địa chỉ trụ sở chính",
-              true,
+              true
             )}
             {text(
               "transactionOffice",
               "Địa chỉ văn phòng giao dịch",
-              "Nhập địa chỉ văn phòng giao dịch",
+              "Nhập địa chỉ văn phòng giao dịch"
             )}
             {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
             {text("phone", "Số điện thoại", "Nhập số điện thoại", true)}
@@ -268,7 +268,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               mode === "create"
                 ? "Doanh thu trước gia nhập"
                 : "Doanh thu năm 2021",
-              "Nhập doanh thu năm 2021",
+              "Nhập doanh thu năm 2021"
             )}
             {text("email", "Email", "Nhập email", true)}
           </FormSection>
@@ -343,7 +343,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
             {text(
               "commendation",
               "Bằng khen, giấy khen",
-              "Nhập bằng khen, giấy khen",
+              "Nhập bằng khen, giấy khen"
             )}
           </FormSection>
 

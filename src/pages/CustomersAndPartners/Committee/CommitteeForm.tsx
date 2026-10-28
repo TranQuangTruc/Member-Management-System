@@ -5,8 +5,8 @@ import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import Status from "../../../components/Status/Status";
-import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
-import Section from "../../../features/Customers/FormSection/FormSection";
+import CustomerFormLayout from "../../../features/Customers-temp/CustomerFormLayout/CustomerFormLayout";
+import Section from "../../../features/Customers-temp/FormSection/FormSection";
 import cameraPlus from "../../../assets/icons/u_camera-plus.svg";
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
@@ -70,8 +70,12 @@ const isValidDate = (value: string): boolean => {
   const date = new Date(0);
   date.setUTCFullYear(year, month - 1, day);
 
-  return year > 0 && date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return (
+    year > 0 &&
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
 };
 
 // Kiểm tra số điện thoại Việt Nam trong phạm vi form Committee.
@@ -89,7 +93,8 @@ const validate = (form: FormState, mode: FormMode): FormErrors => {
     loginCode: "Vui lòng nhập mã đăng nhập",
     fullName: "Vui lòng nhập họ và tên",
     email: "Vui lòng nhập địa chỉ email",
-    position: mode === "create" ? "Vui lòng nhập chức danh" : "Vui lòng nhập chức vụ",
+    position:
+      mode === "create" ? "Vui lòng nhập chức danh" : "Vui lòng nhập chức vụ",
     terms: "Vui lòng chọn nhiệm kỳ",
   };
   const errors: FormErrors = {};
@@ -119,11 +124,11 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   const editing = mode === "edit";
   const missing = editing && !initialValues;
   const [form, setForm] = useState<FormState>(
-    () => initialValues ?? emptyCommitteeMemberForm,
+    () => initialValues ?? emptyCommitteeMemberForm
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [avatarPreview, setAvatarPreview] = useState(
-    () => initialValues?.avatar ?? "",
+    () => initialValues?.avatar ?? ""
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef("");
@@ -156,7 +161,10 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
 
     setForm((previous) => ({ ...previous, [key]: value }));
     if (key === "terms" && Array.isArray(value) && value.length === 0) {
-      setErrors((previous) => ({ ...previous, terms: "Vui lòng chọn nhiệm kỳ" }));
+      setErrors((previous) => ({
+        ...previous,
+        terms: "Vui lòng chọn nhiệm kỳ",
+      }));
     } else if (key === "phone" && typeof value === "string" && errors.phone) {
       setErrors((previous) => ({ ...previous, phone: validatePhone(value) }));
     } else {
@@ -241,17 +249,19 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
   const renderInput = (
     key: TextKey,
     label: string,
-    { required, placeholder, value }: FieldOptions = {},
+    { required, placeholder, value }: FieldOptions = {}
   ) => (
     <Input
       label={label}
       name={key}
       autoComplete={autoCompleteValues[key]}
       value={value ?? form[key]}
-      onChange={(nextValue) => updateField(
-        key,
-        key === "dateOfBirth" ? formatDateInput(nextValue) : nextValue,
-      )}
+      onChange={(nextValue) =>
+        updateField(
+          key,
+          key === "dateOfBirth" ? formatDateInput(nextValue) : nextValue
+        )
+      }
       type={key === "phone" ? "tel" : "text"}
       placeholder={placeholder}
       required={required}
@@ -301,7 +311,9 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
 
             {readOnly ? (
               renderInput("gender", "Giới tính", {
-                value: genderOptions.find((option) => option.value === form.gender)?.label ?? "",
+                value:
+                  genderOptions.find((option) => option.value === form.gender)
+                    ?.label ?? "",
               })
             ) : (
               <Radio
@@ -321,7 +333,9 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
               placeholder: "Nhập/chọn địa chỉ email",
             })}
 
-            <div className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}>
+            <div
+              className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
+            >
               <span className={inputStyles["input-label"]}>Ảnh đại diện</span>
 
               {readOnly ? (
@@ -348,18 +362,35 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                       {avatarPreview ? (
                         <>
                           <img
-                            className={`${styles["uploader-preview"]} ${editing ? styles["preview-existing"] : ""}`}
+                            className={`${styles["uploader-preview"]} ${
+                              editing ? styles["preview-existing"] : ""
+                            }`}
                             src={avatarPreview}
-                            alt={editing ? "Ảnh đại diện hội viên" : "Ảnh đại diện đã chọn"}
+                            alt={
+                              editing
+                                ? "Ảnh đại diện hội viên"
+                                : "Ảnh đại diện đã chọn"
+                            }
                           />
                           {editing && (
-                            <span className={styles["uploader-overlay"]} aria-hidden="true">
-                              <img className={styles["uploader-icon"]} src={cameraWhite} alt="" />
+                            <span
+                              className={styles["uploader-overlay"]}
+                              aria-hidden="true"
+                            >
+                              <img
+                                className={styles["uploader-icon"]}
+                                src={cameraWhite}
+                                alt=""
+                              />
                             </span>
                           )}
                         </>
                       ) : (
-                        <img className={styles["uploader-icon"]} src={cameraPlus} alt="" />
+                        <img
+                          className={styles["uploader-icon"]}
+                          src={cameraPlus}
+                          alt=""
+                        />
                       )}
                     </label>
                     {avatarPreview && (
@@ -369,12 +400,21 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                         onClick={handleAvatarRemove}
                         aria-label="Xóa ảnh đại diện"
                       >
-                        <img className={styles["uploader-remove-icon"]} src={deleteIcon} alt="" />
+                        <img
+                          className={styles["uploader-remove-icon"]}
+                          src={deleteIcon}
+                          alt=""
+                        />
                       </button>
                     )}
                   </div>
                   {errors.avatar && (
-                    <span className={inputStyles["input-error-message"]} role="alert">{errors.avatar}</span>
+                    <span
+                      className={inputStyles["input-error-message"]}
+                      role="alert"
+                    >
+                      {errors.avatar}
+                    </span>
                   )}
                 </div>
               )}
@@ -382,16 +422,28 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
           </Section>
 
           <div className={styles.column}>
-            <Section title="2. Thông tin đơn vị" className={styles.organisation}>
-              {renderInput("organisationName", "Tên đơn vị", { placeholder: "Nhập tên đơn vị" })}
-              {renderInput("organisationRole", "Chức vụ", { placeholder: "Nhập chức vụ" })}
+            <Section
+              title="2. Thông tin đơn vị"
+              className={styles.organisation}
+            >
+              {renderInput("organisationName", "Tên đơn vị", {
+                placeholder: "Nhập tên đơn vị",
+              })}
+              {renderInput("organisationRole", "Chức vụ", {
+                placeholder: "Nhập chức vụ",
+              })}
             </Section>
 
             <Section title="3. Chức vụ hội" className={styles.position}>
-              {renderInput("position", mode === "create" ? "Chức danh" : "Chức vụ", {
-                required: true,
-                placeholder: mode === "create" ? "Nhập chức danh" : "Nhập chức vụ",
-              })}
+              {renderInput(
+                "position",
+                mode === "create" ? "Chức danh" : "Chức vụ",
+                {
+                  required: true,
+                  placeholder:
+                    mode === "create" ? "Nhập chức danh" : "Nhập chức vụ",
+                }
+              )}
 
               {readOnly ? (
                 <Input
@@ -408,10 +460,17 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                     className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
                     role="group"
                     aria-labelledby={`${termId}-label`}
-                    aria-describedby={errors.terms ? `${termId}-error` : undefined}
+                    aria-describedby={
+                      errors.terms ? `${termId}-error` : undefined
+                    }
                   >
-                    <label id={`${termId}-label`} htmlFor={termId} className={inputStyles["input-label"]}>
-                      Nhiệm kỳ<span className={inputStyles["input-required"]}> *</span>
+                    <label
+                      id={`${termId}-label`}
+                      htmlFor={termId}
+                      className={inputStyles["input-label"]}
+                    >
+                      Nhiệm kỳ
+                      <span className={inputStyles["input-required"]}> *</span>
                     </label>
                     <div className={inputStyles["input-control"]}>
                       <Select
@@ -424,7 +483,11 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                         multiple
                       />
                       {errors.terms && (
-                        <span id={`${termId}-error`} className={inputStyles["input-error-message"]} role="alert">
+                        <span
+                          id={`${termId}-error`}
+                          className={inputStyles["input-error-message"]}
+                          role="alert"
+                        >
                           {errors.terms}
                         </span>
                       )}
@@ -447,11 +510,21 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
                   placeholder: "Nhập thông tin đăng nhập",
                 })}
                 {readOnly ? (
-                  <div className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]} ${styles["status-row"]}`}>
-                    <span className={inputStyles["input-label"]}>Tình trạng hoạt động</span>
+                  <div
+                    className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]} ${styles["status-row"]}`}
+                  >
+                    <span className={inputStyles["input-label"]}>
+                      Tình trạng hoạt động
+                    </span>
                     <Status
-                      text={form.activityStatus === "inactive" ? "Ngưng hoạt động" : "Đang hoạt động"}
-                      status={form.activityStatus === "inactive" ? "error" : "success"}
+                      text={
+                        form.activityStatus === "inactive"
+                          ? "Ngưng hoạt động"
+                          : "Đang hoạt động"
+                      }
+                      status={
+                        form.activityStatus === "inactive" ? "error" : "success"
+                      }
                     />
                   </div>
                 ) : (
@@ -468,8 +541,6 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
           </div>
         </div>
       )}
-
-
     </>
   );
 
@@ -485,7 +556,9 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
       <CustomerFormLayout title={titles[mode]} footer={footer}>
         {mode === "create" ? (
           <div className={styles["create-fields"]}>{content}</div>
-        ) : content}
+        ) : (
+          content
+        )}
       </CustomerFormLayout>
     </form>
   );
