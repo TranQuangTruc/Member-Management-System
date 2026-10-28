@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import type { UserPageContext } from "../User";
@@ -31,13 +30,10 @@ function RoleManagement() {
   // Tim theo ma va ten vai tro, khong phan biet dau tieng Viet
   const filteredRoles = useMemo(
     () => searchItems(roles, keyword, (role) => [role.code, role.name]),
-    [roles, keyword],
+    [roles, keyword]
   );
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredRoles.length / PAGE_SIZE),
-  );
+  const totalPages = Math.max(1, Math.ceil(filteredRoles.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
 
   // Lay toi da 6 dong cho trang hien tai
@@ -60,7 +56,7 @@ function RoleManagement() {
     if (!selectedRole) return;
 
     setRoles((currentRoles) =>
-      currentRoles.filter((role) => role.id !== selectedRole.id),
+      currentRoles.filter((role) => role.id !== selectedRole.id)
     );
 
     setShowDeleteModal(false);
@@ -77,10 +73,10 @@ function RoleManagement() {
               (filteredRoles.some((role) => role.id === selectedRole.id)
                 ? 1
                 : 0)) /
-              PAGE_SIZE,
-          ),
-        ),
-      ),
+              PAGE_SIZE
+          )
+        )
+      )
     );
   };
 
@@ -150,11 +146,7 @@ function RoleManagement() {
 
         {/* Bang danh sach vai tro */}
         <div>
-          <Table<Role>
-            columns={columns}
-            data={paginatedRoles}
-            rowKey="id"
-          />
+          <Table<Role> columns={columns} data={paginatedRoles} rowKey="id" />
         </div>
       </div>
 
@@ -170,7 +162,9 @@ function RoleManagement() {
       <ConfirmModal
         open={showDeleteModal}
         type="warning"
-        message={`Bạn có chắc chắn muốn xóa vai trò "${selectedRole?.name ?? ""}" không?`}
+        message={`Bạn có chắc chắn muốn xóa vai trò "${
+          selectedRole?.name ?? ""
+        }" không?`}
         onCancel={() => {
           setShowDeleteModal(false);
           setSelectedRole(null);

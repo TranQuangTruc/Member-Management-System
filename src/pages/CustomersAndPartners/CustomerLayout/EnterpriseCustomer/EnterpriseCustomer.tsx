@@ -82,7 +82,7 @@ const EnterpriseCustomer = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { enterprises } = useSyncExternalStore(
     subscribeCustomers,
-    getCustomersState,
+    getCustomersState
   );
 
   const [field, setField] = useState(ALL);
@@ -109,7 +109,7 @@ const EnterpriseCustomer = () => {
           (field === ALL || fieldLabel === field) &&
           (market === ALL || marketLabels.includes(market)) &&
           (target === ALL || targetLabels.includes(target)) &&
-          (address === ALL || c.headOffice.includes(address)),
+          (address === ALL || c.headOffice.includes(address))
       );
 
     return searchItems(filtered, keyword, ({ c }) => [
@@ -159,7 +159,7 @@ const EnterpriseCustomer = () => {
       })
       // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
       .filter(
-        (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode),
+        (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode)
       );
 
     const added = addEnterprises(list);

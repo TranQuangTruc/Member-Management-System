@@ -72,14 +72,14 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   const strict = mode !== "create";
 
   const [values, setValues] = useState<IndividualFormValues>(
-    () => initialValues ?? emptyIndividual(),
+    () => initialValues ?? emptyIndividual()
   );
   const [errors, setErrors] = useState<Errors>({});
 
   // Cập nhật giá trị một trường của form và xóa lỗi tương ứng.
   const set = <K extends keyof IndividualFormValues>(
     key: K,
-    value: IndividualFormValues[K],
+    value: IndividualFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => {
@@ -122,7 +122,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     key: TextKey,
     label: string,
     placeholder: string,
-    required = false,
+    required = false
   ) => (
     <Input
       label={label}
@@ -140,7 +140,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     key: "boardTitle" | "boardTerm",
     label: string,
     placeholder: string,
-    options: Option[],
+    options: Option[]
   ) => (
     <div>
       <Select
@@ -154,7 +154,9 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
       />
       {errors[key] && (
         <div className={styles.boardRadio}>
-          <span className={inputStyles["input-error-message"]}>{errors[key]}</span>
+          <span className={inputStyles["input-error-message"]}>
+            {errors[key]}
+          </span>
         </div>
       )}
     </div>
@@ -196,7 +198,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
               "birthday",
               "Ngày sinh",
               "Chọn ngày sinh (dd/mm/yyyy)",
-              strict,
+              strict
             )}
 
             <Radio
@@ -252,13 +254,13 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
                   "boardTitle",
                   "Chức danh",
                   "Chọn chức danh",
-                  boardTitleOptions,
+                  boardTitleOptions
                 )}
                 {boardSelect(
                   "boardTerm",
                   "Nhiệm kỳ",
                   "Chọn nhiệm kỳ",
-                  boardTermOptions,
+                  boardTermOptions
                 )}
               </>
             )}

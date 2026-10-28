@@ -78,7 +78,7 @@ const IndividualCustomer = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { individuals } = useSyncExternalStore(
     subscribeCustomers,
-    getCustomersState,
+    getCustomersState
   );
 
   const [industry, setIndustry] = useState(ALL);
@@ -100,7 +100,7 @@ const IndividualCustomer = () => {
         ({ industryLabel, fieldLabel, boardTitleLabel }) =>
           (industry === ALL || industryLabel === industry) &&
           (field === ALL || fieldLabel === field) &&
-          (boardTitle === ALL || boardTitleLabel === boardTitle),
+          (boardTitle === ALL || boardTitleLabel === boardTitle)
       );
 
     return searchItems(filtered, keyword, ({ c }) => [
@@ -156,7 +156,7 @@ const IndividualCustomer = () => {
       })
       // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
       .filter(
-        (v) => v.loginCode && v.fullName && !existingCodes.has(v.loginCode),
+        (v) => v.loginCode && v.fullName && !existingCodes.has(v.loginCode)
       );
 
     const added = addIndividuals(list);

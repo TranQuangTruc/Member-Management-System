@@ -2,9 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import type { UserPageContext } from "../User";
-import type {
-  AdminAccount as AdminAccountModel,
-} from "../../../types/typesAdminAccount";
+import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
@@ -23,23 +21,14 @@ import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 const PAGE_SIZE = 6;
 
-const STATUS_OPTIONS = [
-  "Tất cả",
-  "Đang hoạt động",
-  "Ngưng hoạt động",
-];
+const STATUS_OPTIONS = ["Tất cả", "Đang hoạt động", "Ngưng hoạt động"];
 
-const ROLE_OPTIONS = [
-  "Tất cả",
-  "Vai trò 2",
-  "Vai trò 3",
-];
+const ROLE_OPTIONS = ["Tất cả", "Vai trò 2", "Vai trò 3"];
 
 function AdminAccount() {
   const navigate = useNavigate();
 
-  const { accounts, setAccounts } =
-    useOutletContext<UserPageContext>();
+  const { accounts, setAccounts } = useOutletContext<UserPageContext>();
 
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("Tất cả");
@@ -53,16 +42,12 @@ function AdminAccount() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const filteredAccounts = useMemo(() => {
-    const searchedAccounts = searchItems(
-      accounts,
-      keyword,
-      (account) => [
-        account.username,
-        account.fullName,
-        account.phone,
-        account.role,
-      ],
-    );
+    const searchedAccounts = searchItems(accounts, keyword, (account) => [
+      account.username,
+      account.fullName,
+      account.phone,
+      account.role,
+    ]);
 
     return searchedAccounts.filter((account) => {
       const matchesStatus =
@@ -79,7 +64,7 @@ function AdminAccount() {
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredAccounts.length / PAGE_SIZE),
+    Math.ceil(filteredAccounts.length / PAGE_SIZE)
   );
 
   const safePage = Math.min(currentPage, totalPages);
@@ -87,10 +72,7 @@ function AdminAccount() {
   const paginatedAccounts = useMemo(() => {
     const startIndex = (safePage - 1) * PAGE_SIZE;
 
-    return filteredAccounts.slice(
-      startIndex,
-      startIndex + PAGE_SIZE,
-    );
+    return filteredAccounts.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredAccounts, safePage]);
 
   const handleSearch = (value: string) => {
@@ -124,20 +106,17 @@ function AdminAccount() {
     const deletedId = selectedAccount.id;
 
     setAccounts((currentAccounts) =>
-      currentAccounts.filter((account) => account.id !== deletedId),
+      currentAccounts.filter((account) => account.id !== deletedId)
     );
 
     setShowDeleteModal(false);
     setSelectedAccount(null);
 
     const remainingCount = filteredAccounts.filter(
-      (account) => account.id !== deletedId,
+      (account) => account.id !== deletedId
     ).length;
 
-    const nextTotalPages = Math.max(
-      1,
-      Math.ceil(remainingCount / PAGE_SIZE),
-    );
+    const nextTotalPages = Math.max(1, Math.ceil(remainingCount / PAGE_SIZE));
 
     setCurrentPage((page) => Math.min(page, nextTotalPages));
   };
@@ -149,9 +128,7 @@ function AdminAccount() {
       width: "6%",
       align: "center",
       render: (_value, account) =>
-        filteredAccounts.findIndex(
-          (item) => item.id === account.id,
-        ) + 1,
+        filteredAccounts.findIndex((item) => item.id === account.id) + 1,
     },
     {
       key: "username",
@@ -183,11 +160,7 @@ function AdminAccount() {
       width: "17%",
       render: (_value, account) => (
         <Status
-          text={
-            account.isActive
-              ? "Đang hoạt động"
-              : "Ngưng hoạt động"
-          }
+          text={account.isActive ? "Đang hoạt động" : "Ngưng hoạt động"}
           status={account.isActive ? "success" : "error"}
         />
       ),
@@ -210,18 +183,13 @@ function AdminAccount() {
             className={styles.iconButton}
             aria-label={`Xem tài khoản ${account.username}`}
             title="Chi tiết"
-            onClick={() =>
-              navigate(`/settings/users/accounts/${account.id}`)
-            }
+            onClick={() => navigate(`/settings/users/accounts/${account.id}`)}
           >
             <img src={infoIcon} alt="" />
           </button>
 
           {account.isActive ? (
-            <span
-              className={styles.iconPlaceholder}
-              aria-hidden="true"
-            />
+            <span className={styles.iconPlaceholder} aria-hidden="true" />
           ) : (
             <button
               type="button"
@@ -279,7 +247,9 @@ function AdminAccount() {
       <ConfirmModal
         open={showDeleteModal}
         type="warning"
-        message={`Bạn có chắc chắn muốn xóa tài khoản "${selectedAccount?.username ?? ""}" không?`}
+        message={`Bạn có chắc chắn muốn xóa tài khoản "${
+          selectedAccount?.username ?? ""
+        }" không?`}
         onCancel={handleDeleteCancel}
         onConfirm={handleDeleteConfirm}
       />
