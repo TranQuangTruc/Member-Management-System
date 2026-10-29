@@ -1,6 +1,6 @@
 export type FormMode = "create" | "view" | "edit";
 
-export type Gender = "male" | "female" | "";
+export type Gender = "0" | "1" | "";
 
 export type Errors = Record<string, string>;
 
@@ -31,6 +31,7 @@ export interface EnterpriseFormValues {
   charterCapital: string;
   revenue2021: string;
   email: string;
+  password: string;
   // 2 - 5
   industry: string;
   field: string;

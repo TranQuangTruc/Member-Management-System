@@ -39,6 +39,7 @@ import {
 } from "../../../utils/formatCustomer";
 import { validateEnterprise } from "../../../utils/validateCustomer";
 import styles from "./EnterpriseForm.module.css";
+import { addEnterpriseCustomer } from "../../../services/enterpriseCustomerApi";
 
 const LIST_PATH = "/customers/enterprise";
 
@@ -58,13 +59,14 @@ type TextKey =
   | "charterCapital"
   | "revenue2021"
   | "email"
+  | "password"
   | "certificate"
   | "award"
   | "commendation";
 
 const formatters: Partial<Record<TextKey, (value: string) => string>> = {
   phone: formatPhoneInput,
-  foundedDate: formatDateInput,
+  // foundedDate: formatDateInput,
   charterCapital: formatMoneyInput,
   revenue2021: formatMoneyInput,
 };
@@ -145,15 +147,23 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
   /* -------------------------------- hành động ------------------------------- */
   // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const nextErrors = validateEnterprise(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     if (mode === "create") {
-      navigate(`/customers/enterprise/${addEnterprise(values)}`, {
-        replace: true,
-      });
+      try {
+        const newCustomer = await addEnterpriseCustomer(values);
+        if (!newCustomer) {
+          return;
+        }
+        navigate(`/customers/enterprise/${newCustomer.loginCode}`, {
+          replace: true,
+        });
+      } catch (err) {
+        console.log(err);
+      }
     } else if (id) {
       updateEnterprise(id, values);
       navigate(`/customers/enterprise/${id}`, { replace: true });
@@ -175,7 +185,8 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     key: TextKey,
     label: string,
     placeholder: string,
-    required = false
+    required = false,
+    type?: string,
   ) => {
     const raw = values[key];
     const display =
@@ -183,6 +194,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
 
     return (
       <Input
+        type={type}
         label={label}
         placeholder={ph(placeholder)}
         required={required}
@@ -261,7 +273,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
             {text("phone", "Số điện thoại", "Nhập số điện thoại", true)}
             {text("website", "Website", "Nhập website")}
             {text("fanpage", "Fanpage", "Nhập fanpage")}
-            {text("foundedDate", "Ngày thành lập", "Nhập ngày thành lập")}
+            {text("foundedDate", "Ngày thành lập", "Nhập ngày thành lập", false , "date")}
             {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
             {text(
               "revenue2021",
@@ -271,6 +283,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               "Nhập doanh thu năm 2021"
             )}
             {text("email", "Email", "Nhập email", true)}
+            {text("password", "Password", "Nhập password", true)}
           </FormSection>
 
           <FormSection title="2. Ngành - Lĩnh vực">

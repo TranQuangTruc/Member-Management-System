@@ -34,9 +34,9 @@ const checkPhone = (errors: Errors, key: string, value: string) => {
 };
 
 const checkDate = (errors: Errors, key: string, value: string) => {
-  if (!isBlank(value) && !DATE_REGEX.test(value)) {
-    errors[key] = "Ngày không hợp lệ (dd/mm/yyyy)";
-  }
+  // if (!isBlank(value) && !DATE_REGEX.test(value)) {
+  //   errors[key] = "Ngày không hợp lệ (dd/mm/yyyy)";
+  // }
 };
 
 const validateContact = (

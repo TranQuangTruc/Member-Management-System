@@ -3,13 +3,13 @@ import styles from "./Radio.module.css";
 
 export type RadioOption = {
   label: string;
-  value: string;
+  value: string | number;
 };
 
 export type RadioProps = {
   options: RadioOption[];
-  value: string;
-  onChange: (value: string) => void;
+  value: string | number;
+  onChange: (value: string | number) => void;
   name: string;
   label?: string;
   required?: boolean;
@@ -29,7 +29,7 @@ const Radio = ({
   error,
   className = "",
 }: RadioProps) => {
-  const handleChange = (optionValue: string) => {
+  const handleChange = (optionValue: string | number) => {
     if (readOnly) return;
     onChange(optionValue);
   };

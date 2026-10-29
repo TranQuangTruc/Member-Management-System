@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import styles from "./Input.module.css";
 
 export type InputProps = {
-  value: string;
+  value: string | number;
   onChange: (value: string) => void;
   type?: React.HTMLInputTypeAttribute;
   name?: string;

@@ -45,11 +45,12 @@ export const emptyEnterprise = (): EnterpriseFormValues => ({
   charterCapital: "",
   revenue2021: "",
   email: "",
+  password: "",
   industry: "",
   field: "",
   markets: [],
   targetCustomers: [],
-  size: "200-500",
+  size: "",
   certificate: "",
   award: "",
   commendation: "",
@@ -65,7 +66,7 @@ export const emptyIndividual = (): IndividualFormValues => ({
   fullName: "",
   position: "",
   birthday: "",
-  gender: "female",
+  gender: "",
   phone: "",
   email: "",
   unit: "",
@@ -128,7 +129,7 @@ const makeEnterprise = (n: number): EnterpriseCustomer => ({
     birthday: "01/01/1970",
     position: "Chủ tịch",
     phone: phoneOf(n + 1),
-    gender: "male",
+    gender: "",
     email: `lanhdao${n}@example.com`,
   },
   contacts: [
@@ -136,7 +137,7 @@ const makeEnterprise = (n: number): EnterpriseCustomer => ({
       fullName: `Trần Thị ${n}`,
       position: "Thư ký",
       phone: phoneOf(n + 2),
-      gender: "female",
+      gender: "",
       email: `thuky${n}@example.com`,
       birthday: "",
     },
@@ -154,7 +155,7 @@ const makeIndividual = (n: number): IndividualCustomer => ({
   fullName: `Nguyễn Văn ${letterOf(n)}`,
   position: pick(["Giám đốc", "Kế toán", "Trưởng phòng", "Nhân viên"], n),
   birthday: `${String((n % 28) + 1).padStart(2, "0")}/10/${1980 + (n % 20)}`,
-  gender: n % 2 === 0 ? "female" : "male",
+  gender: n % 2 === 0 ? "" : "",
   phone: phoneOf(n),
   email: `nguyenvan${letterOf(n).toLowerCase()}@gmail.com`,
   unit: `Công ty TNHH MTV ${letterOf(n)}`,
@@ -167,53 +168,7 @@ const makeIndividual = (n: number): IndividualCustomer => ({
 });
 
 const seedEnterprises: EnterpriseCustomer[] = [
-  {
-    id: "1",
-    loginCode: "DV23",
-    cardCode: "1234567890",
-    nameVi: "Hội tin học Thành phố Hồ Chí Minh",
-    nameEn: "",
-    shortName: "HCA",
-    headOffice: "11 Jungle Road, Leominster MA 1453",
-    transactionOffice: "6140A Univ Drive, Huntsville AL 35806",
-    taxCode: "32654120369",
-    phone: "0965323034",
-    website: "",
-    fanpage: "",
-    foundedDate: "09/06/1988",
-    charterCapital: "1.000.000.000",
-    revenue2021: "1.000.000.000",
-    email: "emaildoanhnghiep@gmail.com",
-    industry: "it",
-    field: "admin-software",
-    markets: ["transport", "logistics"],
-    targetCustomers: ["sme", "large"],
-    size: "200-500",
-    certificate: "",
-    award: "",
-    commendation: "",
-    leader: {
-      fullName: "Nguyễn Mai Linh",
-      birthday: "31/10/1965",
-      position: "Chủ tịch",
-      phone: "0956319060",
-      gender: "female",
-      email: "nguyenmailinh@gmail.com",
-    },
-    contacts: [
-      {
-        fullName: "Trần Mạnh Hùng",
-        position: "Thư ký",
-        phone: "0965311461",
-        gender: "male",
-        email: "tranmanhhung@gmail.com",
-        birthday: "",
-      },
-    ],
-    clubs: [],
-    isActive: true,
-  },
-  ...Array.from({ length: 24 }, (_, i) => makeEnterprise(i + 2)),
+  
 ];
 
 const seedIndividuals: IndividualCustomer[] = [
@@ -221,7 +176,7 @@ const seedIndividuals: IndividualCustomer[] = [
     ...makeIndividual(1),
     position: "Giám đốc",
     birthday: "26/10/2000",
-    gender: "male",
+    gender: "",
     phone: "0987784747",
     industry: "it",
     field: "admin-software",
@@ -255,7 +210,7 @@ const initialState = (): StoreState => ({
 
 const loadState = (): StoreState => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = false
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoreState>;
       if (

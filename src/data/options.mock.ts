@@ -4,8 +4,8 @@ export interface Option {
 }
 
 export const genderOptions: Option[] = [
-  { label: "Nam", value: "male" },
-  { label: "Nữ", value: "female" },
+  { label: "Nam", value: "0" },
+  { label: "Nữ", value: "1" },
 ];
 
 export const yesNoOptions: Option[] = [
