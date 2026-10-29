@@ -11,7 +11,7 @@ import { fieldOptions, marketOptions, industryOptions } from "../../data/options
 import type { ClubRecord } from "../../types/typesClub";
 import { clubLabel, validateClub } from "../../utils/club";
 import { normalizeText } from "../../utils/search";
-import ClubTable from "./ClubTable";
+import ClubList from "./ClubList";
 import styles from "./Club.module.css";
 
 const csvHeaders = [
@@ -56,7 +56,7 @@ const prepareImport = (rows: Record<string, string>[]) => {
 const Club = () => {
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
   return (
-    <ClubTable
+    <ClubList
       title="Danh sách câu lạc bộ"
       records={snapshot.clubs}
       columns={[
@@ -114,7 +114,7 @@ const Club = () => {
       ]}
       menu={(club) => [
         { key: "detail", label: "Chi tiết câu lạc bộ", path: `/clubs/${club.id}` },
-        { key: "board", label: "Ban điều hành", path: `/clubs/${club.id}/board` },
+        { key: "committee", label: "Ban điều hành", path: `/clubs/${club.id}/committee` },
         {
           key: "customers",
           label: "Danh sách Khách hàng",

@@ -119,8 +119,17 @@ export const validateClub = (values: ClubValues): Errors => ({
   }),
   ...checkContacts(values),
 });
-// Form ban điều hành không tự thêm dấu bắt buộc mà thiết kế không có.
-export const validateBoard = (values: BoardValues): Errors => checkClubFields(values, {});
+// Chặn bản ghi trống khi thêm, sửa hoặc nhập CSV; không tính ID là nội dung form.
+export const validateBoard = (values: BoardValues): Errors => {
+  const errors = checkClubFields(values, {});
+  const fields = [
+    values.code, values.fullName, values.gender, values.birthday, values.phone,
+    values.unit, values.position, values.clubTitle, values.terms,
+  ];
+  if (fields.every((value) => !value.trim()))
+    errors.submit = "Vui lòng nhập thông tin ban điều hành.";
+  return errors;
+};
 // Cùng schema cho khách hàng/đối tác, phân biệt đúng các trường và trạng thái trong Figma.
 export const validateClubCustomer = (
   values: ClubCustomerValues,

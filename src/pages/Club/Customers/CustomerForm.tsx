@@ -75,6 +75,15 @@ const CustomerFields = ({
   const snapshot = getClubSnapshot();
   const listPath = `/clubs/${clubId}/customers/${kind}`;
 
+  // Hủy bản nháp và quay lại bước chọn loại đối tác, kể cả khi mở URL trực tiếp.
+  const close = () => {
+    if (mode === "create" && kind === "partner") {
+      setPartnerType("");
+      setValues(emptyClubCustomer(clubId));
+      setErrors({});
+    } else navigate(listPath);
+  };
+
   // Giữ các lỗi còn hiệu lực và xóa lỗi đã sửa, kể cả trường liên hệ lồng nhau.
   const changeValues = (next: ClubCustomerValues) => {
     if (readOnly) return;
@@ -137,15 +146,18 @@ const CustomerFields = ({
       <section className={`content ${styles["form-card"]} ${styles["partner-picker"]}`}>
         <h1 className="h1">Thêm đối tác</h1>
         <div className={styles.picker}>
-          <Radio
-            name="partnerType"
-            value={partnerType}
-            options={[
-              { value: "company", label: "Đối tác doanh nghiệp" },
-              { value: "individual", label: "Đối tác cá nhân" },
-            ]}
-            onChange={(value) => setPartnerType(value as PartnerKind)}
-          />
+          <div className={styles["partner-choice"]}>
+            <Radio
+              name="partnerType"
+              value={partnerType}
+              options={[
+                { value: "company", label: "Đối tác doanh nghiệp" },
+                { value: "individual", label: "Đối tác cá nhân" },
+              ]}
+              onChange={(value) => setPartnerType(value as PartnerKind)}
+              className={styles["radio-choices"]}
+            />
+          </div>
         </div>
       </section>
     );
@@ -254,7 +266,7 @@ const CustomerFields = ({
       setErrors={setErrors}
       validate={validate}
       onSave={save}
-      onClose={() => navigate(listPath)}
+      onClose={close}
       saveLabel={mode === "edit" ? "Lưu" : "Thêm"}
       className={styles[cardClass]}
     >
@@ -293,15 +305,7 @@ const CustomerFields = ({
                 ])}
               </FormSection>
               <FormSection title="5. Quy mô doanh nghiệp" className={styles["size-section"]}>
-                <Radio
-                  name="size"
-                  value={values.size}
-                  options={sizeOptions}
-                  readOnly={readOnly}
-                  error={errors.size}
-                  className={styles["size-options"]}
-                  onChange={(value) => change("size", value)}
-                />
+                {fields([{ name: "size", label: "", type: "radio", options: sizeOptions }])}
               </FormSection>
             </>
           )}
@@ -312,6 +316,7 @@ const CustomerFields = ({
                   name: "organisationType",
                   label: "",
                   type: "radio",
+                  alignControl: true,
                   options: [
                     { value: "organisation", label: "Tổ chức" },
                     { value: "company", label: "Doanh nghiệp" },
@@ -335,8 +340,18 @@ const CustomerFields = ({
           {kind === "enterprise" && (
             <>
               <FormSection title="6. Câu lạc bộ">
+                <div className={styles["club-choice"]}>
+                  {fields([
+                    {
+                      name: "hasClub",
+                      label: "",
+                      type: "radio",
+                      options: yesNoOptions,
+                      alignControl: true,
+                    },
+                  ])}
+                </div>
                 {fields([
-                  { name: "hasClub", label: "", type: "radio", options: yesNoOptions },
                   ...(values.hasClub === "yes"
                     ? [
                         {

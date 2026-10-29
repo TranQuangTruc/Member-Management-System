@@ -10,8 +10,8 @@ import type { Option } from "../../data/options.mock";
 import { emptyContact } from "../../data/customers.mock";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import { clubDate } from "../../utils/club";
-import plusIcon from "../../assets/icons/Component1.svg";
 import inputStyles from "../../components/Input/Input.module.css";
+import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
 
 export type Field = {
@@ -21,6 +21,7 @@ export type Field = {
   required?: boolean;
   options?: Option[];
   multiple?: boolean;
+  alignControl?: boolean;
   placeholder?: string;
 };
 type FieldsProps = {
@@ -40,42 +41,75 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
         const value = (values as Record<string, unknown>)[field.name];
         const text = typeof value === "string" ? value : "";
         const id = `${prefix}-${field.name}`;
-        if (field.type === "radio")
-          return (
-            <Radio
-              key={field.name}
-              name={field.name}
-              label={field.label}
-              value={text}
-              options={field.options ?? []}
-              onChange={(next) => onChange(field.name, next)}
-              required={field.required}
-              readOnly={readOnly}
-              error={errors[field.name]}
-            />
+        if (field.type === "select" || field.type === "radio") {
+          const radio = field.type === "radio";
+          const error = errors[field.name];
+          const label = (
+            <>
+              {field.label}
+              {field.required && <span className={inputStyles["input-required"]}> *</span>}
+            </>
           );
-        if (field.type === "select")
           return (
-            <div key={field.name}>
-              <Select
-                id={id}
-                name={field.name}
-                label={field.label}
-                value={Array.isArray(value) ? value : text}
-                options={field.options ?? []}
-                multiple={field.multiple}
-                readOnly={readOnly}
-                required={field.required}
-                placeholder={field.placeholder ?? `Chọn ${field.label.toLowerCase()}`}
-                onChange={(next) => onChange(field.name, next)}
-              />
-              {errors[field.name] && (
-                <span className={inputStyles["input-error-message"]} role="alert">
-                  {errors[field.name]}
-                </span>
-              )}
+            <div
+              key={field.name}
+              className={`${inputStyles["input-field"]} ${radio ? styles["choice-row"] : inputStyles["input-position-left"]}`}
+              role="group"
+              aria-labelledby={field.label ? `${id}-label` : undefined}
+              aria-label={field.label ? undefined : field.name}
+              aria-describedby={error ? `${id}-error` : undefined}
+            >
+              {(field.label || field.alignControl) &&
+                (radio ? (
+                  <span
+                    id={`${id}-label`}
+                    className={`${radioStyles["radio-label"]} ${styles["choice-label"]}`}
+                    aria-hidden={!field.label || undefined}
+                  >
+                    {label}
+                  </span>
+                ) : (
+                  <label id={`${id}-label`} htmlFor={id} className={inputStyles["input-label"]}>
+                    {label}
+                  </label>
+                ))}
+              <div className={inputStyles["input-control"]}>
+                {radio ? (
+                  <Radio
+                    name={field.name}
+                    value={text}
+                    options={field.options ?? []}
+                    onChange={(next) => onChange(field.name, next)}
+                    required={field.required}
+                    readOnly={readOnly}
+                    className={styles["radio-choices"]}
+                  />
+                ) : (
+                  <Select
+                    id={id}
+                    name={field.name}
+                    value={Array.isArray(value) ? value : text}
+                    options={field.options ?? []}
+                    multiple={field.multiple}
+                    readOnly={readOnly}
+                    required={field.required}
+                    placeholder={field.placeholder ?? `Chọn ${field.label.toLowerCase()}`}
+                    onChange={(next) => onChange(field.name, next)}
+                  />
+                )}
+                {error && (
+                  <span
+                    id={`${id}-error`}
+                    className={inputStyles["input-error-message"]}
+                    role="alert"
+                  >
+                    {error}
+                  </span>
+                )}
+              </div>
             </div>
           );
+        }
         return (
           <Input
             key={field.name}
@@ -115,17 +149,20 @@ export const ClubContacts = ({
 }: ContactsProps) => (
   <FormSection title={title}>
     {values.map((contact, index) => (
-      <ContactFields
-        key={index}
-        value={contact}
-        fieldKey={`contacts.${index}`}
-        errors={errors}
-        readOnly={readOnly}
-        required={required}
-        onChange={(field, value) =>
-          onChange(values.map((item, row) => (row === index ? { ...item, [field]: value } : item)))
-        }
-      />
+      <div className={styles["contact-group"]} key={index}>
+        <ContactFields
+          value={contact}
+          fieldKey={`contacts.${index}`}
+          errors={errors}
+          readOnly={readOnly}
+          required={required}
+          onChange={(field, value) =>
+            onChange(
+              values.map((item, row) => (row === index ? { ...item, [field]: value } : item)),
+            )
+          }
+        />
+      </div>
     ))}
     {!readOnly && (
       <div className={styles["contact-add"]}>
@@ -134,7 +171,7 @@ export const ClubContacts = ({
           className={styles["add-contact"]}
           onClick={() => onChange([...values, emptyContact()])}
         >
-          <img src={plusIcon} alt="" />
+          <span className={styles["contact-icon"]} aria-hidden="true" />
           Thêm người phụ trách
         </button>
       </div>
@@ -196,9 +233,11 @@ export const FormShell = ({
       <h1 className="h1">{title}</h1>
       {children}
       {errors.submit && (
-        <p className={inputStyles["input-error-message"]} role="alert">
-          {errors.submit}
-        </p>
+        <div className={styles["form-columns"]}>
+          <p className={inputStyles["input-error-message"]} role="alert">
+            {errors.submit}
+          </p>
+        </div>
       )}
       <div className={styles["form-footer"]}>
         <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={onClose} />

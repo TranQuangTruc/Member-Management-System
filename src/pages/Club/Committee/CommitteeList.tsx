@@ -11,7 +11,7 @@ import {
 import type { BoardRecord } from "../../../types/typesClub";
 import { validateBoard } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
-import ClubTable from "../ClubTable";
+import ClubList from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
 
@@ -27,7 +27,7 @@ const headers = [
   "Nhiệm kỳ",
 ];
 // Ban điều hành được lọc theo Club; form và danh sách cùng một store.
-const Board = () => {
+const CommitteeList = () => {
   const { clubId = "" } = useParams();
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
   if (!getClub(clubId)) return <ClubNotice />;
@@ -80,7 +80,7 @@ const Board = () => {
     };
   };
   return (
-    <ClubTable
+    <ClubList
       title="Danh sách ban điều hành"
       records={records}
       columns={[
@@ -108,11 +108,11 @@ const Board = () => {
         },
       ]}
       menu={(record) => [
-        { key: "detail", label: "Chi tiết", path: `/clubs/${clubId}/board/${record.id}` },
-        { key: "edit", label: "Chỉnh sửa", path: `/clubs/${clubId}/board/${record.id}/edit` },
+        { key: "detail", label: "Chi tiết", path: `/clubs/${clubId}/committee/${record.id}` },
+        { key: "edit", label: "Chỉnh sửa", path: `/clubs/${clubId}/committee/${record.id}/edit` },
         { key: "delete", label: "Xóa", danger: true },
       ]}
-      addPath={`/clubs/${clubId}/board/new`}
+      addPath={`/clubs/${clubId}/committee/new`}
       deleteMessage="Bạn có muốn xóa ban điều hành này?"
       onDelete={(record) => removeBoard(clubId, record.id)}
       csvHeaders={headers}
@@ -133,4 +133,4 @@ const Board = () => {
     />
   );
 };
-export default Board;
+export default CommitteeList;

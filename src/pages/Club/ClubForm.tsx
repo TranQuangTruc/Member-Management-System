@@ -47,6 +47,17 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
       return next;
     });
   };
+  // Xóa lỗi liên hệ đã được sửa hợp lệ, không đụng đến lỗi ở các mục khác.
+  const changeContacts = (contacts: ClubValues["contacts"]) => {
+    const next = { ...values, contacts };
+    setValues(next);
+    const checked = validateClub(next);
+    setErrors((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([key]) => !key.startsWith("contacts.") || checked[key]),
+      ),
+    );
+  };
   // Kiểm tra trùng mã trước khi thêm vào store.
   const validate = () => {
     const next = validateClub(values);
@@ -121,7 +132,7 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
             values={values.contacts}
             errors={errors}
             readOnly={readOnly}
-            onChange={(contacts) => setValues((current) => ({ ...current, contacts }))}
+            onChange={changeContacts}
           />
         </div>
       </div>

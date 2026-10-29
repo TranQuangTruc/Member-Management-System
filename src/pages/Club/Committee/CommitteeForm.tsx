@@ -29,7 +29,7 @@ const personalFields: Field[] = [
   { name: "position", label: "Chức vụ" },
 ];
 // Một bản JSX cho thêm, xem và cập nhật ban điều hành.
-const BoardFields = ({
+const CommitteeFields = ({
   mode,
   initialValues,
   clubId,
@@ -51,6 +51,7 @@ const BoardFields = ({
     setErrors((current) => {
       const next = { ...current };
       delete next[name];
+      if (typeof value === "string" && value.trim()) delete next.submit;
       return next;
     });
   };
@@ -76,7 +77,7 @@ const BoardFields = ({
         ? Boolean(id && updateBoard(clubId, id, values))
         : Boolean(addBoard(clubId, values));
     if (!saved) return "Bản ghi hoặc câu lạc bộ không còn tồn tại.";
-    navigate(`/clubs/${clubId}/board`);
+    navigate(`/clubs/${clubId}/committee`);
     return undefined;
   };
   return (
@@ -92,7 +93,7 @@ const BoardFields = ({
       errors={errors}
       setErrors={setErrors}
       validate={validate}
-      onClose={() => navigate(`/clubs/${clubId}/board`)}
+      onClose={() => navigate(`/clubs/${clubId}/committee`)}
       onSave={save}
       saveLabel={mode === "edit" ? "Lưu" : "Thêm"}
       className={styles["board-form"]}
@@ -124,13 +125,13 @@ const BoardFields = ({
   );
 };
 // Không hiển thị thành viên của Club khác khi ID bị nhập sai.
-const BoardForm = ({ mode }: { mode: ClubMode }) => {
+const CommitteeForm = ({ mode }: { mode: ClubMode }) => {
   const { clubId = "", id } = useParams();
   useSyncExternalStore(subscribeClubs, getClubSnapshot);
   const board = getBoard(clubId, id);
   if (!getClub(clubId) || (mode !== "create" && !board)) return <ClubNotice />;
   return (
-    <BoardFields
+    <CommitteeFields
       key={`${clubId}-${id ?? "new"}-${mode}`}
       clubId={clubId}
       id={id}
@@ -139,4 +140,4 @@ const BoardForm = ({ mode }: { mode: ClubMode }) => {
     />
   );
 };
-export default BoardForm;
+export default CommitteeForm;

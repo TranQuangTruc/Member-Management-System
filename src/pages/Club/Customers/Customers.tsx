@@ -21,7 +21,7 @@ import type { ClubCustomer, CustomerKind, PartnerKind } from "../../../types/typ
 import type { Gender } from "../../../types/typesCustomer";
 import { clubLabel, validateClubCustomer } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
-import ClubTable from "../ClubTable";
+import ClubList from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
 
@@ -312,7 +312,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
     };
   };
   return (
-    <ClubTable
+    <ClubList
       key={`${clubId}-${kind}`}
       title={kind === "partner" ? "Danh sách đối tác" : "Danh sách Khách hàng"}
       records={records}
@@ -352,7 +352,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
           path: `${base}/${tab}`,
         }))}
       />
-    </ClubTable>
+    </ClubList>
   );
 };
 export default Customers;

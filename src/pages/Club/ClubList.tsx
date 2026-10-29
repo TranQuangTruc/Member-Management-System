@@ -41,7 +41,7 @@ type ListProps<T> = {
 const pageSize = 6;
 
 // Khung danh sách dùng chung tìm kiếm, CSV, phân trang và xác nhận xóa trong Club.
-const ClubTable = <T extends { id: string }>({
+const ClubList = <T extends { id: string }>({
   title,
   records,
   columns,
@@ -240,4 +240,4 @@ const ClubTable = <T extends { id: string }>({
     </section>
   );
 };
-export default ClubTable;
+export default ClubList;

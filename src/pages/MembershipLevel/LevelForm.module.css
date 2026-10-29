@@ -43,7 +43,6 @@
   display: inline-flex;
   width: calc(24px * var(--s));
   height: calc(24px * var(--s));
-  color: var(--color-orange-500);
   vertical-align: middle;
   border-radius: 50%;
 }
