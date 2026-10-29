@@ -1,6 +1,9 @@
-
-import { useEffect } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  useNavigate,
+  useOutletContext,
+  useLocation,
+} from "react-router-dom";
 
 import Input from "../../components/Input/Input";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
@@ -17,13 +20,13 @@ type ContactInfo = {
   coordinates: string;
 };
 
-const contactInfo: ContactInfo = {
+const initialContactInfo: ContactInfo = {
   hotline: "(+84) 283 932 0999",
   website: "www.hca.org.vn",
   fanpage: "HCAVietNam",
   email: "hca@hca.org.vn",
   address:
-    "224 Điện Biên Phủ, Phường Võ Thị Sau, Quận 3, Thành phố Hồ Chí Minh",
+    "224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh",
   coordinates: "10.782095897064256, 106.68896174907589",
 };
 
@@ -39,7 +42,39 @@ const contactFields = [
 /** Hien thi thong tin lien he va action chinh sua. */
 const Contact = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const context = useOutletContext<MainContext>();
+
+  const [contactData, setContactData] =
+    useState<ContactInfo>(() => {
+      const savedInfo = location.state?.contactInfo as
+        | Partial<ContactInfo>
+        | undefined;
+
+      return {
+        ...initialContactInfo,
+        ...savedInfo,
+      };
+    });
+
+  // Nhan thong tin tu trang chinh sua va xoa state khoi lich su.
+  useEffect(() => {
+    const savedInfo = location.state?.contactInfo as
+      | Partial<ContactInfo>
+      | undefined;
+
+    if (!savedInfo) return;
+
+    setContactData({
+      ...initialContactInfo,
+      ...savedInfo,
+    });
+
+    navigate(location.pathname, {
+      replace: true,
+      state: null,
+    });
+  }, [location.key, location.pathname, location.state, navigate]);
 
   // Hien thi action chinh sua tren thanh ben phai.
   useEffect(() => {
@@ -47,12 +82,15 @@ const Contact = () => {
       {
         type: "edit",
         text: "Chỉnh sửa",
-        onClick: () => navigate("/settings/contact/edit"),
+        onClick: () =>
+          navigate("/settings/contact/edit", {
+            state: { contactInfo: contactData },
+          }),
       },
     ]);
 
     return () => context.setActions([]);
-  }, [context.setActions, navigate]);
+  }, [context.setActions, navigate, contactData]);
 
   // Ngan form chi doc gui du lieu khi nhan Enter.
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -71,17 +109,18 @@ const Contact = () => {
         >
           <div className={styles["contact-grid"]}>
             {contactFields.map((field) => (
-              <Input
-                key={field.name}
-                id={`contact-${field.name}`}
-                name={field.name}
-                label={field.label}
-                value={contactInfo[field.name]}
-                onChange={() => undefined}
-                readOnly
-                position="left"
-                className={styles["contact-input"]}
-              />
+              <div className={styles["contact-row"]} key={field.name}>
+                <Input
+                  id={`contact-${field.name}`}
+                  name={field.name}
+                  label={field.label}
+                  value={contactData[field.name]}
+                  onChange={() => undefined}
+                  readOnly
+                  position="left"
+                  className={styles["contact-input"]}
+                />
+              </div>
             ))}
           </div>
         </form>
