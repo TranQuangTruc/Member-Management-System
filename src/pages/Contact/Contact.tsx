@@ -36,7 +36,7 @@ const contactFields = [
   { name: "fanpage", label: "Fanpage" },
   { name: "email", label: "Email" },
   { name: "address", label: "Địa chỉ" },
-  { name: "coordinates", label: "Kinh độ, vĩ độ" },
+  { name: "coordinates", label: "Kinh độ x vĩ độ" },
 ] as const;
 
 /** Hien thi thong tin lien he va action chinh sua. */

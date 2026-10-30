@@ -1,20 +1,25 @@
+
 .contact-page {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  min-width: 0;
+  min-height: calc(585px * var(--s));
+  box-sizing: border-box;
+  gap: var(--sp-24);
 }
 
 .contact-card {
   display: flex;
+  flex: 1;
   justify-content: center;
   width: 100%;
-  padding: calc(24px * var(--s));
+  min-height: 0;
 }
 
 .contact-form {
   width: 100%;
   max-width: calc(696px * var(--s));
   min-width: 0;
-  box-sizing: border-box;
 }
 
 .contact-grid {
@@ -32,31 +37,26 @@
   min-width: 0;
 }
 
-/* Khong de input vuot khoi hang */
 .contact-input {
   width: 100%;
   min-width: 0;
 }
 
-@media (max-width: 1100px) {
-  .contact-form {
-    max-width: 100%;
-  }
-}
-
 @media (max-width: 767px) {
-  .contact-card {
+  .contact-page {
+    height: auto;
     min-height: calc(585px * var(--s));
-    padding: 20px 16px;
+  }
+
+  .contact-card {
+    flex: initial;
   }
 
   .contact-form {
-    width: 100%;
     max-width: 100%;
-    margin: 24px auto 0;
   }
 
   .contact-grid {
-    gap: 16px;
+    gap: var(--sp-16);
   }
 }
