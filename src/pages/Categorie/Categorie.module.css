@@ -182,6 +182,7 @@
   flex-direction: column;
   gap: var(--sp-22);
   min-width: 0;
+  max-width: calc(570px * var(--s));
   padding: var(--sp-24) 0;
 }
 
