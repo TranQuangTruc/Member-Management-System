@@ -1,22 +1,23 @@
+
 .form-page {
-  width: 1484px;
-  max-width: 100%;
-  height: 438px;
-  padding: 24px 24px 32px;
-  box-sizing: border-box;
-  background: #fff;
-  border-radius: 16px;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: calc(1484px * var(--s));
+  height: calc(438px * var(--s));
+  box-sizing: border-box;
+  padding: var(--sp-24) var(--sp-24) var(--sp-32);
+  border-radius: var(--r-16);
+  background: var(--color-white);
 }
 
 .form-title {
-  margin: 0 0 24px;
-  color: var(--orange-700, #803b03);
-  font-family: Roboto, sans-serif;
-  font-size: 32px;
+  margin: 0 0 var(--sp-24);
+  color: var(--color-orange-700);
+  font-family: var(--font);
+  font-size: var(--fs-32);
   font-style: normal;
-  font-weight: 700;
+  font-weight: var(--fw-700);
   line-height: 120%;
 }
 
@@ -30,7 +31,7 @@
 .form-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 148px;
+  column-gap: calc(148px * var(--s));
   align-items: start;
 }
 
@@ -38,93 +39,91 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--sp-16);
 }
+
 
 .form-right {
   display: flex;
-  width: 458px;
+  flex: 1;
+  width: 100%;
   min-width: 0;
   align-items: flex-start;
-  gap: 40px;
+  gap: calc(40px * var(--s));
 }
 
 .description-label {
   flex-shrink: 0;
-  padding-top: 8px;
-  color: var(--gray-gray-600, #4d4d4d);
-  font-family: Roboto, sans-serif;
-  font-size: 16px;
+  padding-top: var(--sp-08);
+  color: var(--color-gray-600);
+  font-family: var(--font);
+  font-size: var(--fs-16);
   font-style: normal;
-  font-weight: 500;
+  font-weight: var(--fw-500);
   line-height: normal;
 }
 
 .description-input {
   display: block;
-  width: 458px;
-  height: 96px;
-  min-height: 96px;
-  padding: 10px 12px;
+  flex: 1;
+  width: 100%;
+  max-width: calc(458px * var(--s));
+  min-width: 0;
+  height: calc(96px * var(--s));
+  min-height: calc(96px * var(--s));
   box-sizing: border-box;
-  border: 1px solid #e1e1e1;
-  border-radius: 5px;
-  color: var(--gray-gray-600, #4d4d4d);
-  background: #fff;
-  font-family: Roboto, sans-serif;
-  font-size: 16px;
+  padding: var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-100);
+  border-radius: var(--r-04);
+  color: var(--color-gray-600);
+  background: var(--color-white);
+  font-family: var(--font);
+  font-size: var(--fs-16);
   font-style: normal;
-  font-weight: 500;
+  font-weight: var(--fw-500);
   line-height: normal;
   resize: vertical;
   overflow: auto;
 }
 
-/* Hien vien cam khi textarea duoc chon va co the chinh sua */
+
 .description-input:focus:not([readonly]) {
-  outline: 1px solid var(--orange-500, #ff7506);
-  border-color: var(--orange-500, #ff7506);
+  outline: 1px solid var(--color-orange-500);
+  border-color: var(--color-orange-500);
 }
 
-/* Giu giao dien readonly va khong cho keo gian */
 .description-input[readonly] {
-  color: var(--gray-gray-600, #4d4d4d);
-  background: var(--gray-50, #f0f0f0);
-  border-color: #e1e1e1;
+  color: var(--color-gray-600);
+  background: var(--color-gray-50);
+  border-color: var(--color-gray-100);
   resize: none;
   cursor: default;
 }
 
 .description-input::placeholder {
-  color: #bdbdbd;
-}
-
-.description-input::placeholder {
-  color: #bdbdbd;
+  color: var(--color-gray-300);
 }
 
 .form-actions {
   display: flex;
+  flex-shrink: 0;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: var(--sp-16);
   margin-top: auto;
-  padding-top: 48px;
-  padding-bottom: 0;
-  flex-shrink: 0;
+  padding-top: calc(48px * var(--s));
 }
 
-/* Thu gon form tren man hinh nho */
 @media (max-width: 900px) {
   .form-page {
     width: 100%;
     height: auto;
-    min-height: 438px;
+    min-height: calc(438px * var(--s));
   }
 
   .form-fields {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 24px;
+    row-gap: var(--sp-24);
   }
 
   .form-right {
@@ -136,6 +135,6 @@
   }
 
   .form-actions {
-    padding-top: 48px;
+    padding-top: calc(48px * var(--s));
   }
 }

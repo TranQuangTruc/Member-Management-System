@@ -140,6 +140,7 @@ function CategoryList({
       title: codeTitle,
       dataIndex: "code",
       width: "25%",
+      align: "center",
     },
     {
       key: "name",
