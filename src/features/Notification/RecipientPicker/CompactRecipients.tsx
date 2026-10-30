@@ -31,6 +31,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
 }) => {
   const allChecked =
     attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
+  const someChecked = attendees.some((a) => selectedIds.includes(a.id));
 
   const columns = useMemo<TableColumn<Attendee>[]>(
     () => [
@@ -39,6 +40,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
         title: (
           <Checkbox
             checked={allChecked}
+            indeterminate={someChecked && !allChecked}
             onChange={(e) => onToggleAll(e.target.checked)}
           />
         ),
@@ -65,7 +67,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
       { key: "email", title: "Email", dataIndex: "email" },
       { key: "memberType", title: "Loại thành viên", dataIndex: "memberType" },
     ],
-    [allChecked, selectedIds, onToggle, onToggleAll],
+    [allChecked, someChecked, selectedIds, onToggle, onToggleAll],
   );
 
   const update = (index: number, patch: Partial<ExtraEmail>) =>

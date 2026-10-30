@@ -61,11 +61,36 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
   const isNow = values.sendMode === "now"; // "Ngay lập tức": giờ/ngày chỉ để xem, không sửa
   const dateRef = useRef<HTMLDivElement>(null);
 
-  // Ngày gửi chỉ được chọn từ hôm nay trở đi (Input dùng chung chưa có prop min nên gán trực tiếp)
+  // Giới hạn các phần thời gian và ngày gửi trực tiếp trên input dùng chung.
   useEffect(() => {
-    const input = dateRef.current?.querySelector<HTMLInputElement>("input");
-    if (!input) return;
-    input.min = toDateKey(new Date());
+    const form = dateRef.current?.closest("form");
+    const dateInput = dateRef.current?.querySelector<HTMLInputElement>("input");
+    const hourInput = form?.querySelector<HTMLInputElement>(
+      'input[name="sendHour"]',
+    );
+    const minuteInput = form?.querySelector<HTMLInputElement>(
+      'input[name="sendMinute"]',
+    );
+    if (hourInput) {
+      hourInput.min = "0";
+      hourInput.max = "23";
+    }
+    if (minuteInput) {
+      minuteInput.min = "0";
+      minuteInput.max = "59";
+    }
+    if (!dateInput) return;
+    dateInput.min = toDateKey(new Date());
+    dateInput.readOnly = true;
+    const openPicker = () => {
+      try {
+        dateInput.showPicker?.();
+      } catch {
+        dateInput.focus();
+      }
+    };
+    dateInput.addEventListener("click", openPicker);
+    return () => dateInput.removeEventListener("click", openPicker);
   }, [values.sendMode]);
 
   // Enter trên ô bắt buộc: để trống/không hợp lệ thì hiện lỗi tại ô, giữ focus, không sang ô kế tiếp

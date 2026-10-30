@@ -35,8 +35,20 @@
   cursor: pointer;
 }
 
+.tool img {
+  display: block;
+  width: calc(2rem * var(--s));
+  height: calc(2rem * var(--s));
+  object-fit: contain;
+}
+
+.caseIcon {
+  transform: translateY(2px);
+}
+
 .tool:hover,
-.tool[aria-expanded="true"] {
+.tool[aria-expanded="true"],
+.tool--active {
   background: var(--color-gray-100);
 }
 
@@ -52,7 +64,7 @@
 }
 
 .colorA {
-  border-bottom: 2px solid var(--color-orange-500);
+  border-bottom: 2px solid;
   font-weight: var(--fw-500);
   line-height: 1.1;
 }
