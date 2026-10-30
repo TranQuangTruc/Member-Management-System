@@ -29,7 +29,6 @@ import type {
 } from "../../../types/typesCustomer";
 import {
   asString,
-  formatDateInput,
   formatPhoneInput,
 } from "../../../utils/formatCustomer";
 import { validateIndividual } from "../../../utils/validateCustomer";
@@ -49,7 +48,6 @@ type TextKey =
   | "unit";
 
 const formatters: Partial<Record<TextKey, (value: string) => string>> = {
-  birthday: formatDateInput,
   phone: formatPhoneInput,
 };
 

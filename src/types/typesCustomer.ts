@@ -1,6 +1,6 @@
 export type FormMode = "create" | "view" | "edit";
 
-export type Gender = "0" | "1" | "";
+export type Gender = "male" | "female" | "";
 
 export type Errors = Record<string, string>;
 
@@ -10,7 +10,7 @@ export interface Contact {
   phone: string;
   gender: Gender;
   email: string;
-  birthday: string; // dd/mm/yyyy, chỉ hiển thị ở mục Lãnh đạo đơn vị
+  birthday: string; 
 }
 
 /** Dữ liệu của form Khách hàng doanh nghiệp (KHDN) */

@@ -8,12 +8,7 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import {
-  addEnterprise,
-  emptyContact,
-  emptyEnterprise,
-  updateEnterprise,
-} from "../../../data/customers.mock";
+import { emptyContact, emptyEnterprise } from "../../../data/customers.mock";
 import {
   activeOptions,
   certificateOptions,
@@ -33,13 +28,11 @@ import type {
 import {
   asArray,
   asString,
-  formatDateInput,
   formatMoneyInput,
   formatPhoneInput,
 } from "../../../utils/formatCustomer";
 import { validateEnterprise } from "../../../utils/validateCustomer";
 import styles from "./EnterpriseForm.module.css";
-import { addEnterpriseCustomer } from "../../../services/enterpriseCustomerApi";
 
 const LIST_PATH = "/customers/enterprise";
 
@@ -66,7 +59,6 @@ type TextKey =
 
 const formatters: Partial<Record<TextKey, (value: string) => string>> = {
   phone: formatPhoneInput,
-  // foundedDate: formatDateInput,
   charterCapital: formatMoneyInput,
   revenue2021: formatMoneyInput,
 };
@@ -83,17 +75,23 @@ type EnterpriseFormProps = {
   mode: FormMode;
   id?: string;
   initialValues?: EnterpriseFormValues;
+  onSubmit?: (values: EnterpriseFormValues) => Promise<void>;
 };
 
 // Form khách hàng doanh nghiệp dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
-const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
+const EnterpriseForm = ({
+  mode,
+  id,
+  initialValues,
+  onSubmit,
+}: EnterpriseFormProps) => {
   const navigate = useNavigate();
   const readOnly = mode === "view";
-
   const [values, setValues] = useState<EnterpriseFormValues>(
     () => initialValues ?? emptyEnterprise()
   );
   const [errors, setErrors] = useState<Errors>({});
+  const [loading, setLoading] = useState(false);
 
   /* ---------------------------- cập nhật state ---------------------------- */
   // Xóa lỗi của một trường khi người dùng bắt đầu sửa lại trường đó.
@@ -146,29 +144,40 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     }));
 
   /* -------------------------------- hành động ------------------------------- */
-  // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
+
+  // handleSubmit
   const handleSubmit = async () => {
     const nextErrors = validateEnterprise(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
-
-    if (mode === "create") {
-      try {
-        const newCustomer = await addEnterpriseCustomer(values);
-        if (!newCustomer) {
-          return;
-        }
-        navigate(`/customers/enterprise/${newCustomer.loginCode}`, {
-          replace: true,
-        });
-      } catch (err) {
-        console.log(err);
+    setLoading(true);
+    try {
+      if (mode === "create" && onSubmit) {
+        await onSubmit(values);
+      } else if (mode === "edit" && id && onSubmit) {
+        await onSubmit(values);
       }
-    } else if (id) {
-      updateEnterprise(id, values);
-      navigate(`/customers/enterprise/${id}`, { replace: true });
+    } catch (err) {
+      console.log(err);
+      alert(`Thao tác thất bại: ${err}`);
+    } finally {
+      setLoading(false);
     }
   };
+
+  // //handleDetail
+  // const handleDetail = async () => {
+  //   setLoading(true);
+  //   try {
+  //     if (mode === "view" && onSubmit) {
+  //       await onSubmit(values);
+  //     }
+  //   } catch (err) {
+  //     console.log(err);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
@@ -186,7 +195,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
     label: string,
     placeholder: string,
     required = false,
-    type?: string,
+    type?: string
   ) => {
     const raw = values[key];
     const display =
@@ -199,7 +208,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
         placeholder={ph(placeholder)}
         required={required}
         readOnly={readOnly}
-        value={display}
+        value={display ?? ""}
         onChange={(v) => set(key, (formatters[key] ?? ((x: string) => x))(v))}
         error={errors[key]}
       />
@@ -209,14 +218,16 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
   const footer =
     mode === "view" ? (
       <>
-        <Button
-          text="Đóng"
-          primary={false}
-          onClick={() => navigate(LIST_PATH)}
-        />
+        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
         <Button
           text="Chỉnh sửa"
-          onClick={() => id && navigate(`/customers/enterprise/${id}/edit`)}
+          loading={loading}
+          onClick={() =>
+            id &&
+            navigate(`/customers/enterprise/${id}/edit`, {
+              state: { customer: values },
+            })
+          }
         />
       </>
     ) : (
@@ -225,6 +236,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
         <Button
           text={mode === "create" ? "Thêm" : "Lưu"}
           onClick={handleSubmit}
+          loading={loading}
         />
       </>
     );
@@ -273,7 +285,13 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
             {text("phone", "Số điện thoại", "Nhập số điện thoại", true)}
             {text("website", "Website", "Nhập website")}
             {text("fanpage", "Fanpage", "Nhập fanpage")}
-            {text("foundedDate", "Ngày thành lập", "Nhập ngày thành lập", false , "date")}
+            {text(
+              "foundedDate",
+              "Ngày thành lập",
+              "Nhập ngày thành lập",
+              false,
+              "date"
+            )}
             {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
             {text(
               "revenue2021",
@@ -426,7 +444,7 @@ const EnterpriseForm = ({ mode, id, initialValues }: EnterpriseFormProps) => {
               <Input
                 label="Thông tin đăng nhập"
                 readOnly
-                value={values.loginCode}
+                value={values.loginCode ?? ""}
                 onChange={() => undefined}
               />
 

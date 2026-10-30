@@ -1,45 +1,23 @@
 import { EnterpriseFormValues } from "../types/typesCustomer";
-
-export const hanldeDataApi = (customer: EnterpriseFormValues) => {
-  return {
-    ...customer,
-    charterCapital: Number(customer.charterCapital),
-    revenue2021: Number(customer.revenue2021),
-    foundedDate: new Date(customer.foundedDate).toISOString(),
-    contacts: customer.contacts.map((contact) => {
-      return {
-        ...contact,
-        birthday: contact.birthday
-          ? new Date(contact.birthday).toISOString()
-          : null,
-        gender: Number(contact.gender),
-      };
-    }),
-    leader: {
-      ...customer.leader,
-      birthday: customer.leader.birthday
-        ? new Date(customer.leader.birthday).toISOString()
-        : null,
-      gender: Number(customer.leader.gender),
-    },
-  };
-};
+import { mapApiToForm, mapFormToApi } from "../utils/enterpriseMapper";
 
 //addEnterpriseCustomer
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
+  let data = mapFormToApi(customer);
   const res = await fetch("/api/EnterpriseCustomer", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(hanldeDataApi(customer)),
+    body: JSON.stringify(data),
   });
   if (!res.ok) {
     const errorText = await res.json();
     console.log(errorText);
     throw new Error(errorText);
   }
-  return await res.json();
+  data = await res.json();
+  return mapApiToForm(data);
 };
 
 //getEnterpriseCustomer
@@ -53,5 +31,26 @@ export const getEnterpriseCustomer = async (loginCode: string) => {
   if (!res.ok) {
     throw new Error("Lấy thông tin khách hàng thất bại");
   }
+  // console.log(await res.json());
+  const data = await res.json();
+  // console.log(data);
+  // console.log(mapApiToForm(data));
+  return mapApiToForm(data);
+};
+
+//putEnterpriseCustomer
+export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
+  const data = mapFormToApi(customer);
+  const res = await fetch(`/api/EnterpriseCustomer/${customer.loginCode}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    throw new Error("Cập nhật thất bại");
+  }
+  // console.log(await res.json());
   return await res.json();
 };

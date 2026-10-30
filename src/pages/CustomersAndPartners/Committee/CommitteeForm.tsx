@@ -11,7 +11,6 @@ import cameraPlus from "../../../assets/icons/u_camera-plus.svg";
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import defaultAvatar from "../../../assets/images/committee-member-avatar.png";
-import { formatDateInput } from "../../../utils/formatCustomer";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
   addCommitteeMember,
@@ -259,7 +258,7 @@ const CommitteeForm = ({ mode, id, initialValues }: FormProps) => {
       onChange={(nextValue) =>
         updateField(
           key,
-          key === "dateOfBirth" ? formatDateInput(nextValue) : nextValue
+          key === "dateOfBirth" ? nextValue : nextValue
         )
       }
       type={key === "phone" ? "tel" : "text"}

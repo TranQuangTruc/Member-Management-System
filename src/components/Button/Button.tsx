@@ -8,6 +8,7 @@ type ButtonProps = {
   hover?: boolean;
   disabled?: boolean;
   type?: "button" | "submit" | "reset";
+  loading?: boolean;
 };
 
 const Button = ({
@@ -18,6 +19,7 @@ const Button = ({
   hover = false,
   disabled = false,
   type = "button",
+  loading = false,
 }: ButtonProps) => {
   return (
     <button
@@ -29,9 +31,9 @@ const Button = ({
         ${className}
       `}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || loading}
     >
-      {text}
+      {loading ? <span className={styles.spinner} /> : text}
     </button>
   );
 };
