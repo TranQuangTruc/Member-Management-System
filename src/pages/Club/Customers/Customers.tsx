@@ -314,7 +314,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
   return (
     <ClubList
       key={`${clubId}-${kind}`}
-      title={kind === "partner" ? "Danh sách đối tác" : "Danh sách Khách hàng"}
+      title={kind === "partner" ? "Danh sách đối tác" : "Danh sách khách hàng"}
       records={records}
       columns={columns}
       getFields={(record) => [
@@ -330,7 +330,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       filters={filters}
       menu={(record) => [
         { key: "detail", label: "Chi tiết", path: `${base}/${kind}/${record.id}` },
-        ...(kind === "partner"
+        ...(kind === "partner" || kind === "individual"
           ? [{ key: "edit", label: "Chỉnh sửa", path: `${base}/${kind}/${record.id}/edit` }]
           : []),
         { key: "delete", label: "Xóa", danger: true },
@@ -343,7 +343,6 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       csvHeaders={headers}
       csvRow={csvRow}
       prepareImport={prepareImport}
-      className={kind === "partner" ? "" : styles["customer-list"]}
       tableClass={styles["customer-table"]}
     >
       <TabNavigation

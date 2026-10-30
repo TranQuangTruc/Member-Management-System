@@ -52,7 +52,7 @@ const customerRoutes = (["enterprise", "individual", "partner"] as CustomerKind[
       element: <CustomerForm kind={kind} mode="view" />,
       handle: { breadcrumbs: [root, customers, { label: "Chi tiết" }] },
     },
-    ...(kind === "partner"
+    ...(kind === "partner" || kind === "individual"
       ? [
           {
             path: `${customerBase}/${kind}/:id/edit`,

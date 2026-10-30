@@ -128,7 +128,6 @@ const CommitteeList = () => {
         record.terms,
       ]}
       prepareImport={prepareImport}
-      className={styles["board-list"]}
       tableClass={styles["board-table"]}
     />
   );

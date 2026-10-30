@@ -35,7 +35,6 @@ type ListProps<T> = {
   csvRow: (record: T) => string[];
   prepareImport: (rows: Record<string, string>[]) => () => void;
   children?: ReactNode;
-  className?: string;
   tableClass?: string;
 };
 const pageSize = 6;
@@ -55,7 +54,6 @@ const ClubList = <T extends { id: string }>({
   csvRow,
   prepareImport,
   children,
-  className = "",
   tableClass = "",
 }: ListProps<T>) => {
   const { setActions } = useOutletContext<MainContext>();
@@ -147,9 +145,11 @@ const ClubList = <T extends { id: string }>({
     },
   ];
   return (
-    <section className={`content ${styles["list-card"]} ${className}`}>
-      <h1 className="h1">{title}</h1>
-      {children}
+    <section className={`content ${styles["list-card"]}`}>
+      <header>
+        <h1 className="h1">{title}</h1>
+        {children}
+      </header>
       {message && (
         <p className={inputStyles["input-error-message"]} role="alert">
           {message}

@@ -53,7 +53,7 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
           return (
             <div
               key={field.name}
-              className={`${inputStyles["input-field"]} ${radio ? styles["choice-row"] : inputStyles["input-position-left"]}`}
+              className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
               role="group"
               aria-labelledby={field.label ? `${id}-label` : undefined}
               aria-label={field.label ? undefined : field.name}

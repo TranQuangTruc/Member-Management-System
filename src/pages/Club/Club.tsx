@@ -55,6 +55,11 @@ const prepareImport = (rows: Record<string, string>[]) => {
 // Danh sách theo frame 1:9389, cùng nguồn dữ liệu với các form Club.
 const Club = () => {
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
+  // Đếm một lần để bảng và tìm kiếm dùng cùng số thành viên của từng Club.
+  const memberCounts = new Map<string, number>();
+  for (const customer of snapshot.customers) {
+    memberCounts.set(customer.clubId, (memberCounts.get(customer.clubId) ?? 0) + 1);
+  }
   return (
     <ClubList
       title="Danh sách câu lạc bộ"
@@ -76,7 +81,7 @@ const Club = () => {
           title: "Số lượng thành viên",
           align: "center",
           render: (_value, club) =>
-            snapshot.customers.filter((item) => item.clubId === club.id).length,
+            memberCounts.get(club.id) ?? 0,
         },
         {
           key: "isActive",
@@ -95,7 +100,7 @@ const Club = () => {
         club.nameVi,
         clubLabel(fieldOptions, club.field),
         clubLabel(marketOptions, club.market),
-        snapshot.customers.filter((item) => item.clubId === club.id).length,
+        memberCounts.get(club.id) ?? 0,
         club.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
       ]}
       filters={[
@@ -117,7 +122,7 @@ const Club = () => {
         { key: "committee", label: "Ban điều hành", path: `/clubs/${club.id}/committee` },
         {
           key: "customers",
-          label: "Danh sách Khách hàng",
+          label: "Danh sách khách hàng",
           path: `/clubs/${club.id}/customers/enterprise`,
         },
         { key: "delete", label: "Xóa", danger: true },
