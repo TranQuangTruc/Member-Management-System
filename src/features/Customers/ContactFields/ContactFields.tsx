@@ -1,8 +1,7 @@
 import React from "react";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
-import { genderOptions } from "../../../data/options.mock";
-import type { Contact, Errors, Gender } from "../../../types/typesCustomer";
+import { genderOptions, type Contact, type Errors, type Gender } from "../../../types/typesCustomer";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
 import styles from "./ContactFields.module.css";
 
@@ -29,13 +28,13 @@ const ContactFields = ({
   // Kiểm tra trường có nằm trong danh sách bắt buộc nhập hay không.
   const isRequired = (field: keyof Contact) => required.includes(field);
   // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-" thay cho gợi ý nhập.
-  const ph = (text: string) => (readOnly ? "-" : text);
+  // const ph = (text: string) => (readOnly ? "-" : text);
 
   return (
     <>
       <Input
         label="Họ và tên"
-        placeholder={ph("Nhập họ và tên")}
+        placeholder="Nhập họ và tên"
         required={isRequired("fullName")}
         readOnly={readOnly}
         value={value.fullName ?? ""}
@@ -47,7 +46,7 @@ const ContactFields = ({
         <Input
           type="date"
           label="Ngày sinh"
-          placeholder={ph("Nhập ngày sinh")}
+          placeholder="Nhập ngày sinh"
           readOnly={readOnly}
           value={value.birthday ?? ""}
           onChange={(v) => onChange("birthday", v)}
@@ -57,7 +56,7 @@ const ContactFields = ({
 
       <Input
         label="Chức vụ"
-        placeholder={ph("Nhập chức vụ")}
+        placeholder="Nhập chức vụ"
         required={isRequired("position")}
         readOnly={readOnly}
         value={value.position ?? ""}
@@ -67,7 +66,7 @@ const ContactFields = ({
 
       <Input
         label="Số điện thoại"
-        placeholder={ph("Nhập số điện thoại")}
+        placeholder="Nhập số điện thoại"
         required={isRequired("phone")}
         readOnly={readOnly}
         value={value.phone ?? ""}
@@ -95,7 +94,7 @@ const ContactFields = ({
 
       <Input
         label="Email liên hệ trực tiếp"
-        placeholder={ph("Nhập địa chỉ email")}
+        placeholder="Nhập địa chỉ email"
         required={isRequired("email")}
         readOnly={readOnly}
         value={value.email ?? ""}

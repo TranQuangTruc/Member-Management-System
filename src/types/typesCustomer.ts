@@ -2,6 +2,11 @@ export type FormMode = "create" | "view" | "edit";
 
 export type Gender = "male" | "female" | "";
 
+export const genderOptions = [
+  { label: "Nam", value: "male" },
+  { label: "Nữ", value: "female" },
+];
+
 export type Errors = Record<string, string>;
 
 export interface Contact {

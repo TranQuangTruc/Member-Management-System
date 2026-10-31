@@ -164,27 +164,6 @@ const EnterpriseForm = ({
       setLoading(false);
     }
   };
-
-  // //handleDetail
-  // const handleDetail = async () => {
-  //   setLoading(true);
-  //   try {
-  //     if (mode === "view" && onSubmit) {
-  //       await onSubmit(values);
-  //     }
-  //   } catch (err) {
-  //     console.log(err);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
-  const handleCancel = () => {
-    if (mode === "edit" && id) navigate(`/customers/enterprise/${id}`);
-    else navigate(LIST_PATH);
-  };
-
   /* --------------------------------- render --------------------------------- */
   // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
   const ph = (text: string) => (readOnly ? "-" : text);
@@ -207,7 +186,7 @@ const EnterpriseForm = ({
         label={label}
         placeholder={ph(placeholder)}
         required={required}
-        readOnly={readOnly}
+        readOnly={readOnly || (mode !== "create" && key === "loginCode")}
         value={display ?? ""}
         onChange={(v) => set(key, (formatters[key] ?? ((x: string) => x))(v))}
         error={errors[key]}
@@ -218,7 +197,11 @@ const EnterpriseForm = ({
   const footer =
     mode === "view" ? (
       <>
-        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
+        <Button
+          text="Đóng"
+          primary={false}
+          onClick={() => navigate(LIST_PATH)}
+        />
         <Button
           text="Chỉnh sửa"
           loading={loading}
@@ -232,7 +215,13 @@ const EnterpriseForm = ({
       </>
     ) : (
       <>
-        <Button text="Hủy" primary={false} onClick={handleCancel} />
+        <Button
+          text="Hủy"
+          primary={false}
+          onClick={() => {
+            navigate(-1);
+          }}
+        />
         <Button
           text={mode === "create" ? "Thêm" : "Lưu"}
           onClick={handleSubmit}

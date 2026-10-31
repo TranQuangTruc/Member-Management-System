@@ -17,20 +17,17 @@ import {
   boardTermOptions,
   boardTitleOptions,
   fieldOptions,
-  genderOptions,
   industryOptions,
   yesNoOptions,
 } from "../../../data/options.mock";
-import type {
-  Errors,
-  FormMode,
-  Gender,
-  IndividualFormValues,
-} from "../../../types/typesCustomer";
 import {
-  asString,
-  formatPhoneInput,
-} from "../../../utils/formatCustomer";
+  genderOptions,
+  type Errors,
+  type FormMode,
+  type Gender,
+  type IndividualFormValues,
+} from "../../../types/typesCustomer";
+import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
 import { validateIndividual } from "../../../utils/validateCustomer";
 import styles from "./IndividualForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
@@ -107,8 +104,9 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
 
   // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
-    if (mode === "edit" && id) navigate(`/customers/individual/${id}`);
-    else navigate(LIST_PATH);
+    // if (mode === "edit" && id) navigate(`/customers/individual/${id}`);
+    // else navigate(LIST_PATH);
+    navigate(-1);
   };
 
   /* --------------------------------- render --------------------------------- */
