@@ -38,6 +38,9 @@ import {
 import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
 import { searchItems } from "../../../../utils/search";
+import { getListEnterprise } from "../../../../services/enterpriseCustomerApi";
+import { EnterpriseFormValues } from "../../../../types/typesCustomer";
+import { mapApiToForm } from "../../../../utils/enterpriseMapper";
 
 const PAGE_SIZE = 6;
 
@@ -91,6 +94,7 @@ const EnterpriseCustomer = () => {
   const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
+  const [data, setData] = useState<EnterpriseFormValues[]>([]);
 
   const rows = useMemo<EnterpriseRow[]>(() => {
     const filtered = enterprises
@@ -270,6 +274,20 @@ const EnterpriseCustomer = () => {
     },
   ];
 
+  //handleGetList
+  const handleGetList = async (current: number) => {
+    try {
+      const list = await getListEnterprise(6, current);
+      const result = list.map((item: any) => mapApiToForm(item));
+      setData(result);
+    } catch (error) {
+      console.error("Lỗi lấy danh sách doanh nghiệp:", error);
+    }
+  };
+
+  useEffect(() => {
+    handleGetList(1);
+  }, []);
   return (
     <>
       <div className="frame">

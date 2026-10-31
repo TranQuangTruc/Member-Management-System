@@ -19,7 +19,7 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     throw new Error(errorText);
   }
   data = await res.json();
-  console.log("3",mapApiToForm(data));
+  console.log("3", mapApiToForm(data));
   return mapApiToForm(data);
 };
 
@@ -55,5 +55,21 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     throw new Error("Cập nhật thất bại");
   }
   // console.log(await res.json());
+  return await res.json();
+};
+
+export const getListEnterprise = async (
+  pageNumber: number,
+  pageSize: number
+) => {
+  const res = await fetch(`/api/EnterpriseCustomer/${pageNumber}/${pageSize}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  if (!res.ok) {
+    throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
+  }
   return await res.json();
 };
