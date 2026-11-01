@@ -124,7 +124,7 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
       return memberRecords.map((member) => ({
         id: member.id,
         name: member.name,
-        code: member.code,
+        code: member.loginCode,
         email: member.email,
         organisation: member.organisation,
       }));

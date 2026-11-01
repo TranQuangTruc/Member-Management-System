@@ -31,7 +31,7 @@ import {
   formatMoneyInput,
   formatPhoneInput,
 } from "../../../utils/formatCustomer";
-import { validateEnterprise } from "../../../utils/validateCustomer";
+import { TODAY, validateEnterprise } from "../../../utils/validateCustomer";
 import styles from "./EnterpriseForm.module.css";
 
 const LIST_PATH = "/customers/enterprise";
@@ -174,7 +174,8 @@ const EnterpriseForm = ({
     label: string,
     placeholder: string,
     required = false,
-    type?: string
+    type?: string,
+    max?: string
   ) => {
     const raw = values[key];
     const display =
@@ -190,6 +191,7 @@ const EnterpriseForm = ({
         value={display ?? ""}
         onChange={(v) => set(key, (formatters[key] ?? ((x: string) => x))(v))}
         error={errors[key]}
+        max={max}
       />
     );
   };
@@ -271,7 +273,7 @@ const EnterpriseForm = ({
               "Nhập địa chỉ văn phòng giao dịch"
             )}
             {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
-            {text("phone", "Số điện thoại", "Nhập số điện thoại", true)}
+            {text("phone", "Số điện thoại", "Nhập số điện thoại", true, "tel")}
             {text("website", "Website", "Nhập website")}
             {text("fanpage", "Fanpage", "Nhập fanpage")}
             {text(
@@ -279,7 +281,8 @@ const EnterpriseForm = ({
               "Ngày thành lập",
               "Nhập ngày thành lập",
               false,
-              "date"
+              "date",
+              `${TODAY}`
             )}
             {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
             {text(

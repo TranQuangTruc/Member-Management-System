@@ -69,7 +69,7 @@ const readMembers = (rows: string[][]): ImportRow[] => {
     codes.set(code, (codes.get(code) ?? 0) + 1);
   });
   const currentCodes = new Set(
-    memberRecords.map((member) => normalizeText(member.code))
+    memberRecords.map((member) => normalizeText(member.loginCode))
   );
   const importId = Date.now();
 
@@ -108,7 +108,7 @@ const readMembers = (rows: string[][]): ImportRow[] => {
 
     return {
       id: `imported-${importId}-${index}`,
-      code: values[0],
+      loginCode: values[0],
       name: values[1],
       email: values[2],
       organisation: values[3],
@@ -140,19 +140,23 @@ const Member = () => {
   const handleMemberAction = (action: string, member: MemberRecord) => {
     switch (action as MemberAction) {
       case "detail":
-        navigate(`/customers/committee-members/${member.id}`);
+        navigate(`/customers/committee-members/${member.loginCode}`);
         break;
 
       case "edit":
-        navigate(`/customers/committee-members/${member.id}/edit`);
+        navigate(`/customers/committee-members/${member.loginCode}/edit`);
         break;
 
       case "sponsor-history":
-        navigate(`/customers/committee-members/${member.id}/sponsor-history`);
+        navigate(
+          `/customers/committee-members/${member.loginCode}/sponsor-history`
+        );
         break;
 
       case "fee-history":
-        navigate(`/customers/committee-members/${member.id}/fee-history`);
+        navigate(
+          `/customers/committee-members/${member.loginCode}/fee-history`
+        );
         break;
 
       default:
@@ -162,23 +166,20 @@ const Member = () => {
 
   const filteredMembers = useMemo(() => {
     const query = normalizeText(keyword);
-
     return records.filter((member) => {
       const statusMatches =
         status === "Tất cả" || memberStatusMap[member.status].label === status;
-
       const keywordMatches =
         !query ||
         normalizeText(
           [
-            member.code,
+            member.loginCode,
             member.name,
             member.email,
             member.organisation,
             member.position,
           ].join(" ")
         ).includes(query);
-
       return statusMatches && keywordMatches;
     });
   }, [keyword, records, status]);
@@ -194,7 +195,7 @@ const Member = () => {
     {
       key: "code",
       title: "Mã",
-      dataIndex: "code",
+      dataIndex: "loginCode",
       width: columnWidth(124),
       align: "center",
     },
@@ -294,7 +295,7 @@ const Member = () => {
     const exportCsv = () => {
       const rows = filteredMembers.map((member, index) => [
         String(index + 1),
-        member.code,
+        member.loginCode,
         member.name,
         member.email,
         member.organisation,
@@ -399,19 +400,21 @@ const Member = () => {
     if (!pendingImport) return;
 
     const codes = new Set(
-      memberRecords.map((member) => normalizeText(member.code))
+      memberRecords.map((member) => normalizeText(member.loginCode))
     );
     const validMembers = pendingImport.members.filter(
       (member) => !member.error
     );
-    if (validMembers.some((member) => codes.has(normalizeText(member.code)))) {
+    if (
+      validMembers.some((member) => codes.has(normalizeText(member.loginCode)))
+    ) {
       setPendingImport({
         ...pendingImport,
         members: pendingImport.members.map((member) => ({
           ...member,
           error:
             member.error ??
-            (codes.has(normalizeText(member.code))
+            (codes.has(normalizeText(member.loginCode))
               ? "Mã đã tồn tại trong danh sách."
               : undefined),
         })),

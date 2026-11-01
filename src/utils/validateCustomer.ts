@@ -8,7 +8,7 @@ import type {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^0\d{9,10}$/;
-const DATE_REGEX = /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+export const TODAY = new Date().toISOString().split("T")[0];
 
 const isBlank = (value: string) => value.trim() === "";
 
@@ -16,7 +16,7 @@ const checkRequired = (
   errors: Errors,
   key: string,
   value: string,
-  message: string,
+  message: string
 ) => {
   if (isBlank(value)) errors[key] = message;
 };
@@ -34,16 +34,16 @@ const checkPhone = (errors: Errors, key: string, value: string) => {
 };
 
 const checkDate = (errors: Errors, key: string, value: string) => {
-  // if (!isBlank(value) && !DATE_REGEX.test(value)) {
-  //   errors[key] = "Ngày không hợp lệ (dd/mm/yyyy)";
-  // }
+  if (!isBlank(value) && value > TODAY) {
+    errors[key] = "Ngày không hợp lệ";
+  }
 };
 
 const validateContact = (
   errors: Errors,
   prefix: string,
   contact: Contact,
-  required: Array<keyof Contact>,
+  required: Array<keyof Contact>
 ) => {
   const messages: Partial<Record<keyof Contact, string>> = {
     fullName: "Vui lòng nhập họ và tên",
@@ -71,19 +71,19 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
     errors,
     "loginCode",
     values.loginCode,
-    "Vui lòng nhập mã đăng nhập",
+    "Vui lòng nhập mã đăng nhập"
   );
   checkRequired(
     errors,
     "nameVi",
     values.nameVi,
-    "Vui lòng nhập tên doanh nghiệp",
+    "Vui lòng nhập tên doanh nghiệp"
   );
   checkRequired(
     errors,
     "headOffice",
     values.headOffice,
-    "Vui lòng nhập địa chỉ trụ sở chính",
+    "Vui lòng nhập địa chỉ trụ sở chính"
   );
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
@@ -99,7 +99,7 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
       "position",
       "phone",
       "gender",
-    ]),
+    ])
   );
 
   return errors;
@@ -107,7 +107,7 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
 
 export const validateIndividual = (
   values: IndividualFormValues,
-  mode: FormMode = "create",
+  mode: FormMode = "create"
 ): Errors => {
   const errors: Errors = {};
 
@@ -115,7 +115,7 @@ export const validateIndividual = (
     errors,
     "loginCode",
     values.loginCode,
-    "Vui lòng nhập mã đăng nhập",
+    "Vui lòng nhập mã đăng nhập"
   );
   checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
@@ -129,7 +129,7 @@ export const validateIndividual = (
       errors,
       "birthday",
       values.birthday,
-      "Vui lòng nhập ngày sinh",
+      "Vui lòng nhập ngày sinh"
     );
     checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   }
@@ -139,13 +139,13 @@ export const validateIndividual = (
       errors,
       "boardTitle",
       values.boardTitle,
-      "Vui lòng chọn chức danh",
+      "Vui lòng chọn chức danh"
     );
     checkRequired(
       errors,
       "boardTerm",
       values.boardTerm,
-      "Vui lòng chọn nhiệm kỳ",
+      "Vui lòng chọn nhiệm kỳ"
     );
   }
 

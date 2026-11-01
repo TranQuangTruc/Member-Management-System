@@ -1,9 +1,4 @@
-import React, {
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
@@ -13,53 +8,25 @@ import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import {
-  getCustomersState,
-  subscribeCustomers,
-  addEnterprises,
-  emptyEnterprise,
-} from "../../../../data/customers.mock";
-import {
-  addressOptions,
-  fieldOptions,
-  marketOptions,
-  targetCustomerOptions,
-} from "../../../../data/options.mock";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
-import { asString } from "../../../../utils/formatCustomer";
-
-import {
-  ALL,
-  filterList,
-  labelOf,
-  valueOf,
-  valuesOf,
-} from "../../../../utils/optionsCustomer";
+import { ALL } from "../../../../utils/optionsCustomer";
 import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
-import { parseCsv } from "../../../../utils/parseCsvCustomer";
-import { searchItems } from "../../../../utils/search";
 import { getListEnterprise } from "../../../../services/enterpriseCustomerApi";
+import { mapApiToForm } from "../../../../utils/mapper/enterpriseMapper";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
-import { mapApiToForm } from "../../../../utils/enterpriseMapper";
 
 const PAGE_SIZE = 6;
 
 type EnterpriseRow = {
-  id: string;
-  code: string;
-  name: string;
+  loginCode: string;
+  nameVi: string;
   field: string;
-  markets: string;
-  targets: string;
+  markets: string[];
+  targetCustomers: string[];
   isActive: boolean;
 };
 
-const fieldFilterOptions = filterList(fieldOptions);
-const marketFilterOptions = filterList(marketOptions);
-const targetFilterOptions = filterList(targetCustomerOptions);
-const addressFilterOptions = filterList(addressOptions);
-
-// Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
+// Tạo danh sách mục menu hành động
 const getMenuItems = (id: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/enterprise/${id}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/enterprise/${id}/edit` },
@@ -83,10 +50,6 @@ const statusText = (isActive: boolean) =>
 const EnterpriseCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
-  const { enterprises } = useSyncExternalStore(
-    subscribeCustomers,
-    getCustomersState
-  );
 
   const [field, setField] = useState(ALL);
   const [market, setMarket] = useState(ALL);
@@ -94,81 +57,40 @@ const EnterpriseCustomer = () => {
   const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<EnterpriseFormValues[]>([]);
-
-  const rows = useMemo<EnterpriseRow[]>(() => {
-    const filtered = enterprises
-      .map((c) => ({
-        c,
-        fieldLabel: labelOf(fieldOptions, c.field),
-        marketLabels: c.markets
-          .map((v) => labelOf(marketOptions, v))
-          .filter(Boolean),
-        targetLabels: c.targetCustomers
-          .map((v) => labelOf(targetCustomerOptions, v))
-          .filter(Boolean),
-      }))
-      .filter(
-        ({ c, fieldLabel, marketLabels, targetLabels }) =>
-          (field === ALL || fieldLabel === field) &&
-          (market === ALL || marketLabels.includes(market)) &&
-          (target === ALL || targetLabels.includes(target)) &&
-          (address === ALL || c.headOffice.includes(address))
-      );
-
-    return searchItems(filtered, keyword, ({ c }) => [
-      c.loginCode,
-      c.nameVi,
-      c.email,
-      c.phone,
-    ]).map(({ c, fieldLabel, marketLabels, targetLabels }) => ({
-      id: c.id,
-      code: c.loginCode,
-      name: c.nameVi,
-      field: fieldLabel,
-      markets: marketLabels.join(", "),
-      targets: targetLabels.join(", "),
-      isActive: c.isActive,
-    }));
-  }, [enterprises, field, market, target, address, keyword]);
-
-  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const [data, setData] = useState<EnterpriseRow[]>([]);
 
   // Nhập khách hàng từ file CSV: bỏ dòng thiếu mã/tên hoặc trùng mã, thêm các dòng hợp lệ và báo kết quả.
   const importCsv = async (file: File) => {
-    const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
-
-    const existingCodes = new Set(enterprises.map((c) => c.loginCode));
-    const list = dataRows
-      .map((cols) => {
-        const [
-          ,
-          code = "",
-          name = "",
-          fieldLabel = "",
-          markets = "",
-          targets = "",
-          status = "",
-        ] = cols.map((c) => c.trim());
-
-        return {
-          ...emptyEnterprise(),
-          loginCode: code,
-          nameVi: name,
-          field: valueOf(fieldOptions, fieldLabel),
-          markets: valuesOf(marketOptions, markets),
-          targetCustomers: valuesOf(targetCustomerOptions, targets),
-          isActive: status !== statusText(false),
-        };
-      })
-      // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
-      .filter(
-        (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode)
-      );
-
-    const added = addEnterprises(list);
-    setPage(1);
-    alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
+    // const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
+    // const existingCodes = new Set(enterprises.map((c) => c.loginCode));
+    // const list = dataRows
+    //   .map((cols) => {
+    //     const [
+    //       ,
+    //       code = "",
+    //       name = "",
+    //       fieldLabel = "",
+    //       markets = "",
+    //       targets = "",
+    //       status = "",
+    //     ] = cols.map((c) => c.trim());
+    //     return {
+    //       ...emptyEnterprise(),
+    //       loginCode: code,
+    //       nameVi: name,
+    //       field: valueOf(fieldOptions, fieldLabel),
+    //       markets: valuesOf(marketOptions, markets),
+    //       targetCustomers: valuesOf(targetCustomerOptions, targets),
+    //       isActive: status !== statusText(false),
+    //     };
+    //   })
+    //   // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
+    //   .filter(
+    //     (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode)
+    //   );
+    // const added = addEnterprises(list);
+    // setPage(1);
+    // alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
   };
 
   // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
@@ -186,36 +108,36 @@ const EnterpriseCustomer = () => {
         type: "export",
         onClick: () =>
           downloadCsv("khach-hang-doanh-nghiep.csv", [
-            [
-              "STT",
-              "Mã Khách hàng",
-              "Tên Khách hàng",
-              "Lĩnh vực",
-              "Thị trường",
-              "Khách hàng mục tiêu",
-              "Tình trạng hoạt động",
-            ],
-            ...rows.map((r, index) => [
-              String(index + 1),
-              r.code,
-              r.name,
-              r.field,
-              r.markets,
-              r.targets,
-              statusText(r.isActive),
-            ]),
+            // [
+            //   "STT",
+            //   "Mã Khách hàng",
+            //   "Tên Khách hàng",
+            //   "Lĩnh vực",
+            //   "Thị trường",
+            //   "Khách hàng mục tiêu",
+            //   "Tình trạng hoạt động",
+            // ],
+            // ...rows.map((r, index) => [
+            //   String(index + 1),
+            //   r.code,
+            //   r.name,
+            //   r.field,
+            //   r.markets,
+            //   r.targets,
+            //   statusText(r.isActive),
+            // ]),
           ]),
       },
     ]);
     return () => setActions([]);
-  }, [setActions, navigate, rows, enterprises]);
+  }, [setActions, navigate]);
 
-  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
-  const onFilter =
-    (setter: (value: string) => void) => (value: string | string[]) => {
-      setter(asString(value));
-      setPage(1);
-    };
+  // // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
+  // const onFilter =
+  //   (setter: (value: string) => void) => (value: string | string[]) => {
+  //     setter(asString(value));
+  //     setPage(1);
+  //   };
 
   const columns: TableColumn<EnterpriseRow>[] = [
     {
@@ -228,14 +150,14 @@ const EnterpriseCustomer = () => {
     {
       key: "code",
       title: "Mã Khách hàng",
-      dataIndex: "code",
+      dataIndex: "loginCode",
       width: "calc(140px * var(--s))",
       align: "center",
     },
     {
       key: "name",
       title: "Tên Khách hàng",
-      dataIndex: "name",
+      dataIndex: "nameVi",
     },
     {
       key: "field",
@@ -250,7 +172,7 @@ const EnterpriseCustomer = () => {
     {
       key: "targets",
       title: "Khách hàng mục tiêu",
-      dataIndex: "targets",
+      dataIndex: "targetCustomers",
     },
     {
       key: "status",
@@ -269,25 +191,41 @@ const EnterpriseCustomer = () => {
       width: "calc(175px * var(--s))",
       align: "center",
       render: (_value, record) => (
-        <ActionMenu variant="secondary" items={getMenuItems(record.id)} />
+        <ActionMenu
+          variant="secondary"
+          items={getMenuItems(record.loginCode)}
+        />
       ),
     },
   ];
 
-  //handleGetList
-  const handleGetList = async (current: number) => {
-    try {
-      const list = await getListEnterprise(6, current);
-      const result = list.map((item: any) => mapApiToForm(item));
-      setData(result);
-    } catch (error) {
-      console.error("Lỗi lấy danh sách doanh nghiệp:", error);
-    }
-  };
+  //mapToEnterpriseRow
+  const mapToEnterpriseRow = (item: EnterpriseFormValues) => ({
+    loginCode: item.loginCode,
+    nameVi: item.nameVi,
+    field: item.field,
+    markets: item.markets,
+    targetCustomers: item.targetCustomers,
+    isActive: item.isActive,
+  });
 
+  //handleGetList
   useEffect(() => {
-    handleGetList(1);
-  }, []);
+    const handleGetList = async () => {
+      try {
+        const list = await getListEnterprise(page, PAGE_SIZE);
+        // console.log(list);
+        const result: EnterpriseRow[] = list.map((item: any) => {
+          return mapToEnterpriseRow(mapApiToForm(item));
+        });
+        setData(result);
+      } catch (error) {
+        console.error("Lỗi lấy danh sách doanh nghiệp:", error);
+      }
+    };
+    handleGetList();
+  }, [page]);
+
   return (
     <>
       <div className="frame">
@@ -300,35 +238,39 @@ const EnterpriseCustomer = () => {
         >
           <Filter
             label="Lĩnh vực"
-            filters={fieldFilterOptions}
+            filters={[]}
             value={field}
-            onChange={onFilter(setField)}
+            onChange={() => {}}
           />
           <Filter
             label="Thị trường"
-            filters={marketFilterOptions}
+            filters={[]}
             value={market}
-            onChange={onFilter(setMarket)}
+            onChange={() => {}}
           />
           <Filter
             label="Khách hàng mục tiêu"
-            filters={targetFilterOptions}
+            filters={[]}
             value={target}
-            onChange={onFilter(setTarget)}
+            onChange={() => {}}
           />
           <Filter
             label="Địa chỉ"
-            filters={addressFilterOptions}
+            filters={[]}
             value={address}
-            onChange={onFilter(setAddress)}
+            onChange={() => {}}
           />
         </ListToolbar>
-        <Table<EnterpriseRow> columns={columns} data={pageRows} rowKey="id" />
+        <Table<EnterpriseRow>
+          columns={columns}
+          data={data}
+          rowKey="loginCode"
+        />
       </div>
 
       <div>
         <Pagination
-          total={rows.length}
+          total={0}
           currentPage={page}
           pageSize={PAGE_SIZE}
           onChange={setPage}

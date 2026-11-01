@@ -22,7 +22,10 @@ import {
   partnerExists,
   getFeeRecords as getPartnerFeeRecords,
 } from "../../../data/partner-history.mock";
-import { getMembershipFeeSnapshot, subscribeMembershipFees } from "../../../data/membership-fee.mock";
+import {
+  getMembershipFeeSnapshot,
+  subscribeMembershipFees,
+} from "../../../data/membership-fee.mock";
 import type { MembershipFeeRecord } from "../../../types/typesMembershipFee";
 
 type FeeRow = FeeRecord & { amountLabel: string | null };
@@ -110,9 +113,15 @@ const columns: TableColumn<FeeRow>[] = [
       record.attachments?.length ? (
         <>
           {record.attachments.map((file, index) => (
-            <React.Fragment key={`${file.name}-${file.size}-${file.lastModified}-${index}`}>
+            <React.Fragment
+              key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+            >
               {index > 0 && ", "}
-              <button type="button" className={styles.note} onClick={() => downloadFeeAttachment(file)}>
+              <button
+                type="button"
+                className={styles.note}
+                onClick={() => downloadFeeAttachment(file)}
+              >
                 {file.name}
               </button>
             </React.Fragment>
@@ -135,7 +144,7 @@ const columns: TableColumn<FeeRow>[] = [
 const resolveFeeData = (
   variant: FeeHistoryProps["variant"],
   id?: string,
-  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
+  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot()
 ): FeeData => {
   switch (variant) {
     case "committee": {
@@ -179,18 +188,35 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   const [selectedYear, setSelectedYear] = useState("all");
   const [keyword, setKeyword] = useState("");
 
-  const feeSnapshot = useSyncExternalStore(subscribeMembershipFees, getMembershipFeeSnapshot);
-  const data = useMemo(() => resolveFeeData(variant, id, feeSnapshot), [variant, id, feeSnapshot]);
-  const yearOptions = useMemo(() => isCommittee ? [
-    YEAR_OPTIONS[0],
-    ...Array.from(new Set(data.records.map((record) => record.year)))
-      .sort((left, right) => Number(right) - Number(left))
-      .map((year) => ({ label: year, value: year })),
-  ] : YEAR_OPTIONS, [isCommittee, data.records]);
-  const activeYear = yearOptions.some((option) => option.value === selectedYear) ? selectedYear : "all";
+  const feeSnapshot = useSyncExternalStore(
+    subscribeMembershipFees,
+    getMembershipFeeSnapshot
+  );
+  const data = useMemo(
+    () => resolveFeeData(variant, id, feeSnapshot),
+    [variant, id, feeSnapshot]
+  );
+  const yearOptions = useMemo(
+    () =>
+      isCommittee
+        ? [
+            YEAR_OPTIONS[0],
+            ...Array.from(new Set(data.records.map((record) => record.year)))
+              .sort((left, right) => Number(right) - Number(left))
+              .map((year) => ({ label: year, value: year })),
+          ]
+        : YEAR_OPTIONS,
+    [isCommittee, data.records]
+  );
+  const activeYear = yearOptions.some((option) => option.value === selectedYear)
+    ? selectedYear
+    : "all";
 
   // Filter hiển thị trực tiếp chuỗi nên dùng label, state vẫn giữ value.
-  const yearLabels = useMemo(() => yearOptions.map((o) => o.label), [yearOptions]);
+  const yearLabels = useMemo(
+    () => yearOptions.map((o) => o.label),
+    [yearOptions]
+  );
   const selectedYearLabel =
     yearOptions.find((o) => o.value === activeYear)?.label ?? yearLabels[0];
 
@@ -204,12 +230,11 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
 
     return data.records
       .filter((record) => {
-        const yearMatches =
-          activeYear === "all" || record.year === activeYear;
+        const yearMatches = activeYear === "all" || record.year === activeYear;
         const keywordMatches =
           !query ||
           searchFields.some((field) =>
-            normalizeText(String(record[field] ?? "")).includes(query),
+            normalizeText(String(record[field] ?? "")).includes(query)
           );
 
         return yearMatches && keywordMatches;
@@ -228,7 +253,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
       data.records
         .filter((r) => r.status.type === "success")
         .reduce((sum, r) => sum + (r.amount ?? 0), 0),
-    [data.member, data.records],
+    [data.member, data.records]
   );
 
   if (!data.found) {

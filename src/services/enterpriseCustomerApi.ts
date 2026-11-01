@@ -1,11 +1,11 @@
 import { EnterpriseFormValues } from "../types/typesCustomer";
-import { mapApiToForm, mapFormToApi } from "../utils/enterpriseMapper";
+import { mapApiToForm, mapFormToApi } from "../utils/mapper/enterpriseMapper";
 
 //addEnterpriseCustomer
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
-  console.log("1", customer);
+  // console.log("1", customer);
   let data = mapFormToApi(customer);
-  console.log("2", data);
+  // console.log("2", data);
   const res = await fetch("/api/EnterpriseCustomer", {
     method: "POST",
     headers: {
@@ -19,7 +19,7 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     throw new Error(errorText);
   }
   data = await res.json();
-  console.log("3", mapApiToForm(data));
+  // console.log("3", mapApiToForm(data));
   return mapApiToForm(data);
 };
 
@@ -36,7 +36,7 @@ export const getEnterpriseCustomer = async (loginCode: string) => {
   }
   // console.log(await res.json());
   const data = await res.json();
-  console.log(data);
+  // console.log(data);
   // console.log(mapApiToForm(data));
   return mapApiToForm(data);
 };

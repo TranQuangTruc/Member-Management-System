@@ -16,6 +16,7 @@ export type InputProps = {
   position?: "left" | "top";
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
   autoComplete?: string;
+  max?: string;
 };
 
 /* Hiển thị ô nhập có nhãn liên kết truy cập được và giữ API onChange hiện có. */
@@ -34,6 +35,7 @@ const Input = ({
   position = "left",
   onKeyDown,
   autoComplete,
+  max,
 }: InputProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -68,6 +70,7 @@ const Input = ({
           spellCheck={false}
           onKeyDown={onKeyDown}
           autoComplete={autoComplete}
+          max={max}
         />
 
         {error && (

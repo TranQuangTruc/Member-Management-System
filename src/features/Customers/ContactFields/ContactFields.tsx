@@ -4,6 +4,7 @@ import Radio from "../../../components/Radio/Radio";
 import { genderOptions, type Contact, type Errors, type Gender } from "../../../types/typesCustomer";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
 import styles from "./ContactFields.module.css";
+import { TODAY } from "../../../utils/validateCustomer";
 
 type ContactFieldsProps = {
   value: Contact;
@@ -45,6 +46,7 @@ const ContactFields = ({
       {showBirthday && (
         <Input
           type="date"
+          max={TODAY}
           label="Ngày sinh"
           placeholder="Nhập ngày sinh"
           readOnly={readOnly}
@@ -65,6 +67,7 @@ const ContactFields = ({
       />
 
       <Input
+        type="tel"
         label="Số điện thoại"
         placeholder="Nhập số điện thoại"
         required={isRequired("phone")}
