@@ -1,4 +1,3 @@
-
 import type {
   SponsorHistoryRecord,
   SponsorHistoryType,
@@ -26,8 +25,6 @@ type SponsorTemplate = {
   recipient: string;
   attachment: string;
 };
-
-
 
 const sponsorTemplates: SponsorTemplate[] = [
   {
@@ -122,25 +119,25 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
   switch (type) {
     case "committee":
       return memberRecords.map((member) => ({
-        id: member.id,
+        id: member.loginCode,
         name: member.name,
-        code: member.code,
+        code: member.loginCode,
         email: member.email,
         organisation: member.organisation,
       }));
 
     case "partner":
       return getPartners().map((partner) => ({
-        id: partner.id,
+        id: partner.loginCode,
         name: partner.name,
-        code: partner.partnerCode,
+        code: partner.loginCode,
       }));
 
     case "enterprise": {
       const { enterprises } = getCustomersState();
 
       return enterprises.map((customer) => ({
-        id: customer.id,
+        id: customer.loginCode,
         name: customer.nameVi,
         code: customer.loginCode,
         email: customer.email,
@@ -151,7 +148,7 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
       const { individuals } = getCustomersState();
 
       return individuals.map((customer) => ({
-        id: customer.id,
+        id: customer.loginCode,
         name: customer.fullName,
         code: customer.loginCode,
         email: customer.email,
@@ -183,7 +180,6 @@ const createHistory = (
   }));
 };
 
-
 const createGeneratedHistory = (
   type: SponsorHistoryType,
   entity: SponsorEntity,
@@ -191,16 +187,17 @@ const createGeneratedHistory = (
   return createHistory(type, entity, sponsorTemplates);
 };
 
-
 const getSeedSponsorHistory = (
   type: SponsorHistoryType,
   id?: string,
 ): SponsorHistoryRecord[] => {
   if (!id) return [];
 
-  const entity = getEntities(type).find((item) => item.id === id);
-
-  if (!entity) return [];
+  const entity = getEntities(type).find((item) => item.id === id || item.code === id) || {
+    id,
+    name: `Khách hàng ${id}`,
+    code: id,
+  };
 
   // Giu nguyen du lieu mau da co cua ban chap hanh.
   if (type === "committee" && committeeTemplates[id]) {
@@ -253,7 +250,7 @@ export const getSponsorHistory = (
   id?: string,
   snapshot: SponsorChanges = changes,
 ): SponsorHistoryRecord[] => {
-  if (!id || !getEntities(type).some((entity) => entity.id === id)) return [];
+  if (!id) return [];
   return [
     ...snapshot.added.filter((record) => record.entityType === type && record.entityId === id),
     ...getSeedSponsorHistory(type, id),

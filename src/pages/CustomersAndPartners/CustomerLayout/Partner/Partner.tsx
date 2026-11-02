@@ -156,7 +156,7 @@ const Partner = () => {
     });
 
     return searchItems(filtered, keyword, (partner) => [
-      partner.partnerCode,
+      partner.loginCode,
       partner.cardCode,
       partner.name,
       getPartnerTypeLabel(partner.partnerType),
@@ -192,7 +192,7 @@ const Partner = () => {
   const handleExport = () => {
     const rows = filteredPartners.map((partner, index) => [
       String(index + 1),
-      partner.partnerCode,
+      partner.loginCode,
       partner.cardCode,
       partner.name,
       getPartnerTypeLabel(partner.partnerType),
@@ -252,7 +252,7 @@ const Partner = () => {
         };
 
         const currentCodes = new Set(
-          getPartners().map((partner) => partner.partnerCode)
+          getPartners().map((partner) => partner.loginCode)
         );
 
         // Chuyen tung dong CSV thanh du lieu doi tac
@@ -327,7 +327,7 @@ const Partner = () => {
 
     // Kiem tra lai ma de tranh trung voi du lieu moi duoc them
     const currentCodes = new Set(
-      getPartners().map((partner) => partner.partnerCode)
+      getPartners().map((partner) => partner.loginCode)
     );
 
     const rowsToImport = validRows.filter(
@@ -343,7 +343,7 @@ const Partner = () => {
 
     rowsToImport.forEach((row) => {
       addPartner({
-        partnerCode: row.partnerCode,
+        loginCode: row.partnerCode,
         cardCode: row.cardCode,
         name: row.name,
         partnerType: row.partnerType,
@@ -387,15 +387,15 @@ const Partner = () => {
   const handlePartnerAction = (action: string, partner: PartnerType) => {
     switch (action as PartnerAction) {
       case "detail":
-        navigate(`/customers/partners/${partner.id}/detail`);
+        navigate(`/customers/partners/${partner.loginCode}`);
         break;
 
       case "sponsor-history":
-        navigate(`/customers/partners/${partner.id}/sponsor-history`);
+        navigate(`/customers/partners/${partner.loginCode}/sponsor-history`);
         break;
 
       case "fee-history":
-        navigate(`/customers/partners/${partner.id}/fee-history`);
+        navigate(`/customers/partners/${partner.loginCode}/fee-history`);
         break;
 
       case "delete":
@@ -409,7 +409,7 @@ const Partner = () => {
   const handleConfirmDelete = () => {
     if (!selectedPartner) return;
 
-    deletePartner(selectedPartner.id);
+    deletePartner(selectedPartner.loginCode);
     setShowDeleteModal(false);
     setSelectedPartner(null);
   };
@@ -425,9 +425,9 @@ const Partner = () => {
         (safeCurrentPage - 1) * PAGE_SIZE + index + 1,
     },
     {
-      key: "partnerCode",
+      key: "loginCode",
       title: "Mã đối tác",
-      dataIndex: "partnerCode",
+      dataIndex: "loginCode",
       width: "12%",
       align: "center",
     },
@@ -554,7 +554,7 @@ const Partner = () => {
 
         {/* Bang danh sach doi tac */}
         <div>
-          <Table columns={columns} data={pagePartners} rowKey="id" />
+          <Table columns={columns} data={pagePartners} rowKey="loginCode" />
         </div>
 
         {/* Xem truoc du lieu CSV */}

@@ -57,12 +57,13 @@ export const resetMembershipFees = (): void => {
   setMembershipFees(membershipFeeRecords.map((record) => ({ ...record })));
 };
 
-export const getMembershipFeeCustomers = (): MembershipFeeCustomer[] => memberRecords.map((member) => ({
-  id: member.id,
-  name: member.name,
-  code: member.code,
-  email: member.email,
-}));
+export const getMembershipFeeCustomers = (): MembershipFeeCustomer[] =>
+  memberRecords.map((member) => ({
+    id: member.id,
+    name: member.name,
+    code: member.loginCode,
+    email: member.email,
+  }));
 
 export const getMembershipFeeYears = (records: MembershipFeeRecord[], customerId: string): MembershipFeeYear[] => {
   const years = new Map<number, MembershipFeeYear>();

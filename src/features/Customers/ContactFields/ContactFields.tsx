@@ -1,13 +1,10 @@
 import React from "react";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
-import { genderOptions } from "../../../data/options.mock";
-import type { Contact, Errors, Gender } from "../../../types/typesCustomer";
-import {
-  formatDateInput,
-  formatPhoneInput,
-} from "../../../utils/formatCustomer";
+import { genderOptions, type Contact, type Errors, type Gender } from "../../../types/typesCustomer";
+import { formatPhoneInput } from "../../../utils/formatCustomer";
 import styles from "./ContactFields.module.css";
+import { TODAY } from "../../../utils/validateCustomer";
 
 type ContactFieldsProps = {
   value: Contact;
@@ -31,48 +28,53 @@ const ContactFields = ({
 }: ContactFieldsProps) => {
   // Kiểm tra trường có nằm trong danh sách bắt buộc nhập hay không.
   const isRequired = (field: keyof Contact) => required.includes(field);
-  // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-" thay cho gợi ý nhập.
-  const ph = (text: string) => (readOnly ? "-" : text);
 
   return (
     <>
       <Input
+        name={`${fieldKey}.fullName`}
         label="Họ và tên"
-        placeholder={ph("Nhập họ và tên")}
+        placeholder="Nhập họ và tên"
         required={isRequired("fullName")}
         readOnly={readOnly}
-        value={value.fullName}
+        value={value.fullName ?? ""}
         onChange={(v) => onChange("fullName", v)}
         error={errors[`${fieldKey}.fullName`]}
       />
 
       {showBirthday && (
         <Input
+          name={`${fieldKey}.birthday`}
+          type="date"
+          max={TODAY}
           label="Ngày sinh"
-          placeholder={ph("Nhập ngày sinh")}
+          placeholder="Nhập ngày sinh"
           readOnly={readOnly}
-          value={value.birthday}
-          onChange={(v) => onChange("birthday", formatDateInput(v))}
+          value={value.birthday ?? ""}
+          onChange={(v) => onChange("birthday", v)}
           error={errors[`${fieldKey}.birthday`]}
         />
       )}
 
       <Input
+        name={`${fieldKey}.position`}
         label="Chức vụ"
-        placeholder={ph("Nhập chức vụ")}
+        placeholder="Nhập chức vụ"
         required={isRequired("position")}
         readOnly={readOnly}
-        value={value.position}
+        value={value.position ?? ""}
         onChange={(v) => onChange("position", v)}
         error={errors[`${fieldKey}.position`]}
       />
 
       <Input
+        name={`${fieldKey}.phone`}
+        type="tel"
         label="Số điện thoại"
-        placeholder={ph("Nhập số điện thoại")}
+        placeholder="Nhập số điện thoại"
         required={isRequired("phone")}
         readOnly={readOnly}
-        value={value.phone}
+        value={value.phone ?? ""}
         onChange={(v) => onChange("phone", formatPhoneInput(v))}
         error={errors[`${fieldKey}.phone`]}
       />
@@ -89,18 +91,19 @@ const ContactFields = ({
         />
 
         {errors[`${fieldKey}.gender`] && (
-          <span className={styles.genderError}  role="alert">
+          <span className={styles.genderError} role="alert">
             {errors[`${fieldKey}.gender`]}
           </span>
         )}
       </div>
 
       <Input
+        name={`${fieldKey}.email`}
         label="Email liên hệ trực tiếp"
-        placeholder={ph("Nhập địa chỉ email")}
+        placeholder="Nhập địa chỉ email"
         required={isRequired("email")}
         readOnly={readOnly}
-        value={value.email}
+        value={value.email ?? ""}
         onChange={(v) => onChange("email", v)}
         error={errors[`${fieldKey}.email`]}
       />

@@ -24,6 +24,10 @@ export type MemberSummary = {
   email: string;
   activityStatus: FeeStatus;
   totalPaid: number;
+  code?: string;
+  loginCode?: string;
+  role?: string;
+  position?: string;
 };
 
 export const YEAR_OPTIONS: SelectOption[] = [
@@ -36,10 +40,16 @@ export const getFeeHistoryForMember = (
   memberId?: string,
   records: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
 ): FeeRecord[] => {
-  const member = memberRecords.find((record) => record.id === memberId);
+  const member = memberRecords.find(
+    (record) => record.id === memberId || record.loginCode === memberId
+  );
   if (!member) return [];
 
-  return records.filter((record) => record.customerId === member.id)
+  return records
+    .filter(
+      (record) =>
+        record.customerId === member.id || record.customerId === member.loginCode
+    )
     .sort((left, right) => right.year - left.year)
     .map((record) => ({
       id: record.id,
@@ -62,7 +72,9 @@ export const getMemberSummaryForMember = (
   memberId?: string,
   feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
 ): MemberSummary | null => {
-  const member = memberRecords.find((record) => record.id === memberId);
+  const member = memberRecords.find(
+    (record) => record.id === memberId || record.loginCode === memberId
+  );
 
   if (!member) return null;
 
@@ -75,6 +87,10 @@ export const getMemberSummaryForMember = (
   return {
     name: member.name,
     email: member.email,
+    code: member.loginCode,
+    loginCode: member.loginCode,
+    role: member.position,
+    position: member.position,
     activityStatus: {
       label: member.status === "active" ? "Đang hoạt động" : "Ngưng hoạt động",
       type: member.status === "active" ? "success" : "error",

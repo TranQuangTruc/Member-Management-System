@@ -1,4 +1,3 @@
-
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useParams } from "react-router-dom";
 
@@ -39,17 +38,17 @@ type SponsorHistoryProps = {
 
 // Hien thi lich su tai tro cho cac loai doi tuong
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
-  const { id } = useParams();
+  const { loginCode } = useParams<{ loginCode: string }>();
 
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  // Lay lich su tai tro theo loai doi tuong va ID
+  // Lay lich su tai tro theo loai doi tuong va loginCode
   const snapshot = useSyncExternalStore(subscribeSponsors, getSponsorSnapshot);
   const sponsorHistory = useMemo(
-    () => getSponsorHistory(type, id, snapshot),
-    [type, id, snapshot],
+    () => getSponsorHistory(type, loginCode, snapshot),
+    [type, loginCode, snapshot],
   );
 
   // Tim kiem va loc lich su theo tu khoa va ngay
