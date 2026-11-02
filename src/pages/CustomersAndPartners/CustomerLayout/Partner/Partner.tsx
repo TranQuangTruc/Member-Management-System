@@ -601,7 +601,7 @@ const Partner = () => {
       {/* Modal xac nhan xoa */}
       <ConfirmModal
         open={showDeleteModal}
-        type="warning"
+        type="danger"
         message={`Bạn có chắc chắn muốn xóa đối tác "${
           selectedPartner?.name ?? ""
         }" không?`}

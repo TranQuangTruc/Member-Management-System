@@ -53,18 +53,26 @@ const targetFilterOptions = filterList(targetCustomerOptions);
 const addressFilterOptions = filterList(addressOptions);
 
 // Tạo danh sách mục menu hành động
-const getMenuItems = (id: string): ActionMenuOption[] => [
-  { key: "detail", label: "Chi tiết", path: `/customers/enterprise/${id}` },
-  { key: "edit", label: "Chỉnh sửa", path: `/customers/enterprise/${id}/edit` },
+const getMenuItems = (loginCode: string): ActionMenuOption[] => [
+  {
+    key: "detail",
+    label: "Chi tiết",
+    path: `/customers/enterprise/${loginCode}`,
+  },
+  {
+    key: "edit",
+    label: "Chỉnh sửa",
+    path: `/customers/enterprise/${loginCode}/edit`,
+  },
   {
     key: "sponsor-history",
     label: "Lịch sử tài trợ",
-    path: `/customers/enterprise/${id}/sponsor-history`,
+    path: `/customers/enterprise/${loginCode}/sponsor-history`,
   },
   {
     key: "fee-history",
     label: "Lịch sử đóng hội phí",
-    path: `/customers/enterprise/${id}/fee-history`,
+    path: `/customers/enterprise/${loginCode}/fee-history`,
   },
   {
     key: "delete",
