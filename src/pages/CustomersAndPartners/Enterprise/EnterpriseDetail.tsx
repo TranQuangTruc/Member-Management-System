@@ -5,20 +5,20 @@ import EnterpriseForm from "./EnterpriseForm";
 import { getEnterpriseCustomer } from "../../../services/enterpriseCustomerApi";
 import { EnterpriseFormValues } from "../../../types/typesCustomer";
 
-// Trang xem chi tiết khách hàng theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
+// Trang xem chi tiết khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseDetail = () => {
-  const { id } = useParams();
+  const { loginCode } = useParams<{ loginCode: string }>();
   const location = useLocation();
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
     location.state?.customer ?? null
   );
-  // console.log(customer);
+
   useEffect(() => {
     if (location.state?.customer) return;
     const handleDetail = async () => {
       try {
-        if (id) {
-          const data = await getEnterpriseCustomer(id);
+        if (loginCode) {
+          const data = await getEnterpriseCustomer(loginCode);
           if (!data) {
             return;
           }
@@ -29,10 +29,15 @@ const EnterpriseDetail = () => {
       }
     };
     handleDetail();
-  }, [id, location.state]);
+  }, [loginCode, location.state]);
+
   if (!customer) return <CustomerNotFound />;
   return (
-    <EnterpriseForm key={id} mode="view" id={id} initialValues={customer} />
+    <EnterpriseForm
+      key={loginCode}
+      mode="view"
+      initialValues={customer}
+    />
   );
 };
 

@@ -1,5 +1,3 @@
-import { getCustomersState } from "./customers.mock";
-
 export type CustomerType = "enterprise" | "individual";
 
 /* ----------------------------- Tồn tại? ----------------------------- */

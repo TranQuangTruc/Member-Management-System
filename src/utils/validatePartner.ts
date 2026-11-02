@@ -36,8 +36,8 @@ export const validatePartner = (
   if (isIndividual) {
     checkRequired(
       errors,
-      "personalInfo.partnerCode",
-      values.personalInfo.partnerCode,
+      "personalInfo.loginCode",
+      values.personalInfo.loginCode,
       "Vui lòng nhập Mã đối tác"
     );
     checkRequired(
@@ -49,8 +49,8 @@ export const validatePartner = (
 
     checkLoginCode(
       errors,
-      "personalInfo.partnerCode",
-      values.personalInfo.partnerCode,
+      "personalInfo.loginCode",
+      values.personalInfo.loginCode,
       "Mã đối tác"
     );
     checkPhone(errors, "personalInfo.phone", values.personalInfo.phone);
@@ -61,18 +61,21 @@ export const validatePartner = (
       values.loginCode,
       "Vui lòng nhập Mã đăng nhập"
     );
+
     checkRequired(
       errors,
       "companyNameVi",
       values.companyNameVi,
       "Vui lòng nhập Tên doanh nghiệp (Tiếng Việt)"
     );
+
     checkRequired(
       errors,
       "headquartersAddress",
       values.headquartersAddress,
       "Vui lòng nhập Địa chỉ trụ sở chính"
     );
+
     checkRequired(
       errors,
       "leaderEmail",
@@ -86,8 +89,7 @@ export const validatePartner = (
       "Vui lòng nhập Email liên hệ trực tiếp"
     );
 
-    const category = values.category1;
-    if (!category || !VALID_CATEGORIES.includes(category)) {
+    if (!values.category1 || !VALID_CATEGORIES.includes(values.category1)) {
       errors.category1 = "Vui lòng nhập Phân loại";
     }
 
@@ -114,4 +116,3 @@ export const validatePartner = (
 
   return errors;
 };
-

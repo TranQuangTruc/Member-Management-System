@@ -1,4 +1,3 @@
-
 import type {
   SponsorHistoryRecord,
   SponsorHistoryType,
@@ -120,7 +119,7 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
   switch (type) {
     case "committee":
       return memberRecords.map((member) => ({
-        id: member.id,
+        id: member.loginCode,
         name: member.name,
         code: member.loginCode,
         email: member.email,
@@ -129,16 +128,16 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
 
     case "partner":
       return getPartners().map((partner) => ({
-        id: partner.id,
+        id: partner.loginCode,
         name: partner.name,
-        code: partner.partnerCode,
+        code: partner.loginCode,
       }));
 
     case "enterprise": {
       const { enterprises } = getCustomersState();
 
       return enterprises.map((customer) => ({
-        id: customer.id,
+        id: customer.loginCode,
         name: customer.nameVi,
         code: customer.loginCode,
         email: customer.email,
@@ -149,7 +148,7 @@ const getEntities = (type: SponsorHistoryType): SponsorEntity[] => {
       const { individuals } = getCustomersState();
 
       return individuals.map((customer) => ({
-        id: customer.id,
+        id: customer.loginCode,
         name: customer.fullName,
         code: customer.loginCode,
         email: customer.email,

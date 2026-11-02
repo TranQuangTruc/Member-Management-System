@@ -115,23 +115,23 @@ const PartnerCreate = () => {
     if (Object.keys(nextErrors).length > 0) return;
 
     const isIndividual = values.partnerType === "individual";
+    const partnerCode = isIndividual
+      ? values.personalInfo.loginCode
+      : values.loginCode;
+    const partnerName = isIndividual
+      ? values.personalInfo.fullName
+      : values.companyNameVi;
     const category = isIndividual
       ? values.personalInfo.emailRegion
       : values.category1;
+    const cardCode = isIndividual
+      ? values.personalInfo.cardCode
+      : values.cardCode;
 
     addPartner({
-      partnerCode: (isIndividual
-        ? values.personalInfo.partnerCode
-        : values.loginCode
-      ).trim(),
-      cardCode: (isIndividual
-        ? values.personalInfo.cardCode
-        : values.cardCode
-      ).trim(),
-      name: (isIndividual
-        ? values.personalInfo.fullName
-        : values.companyNameVi
-      ).trim(),
+      loginCode: partnerCode.trim(),
+      cardCode: cardCode.trim(),
+      name: partnerName.trim(),
       partnerType: isIndividual ? "individual" : "company",
       category: category as "vn" | "intl",
       isActive: true,

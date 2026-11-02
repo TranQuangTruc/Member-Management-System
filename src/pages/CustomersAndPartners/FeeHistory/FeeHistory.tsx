@@ -143,37 +143,37 @@ const columns: TableColumn<FeeRow>[] = [
 /* Lấy dữ liệu theo từng loại trang, trả về một cấu trúc chung. */
 const resolveFeeData = (
   variant: FeeHistoryProps["variant"],
-  id?: string,
+  loginCode?: string,
   feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot()
 ): FeeData => {
   switch (variant) {
     case "committee": {
-      const member = getMemberSummaryForMember(id, feeRecords);
+      const member = getMemberSummaryForMember(loginCode, feeRecords);
       return {
         found: Boolean(member),
         member: member ?? undefined,
-        records: getFeeHistoryForMember(id, feeRecords),
+        records: getFeeHistoryForMember(loginCode, feeRecords),
         listPath: "/customers",
         notFoundText: "Không tìm thấy hội viên.",
       };
     }
     case "enterprise":
     case "individual": {
-      const found = customerExists(variant, id);
+      const found = customerExists(variant, loginCode);
       return {
         found,
-        records: found && id ? getCustomerFeeRecords(id) : [],
+        records: found && loginCode ? getCustomerFeeRecords(loginCode) : [],
         listPath: `/customers/${variant}`,
-        notFoundText: `Không tìm thấy khách hàng với mã "${id}".`,
+        notFoundText: `Không tìm thấy khách hàng với mã "${loginCode}".`,
       };
     }
     case "partner": {
-      const found = partnerExists(id);
+      const found = partnerExists(loginCode);
       return {
         found,
-        records: found && id ? getPartnerFeeRecords(id) : [],
+        records: found && loginCode ? getPartnerFeeRecords(loginCode) : [],
         listPath: "/customers/partners",
-        notFoundText: `Không tìm thấy đối tác với mã "${id}".`,
+        notFoundText: `Không tìm thấy đối tác với mã "${loginCode}".`,
       };
     }
   }
@@ -181,7 +181,7 @@ const resolveFeeData = (
 
 /* Trang lịch sử đóng hội phí dùng chung cho hội viên, khách hàng và đối tác. */
 const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
-  const { id } = useParams();
+  const { loginCode } = useParams<{ loginCode: string }>();
   const navigate = useNavigate();
   const isCommittee = variant === "committee";
 
@@ -193,8 +193,8 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     getMembershipFeeSnapshot
   );
   const data = useMemo(
-    () => resolveFeeData(variant, id, feeSnapshot),
-    [variant, id, feeSnapshot]
+    () => resolveFeeData(variant, loginCode, feeSnapshot),
+    [variant, loginCode, feeSnapshot]
   );
   const yearOptions = useMemo(
     () =>
@@ -249,28 +249,23 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   // Tổng hội phí đã đóng: tính trên toàn bộ các năm, chỉ tính khoản hoàn thành.
   const totalPaid = useMemo(
     () =>
-      data.member?.totalPaid ??
       data.records
-        .filter((r) => r.status.type === "success")
-        .reduce((sum, r) => sum + (r.amount ?? 0), 0),
-    [data.member, data.records]
+        .filter((record) => record.status.type === "success")
+        .reduce((sum, record) => sum + (record.amount ?? 0), 0),
+    [data.records]
   );
 
   if (!data.found) {
     return (
-      <div className={styles.page}>
-        <div className={styles.card}>
-          <h1 className="h1">Lịch sử đóng hội phí</h1>
-          <p className={styles.empty}>{data.notFoundText}</p>
+      <div className={styles.notFound}>
+        <div className={styles.notFoundCard}>
+          <p className={styles.notFoundText}>{data.notFoundText}</p>
           {data.listPath && (
-            <div className={styles.actions}>
-              <Button
-                text="Hủy"
-                primary={false}
-                hover
-                onClick={() => navigate(data.listPath!)}
-              />
-            </div>
+            <Button
+              className={styles.backButton}
+              text="Quay lại danh sách"
+              onClick={() => navigate(data.listPath!)}
+            />
           )}
         </div>
       </div>
@@ -279,22 +274,16 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
-        <h1 className="h1">Lịch sử đóng hội phí</h1>
-
+      <div className={styles.container}>
         {data.member ? (
-          <section className={styles.member} aria-label="Thông tin hội viên">
-            <div className={styles.memberRow}>
-              <span>Tên thành viên</span>
-              <strong>{data.member.name}</strong>
-            </div>
-            <div className={styles.memberRow}>
-              <span>Email</span>
-              <strong>{data.member.email}</strong>
-            </div>
-            <div className={`${styles.memberRow} ${styles.memberRowStatus}`}>
-              <span>Tình trạng hoạt động</span>
-              <div className={styles.memberStatusValue}>
+          <section className={styles.memberCard}>
+            <div className={styles.memberInfo}>
+              <div className={styles.memberMain}>
+                <span className={styles.code}>{data.member.code}</span>
+                <span className={styles.name}>{data.member.name}</span>
+                <span className={styles.role}>{data.member.role}</span>
+              </div>
+              <div className={styles.memberStatus}>
                 <Status
                   text={data.member.activityStatus.label}
                   status={data.member.activityStatus.type}

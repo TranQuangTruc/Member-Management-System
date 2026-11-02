@@ -15,7 +15,7 @@ export interface Contact {
   phone: string;
   gender: Gender;
   email: string;
-  birthday: string; 
+  birthday: string;
 }
 
 /** Dữ liệu của form Khách hàng doanh nghiệp (KHDN) */
@@ -55,9 +55,7 @@ export interface EnterpriseFormValues {
   isActive: boolean;
 }
 
-export interface EnterpriseCustomer extends EnterpriseFormValues {
-  id: string;
-}
+export type EnterpriseCustomer = EnterpriseFormValues;
 
 /** Dữ liệu của form Khách hàng cá nhân (KHCN) */
 export interface IndividualFormValues {
@@ -78,6 +76,4 @@ export interface IndividualFormValues {
   isActive: boolean;
 }
 
-export interface IndividualCustomer extends IndividualFormValues {
-  id: string;
-}
+export type IndividualCustomer = IndividualFormValues;

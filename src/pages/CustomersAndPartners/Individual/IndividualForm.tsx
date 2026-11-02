@@ -147,7 +147,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
       placeholder={ph(placeholder)}
       required={required}
       readOnly={readOnly || (mode !== "create" && key === "loginCode")}
-      value={values[key]}
+      value={values[key] ?? ""}
       onChange={(v) => set(key, (formatters[key] ?? ((x: string) => x))(v))}
       error={errors[key]}
       max={max}

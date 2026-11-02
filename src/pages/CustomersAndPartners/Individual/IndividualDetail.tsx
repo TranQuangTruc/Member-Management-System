@@ -4,14 +4,20 @@ import CustomerNotFound from "../../../features/Customers/CustomerNotFound/Custo
 import { getIndividualValues } from "../../../data/customers.mock";
 import IndividualForm from "./IndividualForm";
 
-// Trang xem chi tiết khách hàng cá nhân theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
+// Trang xem chi tiết khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualDetail = () => {
-  const { id } = useParams();
-  const values = getIndividualValues(id);
+  const { loginCode } = useParams<{ loginCode: string }>();
+  const values = getIndividualValues(loginCode);
 
   if (!values) return <CustomerNotFound />;
 
-  return <IndividualForm key={id} mode="view" id={id} initialValues={values} />;
+  return (
+    <IndividualForm
+      key={loginCode}
+      mode="view"
+      initialValues={values}
+    />
+  );
 };
 
 export default IndividualDetail;

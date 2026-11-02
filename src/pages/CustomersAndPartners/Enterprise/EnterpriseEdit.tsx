@@ -8,21 +8,21 @@ import {
   putEnterpriseCustomer,
 } from "../../../services/enterpriseCustomerApi";
 
-// Trang chỉnh sửa khách hàng theo id trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
+// Trang chỉnh sửa khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseEdit = () => {
-  const { id } = useParams();
+  const { loginCode } = useParams<{ loginCode: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
     location.state?.customer ?? null
   );
-  // console.log(customer);
+
   useEffect(() => {
     if (location.state?.customer) return;
     const handleLoadCustomer = async () => {
       try {
-        if (id) {
-          const data = await getEnterpriseCustomer(id);
+        if (loginCode) {
+          const data = await getEnterpriseCustomer(loginCode);
           if (!data) return;
           setCustomer(data);
         }
@@ -31,7 +31,7 @@ const EnterpriseEdit = () => {
       }
     };
     handleLoadCustomer();
-  }, [id, location.state]);
+  }, [loginCode, location.state]);
 
   const handleEdit = async (value: EnterpriseFormValues) => {
     try {
@@ -39,7 +39,7 @@ const EnterpriseEdit = () => {
       if (!data) {
         return;
       }
-      navigate(`/customers/enterprise/${id}`, {
+      navigate(`/customers/enterprise/${loginCode}`, {
         replace: true,
         state: {
           customer: value,
@@ -53,9 +53,8 @@ const EnterpriseEdit = () => {
   if (!customer) return <CustomerNotFound />;
   return (
     <EnterpriseForm
-      key={id}
+      key={loginCode}
       mode="edit"
-      id={id}
       initialValues={customer}
       onSubmit={handleEdit}
     />

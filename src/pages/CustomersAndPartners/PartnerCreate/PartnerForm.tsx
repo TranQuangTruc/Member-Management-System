@@ -81,7 +81,7 @@ export const createEmptyValues = (): FormValues => ({
   contactGender: "",
   contactEmail: "",
   personalInfo: {
-    partnerCode: "",
+    loginCode: "",
     cardCode: "",
     fullName: "",
     position: "",
@@ -103,20 +103,20 @@ type PartnerFormProps = {
   additionalContacts: ContactInfo[];
   onValueChange: <K extends keyof FormValues>(
     key: K,
-    value: FormValues[K],
+    value: FormValues[K]
   ) => void;
   onPersonalInfoChange: (
     field: keyof PersonalInfoValues,
-    value: string,
+    value: string
   ) => void;
   onIndustryInfoChange: (
     field: keyof IndustryInfoValues,
-    value: string | string[],
+    value: string | string[]
   ) => void;
   onAdditionalContactChange: (
     index: number,
     field: keyof ContactInfo,
-    value: string,
+    value: string
   ) => void;
   onAddContact: () => void;
 };
@@ -143,8 +143,7 @@ const PartnerForm = ({
   onAddContact,
   onValidateField,
 }: PartnerFormProps) => {
-  // De trong neu gia tri rong, khong tu dong hien dau "-"
-  const displayValue = (value: string) => value;
+  const displayValue = (value?: string) => value ?? "";
 
   const displayPlaceholder = (placeholder: string) =>
     readOnly ? undefined : placeholder;
@@ -189,7 +188,7 @@ const PartnerForm = ({
                 onChange={onPersonalInfoChange}
                 readOnly={readOnly}
                 errors={{
-                  partnerCode: errors["personalInfo.partnerCode"],
+                  loginCode: errors["personalInfo.loginCode"],
                   fullName: errors["personalInfo.fullName"],
                   emailRegion: errors["personalInfo.emailRegion"],
                   phone: errors["personalInfo.phone"],
@@ -205,7 +204,7 @@ const PartnerForm = ({
                   label="Mã đăng nhập"
                   value={displayValue(values.loginCode)}
                   onChange={(value) => onValueChange("loginCode", value)}
-                  placeholder={displayPlaceholder("Nhập mã Khách hàng")}
+                  placeholder={displayPlaceholder("Nhập mã đăng nhập")}
                   required
                   readOnly={readOnly}
                   error={readOnly ? undefined : errors.loginCode}

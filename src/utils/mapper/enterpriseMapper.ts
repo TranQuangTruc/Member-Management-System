@@ -12,7 +12,7 @@ export const mapFormToApi = (dataFe: EnterpriseFormValues) => {
     if (gender === "female") return 1;
     return null;
   };
-  const hanldeTime = (value: string) => {
+  const hanldeTime = (value?: string | null) => {
     return value ? new Date(value).toISOString() : null;
   };
   return {

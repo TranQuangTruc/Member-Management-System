@@ -37,14 +37,14 @@ const mapPartnerToForm = (partner: Partner): FormValues => {
   const values = createEmptyValues();
 
   values.partnerType = partner.partnerType;
-  values.loginCode = partner.partnerCode;
+  values.loginCode = partner.loginCode;
   values.cardCode = partner.cardCode;
   values.companyNameVi = partner.name;
   values.category1 = partner.category;
 
   values.personalInfo = {
     ...values.personalInfo,
-    partnerCode: partner.partnerCode,
+    loginCode: partner.loginCode,
     cardCode: partner.cardCode,
     fullName: partner.name,
     emailRegion: partner.category,
@@ -62,7 +62,7 @@ const cloneValues = (values: FormValues): FormValues => ({
 const PartnerCreateDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { id } = useParams<{ id: string }>();
+  const { loginCode } = useParams<{ loginCode: string }>();
 
   const isEditRoute = location.pathname.endsWith("/edit");
 
@@ -72,7 +72,7 @@ const PartnerCreateDetail = () => {
     getPartners
   );
 
-  const partner = partners.find((item) => item.id === id);
+  const partner = partners.find((item) => item.loginCode === loginCode);
 
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [originalValues, setOriginalValues] =
@@ -178,14 +178,14 @@ const PartnerCreateDetail = () => {
   };
 
   const handleEdit = () => {
-    if (!id) return;
+    if (!loginCode) return;
 
     setOriginalValues(cloneValues(values));
     setOriginalContacts(additionalContacts.map((contact) => ({ ...contact })));
     setErrors({});
     setIsEditing(true);
 
-    navigate(`${LIST_PATH}/${id}/edit`);
+    navigate(`${LIST_PATH}/${loginCode}/edit`);
   };
 
   const handleCancel = () => {
@@ -199,11 +199,11 @@ const PartnerCreateDetail = () => {
     setErrors({});
     setIsEditing(false);
 
-    navigate(`${LIST_PATH}/${id}/detail`);
+    navigate(`${LIST_PATH}/${loginCode}`);
   };
 
   const handleSave = () => {
-    if (!partner || !id) return;
+    if (!partner || !loginCode) return;
 
     const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
@@ -211,31 +211,31 @@ const PartnerCreateDetail = () => {
     if (Object.keys(nextErrors).length > 0) return;
 
     const isIndividual = values.partnerType === "individual";
-    const categoryValue = isIndividual
+    const code = isIndividual
+      ? values.personalInfo.loginCode
+      : values.loginCode;
+    const name = isIndividual
+      ? values.personalInfo.fullName
+      : values.companyNameVi;
+    const category = isIndividual
       ? values.personalInfo.emailRegion
       : values.category1;
+    const cardCode = isIndividual
+      ? values.personalInfo.cardCode
+      : values.cardCode;
 
-    updatePartner(id, {
-      partnerCode: (isIndividual
-        ? values.personalInfo.partnerCode
-        : values.loginCode
-      ).trim(),
-      cardCode: (isIndividual
-        ? values.personalInfo.cardCode
-        : values.cardCode
-      ).trim(),
-      name: (isIndividual
-        ? values.personalInfo.fullName
-        : values.companyNameVi
-      ).trim(),
+    updatePartner(loginCode, {
+      loginCode: code.trim(),
+      cardCode: cardCode.trim(),
+      name: name.trim(),
       partnerType: (isIndividual ? "individual" : "company") as PartnerType,
-      category: categoryValue as PartnerCategory,
+      category: category as PartnerCategory,
       isActive: partner.isActive,
     });
 
     setErrors({});
     setIsEditing(false);
-    navigate(`${LIST_PATH}/${id}/detail`);
+    navigate(`${LIST_PATH}/${loginCode}`);
   };
 
   if (!partner) {
@@ -268,13 +268,7 @@ const PartnerCreateDetail = () => {
           errors={errors}
           readOnly={readOnly}
           additionalContacts={additionalContacts}
-          onValueChange={(key, value) => {
-            updateValue(key, value);
-
-            if (key === "partnerType") {
-              setErrors({});
-            }
-          }}
+          onValueChange={(k, v) => updateValue(k, v)}
           onPersonalInfoChange={handlePersonalInfoChange}
           onIndustryInfoChange={handleIndustryInfoChange}
           onAdditionalContactChange={handleAdditionalContactChange}
@@ -282,16 +276,20 @@ const PartnerCreateDetail = () => {
         />
 
         <div className={styles.actions}>
-          <Button
-            text={isEditing ? "Hủy" : "Đóng"}
-            primary={false}
-            onClick={handleCancel}
-          />
-
-          {isEditing ? (
-            <Button text="Lưu" onClick={handleSave} />
+          {readOnly ? (
+            <>
+              <Button
+                text="Đóng"
+                primary={false}
+                onClick={() => navigate(LIST_PATH)}
+              />
+              <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
+            </>
           ) : (
-            <Button text="Chỉnh sửa" onClick={handleEdit} />
+            <>
+              <Button text="Hủy" primary={false} onClick={handleCancel} />
+              <Button text="Lưu" primary={true} onClick={handleSave} />
+            </>
           )}
         </div>
       </div>

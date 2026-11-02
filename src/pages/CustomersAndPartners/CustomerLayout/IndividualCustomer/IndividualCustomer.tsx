@@ -38,24 +38,23 @@ import { searchItems } from "../../../../utils/search";
 const PAGE_SIZE = 6;
 
 // Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
-const getMenuItems = (id: string): ActionMenuOption[] => [
-  { key: "detail", label: "Chi tiết", path: `/customers/individual/${id}` },
-  { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${id}/edit` },
+const getMenuItems = (loginCode: string): ActionMenuOption[] => [
+  { key: "detail", label: "Chi tiết", path: `/customers/individual/${loginCode}` },
+  { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${loginCode}/edit` },
   {
     key: "sponsor-history",
     label: "Lịch sử tài trợ",
-    path: `/customers/individual/${id}/sponsor-history`,
+    path: `/customers/individual/${loginCode}/sponsor-history`,
   },
   {
     key: "fee-history",
     label: "Lịch sử đóng hội phí",
-    path: `/customers/individual/${id}/fee-history`,
+    path: `/customers/individual/${loginCode}/fee-history`,
   },
 ];
 
 type IndividualRow = {
-  id: string;
-  code: string;
+  loginCode: string;
   name: string;
   position: string;
   unit: string;
@@ -109,8 +108,7 @@ const IndividualCustomer = () => {
       c.email,
       c.phone,
     ]).map(({ c, fieldLabel, boardTitleLabel }) => ({
-      id: c.id,
-      code: c.loginCode,
+      loginCode: c.loginCode,
       name: c.fullName,
       position: c.position,
       unit: c.unit,
@@ -191,7 +189,7 @@ const IndividualCustomer = () => {
             ],
             ...rows.map((r, index) => [
               String(index + 1),
-              r.code,
+              r.loginCode,
               r.name,
               r.position,
               r.unit,
@@ -220,9 +218,9 @@ const IndividualCustomer = () => {
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
     {
-      key: "code",
+      key: "loginCode",
       title: "Mã Khách hàng",
-      dataIndex: "code",
+      dataIndex: "loginCode",
       width: "calc(140px * var(--s))",
       align: "center",
     },
@@ -248,7 +246,7 @@ const IndividualCustomer = () => {
       width: "calc(175px * var(--s))",
       align: "center",
       render: (_value, record) => (
-        <ActionMenu variant="secondary" items={getMenuItems(record.id)} />
+        <ActionMenu variant="secondary" items={getMenuItems(record.loginCode)} />
       ),
     },
   ];
@@ -282,7 +280,7 @@ const IndividualCustomer = () => {
             onChange={onFilter(setBoardTitle)}
           />
         </ListToolbar>
-        <Table<IndividualRow> columns={columns} data={pageRows} rowKey="id" />
+        <Table<IndividualRow> columns={columns} data={pageRows} rowKey="loginCode" />
       </div>
 
       <div>

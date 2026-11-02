@@ -9,7 +9,7 @@ const regionOptions = [
 ];
 
 export type PersonalInfoValues = {
-  partnerCode: string;
+  loginCode: string;
   cardCode: string;
   fullName: string;
   position: string;
@@ -37,14 +37,14 @@ const PersonalInfoSection = ({
 }: Props) => (
   <div className={styles.sectionCard}>
     <Input
-      name="partnerCode"
+      name="loginCode"
       label="Mã đối tác"
-      value={values.partnerCode}
-      onChange={(value) => onChange("partnerCode", value)}
+      value={values.loginCode}
+      onChange={(value) => onChange("loginCode", value)}
       placeholder={readOnly ? undefined : "Nhập mã đối tác"}
       required
       readOnly={readOnly}
-      error={readOnly ? undefined : errors.partnerCode}
+      error={readOnly ? undefined : errors.loginCode}
     />
 
     <Input
