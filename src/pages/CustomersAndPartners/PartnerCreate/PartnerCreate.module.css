@@ -95,6 +95,8 @@
 
 /* Override chiều rộng control trong layout 2 cột của trang */
 .sectionCard :global(.input-control),
+.sectionCard :global(.radio-control),
+.typeSection :global(.radio-control),
 .typeSection :global(.radio-options),
 .sectionCard :global(.radio-options),
 .radioErrorWrapper :global(.radio-options) {
@@ -144,7 +146,7 @@
 /* Hang Radio */
 .fieldRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-16);
   width: 100%;

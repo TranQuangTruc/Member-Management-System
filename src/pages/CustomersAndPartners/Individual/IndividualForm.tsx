@@ -24,8 +24,11 @@ import {
   type IndividualFormValues,
 } from "../../../types/typesCustomer";
 import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
-import { validateIndividual } from "../../../utils/validateCustomer";
-import { TODAY, validateCommonField } from "../../../utils/validateCommon";
+import {
+  validateIndividual,
+  validateIndividualField,
+} from "../../../utils/validateCustomer";
+import { TODAY } from "../../../utils/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./IndividualForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
@@ -40,6 +43,7 @@ type TextKey =
   | "birthday"
   | "phone"
   | "email"
+  | "password"
   | "unit";
 
 const formatters: Partial<Record<TextKey, (value: string) => string>> = {
@@ -66,7 +70,6 @@ const IndividualForm = ({
 }: IndividualFormProps) => {
   const navigate = useNavigate();
   const readOnly = mode === "view";
-  const strict = mode !== "create";
 
   const [values, setValues] = useState<IndividualFormValues>(
     () => initialValues ?? emptyIndividual()
@@ -80,7 +83,7 @@ const IndividualForm = ({
     value: IndividualFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-    const error = validateCommonField(key, value);
+    const error = validateIndividualField(key, value, mode);
     if (error) {
       setErrors((prev) => ({ ...prev, [key]: error }));
     } else {
@@ -131,9 +134,6 @@ const IndividualForm = ({
   };
 
   /* --------------------------------- render --------------------------------- */
-  // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
-  const ph = (text: string) => (readOnly ? "-" : text);
-
   // Tạo ô nhập văn bản cho một trường, tự định dạng khi nhập (ngày sinh, số điện thoại).
   const text = (
     key: TextKey,
@@ -147,7 +147,7 @@ const IndividualForm = ({
       name={key}
       type={type}
       label={label}
-      placeholder={ph(placeholder)}
+      placeholder={placeholder}
       required={required}
       readOnly={readOnly || (mode !== "create" && key === "loginCode")}
       value={values[key] ?? ""}
@@ -168,7 +168,7 @@ const IndividualForm = ({
       <Select
         required
         label={label}
-        placeholder={ph(placeholder)}
+        placeholder={placeholder}
         options={options}
         value={values[key]}
         onChange={(v) => set(key, asString(v))}
@@ -224,7 +224,11 @@ const IndividualForm = ({
         handleSubmit();
       }}
     >
-      <CustomerFormLayout title={TITLES[mode]} locked={readOnly} footer={footer}>
+      <CustomerFormLayout
+        title={TITLES[mode]}
+        locked={readOnly}
+        footer={footer}
+      >
         <div className={styles.columns}>
           <div className={styles.column}>
             <FormSection title="1. Thông tin cá nhân">
@@ -236,7 +240,7 @@ const IndividualForm = ({
                 "birthday",
                 "Ngày sinh",
                 "Chọn ngày sinh (dd/mm/yyyy)",
-                strict,
+                true,
                 "date",
                 TODAY
               )}
@@ -244,15 +248,23 @@ const IndividualForm = ({
               <Radio
                 name="individual-gender"
                 label="Giới tính"
-                required={strict}
+                required={true}
                 readOnly={readOnly}
                 options={genderOptions}
                 value={values.gender}
                 onChange={(v) => set("gender", v as Gender)}
+                error={errors.gender}
               />
 
-              {text("phone", "Số điện thoại", "Nhập số điện thoại", strict, "tel")}
+              {text(
+                "phone",
+                "Số điện thoại",
+                "Nhập số điện thoại",
+                true,
+                "tel"
+              )}
               {text("email", "Email", "Nhập email", true)}
+              {text("password", "Password", "Nhập password", true)}
               {text("unit", "Đơn vị", "Nhập đơn vị")}
             </FormSection>
           </div>
@@ -261,7 +273,7 @@ const IndividualForm = ({
             <FormSection title="2. Ngành - Lĩnh vực">
               <Select
                 label="Ngành"
-                placeholder={ph("Chọn ngành")}
+                placeholder={"Chọn ngành"}
                 options={industryOptions}
                 value={values.industry}
                 onChange={(v) => set("industry", asString(v))}
@@ -269,7 +281,7 @@ const IndividualForm = ({
               />
               <Select
                 label="Lĩnh vực"
-                placeholder={ph("Chọn lĩnh vực")}
+                placeholder={"Chọn lĩnh vực"}
                 options={fieldOptions}
                 value={values.field}
                 onChange={(v) => set("field", asString(v))}

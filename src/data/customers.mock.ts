@@ -65,6 +65,7 @@ export const emptyIndividual = (): IndividualFormValues => ({
   gender: "",
   phone: "",
   email: "",
+  password: "",
   unit: "",
   industry: "",
   field: "",
@@ -173,7 +174,7 @@ const setState = (next: StoreState) => {
   state = next;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch { }
+  } catch {}
   listeners.forEach((listener) => listener());
 };
 
@@ -190,11 +191,9 @@ export const resetCustomers = () => setState(initialState());
 
 /* ----------------------------- Doanh nghiệp ----------------------------- */
 export const getEnterpriseValues = (
-  loginCode?: string,
+  loginCode?: string
 ): EnterpriseFormValues | undefined => {
-  const found = state.enterprises.find(
-    (item) => item.loginCode === loginCode
-  );
+  const found = state.enterprises.find((item) => item.loginCode === loginCode);
   if (!found) return undefined;
   return clone(found);
 };
@@ -210,14 +209,12 @@ export const addEnterprise = (values: EnterpriseFormValues): string => {
 
 export const updateEnterprise = (
   loginCode: string,
-  values: EnterpriseFormValues,
+  values: EnterpriseFormValues
 ): void => {
   setState({
     ...state,
     enterprises: state.enterprises.map((item) =>
-      item.loginCode === loginCode
-        ? { ...clone(values), loginCode }
-        : item,
+      item.loginCode === loginCode ? { ...clone(values), loginCode } : item
     ),
   });
 };
@@ -240,11 +237,9 @@ export const addEnterprises = (list: EnterpriseFormValues[]): number => {
 
 /* ------------------------------- Cá nhân -------------------------------- */
 export const getIndividualValues = (
-  loginCode?: string,
+  loginCode?: string
 ): IndividualFormValues | undefined => {
-  const found = state.individuals.find(
-    (item) => item.loginCode === loginCode
-  );
+  const found = state.individuals.find((item) => item.loginCode === loginCode);
   if (!found) return undefined;
   return clone(found);
 };
@@ -264,14 +259,12 @@ export const addIndividual = (values: IndividualFormValues): string => {
 
 export const updateIndividual = (
   loginCode: string,
-  values: IndividualFormValues,
+  values: IndividualFormValues
 ): void => {
   setState({
     ...state,
     individuals: state.individuals.map((item) =>
-      item.loginCode === loginCode
-        ? { ...clone(values), loginCode }
-        : item,
+      item.loginCode === loginCode ? { ...clone(values), loginCode } : item
     ),
   });
 };

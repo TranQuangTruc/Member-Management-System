@@ -1,14 +1,1 @@
-.genderGroup {
-  width: 100%;
-  min-width: 0;
-}
-
-.genderError {
-  display: block;
-  margin-top: var(--sp-04);
-  margin-left: calc(24rem * var(--s));
-  color: var(--DC2626);
-  font-family: var(--font);
-  font-size: var(--fs-14);
-  line-height: 1.5;
-}
+/* ContactFields styles */

@@ -3,7 +3,6 @@ import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import { genderOptions, type Contact, type Errors, type Gender } from "../../../types/typesCustomer";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
-import styles from "./ContactFields.module.css";
 import { TODAY } from "../../../utils/validateCustomer";
 
 type ContactFieldsProps = {
@@ -79,23 +78,16 @@ const ContactFields = ({
         error={errors[`${fieldKey}.phone`]}
       />
 
-      <div className={styles.genderGroup}>
-        <Radio
-          name={`${fieldKey}-gender`}
-          label="Giới tính"
-          required={isRequired("gender")}
-          readOnly={readOnly}
-          options={genderOptions}
-          value={value.gender}
-          onChange={(v) => onChange("gender", v as Gender)}
-        />
-
-        {errors[`${fieldKey}.gender`] && (
-          <span className={styles.genderError} role="alert">
-            {errors[`${fieldKey}.gender`]}
-          </span>
-        )}
-      </div>
+      <Radio
+        name={`${fieldKey}-gender`}
+        label="Giới tính"
+        required={isRequired("gender")}
+        readOnly={readOnly}
+        options={genderOptions}
+        value={value.gender}
+        onChange={(v) => onChange("gender", v as Gender)}
+        error={errors[`${fieldKey}.gender`]}
+      />
 
       <Input
         name={`${fieldKey}.email`}
