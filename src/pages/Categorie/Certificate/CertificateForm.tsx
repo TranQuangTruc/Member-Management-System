@@ -1,3 +1,4 @@
+
 import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { FormEvent, KeyboardEvent } from "react";
@@ -12,6 +13,8 @@ import type {
 type CertificateFormProps = {
   mode: "create" | "detail" | "edit";
 };
+
+const CERTIFICATE_PATH = "/settings/categories/certificates";
 
 const EMPTY_VALUES: CategoryValues = {
   code: "",
@@ -196,7 +199,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
         )
       );
 
-      navigate("/5");
+      navigate(CERTIFICATE_PATH);
       return;
     }
 
@@ -212,12 +215,12 @@ function CertificateForm({ mode }: CertificateFormProps) {
       newCertificate,
     ]);
 
-    navigate("/5");
+    navigate(CERTIFICATE_PATH);
   };
 
   // Huy thao tac va quay ve danh sach chung chi
   const handleCancel = () => {
-    navigate("/5");
+    navigate(CERTIFICATE_PATH);
   };
 
   // Hien thi thong bao neu khong tim thay chung chi
@@ -248,7 +251,9 @@ function CertificateForm({ mode }: CertificateFormProps) {
       onChange={handleChange}
       onSubmit={handleSave}
       onCancel={handleCancel}
-      onEdit={() => navigate(`/5/${certificateId}/edit`)}
+      onEdit={() =>
+        navigate(`${CERTIFICATE_PATH}/${certificateId}/edit`)
+      }
       onKeyDown={handleKeyDown}
     />
   );

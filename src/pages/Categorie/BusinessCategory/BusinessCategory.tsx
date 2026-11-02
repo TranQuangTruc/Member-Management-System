@@ -20,8 +20,8 @@ function BusinessCategory() {
       items={businessCategories}
       setItems={setBusinessCategories}
       itemName="doanh nghiệp"
-      addPath="/7/create"
-      detailPath={(id) => `/7/${id}`}
+      addPath="/settings/categories/enterprises/create"
+      detailPath={(id) => `/settings/categories/enterprises/${id}`}
       searchPlaceholder="Tìm bằng mã/tên doanh nghiệp"
       codeTitle="Mã doanh nghiệp"
       nameTitle="Tên doanh nghiệp"
