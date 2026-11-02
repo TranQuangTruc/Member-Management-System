@@ -17,7 +17,6 @@ import {
   memberStatusMap,
   memberStatusOptions,
   replaceCommitteeMembers,
-  removeCommitteeMembers,
   type MemberRecord,
 } from "../../../../data/committee.mock";
 
@@ -347,22 +346,6 @@ const Member = () => {
       }
     };
 
-    const deleteFiltered = () => {
-      if (filteredMembers.length === 0) return;
-
-      const confirmed = window.confirm(
-        "Bạn có chắc muốn xóa danh sách đang hiển thị không?"
-      );
-
-      if (!confirmed) return;
-
-      const deletedIds = new Set(filteredMembers.map((member) => member.id));
-
-      removeCommitteeMembers(deletedIds);
-      setRecords([...memberRecords]);
-      setPage(1);
-    };
-
     setActions([
       {
         type: "add",
@@ -375,10 +358,6 @@ const Member = () => {
       {
         type: "export",
         onClick: exportCsv,
-      },
-      {
-        type: "delete",
-        onClick: deleteFiltered,
       },
     ]);
 

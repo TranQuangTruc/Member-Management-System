@@ -10,7 +10,7 @@ import type { ActivityParticipant, ActivityRecord, Audience } from "../../types/
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import ActivityNotice from "./ActivityNotice";
-import { formatDateTime, pageItems, pageNumber, participantStatus, participationCounts } from "./helpers";
+import { pageItems, pageNumber, participantStatus, participantTime, participationCounts } from "./helpers";
 import styles from "./Activity.module.css";
 
 type ParticipantRow = ActivityParticipant & { joinedLabel: string };
@@ -26,14 +26,14 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   const currentPage = pageNumber(filtered.length, page, pageSize);
   const counts = participationCounts(activity);
   const rows: ParticipantRow[] = pageItems(filtered, currentPage, pageSize).map((person) => ({
-    ...person, joinedLabel: person.attended && participantStatus(activity, person).type !== "warning" ? formatDateTime(person.joinedAt, " - ") : "",
+    ...person, joinedLabel: participantTime(activity, person),
   }));
 
   // Xuất toàn bộ dòng đang lọc, gồm STT và đúng dữ liệu của hoạt động hiện tại.
   useEffect(() => {
     setActions([{ type: "export", onClick: () => downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
       ["STT", "Mã Khách hàng", "Tên Khách hàng", "Email", "Trạng thái tham gia", "Thời gian tham gia"],
-      ...filtered.map((person, index) => [String(index + 1), person.code, person.name, person.email, participantStatus(activity, person).label, person.attended && participantStatus(activity, person).type !== "warning" ? formatDateTime(person.joinedAt, " - ") : ""]),
+      ...filtered.map((person, index) => [String(index + 1), person.code, person.name, person.email, participantStatus(activity, person).label, participantTime(activity, person)]),
     ]) }]);
     return () => setActions([]);
   }, [activity, filtered, setActions]);

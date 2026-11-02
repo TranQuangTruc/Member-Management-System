@@ -84,3 +84,9 @@ export const participantStatus = (activity: ActivityRecord, person: ActivityPart
   if (getStatus(activity) === "upcoming") return { label: "Chưa bắt đầu", type: "warning" as const };
   return person.attended ? { label: "Tham gia", type: "success" as const } : { label: "Không tham gia", type: "error" as const };
 };
+
+// Giữ thời gian tham gia trên bảng và CSV nhất quán với trạng thái hoạt động.
+export const participantTime = (activity: ActivityRecord, person: ActivityParticipant): string =>
+  person.attended && participantStatus(activity, person).type !== "warning"
+    ? formatDateTime(person.joinedAt, " - ")
+    : "";
