@@ -1,25 +1,19 @@
-
 import type { RouteObject } from "react-router-dom";
 import Categorie, { categorieTabs, CategoryList, CategoryPage, FieldList, FieldPage, simpleCategoryConfig } from "../pages/Categorie/Categorie";
+import CertificateLayout from "../pages/Categorie/Certificate/CertificateLayout";
+import CertificatePage from "../pages/Categorie/Certificate/Certificate";
+import CertificateForm from "../pages/Categorie/Certificate/CertificateForm";
+import OrganizationLayout from "../pages/Categorie/Organization/OrganizationLayout";
+import OrganizationPage from "../pages/Categorie/Organization/Organization";
+import OrganizationForm from "../pages/Categorie/Organization/OrganizationForm";
+import BusinessCategoryLayout from "../pages/Categorie/BusinessCategory/BusinessCategoryLayout";
+import BusinessCategoryPage from "../pages/Categorie/BusinessCategory/BusinessCategory";
+import BusinessCategoryForm from "../pages/Categorie/BusinessCategory/BusinessCategoryForm";
 
 const breadcrumbs = [
   { label: "Cài đặt", to: "/settings/categories" },
   { label: "Danh mục", to: "/settings/categories" },
 ];
-
-import Categorie from "../pages/Categorie/Categorie";
-
-import CertificateLayout from "../pages/Categorie/Certificate/CertificateLayout";
-import CertificatePage from "../pages/Categorie/Certificate/Certificate";
-import CertificateForm from "../pages/Categorie/Certificate/CertificateForm";
-
-import OrganizationLayout from "../pages/Categorie/Organization/OrganizationLayout";
-import OrganizationPage from "../pages/Categorie/Organization/Organization";
-import OrganizationForm from "../pages/Categorie/Organization/OrganizationForm";
-
-import BusinessCategoryLayout from "../pages/Categorie/BusinessCategory/BusinessCategoryLayout";
-import BusinessCategoryPage from "../pages/Categorie/BusinessCategory/BusinessCategory";
-import BusinessCategoryForm from "../pages/Categorie/BusinessCategory/BusinessCategoryForm";
 
 const CATEGORY_BREADCRUMBS = [
   { label: "Cài đặt", to: "/settings" },
@@ -126,6 +120,7 @@ export const categoryRoutes: RouteObject[] = [
           handle: { breadcrumbs: [...breadcrumbs, { label: tab.label }] },
         };
       }),
+    ],
     handle: {
       breadcrumbs: CATEGORY_BREADCRUMBS,
     },
