@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import Filter from "../../../../components/Filter/Filter";
@@ -189,7 +189,7 @@ const Partner = () => {
   }, [filteredPartners, safeCurrentPage]);
 
   // Xuat danh sach doi tac ra CSV
-  const handleExport = () => {
+  const handleExport = useCallback(() => {
     const rows = filteredPartners.map((partner, index) => [
       String(index + 1),
       partner.loginCode,
@@ -201,7 +201,7 @@ const Partner = () => {
     ]);
 
     downloadCsv("danh-sach-doi-tac.csv", [CSV_HEADERS, ...rows]);
-  };
+  }, [filteredPartners]);
 
   // Doc va kiem tra file CSV
   const handleUpload = (file: File) => {
@@ -381,7 +381,7 @@ const Partner = () => {
     setActions(actions);
 
     return () => setActions([]);
-  }, [setActions, navigate, filteredPartners]);
+  }, [setActions, navigate, handleExport]);
 
   // Xu ly menu hanh dong
   const handlePartnerAction = (action: string, partner: PartnerType) => {

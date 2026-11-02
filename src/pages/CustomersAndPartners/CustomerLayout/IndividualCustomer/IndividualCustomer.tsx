@@ -12,6 +12,7 @@ import Table from "../../../../components/Table/Table";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
+import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { emptyIndividual } from "../../../../data/customers.mock";
 import {
@@ -90,6 +91,7 @@ const IndividualCustomer = () => {
   const [boardTitle, setBoardTitle] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
+  const [deleteCode, setDeleteCode] = useState<string | null>(null);
 
   // Tải danh sách khách hàng cá nhân từ API
   const getListIndividuals = useCallback(async () => {
@@ -144,79 +146,78 @@ const IndividualCustomer = () => {
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   // Xóa khách hàng cá nhân
-  const handleDelete = async (loginCode: string) => {
-    if (
-      !window.confirm(
-        `Bạn có chắc chắn muốn xóa khách hàng "${loginCode}" không?`
-      )
-    ) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (!deleteCode) return;
     try {
-      await deleteIndividualCustomer(loginCode);
+      await deleteIndividualCustomer(deleteCode);
       alert("Xóa khách hàng thành công!");
       await getListIndividuals();
     } catch (err: any) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
       alert(`Xóa thất bại: ${err?.message || err}`);
+    } finally {
+      setDeleteCode(null);
     }
   };
 
   // Nhập khách hàng từ file CSV
-  const importCsv = async (file: File) => {
-    try {
-      const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
-      if (dataRows.length === 0) {
-        alert("File CSV không có dữ liệu!");
-        return;
-      }
-
-      const existingCodes = new Set(individuals.map((c) => c.loginCode));
-      let added = 0;
-      for (const cols of dataRows) {
-        const [
-          ,
-          code = "",
-          fullName = "",
-          position = "",
-          unit = "",
-          fieldLabel = "",
-          boardTitleLabel = "",
-          status = "",
-        ] = cols.map((c) => c.trim());
-
-        if (!code || !fullName || existingCodes.has(code)) continue;
-
-        const boardTitle = valueOf(boardTitleOptions, boardTitleLabel);
-        const newCustomer: IndividualFormValues = {
-          ...emptyIndividual(),
-          loginCode: code,
-          fullName,
-          position,
-          unit,
-          field: valueOf(fieldOptions, fieldLabel),
-          isBoard: boardTitle ? "yes" : "no",
-          boardTitle,
-          isActive: status !== statusText(false),
-        };
-
-        try {
-          await addIndividualCustomer(newCustomer);
-          existingCodes.add(code);
-          added++;
-        } catch (e) {
-          console.error("Lỗi thêm:", e);
+  const importCsv = useCallback(
+    async (file: File) => {
+      try {
+        const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
+        if (dataRows.length === 0) {
+          alert("File CSV không có dữ liệu!");
+          return;
         }
-      }
 
-      await getListIndividuals();
-      setPage(1);
-      alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
-    } catch (err) {
-      console.error("Lỗi import CSV:", err);
-      alert("Không thể đọc file CSV!");
-    }
-  };
+        const existingCodes = new Set(individuals.map((c) => c.loginCode));
+        let added = 0;
+        for (const cols of dataRows) {
+          const [
+            ,
+            code = "",
+            fullName = "",
+            position = "",
+            unit = "",
+            fieldLabel = "",
+            boardTitleLabel = "",
+            status = "",
+          ] = cols.map((c) => c.trim());
+
+          if (!code || !fullName || existingCodes.has(code)) continue;
+
+          const boardTitle = valueOf(boardTitleOptions, boardTitleLabel);
+          const newCustomer: IndividualFormValues = {
+            ...emptyIndividual(),
+            loginCode: code,
+            fullName,
+            position,
+            unit,
+            field: valueOf(fieldOptions, fieldLabel),
+            isBoard: boardTitle ? "yes" : "no",
+            boardTitle,
+            isActive: status !== statusText(false),
+          };
+
+          try {
+            await addIndividualCustomer(newCustomer);
+            existingCodes.add(code);
+            added++;
+          } catch (e) {
+            console.error("Lỗi thêm:", e);
+          }
+        }
+
+        await getListIndividuals();
+        setPage(1);
+        alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
+      } catch (err) {
+        console.error("Lỗi import CSV:", err);
+        alert("Không thể đọc file CSV!");
+      }
+    },
+    [individuals, getListIndividuals]
+  );
 
   // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
   useEffect(() => {
@@ -257,7 +258,7 @@ const IndividualCustomer = () => {
       },
     ]);
     return () => setActions([]);
-  }, [setActions, navigate, rows, individuals]);
+  }, [setActions, navigate, rows, importCsv]);
 
   // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
   const onFilter = (setter: (value: string) => void) => (value: string) => {
@@ -307,7 +308,7 @@ const IndividualCustomer = () => {
           items={getMenuItems(record.loginCode)}
           onSelect={(key) => {
             if (key === "delete") {
-              handleDelete(record.loginCode);
+              setDeleteCode(record.loginCode);
             }
           }}
         />
@@ -355,6 +356,14 @@ const IndividualCustomer = () => {
           onChange={setPage}
         />
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteCode)}
+        type="danger"
+        message={`Bạn có chắc chắn muốn xóa khách hàng "${deleteCode}" không?`}
+        onCancel={() => setDeleteCode(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   );
 };

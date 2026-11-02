@@ -7,6 +7,7 @@ import Table from "../../../../components/Table/Table";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
+import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import { emptyEnterprise } from "../../../../data/customers.mock";
@@ -90,6 +91,7 @@ const EnterpriseCustomer = () => {
   const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
+  const [deleteCode, setDeleteCode] = useState<string | null>(null);
 
   // Tải danh sách khách hàng doanh nghiệp từ API
   const getListEnterprises = useCallback(async () => {
@@ -170,90 +172,89 @@ const EnterpriseCustomer = () => {
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   // Xóa khách hàng doanh nghiệp
-  const handleDelete = async (loginCode: string) => {
-    if (
-      !window.confirm(
-        `Bạn có chắc chắn muốn xóa khách hàng "${loginCode}" không?`
-      )
-    ) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (!deleteCode) return;
     try {
-      await deleteEnterpriseCustomer(loginCode);
+      await deleteEnterpriseCustomer(deleteCode);
       alert("Xóa khách hàng thành công!");
       await getListEnterprises();
     } catch (err: any) {
       console.error("Lỗi xóa doanh nghiệp:", err);
       alert(`Xóa thất bại: ${err?.message || err}`);
+    } finally {
+      setDeleteCode(null);
     }
   };
 
   // Nhập khách hàng từ file CSV
-  const importCsv = async (file: File) => {
-    try {
-      const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
-      if (dataRows.length === 0) {
-        alert("File CSV không có dữ liệu!");
-        return;
-      }
-
-      const existingCodes = new Set(enterprises.map((c) => c.loginCode));
-      const list: EnterpriseFormValues[] = dataRows
-        .map((cols) => {
-          const [
-            ,
-            code = "",
-            name = "",
-            fieldLabel = "",
-            markets = "",
-            targets = "",
-            status = "",
-          ] = cols.map((c) => c.trim());
-
-          return {
-            ...emptyEnterprise(),
-            loginCode: code,
-            nameVi: name,
-            headOffice: "Chưa cập nhật",
-            phone: "0000000000",
-            email: `${code.toLowerCase()}@example.com`,
-            password: "Password123!",
-            field: valueOf(fieldOptions, fieldLabel) || fieldLabel,
-            markets: valuesOf(marketOptions, markets),
-            targetCustomers: valuesOf(targetCustomerOptions, targets),
-            isActive: status !== statusText(false),
-          };
-        })
-        // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
-        .filter(
-          (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode)
-        );
-
-      if (list.length === 0) {
-        alert(
-          "Không có dòng hợp lệ để nhập (có thể do thiếu mã/tên hoặc mã đã tồn tại)."
-        );
-        return;
-      }
-
-      let added = 0;
-      for (const item of list) {
-        try {
-          await addEnterpriseCustomer(item);
-          added++;
-        } catch (err) {
-          console.error(`Lỗi khi nhập khách hàng ${item.loginCode}:`, err);
+  const importCsv = useCallback(
+    async (file: File) => {
+      try {
+        const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
+        if (dataRows.length === 0) {
+          alert("File CSV không có dữ liệu!");
+          return;
         }
-      }
 
-      setPage(1);
-      await getListEnterprises();
-      alert(`Đã nhập thành công ${added}/${dataRows.length} dòng.`);
-    } catch (err: any) {
-      console.error("Lỗi khi đọc file CSV:", err);
-      alert(`Đọc file CSV thất bại: ${err?.message || err}`);
-    }
-  };
+        const existingCodes = new Set(enterprises.map((c) => c.loginCode));
+        const list: EnterpriseFormValues[] = dataRows
+          .map((cols) => {
+            const [
+              ,
+              code = "",
+              name = "",
+              fieldLabel = "",
+              markets = "",
+              targets = "",
+              status = "",
+            ] = cols.map((c) => c.trim());
+
+            return {
+              ...emptyEnterprise(),
+              loginCode: code,
+              nameVi: name,
+              headOffice: "Chưa cập nhật",
+              phone: "0000000000",
+              email: `${code.toLowerCase()}@example.com`,
+              password: "Password123!",
+              field: valueOf(fieldOptions, fieldLabel) || fieldLabel,
+              markets: valuesOf(marketOptions, markets),
+              targetCustomers: valuesOf(targetCustomerOptions, targets),
+              isActive: status !== statusText(false),
+            };
+          })
+          // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
+          .filter(
+            (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode)
+          );
+
+        if (list.length === 0) {
+          alert(
+            "Không có dòng hợp lệ để nhập (có thể do thiếu mã/tên hoặc mã đã tồn tại)."
+          );
+          return;
+        }
+
+        let added = 0;
+        for (const item of list) {
+          try {
+            await addEnterpriseCustomer(item);
+            added++;
+          } catch (err) {
+            console.error(`Lỗi khi nhập khách hàng ${item.loginCode}:`, err);
+          }
+        }
+
+        setPage(1);
+        await getListEnterprises();
+        alert(`Đã nhập thành công ${added}/${dataRows.length} dòng.`);
+      } catch (err: any) {
+        console.error("Lỗi khi đọc file CSV:", err);
+        alert(`Đọc file CSV thất bại: ${err?.message || err}`);
+      }
+    },
+    [enterprises, getListEnterprises]
+  );
 
   // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
   useEffect(() => {
@@ -292,7 +293,7 @@ const EnterpriseCustomer = () => {
       },
     ]);
     return () => setActions([]);
-  }, [setActions, navigate, rows, enterprises]);
+  }, [setActions, navigate, rows, importCsv]);
 
   const columns: TableColumn<EnterpriseRow>[] = [
     {
@@ -351,7 +352,7 @@ const EnterpriseCustomer = () => {
           items={getMenuItems(record.loginCode)}
           onSelect={(key) => {
             if (key === "delete") {
-              handleDelete(record.loginCode);
+              setDeleteCode(record.loginCode);
             }
           }}
         />
@@ -409,6 +410,14 @@ const EnterpriseCustomer = () => {
           onChange={setPage}
         />
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteCode)}
+        type="danger"
+        message={`Bạn có chắc chắn muốn xóa khách hàng "${deleteCode}" không?`}
+        onCancel={() => setDeleteCode(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   );
 };
