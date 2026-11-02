@@ -8,7 +8,8 @@
 }
 
 .list-content,
-.people-content {
+.people-content,
+.guest-section {
   display: flex;
   flex-direction: column;
   gap: var(--sp-16);
@@ -57,7 +58,6 @@
   width: calc(24px * var(--s));
   height: calc(24px * var(--s));
   flex-shrink: 0;
-  color: var(--color-orange-500);
 }
 
 .info-link:focus-visible,
@@ -162,14 +162,6 @@
   align-self: flex-start;
   width: auto;
   height: calc(40px * var(--s));
-  padding: var(--sp-10) var(--sp-24);
-}
-
-.guest-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-16);
-  min-width: 0;
 }
 
 /* Căn trên các ô đang nhập để lỗi chỉ tăng chiều cao xuống dưới, không kéo Input lên. */
@@ -250,8 +242,6 @@
 .stat-label {
   min-height: calc(38px * var(--s));
   font-size: var(--fs-16);
-  color: #000;
-  font-weight: var(--fw-400);
   line-height: 1.2;
 }
 
