@@ -79,7 +79,6 @@ const TITLES: Record<FormMode, string> = {
 
 type EnterpriseFormProps = {
   mode: FormMode;
-  id?: string;
   initialValues?: EnterpriseFormValues;
   onSubmit?: (values: EnterpriseFormValues) => Promise<void>;
 };
@@ -87,7 +86,6 @@ type EnterpriseFormProps = {
 // Form khách hàng doanh nghiệp dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const EnterpriseForm = ({
   mode,
-  id,
   initialValues,
   onSubmit,
 }: EnterpriseFormProps) => {
@@ -185,9 +183,7 @@ const EnterpriseForm = ({
     if (Object.keys(nextErrors).length > 0) return;
     setLoading(true);
     try {
-      if (mode === "create" && onSubmit) {
-        await onSubmit(values);
-      } else if (mode === "edit" && id && onSubmit) {
+      if (onSubmit) {
         await onSubmit(values);
       }
     } catch (err) {
@@ -242,8 +238,8 @@ const EnterpriseForm = ({
           text="Chỉnh sửa"
           loading={loading}
           onClick={() =>
-            id &&
-            navigate(`/customers/enterprise/${id}/edit`, {
+            values.loginCode &&
+            navigate(`/customers/enterprise/${values.loginCode}/edit`, {
               state: { customer: values },
             })
           }

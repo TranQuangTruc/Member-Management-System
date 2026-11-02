@@ -6,11 +6,7 @@ import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import {
-  addIndividual,
-  emptyIndividual,
-  updateIndividual,
-} from "../../../data/customers.mock";
+import { emptyIndividual } from "../../../data/customers.mock";
 import type { Option } from "../../../data/options.mock";
 import {
   activeOptions,
@@ -58,12 +54,16 @@ const TITLES: Record<FormMode, string> = {
 
 type IndividualFormProps = {
   mode: FormMode;
-  id?: string;
   initialValues?: IndividualFormValues;
+  onSubmit?: (values: IndividualFormValues) => Promise<void>;
 };
 
 // Form khách hàng cá nhân (KHCN) dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
-const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
+const IndividualForm = ({
+  mode,
+  initialValues,
+  onSubmit,
+}: IndividualFormProps) => {
   const navigate = useNavigate();
   const readOnly = mode === "view";
   const strict = mode !== "create";
@@ -72,6 +72,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     () => initialValues ?? emptyIndividual()
   );
   const [errors, setErrors] = useState<Errors>({});
+  const [loading, setLoading] = useState(false);
 
   // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof IndividualFormValues>(
@@ -107,18 +108,20 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   };
 
   // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const nextErrors = validateIndividual(values, mode);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
-
-    if (mode === "create") {
-      navigate(`/customers/individual/${addIndividual(values)}`, {
-        replace: true,
-      });
-    } else if (id) {
-      updateIndividual(id, values);
-      navigate(`/customers/individual/${id}`, { replace: true });
+    setLoading(true);
+    try {
+      if (onSubmit) {
+        await onSubmit(values);
+      }
+    } catch (err) {
+      console.log(err);
+      alert(`Thao tác thất bại: ${err}`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -191,7 +194,13 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
         />
         <Button
           text="Chỉnh sửa"
-          onClick={() => id && navigate(`/customers/individual/${id}/edit`)}
+          loading={loading}
+          onClick={() =>
+            values.loginCode &&
+            navigate(`/customers/individual/${values.loginCode}/edit`, {
+              state: { customer: values },
+            })
+          }
         />
       </>
     ) : (
@@ -201,6 +210,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
           type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}
           onClick={handleSubmit}
+          loading={loading}
         />
       </>
     );

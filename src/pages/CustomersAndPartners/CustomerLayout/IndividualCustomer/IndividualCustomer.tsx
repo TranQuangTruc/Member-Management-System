@@ -1,8 +1,8 @@
 import React, {
+  useCallback,
   useEffect,
   useMemo,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import Pagination from "../../../../components/Pagination/Pagination";
@@ -13,12 +13,7 @@ import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import {
-  getCustomersState,
-  subscribeCustomers,
-  addIndividuals,
-  emptyIndividual,
-} from "../../../../data/customers.mock";
+import { emptyIndividual } from "../../../../data/customers.mock";
 import {
   boardTitleOptions,
   fieldOptions,
@@ -34,10 +29,17 @@ import {
 import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
 import { searchItems } from "../../../../utils/search";
+import {
+  addIndividualCustomer,
+  deleteIndividualCustomer,
+  getAllIndividuals,
+} from "../../../../services/individualCustomerApi";
+import { mapApiToForm } from "../../../../utils/mapper/individualMapper";
+import { IndividualFormValues } from "../../../../types/typesCustomer";
 
 const PAGE_SIZE = 6;
 
-// Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí) cho một khách hàng.
+// Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí, xóa) cho một khách hàng.
 const getMenuItems = (loginCode: string): ActionMenuOption[] => [
   { key: "detail", label: "Chi tiết", path: `/customers/individual/${loginCode}` },
   { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${loginCode}/edit` },
@@ -50,6 +52,11 @@ const getMenuItems = (loginCode: string): ActionMenuOption[] => [
     key: "fee-history",
     label: "Lịch sử đóng hội phí",
     path: `/customers/individual/${loginCode}/fee-history`,
+  },
+  {
+    key: "delete",
+    label: "Xóa",
+    danger: true,
   },
 ];
 
@@ -75,10 +82,8 @@ const statusText = (isActive: boolean) =>
 const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
-  const { individuals } = useSyncExternalStore(
-    subscribeCustomers,
-    getCustomersState
-  );
+
+  const [individuals, setIndividuals] = useState<IndividualFormValues[]>([]);
 
   const [industry, setIndustry] = useState(ALL);
   const [field, setField] = useState(ALL);
@@ -86,6 +91,24 @@ const IndividualCustomer = () => {
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
 
+  // Tải danh sách khách hàng cá nhân từ API
+  const getListIndividuals = useCallback(async () => {
+    try {
+      const list = await getAllIndividuals();
+      const result: IndividualFormValues[] = list.map((item: any) =>
+        mapApiToForm(item)
+      );
+      setIndividuals(result);
+    } catch (error) {
+      console.error("Lỗi lấy danh sách khách hàng cá nhân:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    getListIndividuals();
+  }, [getListIndividuals]);
+
+  // Lọc và tìm kiếm dữ liệu
   const rows = useMemo<IndividualRow[]>(() => {
     const filtered = individuals
       .map((c) => ({
@@ -114,19 +137,43 @@ const IndividualCustomer = () => {
       unit: c.unit,
       field: fieldLabel,
       boardTitle: boardTitleLabel,
-      isActive: c.isActive,
+      isActive: Boolean(c.isActive),
     }));
   }, [individuals, industry, field, boardTitle, keyword]);
 
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  // Nhập khách hàng từ file CSV: bỏ dòng thiếu mã/tên hoặc trùng mã, thêm các dòng hợp lệ và báo kết quả.
-  const importCsv = async (file: File) => {
-    const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
+  // Xóa khách hàng cá nhân
+  const handleDelete = async (loginCode: string) => {
+    if (
+      !window.confirm(
+        `Bạn có chắc chắn muốn xóa khách hàng "${loginCode}" không?`
+      )
+    ) {
+      return;
+    }
+    try {
+      await deleteIndividualCustomer(loginCode);
+      alert("Xóa khách hàng thành công!");
+      await getListIndividuals();
+    } catch (err: any) {
+      console.error("Lỗi xóa khách hàng cá nhân:", err);
+      alert(`Xóa thất bại: ${err?.message || err}`);
+    }
+  };
 
-    const existingCodes = new Set(individuals.map((c) => c.loginCode));
-    const list = dataRows
-      .map((cols) => {
+  // Nhập khách hàng từ file CSV
+  const importCsv = async (file: File) => {
+    try {
+      const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
+      if (dataRows.length === 0) {
+        alert("File CSV không có dữ liệu!");
+        return;
+      }
+
+      const existingCodes = new Set(individuals.map((c) => c.loginCode));
+      let added = 0;
+      for (const cols of dataRows) {
         const [
           ,
           code = "",
@@ -138,28 +185,37 @@ const IndividualCustomer = () => {
           status = "",
         ] = cols.map((c) => c.trim());
 
-        const boardTitle = valueOf(boardTitleOptions, boardTitleLabel);
+        if (!code || !fullName || existingCodes.has(code)) continue;
 
-        return {
+        const boardTitle = valueOf(boardTitleOptions, boardTitleLabel);
+        const newCustomer: IndividualFormValues = {
           ...emptyIndividual(),
           loginCode: code,
           fullName,
           position,
           unit,
           field: valueOf(fieldOptions, fieldLabel),
-          isBoard: boardTitle ? ("yes" as const) : ("no" as const),
+          isBoard: boardTitle ? "yes" : "no",
           boardTitle,
           isActive: status !== statusText(false),
         };
-      })
-      // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
-      .filter(
-        (v) => v.loginCode && v.fullName && !existingCodes.has(v.loginCode)
-      );
 
-    const added = addIndividuals(list);
-    setPage(1);
-    alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
+        try {
+          await addIndividualCustomer(newCustomer);
+          existingCodes.add(code);
+          added++;
+        } catch (e) {
+          console.error("Lỗi thêm:", e);
+        }
+      }
+
+      await getListIndividuals();
+      setPage(1);
+      alert(`Đã nhập ${added}/${dataRows.length} dòng.`);
+    } catch (err) {
+      console.error("Lỗi import CSV:", err);
+      alert("Không thể đọc file CSV!");
+    }
   };
 
   // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
@@ -246,7 +302,15 @@ const IndividualCustomer = () => {
       width: "calc(175px * var(--s))",
       align: "center",
       render: (_value, record) => (
-        <ActionMenu variant="secondary" items={getMenuItems(record.loginCode)} />
+        <ActionMenu
+          variant="secondary"
+          items={getMenuItems(record.loginCode)}
+          onSelect={(key) => {
+            if (key === "delete") {
+              handleDelete(record.loginCode);
+            }
+          }}
+        />
       ),
     },
   ];
