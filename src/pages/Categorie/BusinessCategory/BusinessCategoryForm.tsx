@@ -1,3 +1,4 @@
+
 import { useContext, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -12,6 +13,8 @@ import type {
 type BusinessCategoryFormProps = {
   mode: "create" | "detail" | "edit";
 };
+
+const BUSINESS_CATEGORY_PATH = "/settings/categories/enterprises";
 
 const EMPTY_VALUES: CategoryValues = {
   code: "",
@@ -222,17 +225,17 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       ]);
     }
 
-    navigate("/7");
+    navigate(BUSINESS_CATEGORY_PATH);
   }
 
   // Quay lai danh sach doanh nghiep
   function handleCancel() {
-    navigate("/7");
+    navigate(BUSINESS_CATEGORY_PATH);
   }
 
   // Chuyen tu chi tiet sang chinh sua danh muc doanh nghiep
   function handleEdit() {
-    navigate(`/7/${businessCategoryId}/edit`);
+    navigate(`${BUSINESS_CATEGORY_PATH}/${businessCategoryId}/edit`);
   }
 
   // Hien thi thong bao neu khong tim thay danh muc doanh nghiep

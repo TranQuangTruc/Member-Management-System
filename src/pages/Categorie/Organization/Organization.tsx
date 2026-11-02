@@ -20,8 +20,8 @@ function Organization() {
       items={organizations}
       setItems={setOrganizations}
       itemName="tổ chức"
-      addPath="/6/create"
-      detailPath={(id) => `/6/${id}`}
+      addPath="/settings/categories/organizations/create"
+      detailPath={(id) => `/settings/categories/organizations/${id}`}
       searchPlaceholder="Tìm bằng mã/tên tổ chức"
       codeTitle="Mã tổ chức"
       nameTitle="Tên tổ chức"

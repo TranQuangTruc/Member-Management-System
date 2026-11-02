@@ -1,3 +1,4 @@
+
 import { useContext, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,6 +9,8 @@ import type {
   CategoryErrors,
   CategoryValues,
 } from "../CategoryForm/CategoryForm";
+
+const ORGANIZATION_PATH = "/settings/categories/organizations";
 
 const EMPTY_VALUES: CategoryValues = {
   code: "",
@@ -222,17 +225,17 @@ function OrganizationForm({
       ]);
     }
 
-    navigate("/6");
+    navigate(ORGANIZATION_PATH);
   }
 
   // Quay lai danh sach to chuc
   function handleCancel() {
-    navigate("/6");
+    navigate(ORGANIZATION_PATH);
   }
 
   // Chuyen tu chi tiet sang chinh sua
   function handleEdit() {
-    navigate(`/6/${organizationId}/edit`);
+    navigate(`${ORGANIZATION_PATH}/${organizationId}/edit`);
   }
 
   // Hien thi thong bao neu khong tim thay to chuc
