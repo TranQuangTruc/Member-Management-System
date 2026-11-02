@@ -1,4 +1,4 @@
-
+// PartnerForm.tsx
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Component1 from "../../../assets/icons/Component1.svg";
@@ -13,6 +13,7 @@ import IndustrySection, {
 
 import styles from "./PartnerCreate.module.css";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { formatPhoneInput } from "../../../utils/formatCustomer";
 
 export type FormValues = {
   partnerType: string;
@@ -131,6 +132,7 @@ const genderOptions = [
   { label: "Nữ", value: "female" },
 ];
 
+/** Hien thi form thong tin doi tac va xu ly cac truong nhap lieu. */
 const PartnerForm = ({
   values,
   errors,
@@ -143,7 +145,6 @@ const PartnerForm = ({
   onAddContact,
   onValidateField,
 }: PartnerFormProps) => {
-  // De trong neu gia tri rong, khong tu dong hien dau "-"
   const displayValue = (value: string) => value;
 
   const displayPlaceholder = (placeholder: string) =>
@@ -155,6 +156,26 @@ const PartnerForm = ({
         {errors[field]}
       </span>
     ) : null;
+
+  // Dinh dang so dien thoai truoc khi cap nhat gia tri.
+  const handlePhoneChange = (
+    field: keyof FormValues,
+    value: string,
+  ) => {
+    onValueChange(field, formatPhoneInput(value) as FormValues[typeof field]);
+  };
+
+  // Dinh dang so dien thoai cua nguoi phu trach.
+  const handleContactPhoneChange = (
+    index: number,
+    value: string,
+  ) => {
+    onAdditionalContactChange(
+      index,
+      "phone",
+      formatPhoneInput(value),
+    );
+  };
 
   return (
     <form
@@ -169,6 +190,7 @@ const PartnerForm = ({
         <div className={styles.leftColumn}>
           <section className={styles.sectionGroup}>
             <h2 className={styles.sectionTitle}>Loại đối tác</h2>
+
             <div
               style={{
                 pointerEvents: readOnly ? "none" : "auto",
@@ -181,12 +203,19 @@ const PartnerForm = ({
               />
             </div>
           </section>
+
           {values.partnerType === "individual" ? (
             <section className={styles.sectionGroup}>
               <h2 className={styles.sectionTitle}>1. Thông tin cá nhân</h2>
+
               <PersonalInfoSection
                 values={values.personalInfo}
-                onChange={onPersonalInfoChange}
+                onChange={(field, value) =>
+                  onPersonalInfoChange(
+                    field,
+                    field === "phone" ? formatPhoneInput(value) : value,
+                  )
+                }
                 readOnly={readOnly}
                 errors={{
                   partnerCode: errors["personalInfo.partnerCode"],
@@ -198,6 +227,7 @@ const PartnerForm = ({
           ) : (
             <section className={styles.sectionGroup}>
               <h2 className={styles.sectionTitle}>1. Thông tin doanh nghiệp</h2>
+
               <div className={styles.sectionCard}>
                 <Input
                   name="loginCode"
@@ -209,6 +239,7 @@ const PartnerForm = ({
                   readOnly={readOnly}
                   error={readOnly ? undefined : errors.loginCode}
                 />
+
                 <Input
                   name="cardCode"
                   label="Mã thẻ"
@@ -217,6 +248,7 @@ const PartnerForm = ({
                   placeholder={displayPlaceholder("Nhập mã thẻ")}
                   readOnly={readOnly}
                 />
+
                 <Input
                   name="companyNameVi"
                   label="Tên doanh nghiệp (Tiếng Việt)"
@@ -227,6 +259,7 @@ const PartnerForm = ({
                   readOnly={readOnly}
                   error={readOnly ? undefined : errors.companyNameVi}
                 />
+
                 <Input
                   name="companyNameEn"
                   label="Tên doanh nghiệp (Tiếng Anh)"
@@ -235,6 +268,7 @@ const PartnerForm = ({
                   placeholder={displayPlaceholder("Nhập tên doanh nghiệp")}
                   readOnly={readOnly}
                 />
+
                 <Input
                   name="companyNameShort"
                   label="Tên doanh nghiệp (Tên viết tắt)"
@@ -243,6 +277,7 @@ const PartnerForm = ({
                   placeholder={displayPlaceholder("Nhập tên doanh nghiệp")}
                   readOnly={readOnly}
                 />
+
                 <div
                   className={styles.radioErrorWrapper}
                   style={{
@@ -260,6 +295,7 @@ const PartnerForm = ({
                   />
                   {renderError("category1")}
                 </div>
+
                 <Input
                   name="headquartersAddress"
                   label="Địa chỉ trụ sở chính"
@@ -272,16 +308,18 @@ const PartnerForm = ({
                   readOnly={readOnly}
                   error={readOnly ? undefined : errors.headquartersAddress}
                 />
+
                 <Input
                   name="branchAddress"
                   label="Địa chỉ văn phòng giao dịch"
                   value={displayValue(values.branchAddress)}
                   onChange={(value) => onValueChange("branchAddress", value)}
                   placeholder={displayPlaceholder(
-                    "Nhập địa chỉ văn phòng giao dịch"
+                    "Nhập địa chỉ văn phòng giao dịch",
                   )}
                   readOnly={readOnly}
                 />
+
                 <Input
                   name="taxCode"
                   label="Mã số thuế"
@@ -290,14 +328,17 @@ const PartnerForm = ({
                   placeholder={displayPlaceholder("Nhập mã số thuế")}
                   readOnly={readOnly}
                 />
+
                 <Input
                   name="companyPhone"
                   label="Số điện thoại"
                   value={displayValue(values.companyPhone)}
-                  onChange={(value) => onValueChange("companyPhone", value)}
+                  onChange={(value) => handlePhoneChange("companyPhone", value)}
                   placeholder={displayPlaceholder("Nhập số điện thoại")}
                   readOnly={readOnly}
+                  error={readOnly ? undefined : errors.companyPhone}
                 />
+
                 <Input
                   name="website"
                   label="Website"
@@ -310,10 +351,12 @@ const PartnerForm = ({
             </section>
           )}
         </div>
+
         <div className={styles.rightColumn}>
           {values.partnerType === "individual" ? (
             <section className={styles.sectionGroup}>
               <h2 className={styles.sectionTitle}>2. Ngành - Lĩnh vực</h2>
+
               <IndustrySection
                 values={values.industryInfo}
                 onChange={onIndustryInfoChange}
@@ -324,6 +367,7 @@ const PartnerForm = ({
             <>
               <section className={styles.sectionGroup}>
                 <h2 className={styles.sectionTitle}>3. Lãnh đạo đơn vị</h2>
+
                 <div className={`${styles.sectionCard} ${styles.leaderCard}`}>
                   <Input
                     name="leaderName"
@@ -333,6 +377,7 @@ const PartnerForm = ({
                     placeholder={displayPlaceholder("Nhập họ và tên")}
                     readOnly={readOnly}
                   />
+
                   <Input
                     name="leaderPosition"
                     label="Chức vụ"
@@ -341,14 +386,17 @@ const PartnerForm = ({
                     placeholder={displayPlaceholder("Nhập chức vụ")}
                     readOnly={readOnly}
                   />
+
                   <Input
                     name="leaderPhone"
                     label="Số điện thoại"
                     value={displayValue(values.leaderPhone)}
-                    onChange={(value) => onValueChange("leaderPhone", value)}
+                    onChange={(value) => handlePhoneChange("leaderPhone", value)}
                     placeholder={displayPlaceholder("Nhập số điện thoại")}
                     readOnly={readOnly}
+                    error={readOnly ? undefined : errors.leaderPhone}
                   />
+
                   <div
                     className={styles.fieldRow}
                     style={{
@@ -364,6 +412,7 @@ const PartnerForm = ({
                       readOnly={readOnly}
                     />
                   </div>
+
                   <Input
                     name="leaderEmail"
                     label="Email liên hệ trực tiếp"
@@ -376,8 +425,10 @@ const PartnerForm = ({
                   />
                 </div>
               </section>
+
               <section className={styles.sectionGroup}>
                 <h2 className={styles.sectionTitle}>4. Phụ trách kết nối</h2>
+
                 <div
                   className={`${styles.sectionCard} ${styles.connectionCard}`}
                 >
@@ -389,24 +440,26 @@ const PartnerForm = ({
                     placeholder={displayPlaceholder("Nhập họ và tên")}
                     readOnly={readOnly}
                   />
+
                   <Input
                     name="contactPosition"
                     label="Chức vụ"
                     value={displayValue(values.contactPosition)}
-                    onChange={(value) =>
-                      onValueChange("contactPosition", value)
-                    }
+                    onChange={(value) => onValueChange("contactPosition", value)}
                     placeholder={displayPlaceholder("Nhập chức vụ")}
                     readOnly={readOnly}
                   />
+
                   <Input
                     name="contactPhone"
                     label="Số điện thoại"
                     value={displayValue(values.contactPhone)}
-                    onChange={(value) => onValueChange("contactPhone", value)}
+                    onChange={(value) => handlePhoneChange("contactPhone", value)}
                     placeholder={displayPlaceholder("Nhập số điện thoại")}
                     readOnly={readOnly}
+                    error={readOnly ? undefined : errors.contactPhone}
                   />
+
                   <div
                     className={styles.fieldRow}
                     style={{
@@ -418,12 +471,11 @@ const PartnerForm = ({
                       name="contactGender"
                       options={genderOptions}
                       value={values.contactGender}
-                      onChange={(value) =>
-                        onValueChange("contactGender", value)
-                      }
+                      onChange={(value) => onValueChange("contactGender", value)}
                       readOnly={readOnly}
                     />
                   </div>
+
                   <Input
                     name="contactEmail"
                     label="Email liên hệ trực tiếp"
@@ -434,11 +486,13 @@ const PartnerForm = ({
                     readOnly={readOnly}
                     error={readOnly ? undefined : errors.contactEmail}
                   />
+
                   {additionalContacts.map((contact, index) => (
                     <div key={index} className={styles.additionalContact}>
                       <h3 className={styles.sectionTitle}>
                         Người phụ trách {index + 2}
                       </h3>
+
                       <Input
                         name={`additionalContactName-${index}`}
                         label="Họ và tên"
@@ -449,6 +503,7 @@ const PartnerForm = ({
                         placeholder={displayPlaceholder("Nhập họ và tên")}
                         readOnly={readOnly}
                       />
+
                       <Input
                         name={`additionalContactPosition-${index}`}
                         label="Chức vụ"
@@ -459,16 +514,23 @@ const PartnerForm = ({
                         placeholder={displayPlaceholder("Nhập chức vụ")}
                         readOnly={readOnly}
                       />
+
                       <Input
                         name={`additionalContactPhone-${index}`}
                         label="Số điện thoại"
                         value={displayValue(contact.phone)}
                         onChange={(value) =>
-                          onAdditionalContactChange(index, "phone", value)
+                          handleContactPhoneChange(index, value)
                         }
                         placeholder={displayPlaceholder("Nhập số điện thoại")}
                         readOnly={readOnly}
+                        error={
+                          readOnly
+                            ? undefined
+                            : errors[`additionalContacts.${index}.phone`]
+                        }
                       />
+
                       <div
                         className={styles.fieldRow}
                         style={{
@@ -486,6 +548,7 @@ const PartnerForm = ({
                           readOnly={readOnly}
                         />
                       </div>
+
                       <Input
                         name={`additionalContactEmail-${index}`}
                         label="Email liên hệ trực tiếp"
@@ -495,9 +558,17 @@ const PartnerForm = ({
                         }
                         placeholder={displayPlaceholder("Nhập địa chỉ email")}
                         readOnly={readOnly}
+                        error={
+                          readOnly
+                            ? undefined
+                            : errors[`additionalContacts.${index}.email`]
+                        }
                       />
+
+                      {renderError(`additionalContacts.${index}.email`)}
                     </div>
                   ))}
+
                   {!readOnly && (
                     <button
                       type="button"
