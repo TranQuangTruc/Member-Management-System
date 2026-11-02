@@ -46,6 +46,12 @@ export const validatePartner = (
       values.personalInfo.fullName,
       "Vui lòng nhập Họ và tên"
     );
+    checkRequired(
+      errors,
+      "personalInfo.gender",
+      values.personalInfo.gender,
+      "Vui lòng chọn giới tính"
+    );
 
     checkLoginCode(
       errors,
@@ -81,6 +87,12 @@ export const validatePartner = (
       "leaderEmail",
       values.leaderEmail,
       "Vui lòng nhập Email liên hệ trực tiếp"
+    );
+    checkRequired(
+      errors,
+      "contactGender",
+      values.contactGender,
+      "Vui lòng chọn giới tính"
     );
     checkRequired(
       errors,

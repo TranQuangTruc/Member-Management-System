@@ -41,6 +41,7 @@ export const mapApiToForm = (dataBe: any): IndividualFormValues => {
     gender: handleGender(dataBe.gender),
     phone: dataBe.phone ?? "",
     email: dataBe.email ?? "",
+    password: dataBe.password ?? "",
     unit: dataBe.unit ?? "",
     industry: dataBe.industry ?? "",
     field: dataBe.field ?? "",
@@ -50,4 +51,3 @@ export const mapApiToForm = (dataBe: any): IndividualFormValues => {
     isActive: Boolean(dataBe.isActive),
   };
 };
-

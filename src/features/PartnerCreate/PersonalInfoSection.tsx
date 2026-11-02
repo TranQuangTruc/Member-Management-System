@@ -8,11 +8,17 @@ const regionOptions = [
   { label: "Quốc tế", value: "intl" },
 ];
 
+const genderOptions = [
+  { label: "Nam", value: "male" },
+  { label: "Nữ", value: "female" },
+];
+
 export type PersonalInfoValues = {
   loginCode: string;
   cardCode: string;
   fullName: string;
   position: string;
+  gender: string;
   phone: string;
   emailRegion: string;
   organization: string;
@@ -76,6 +82,19 @@ const PersonalInfoSection = ({
       readOnly={readOnly}
     />
 
+    <div className={styles.fieldRow}>
+      <Radio
+        label="Giới tính"
+        required
+        name="personalGender"
+        options={genderOptions}
+        value={values.gender}
+        onChange={(value) => onChange("gender", value)}
+        readOnly={readOnly}
+        error={readOnly ? undefined : errors.gender}
+      />
+    </div>
+
     <Input
       type="tel"
       name="phone"
@@ -88,27 +107,20 @@ const PersonalInfoSection = ({
     />
 
     <div className={styles.fieldRow}>
-      <div className={styles.radioErrorWrapper}>
-        <Radio
-          label="Email"
-          required
-          name="personalEmailRegion"
-          options={regionOptions}
-          value={values.emailRegion}
-          onChange={(value) => {
-            if (!readOnly) {
-              onChange("emailRegion", value);
-            }
-          }}
-          readOnly={readOnly}
-        />
-
-        {!readOnly && errors.emailRegion && (
-          <span className={styles.fieldError} role="alert">
-            {errors.emailRegion}
-          </span>
-        )}
-      </div>
+      <Radio
+        label="Phân loại"
+        required
+        name="personalEmailRegion"
+        options={regionOptions}
+        value={values.emailRegion}
+        onChange={(value) => {
+          if (!readOnly) {
+            onChange("emailRegion", value);
+          }
+        }}
+        readOnly={readOnly}
+        error={readOnly ? undefined : errors.emailRegion}
+      />
     </div>
 
     <Input

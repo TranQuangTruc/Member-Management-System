@@ -67,6 +67,7 @@ export interface IndividualFormValues {
   gender: Gender;
   phone: string;
   email: string;
+  password: string;
   unit: string;
   industry: string;
   field: string;

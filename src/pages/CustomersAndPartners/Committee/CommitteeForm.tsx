@@ -274,6 +274,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
               options={genderOptions}
               value={form.gender}
               onChange={(value) => updateField("gender", value)}
+              error={errors.gender}
             />
           )}
 

@@ -75,6 +75,7 @@ export const validateCommittee = (
     values.fullName,
     "Vui lòng nhập họ và tên"
   );
+  checkRequired(errors, "gender", values.gender, "Vui lòng chọn giới tính");
   checkRequired(
     errors,
     "email",

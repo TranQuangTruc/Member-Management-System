@@ -88,6 +88,17 @@ export const validateContactField = (
 };
 
 /**
+ * Validate regex cho từng trường của cá nhân khi người dùng đang nhập liệu (Real-time).
+ */
+export const validateIndividualField = (
+  key: keyof IndividualFormValues,
+  value: any,
+  _mode: FormMode = "create"
+): string | undefined => {
+  return validateCommonField(key as string, value);
+};
+
+/**
  * Validate toàn bộ form doanh nghiệp khi submit.
  */
 export const validateEnterprise = (
@@ -161,7 +172,14 @@ export const validateIndividual = (
     "Vui lòng nhập mã đăng nhập"
   );
   checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
+  checkRequired(errors, "birthday", values.birthday, "Vui lòng nhập ngày sinh");
+  checkRequired(errors, "gender", values.gender, "Vui lòng chọn giới tính");
+  checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
+
+  if (mode === "create") {
+    checkRequired(errors, "password", values.password, "Vui lòng nhập mật khẩu");
+  }
 
   checkLoginCode(errors, "loginCode", values.loginCode);
   checkPhone(errors, "phone", values.phone);
@@ -172,16 +190,7 @@ export const validateIndividual = (
     values.birthday,
     "Ngày sinh không được lớn hơn ngày hiện tại"
   );
-
-  if (mode !== "create") {
-    checkRequired(
-      errors,
-      "birthday",
-      values.birthday,
-      "Vui lòng nhập ngày sinh"
-    );
-    checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
-  }
+  checkPassword(errors, "password", values.password, 6);
 
   if (values.isBoard === "yes") {
     checkRequired(

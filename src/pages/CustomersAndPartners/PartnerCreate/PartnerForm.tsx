@@ -85,6 +85,7 @@ export const createEmptyValues = (): FormValues => ({
     cardCode: "",
     fullName: "",
     position: "",
+    gender: "",
     phone: "",
     emailRegion: "",
     organization: "",
@@ -191,6 +192,7 @@ const PartnerForm = ({
                   loginCode: errors["personalInfo.loginCode"],
                   fullName: errors["personalInfo.fullName"],
                   emailRegion: errors["personalInfo.emailRegion"],
+                  gender: errors["personalInfo.gender"],
                   phone: errors["personalInfo.phone"],
                 }}
               />
@@ -370,6 +372,7 @@ const PartnerForm = ({
                       value={values.leaderGender}
                       onChange={(value) => onValueChange("leaderGender", value)}
                       readOnly={readOnly}
+                      error={readOnly ? undefined : errors.leaderGender}
                     />
                   </div>
                   <Input
@@ -427,6 +430,7 @@ const PartnerForm = ({
                   >
                     <Radio
                       label="Giới tính"
+                      required
                       name="contactGender"
                       options={genderOptions}
                       value={values.contactGender}
@@ -434,6 +438,7 @@ const PartnerForm = ({
                         onValueChange("contactGender", value)
                       }
                       readOnly={readOnly}
+                      error={readOnly ? undefined : errors.contactGender}
                     />
                   </div>
                   <Input
@@ -506,6 +511,7 @@ const PartnerForm = ({
                             onAdditionalContactChange(index, "gender", value)
                           }
                           readOnly={readOnly}
+                          error={readOnly ? undefined : errors[`additionalContacts.${index}.gender`]}
                         />
                       </div>
                       <Input
