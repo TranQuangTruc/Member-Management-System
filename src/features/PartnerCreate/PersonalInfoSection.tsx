@@ -1,6 +1,6 @@
-
 import Input from "../../components/Input/Input";
 import Radio from "../../components/Radio/Radio";
+import { formatPhoneInput } from "../../utils/formatCustomer";
 import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 
 const regionOptions = [
@@ -77,37 +77,39 @@ const PersonalInfoSection = ({
     />
 
     <Input
+      type="tel"
       name="phone"
       label="Số điện thoại"
       value={values.phone}
-      onChange={(value) => onChange("phone", value)}
+      onChange={(value) => onChange("phone", formatPhoneInput(value))}
       placeholder={readOnly ? undefined : "Nhập số điện thoại"}
       readOnly={readOnly}
-    />
- 
-<div className={styles.fieldRow}>
-  <div className={styles.radioErrorWrapper}>
-    <Radio
-      label="Email"
-      required
-      name="personalEmailRegion"
-      options={regionOptions}
-      value={values.emailRegion}
-      onChange={(value) => {
-        if (!readOnly) {
-          onChange("emailRegion", value);
-        }
-      }}
-      readOnly={readOnly}
+      error={readOnly ? undefined : errors.phone}
     />
 
-    {!readOnly && errors.emailRegion && (
-      <span className={styles.fieldError} role="alert">
-        {errors.emailRegion}
-      </span>
-    )}
-  </div>
-</div>
+    <div className={styles.fieldRow}>
+      <div className={styles.radioErrorWrapper}>
+        <Radio
+          label="Email"
+          required
+          name="personalEmailRegion"
+          options={regionOptions}
+          value={values.emailRegion}
+          onChange={(value) => {
+            if (!readOnly) {
+              onChange("emailRegion", value);
+            }
+          }}
+          readOnly={readOnly}
+        />
+
+        {!readOnly && errors.emailRegion && (
+          <span className={styles.fieldError} role="alert">
+            {errors.emailRegion}
+          </span>
+        )}
+      </div>
+    </div>
 
     <Input
       name="organization"

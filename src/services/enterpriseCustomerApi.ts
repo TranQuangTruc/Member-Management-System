@@ -14,9 +14,9 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     body: JSON.stringify(data),
   });
   if (!res.ok) {
-    const errorText = await res.json();
+    const errorText = await res.json().catch(() => res.statusText);
     console.log(errorText);
-    throw new Error(errorText);
+    throw new Error(typeof errorText === "string" ? errorText : JSON.stringify(errorText));
   }
   data = await res.json();
   // console.log("3", mapApiToForm(data));
@@ -72,4 +72,23 @@ export const getListEnterprise = async (
     throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
   }
   return await res.json();
+};
+
+//deleteEnterpriseCustomer
+export const deleteEnterpriseCustomer = async (loginCode: string) => {
+  const res = await fetch(`/api/EnterpriseCustomer/${loginCode}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  if (!res.ok) {
+    throw new Error("Xóa khách hàng doanh nghiệp thất bại");
+  }
+  return await res.json();
+};
+
+//getAllEnterprises
+export const getAllEnterprises = async () => {
+  return await getListEnterprise(1, 1000);
 };

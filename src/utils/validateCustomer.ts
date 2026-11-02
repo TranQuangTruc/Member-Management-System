@@ -5,41 +5,38 @@ import type {
   FormMode,
   IndividualFormValues,
 } from "../types/typesCustomer";
+import {
+  EMAIL_REGEX,
+  PHONE_REGEX,
+  LOGIN_CODE_REGEX,
+  TODAY,
+  isBlank,
+  checkRequired,
+  checkEmail,
+  checkPhone,
+  checkLoginCode,
+  checkDate,
+  checkPassword,
+  validateCommonField,
+} from "./validateCommon";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^0\d{9,10}$/;
-export const TODAY = new Date().toISOString().split("T")[0];
-
-const isBlank = (value: string) => value.trim() === "";
-
-const checkRequired = (
-  errors: Errors,
-  key: string,
-  value: string,
-  message: string
-) => {
-  if (isBlank(value)) errors[key] = message;
+// Re-export để đảm bảo tương thích ngược cho các component đang import từ validateCustomer
+export {
+  EMAIL_REGEX,
+  PHONE_REGEX,
+  LOGIN_CODE_REGEX,
+  TODAY,
+  isBlank,
+  checkRequired,
+  checkEmail,
+  checkPhone,
+  checkLoginCode,
+  checkDate,
+  checkPassword,
+  validateCommonField,
 };
 
-const checkEmail = (errors: Errors, key: string, value: string) => {
-  if (!isBlank(value) && !EMAIL_REGEX.test(value.trim())) {
-    errors[key] = "Email không hợp lệ";
-  }
-};
-
-const checkPhone = (errors: Errors, key: string, value: string) => {
-  if (!isBlank(value) && !PHONE_REGEX.test(value)) {
-    errors[key] = "Số điện thoại không hợp lệ";
-  }
-};
-
-const checkDate = (errors: Errors, key: string, value: string) => {
-  if (!isBlank(value) && value > TODAY) {
-    errors[key] = "Ngày không hợp lệ";
-  }
-};
-
-const validateContact = (
+export const validateContact = (
   errors: Errors,
   prefix: string,
   contact: Contact,
@@ -61,10 +58,42 @@ const validateContact = (
 
   checkPhone(errors, `${prefix}.phone`, contact.phone);
   checkEmail(errors, `${prefix}.email`, contact.email);
-  checkDate(errors, `${prefix}.birthday`, contact.birthday);
+  checkDate(
+    errors,
+    `${prefix}.birthday`,
+    contact.birthday,
+    "Ngày sinh không được lớn hơn ngày hiện tại"
+  );
 };
 
-export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
+/**
+ * Validate regex cho từng trường của doanh nghiệp khi người dùng đang nhập liệu (Real-time).
+ */
+export const validateEnterpriseField = (
+  key: keyof EnterpriseFormValues,
+  value: any,
+  _mode: FormMode = "create"
+): string | undefined => {
+  return validateCommonField(key as string, value);
+};
+
+/**
+ * Validate regex cho từng trường thông tin người liên hệ (leader / contact) khi nhập liệu (Real-time).
+ */
+export const validateContactField = (
+  field: keyof Contact,
+  value: any
+): string | undefined => {
+  return validateCommonField(field as string, value);
+};
+
+/**
+ * Validate toàn bộ form doanh nghiệp khi submit.
+ */
+export const validateEnterprise = (
+  values: EnterpriseFormValues,
+  mode: FormMode = "create"
+): Errors => {
   const errors: Errors = {};
 
   checkRequired(
@@ -88,9 +117,20 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
 
+  if (mode === "create") {
+    checkRequired(errors, "password", values.password, "Vui lòng nhập mật khẩu");
+  }
+
+  checkLoginCode(errors, "loginCode", values.loginCode);
   checkPhone(errors, "phone", values.phone);
   checkEmail(errors, "email", values.email);
-  checkDate(errors, "foundedDate", values.foundedDate);
+  checkDate(
+    errors,
+    "foundedDate",
+    values.foundedDate,
+    "Ngày thành lập không được lớn hơn ngày hiện tại"
+  );
+  checkPassword(errors, "password", values.password, 6);
 
   validateContact(errors, "leader", values.leader, ["email"]);
   values.contacts.forEach((contact, index) =>
@@ -105,6 +145,9 @@ export const validateEnterprise = (values: EnterpriseFormValues): Errors => {
   return errors;
 };
 
+/**
+ * Validate form cá nhân khi submit.
+ */
 export const validateIndividual = (
   values: IndividualFormValues,
   mode: FormMode = "create"
@@ -120,9 +163,15 @@ export const validateIndividual = (
   checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
 
+  checkLoginCode(errors, "loginCode", values.loginCode);
   checkPhone(errors, "phone", values.phone);
   checkEmail(errors, "email", values.email);
-  checkDate(errors, "birthday", values.birthday);
+  checkDate(
+    errors,
+    "birthday",
+    values.birthday,
+    "Ngày sinh không được lớn hơn ngày hiện tại"
+  );
 
   if (mode !== "create") {
     checkRequired(

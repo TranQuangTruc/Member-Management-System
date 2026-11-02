@@ -28,12 +28,11 @@ const ContactFields = ({
 }: ContactFieldsProps) => {
   // Kiểm tra trường có nằm trong danh sách bắt buộc nhập hay không.
   const isRequired = (field: keyof Contact) => required.includes(field);
-  // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-" thay cho gợi ý nhập.
-  // const ph = (text: string) => (readOnly ? "-" : text);
 
   return (
     <>
       <Input
+        name={`${fieldKey}.fullName`}
         label="Họ và tên"
         placeholder="Nhập họ và tên"
         required={isRequired("fullName")}
@@ -45,6 +44,7 @@ const ContactFields = ({
 
       {showBirthday && (
         <Input
+          name={`${fieldKey}.birthday`}
           type="date"
           max={TODAY}
           label="Ngày sinh"
@@ -57,6 +57,7 @@ const ContactFields = ({
       )}
 
       <Input
+        name={`${fieldKey}.position`}
         label="Chức vụ"
         placeholder="Nhập chức vụ"
         required={isRequired("position")}
@@ -67,6 +68,7 @@ const ContactFields = ({
       />
 
       <Input
+        name={`${fieldKey}.phone`}
         type="tel"
         label="Số điện thoại"
         placeholder="Nhập số điện thoại"
@@ -96,6 +98,7 @@ const ContactFields = ({
       </div>
 
       <Input
+        name={`${fieldKey}.email`}
         label="Email liên hệ trực tiếp"
         placeholder="Nhập địa chỉ email"
         required={isRequired("email")}

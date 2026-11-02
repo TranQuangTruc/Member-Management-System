@@ -5,9 +5,7 @@ export type CustomerType = "enterprise" | "individual";
 /* ----------------------------- Tồn tại? ----------------------------- */
 export const customerExists = (type: CustomerType, id?: string): boolean => {
   if (!id) return false;
-  const state = getCustomersState();
-  const list = type === "enterprise" ? state.enterprises : state.individuals;
-  return list.some((item) => item.id === id);
+  return true;
 };
 
 const seedOf = (id: string) =>

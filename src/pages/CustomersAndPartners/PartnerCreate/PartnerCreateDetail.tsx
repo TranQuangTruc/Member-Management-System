@@ -24,12 +24,14 @@ import PartnerForm, {
   type FormValues,
 } from "./PartnerForm";
 
+import {
+  validatePartner,
+  validatePartnerField,
+} from "../../../utils/validatePartner";
+
 import styles from "./PartnerCreate.module.css";
 
 const LIST_PATH = "/customers/partners";
-const VALID_CATEGORIES = ["vn", "intl"];
-
-const getErrorMessage = (label: string) => `Vui lòng nhập ${label}`;
 
 const mapPartnerToForm = (partner: Partner): FormValues => {
   const values = createEmptyValues();
@@ -113,7 +115,13 @@ const PartnerCreateDetail = () => {
     value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-    clearError(String(key));
+
+    const error = validatePartnerField(String(key), value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [String(key)]: error }));
+    } else {
+      clearError(String(key));
+    }
   };
 
   const handlePersonalInfoChange = (
@@ -125,7 +133,12 @@ const PartnerCreateDetail = () => {
       personalInfo: { ...prev.personalInfo, [field]: value },
     }));
 
-    clearError(`personalInfo.${field}`);
+    const error = validatePartnerField(field, value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [`personalInfo.${field}`]: error }));
+    } else {
+      clearError(`personalInfo.${field}`);
+    }
   };
 
   const handleIndustryInfoChange = (
@@ -152,6 +165,16 @@ const PartnerCreateDetail = () => {
         i === index ? { ...contact, [field]: value } : contact
       )
     );
+
+    const error = validatePartnerField(field, value);
+    if (error) {
+      setErrors((prev) => ({
+        ...prev,
+        [`additionalContacts.${index}.${field}`]: error,
+      }));
+    } else {
+      clearError(`additionalContacts.${index}.${field}`);
+    }
   };
 
   const handleEdit = () => {
@@ -182,71 +205,15 @@ const PartnerCreateDetail = () => {
   const handleSave = () => {
     if (!partner || !id) return;
 
-    const isIndividual = values.partnerType === "individual";
-    const nextErrors: Record<string, string> = {};
-
-    const requiredFields = isIndividual
-      ? [
-          {
-            key: "personalInfo.partnerCode",
-            value: values.personalInfo.partnerCode,
-            label: "Mã đối tác",
-          },
-          {
-            key: "personalInfo.fullName",
-            value: values.personalInfo.fullName,
-            label: "Họ và tên",
-          },
-        ]
-      : [
-          {
-            key: "loginCode",
-            value: values.loginCode,
-            label: "Mã đăng nhập",
-          },
-          {
-            key: "companyNameVi",
-            value: values.companyNameVi,
-            label: "Tên doanh nghiệp (Tiếng Việt)",
-          },
-          {
-            key: "headquartersAddress",
-            value: values.headquartersAddress,
-            label: "Địa chỉ trụ sở chính",
-          },
-          {
-            key: "leaderEmail",
-            value: values.leaderEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-          {
-            key: "contactEmail",
-            value: values.contactEmail,
-            label: "Email liên hệ trực tiếp",
-          },
-        ];
-
-    requiredFields.forEach(({ key, value, label }) => {
-      if (!value.trim()) {
-        nextErrors[key] = getErrorMessage(label);
-      }
-    });
-
-    const categoryValue = isIndividual
-      ? values.personalInfo.emailRegion
-      : values.category1;
-
-    if (!VALID_CATEGORIES.includes(categoryValue)) {
-      if (isIndividual) {
-        nextErrors["personalInfo.emailRegion"] = "Vui lòng chọn Email";
-      } else {
-        nextErrors.category1 = "Vui lòng chọn Phân loại";
-      }
-    }
-
+    const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) return;
+
+    const isIndividual = values.partnerType === "individual";
+    const categoryValue = isIndividual
+      ? values.personalInfo.emailRegion
+      : values.category1;
 
     updatePartner(id, {
       partnerCode: (isIndividual

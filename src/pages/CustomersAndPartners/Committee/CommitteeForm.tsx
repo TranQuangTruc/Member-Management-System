@@ -12,6 +12,7 @@ import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import defaultAvatar from "../../../assets/images/noAvatar.jpg";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { formatPhoneInput } from "../../../utils/formatCustomer";
 import {
   emptyCommitteeMemberForm,
   committeeMemberActivityOptions as activityOptions,
@@ -22,7 +23,11 @@ import styles from "./CommitteeForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
 import { CommitteeMemberFormState } from "../../../types/typesComittee";
 import { genderOptions } from "../../../types/typesCustomer";
-import { TODAY } from "../../../utils/validateCustomer";
+import {
+  TODAY,
+  validateCommittee,
+  validateCommitteeField,
+} from "../../../utils/validateCommittee";
 
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;
@@ -65,44 +70,6 @@ const autoCompleteValues: Partial<Record<TextKey, string>> = {
   email: "email",
 };
 
-// Kiểm tra số điện thoại Việt Nam trong phạm vi form Committee.-
-const validatePhone = (value: string): string | undefined => {
-  if (!value.trim()) return undefined;
-  const normalized = value.trim().replace(/[\s.()-]/g, "");
-  return /^(?:0|\+?84)(?:[35789]\d{8}|2\d{9})$/.test(normalized)
-    ? undefined
-    : "Số điện thoại Việt Nam không hợp lệ (ví dụ: 0903123456 hoặc 02838221234).";
-};
-
-// Kiểm tra trường bắt buộc, ngày sinh và số điện thoại trước khi lưu.
-const validate = (form: FormState, mode: FormMode): FormErrors => {
-  const messages = {
-    loginCode: "Vui lòng nhập mã đăng nhập",
-    fullName: "Vui lòng nhập họ và tên",
-    email: "Vui lòng nhập địa chỉ email",
-    password: "Vui lòng nhập mật khẩu",
-    position:
-      mode === "create" ? "Vui lòng nhập chức danh" : "Vui lòng nhập chức vụ",
-    terms: "Vui lòng chọn nhiệm kỳ",
-    phone: "Vui lòng nhập số điện thoại",
-  };
-  const errors: FormErrors = {};
-  (Object.keys(messages) as Array<keyof typeof messages>).forEach((key) => {
-    const value = form[key];
-    if (Array.isArray(value) ? value.length === 0 : !value.trim()) {
-      errors[key] = messages[key];
-    }
-  });
-  if (form.dateOfBirth.trim()) {
-    if (form.dateOfBirth > TODAY) {
-      errors.dateOfBirth = "Ngày sinh không hợp lệ";
-    }
-  }
-  const phoneError = validatePhone(form.phone);
-  if (phoneError) errors.phone = phoneError;
-  return errors;
-};
-
 // Dùng chung dữ liệu, sự kiện và giao diện cho ba chế độ thêm, sửa và xem.
 const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   const navigate = useNavigate();
@@ -112,6 +79,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
     () => initialValues ?? emptyCommitteeMemberForm
   );
   const [errors, setErrors] = useState<FormErrors>({});
+  const [loading, setLoading] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(
     () => initialValues?.avatar ?? ""
   );
@@ -120,6 +88,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   const avatarId = useId();
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const termId = useId();
+
   // Giải phóng URL xem trước do form tạo khi rời trang.
   useEffect(() => {
     return () => {
@@ -139,17 +108,19 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
     });
   };
 
-  // Chặn thay đổi ở chế độ xem và cập nhật các trường có thể nhập liệu.
+  // Cập nhật các trường có thể nhập liệu và kiểm tra regex ngay khi nhập.
   const updateField = (key: keyof FormState, value: string | string[]) => {
     if (readOnly || (editing && lockedFields.has(key))) return;
-    setForm((previous) => ({ ...previous, [key]: value }));
-    if (key === "terms" && Array.isArray(value) && value.length === 0) {
-      setErrors((previous) => ({
-        ...previous,
-        terms: "Vui lòng chọn nhiệm kỳ",
-      }));
-    } else if (key === "phone" && typeof value === "string" && errors.phone) {
-      setErrors((previous) => ({ ...previous, phone: validatePhone(value) }));
+    const nextValue =
+      key === "phone" && typeof value === "string"
+        ? formatPhoneInput(value)
+        : value;
+    setForm((previous) => ({ ...previous, [key]: nextValue }));
+
+    // Validate regex ngay khi đang nhập liệu
+    const fieldError = validateCommitteeField(key, nextValue, mode);
+    if (fieldError) {
+      setErrors((previous) => ({ ...previous, [key]: fieldError }));
     } else {
       clearError(key);
     }
@@ -191,11 +162,13 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
       fileInputRef.current.value = "";
     }
   };
+
   // Tái sử dụng validation hiện có để Enter không bỏ qua ô chưa hợp lệ.
   const validateField = (name: string) => {
     if (!(name in form)) return true;
     const key = name as keyof FormState;
-    const error = validate(form, mode)[key];
+    const allErrors = validateCommittee(form, mode);
+    const error = allErrors[key];
     if (error) setErrors((current) => ({ ...current, [key]: error }));
     else clearError(key);
     return !error;
@@ -213,9 +186,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
       name={key}
       autoComplete={autoCompleteValues[key]}
       value={value ?? form[key]}
-      onChange={(nextValue) =>
-        updateField(key, key === "dateOfBirth" ? nextValue : nextValue)
-      }
+      onChange={(nextValue) => updateField(key, nextValue)}
       type={type}
       placeholder={placeholder}
       required={required}
@@ -228,11 +199,10 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   const handleSubmit = async () => {
     if (readOnly) return;
-    const nextErrors = validate(form, mode);
+    const nextErrors = validateCommittee(form, mode);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
-    // const values = { ...form, avatar: avatarPreview };
-    // setLoading(true);
+    setLoading(true);
     try {
       if (mode === "create" && onSubmit) {
         await onSubmit(form, avatarFile);
@@ -243,9 +213,10 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
       console.log(err);
       alert(`Thao tác thất bại: ${err}`);
     } finally {
-      // setLoading(false);
+      setLoading(false);
     }
   };
+
   const footer = (
     <>
       <Button
@@ -255,7 +226,12 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         onClick={() => navigate("/customers")}
       />
       {!readOnly && (
-        <Button text={editing ? "Lưu" : "Thêm"} hover type="submit" />
+        <Button
+          text={editing ? "Lưu" : "Thêm"}
+          hover
+          type="submit"
+          loading={loading}
+        />
       )}
     </>
   );
@@ -279,7 +255,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
             "dateOfBirth",
             "Ngày sinh",
             {
-              placeholder: "mm/dd/yyyy",
+              placeholder: "dd/mm/yyyy",
               max: `${TODAY}`,
             },
             "date"
@@ -314,7 +290,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
             required: true,
             placeholder: "Nhập/chọn địa chỉ email",
           })}
-          {renderInput("password", "password", {
+          {renderInput("password", "Mật khẩu", {
             required: true,
             placeholder: "Nhập mật khẩu",
           })}

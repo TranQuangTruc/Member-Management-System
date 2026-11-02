@@ -1,4 +1,3 @@
-
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Component1 from "../../../assets/icons/Component1.svg";
@@ -13,6 +12,7 @@ import IndustrySection, {
 
 import styles from "./PartnerCreate.module.css";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { formatPhoneInput } from "../../../utils/formatCustomer";
 
 export type FormValues = {
   partnerType: string;
@@ -192,6 +192,7 @@ const PartnerForm = ({
                   partnerCode: errors["personalInfo.partnerCode"],
                   fullName: errors["personalInfo.fullName"],
                   emailRegion: errors["personalInfo.emailRegion"],
+                  phone: errors["personalInfo.phone"],
                 }}
               />
             </section>
@@ -291,12 +292,16 @@ const PartnerForm = ({
                   readOnly={readOnly}
                 />
                 <Input
+                  type="tel"
                   name="companyPhone"
                   label="Số điện thoại"
                   value={displayValue(values.companyPhone)}
-                  onChange={(value) => onValueChange("companyPhone", value)}
+                  onChange={(value) =>
+                    onValueChange("companyPhone", formatPhoneInput(value))
+                  }
                   placeholder={displayPlaceholder("Nhập số điện thoại")}
                   readOnly={readOnly}
+                  error={readOnly ? undefined : errors.companyPhone}
                 />
                 <Input
                   name="website"
@@ -342,12 +347,16 @@ const PartnerForm = ({
                     readOnly={readOnly}
                   />
                   <Input
+                    type="tel"
                     name="leaderPhone"
                     label="Số điện thoại"
                     value={displayValue(values.leaderPhone)}
-                    onChange={(value) => onValueChange("leaderPhone", value)}
+                    onChange={(value) =>
+                      onValueChange("leaderPhone", formatPhoneInput(value))
+                    }
                     placeholder={displayPlaceholder("Nhập số điện thoại")}
                     readOnly={readOnly}
+                    error={readOnly ? undefined : errors.leaderPhone}
                   />
                   <div
                     className={styles.fieldRow}
@@ -400,12 +409,16 @@ const PartnerForm = ({
                     readOnly={readOnly}
                   />
                   <Input
+                    type="tel"
                     name="contactPhone"
                     label="Số điện thoại"
                     value={displayValue(values.contactPhone)}
-                    onChange={(value) => onValueChange("contactPhone", value)}
+                    onChange={(value) =>
+                      onValueChange("contactPhone", formatPhoneInput(value))
+                    }
                     placeholder={displayPlaceholder("Nhập số điện thoại")}
                     readOnly={readOnly}
+                    error={readOnly ? undefined : errors.contactPhone}
                   />
                   <div
                     className={styles.fieldRow}
@@ -460,14 +473,24 @@ const PartnerForm = ({
                         readOnly={readOnly}
                       />
                       <Input
+                        type="tel"
                         name={`additionalContactPhone-${index}`}
                         label="Số điện thoại"
                         value={displayValue(contact.phone)}
                         onChange={(value) =>
-                          onAdditionalContactChange(index, "phone", value)
+                          onAdditionalContactChange(
+                            index,
+                            "phone",
+                            formatPhoneInput(value)
+                          )
                         }
                         placeholder={displayPlaceholder("Nhập số điện thoại")}
                         readOnly={readOnly}
+                        error={
+                          readOnly
+                            ? undefined
+                            : errors[`additionalContacts.${index}.phone`]
+                        }
                       />
                       <div
                         className={styles.fieldRow}
@@ -495,6 +518,11 @@ const PartnerForm = ({
                         }
                         placeholder={displayPlaceholder("Nhập địa chỉ email")}
                         readOnly={readOnly}
+                        error={
+                          readOnly
+                            ? undefined
+                            : errors[`additionalContacts.${index}.email`]
+                        }
                       />
                     </div>
                   ))}

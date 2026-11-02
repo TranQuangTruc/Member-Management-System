@@ -29,6 +29,8 @@ import {
 } from "../../../types/typesCustomer";
 import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
 import { validateIndividual } from "../../../utils/validateCustomer";
+import { TODAY, validateCommonField } from "../../../utils/validateCommon";
+import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./IndividualForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
 
@@ -71,21 +73,39 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
   );
   const [errors, setErrors] = useState<Errors>({});
 
-  // Cập nhật giá trị một trường của form và xóa lỗi tương ứng.
+  // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof IndividualFormValues>(
     key: K,
     value: IndividualFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
-    setErrors((prev) => {
-      if (!prev[key]) return prev;
-      const next = { ...prev };
-      delete next[key];
-      return next;
-    });
+    const error = validateCommonField(key, value);
+    if (error) {
+      setErrors((prev) => ({ ...prev, [key]: error }));
+    } else {
+      setErrors((prev) => {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
   };
 
   /* -------------------------------- hành động ------------------------------- */
+
+  // Tái sử dụng validation hiện có để Enter không bỏ qua ô chưa hợp lệ.
+  const validateField = (name: string) => {
+    if (errors[name]) return false;
+    const allErrors = validateIndividual(values, mode);
+    const error = allErrors[name];
+    if (error) {
+      setErrors((prev) => ({ ...prev, [name]: error }));
+      return false;
+    }
+    return true;
+  };
+
   // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
   const handleSubmit = () => {
     const nextErrors = validateIndividual(values, mode);
@@ -104,8 +124,6 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
 
   // Hủy thao tác: về trang chi tiết nếu đang sửa, ngược lại về danh sách.
   const handleCancel = () => {
-    // if (mode === "edit" && id) navigate(`/customers/individual/${id}`);
-    // else navigate(LIST_PATH);
     navigate(-1);
   };
 
@@ -118,16 +136,21 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     key: TextKey,
     label: string,
     placeholder: string,
-    required = false
+    required = false,
+    type?: string,
+    max?: string
   ) => (
     <Input
+      name={key}
+      type={type}
       label={label}
       placeholder={ph(placeholder)}
       required={required}
-      readOnly={readOnly}
+      readOnly={readOnly || (mode !== "create" && key === "loginCode")}
       value={values[key]}
       onChange={(v) => set(key, (formatters[key] ?? ((x: string) => x))(v))}
       error={errors[key]}
+      max={max}
     />
   );
 
@@ -175,6 +198,7 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
       <>
         <Button text="Hủy" primary={false} onClick={handleCancel} />
         <Button
+          type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}
           onClick={handleSubmit}
         />
@@ -182,107 +206,118 @@ const IndividualForm = ({ mode, id, initialValues }: IndividualFormProps) => {
     );
 
   return (
-    <CustomerFormLayout title={TITLES[mode]} locked={readOnly} footer={footer}>
-      <div className={styles.columns}>
-        <div className={styles.column}>
-          <FormSection title="1. Thông tin cá nhân">
-            {text("loginCode", "Mã đăng nhập", "Nhập mã Khách hàng", true)}
-            {text("cardCode", "Mã thẻ", "Nhập mã thẻ")}
-            {text("fullName", "Họ và tên", "Nhập họ và tên", true)}
-            {text("position", "Chức vụ", "Nhập chức vụ")}
-            {text(
-              "birthday",
-              "Ngày sinh",
-              "Chọn ngày sinh (dd/mm/yyyy)",
-              strict
-            )}
+    <form
+      noValidate
+      onKeyDown={createFormKeyDown({ validateField })}
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleSubmit();
+      }}
+    >
+      <CustomerFormLayout title={TITLES[mode]} locked={readOnly} footer={footer}>
+        <div className={styles.columns}>
+          <div className={styles.column}>
+            <FormSection title="1. Thông tin cá nhân">
+              {text("loginCode", "Mã đăng nhập", "Nhập mã Khách hàng", true)}
+              {text("cardCode", "Mã thẻ", "Nhập mã thẻ")}
+              {text("fullName", "Họ và tên", "Nhập họ và tên", true)}
+              {text("position", "Chức vụ", "Nhập chức vụ")}
+              {text(
+                "birthday",
+                "Ngày sinh",
+                "Chọn ngày sinh (dd/mm/yyyy)",
+                strict,
+                "date",
+                TODAY
+              )}
 
-            <Radio
-              name="individual-gender"
-              label="Giới tính"
-              required={strict}
-              readOnly={readOnly}
-              options={genderOptions}
-              value={values.gender}
-              onChange={(v) => set("gender", v as Gender)}
-            />
-
-            {text("phone", "Số điện thoại", "Nhập số điện thoại", strict)}
-            {text("email", "Email", "Nhập email", true)}
-            {text("unit", "Đơn vị", "Nhập đơn vị")}
-          </FormSection>
-        </div>
-
-        <div className={styles.column}>
-          <FormSection title="2. Ngành - Lĩnh vực">
-            <Select
-              label="Ngành"
-              placeholder={ph("Chọn ngành")}
-              options={industryOptions}
-              value={values.industry}
-              onChange={(v) => set("industry", asString(v))}
-              readOnly={readOnly}
-            />
-            <Select
-              label="Lĩnh vực"
-              placeholder={ph("Chọn lĩnh vực")}
-              options={fieldOptions}
-              value={values.field}
-              onChange={(v) => set("field", asString(v))}
-              readOnly={readOnly}
-            />
-          </FormSection>
-
-          <FormSection title="3. Ban chấp hành">
-            <div className={styles.boardRadio}>
               <Radio
-                name="individual-board"
+                name="individual-gender"
+                label="Giới tính"
+                required={strict}
                 readOnly={readOnly}
-                options={yesNoOptions}
-                value={values.isBoard}
-                onChange={(v) => set("isBoard", v as "yes" | "no")}
+                options={genderOptions}
+                value={values.gender}
+                onChange={(v) => set("gender", v as Gender)}
               />
-            </div>
 
-            {values.isBoard === "yes" && (
-              <>
-                {boardSelect(
-                  "boardTitle",
-                  "Chức danh",
-                  "Chọn chức danh",
-                  boardTitleOptions
-                )}
-                {boardSelect(
-                  "boardTerm",
-                  "Nhiệm kỳ",
-                  "Chọn nhiệm kỳ",
-                  boardTermOptions
-                )}
-              </>
-            )}
-          </FormSection>
+              {text("phone", "Số điện thoại", "Nhập số điện thoại", strict, "tel")}
+              {text("email", "Email", "Nhập email", true)}
+              {text("unit", "Đơn vị", "Nhập đơn vị")}
+            </FormSection>
+          </div>
 
-          {mode !== "create" && (
-            <FormSection title="4. Thông tin tài khoản">
-              <Input
-                label="Thông tin đăng nhập"
-                readOnly
-                value={values.loginCode}
-                onChange={() => undefined}
-              />
-              <Radio
-                name="individual-active"
-                label="Tình trạng hoạt động"
+          <div className={styles.column}>
+            <FormSection title="2. Ngành - Lĩnh vực">
+              <Select
+                label="Ngành"
+                placeholder={ph("Chọn ngành")}
+                options={industryOptions}
+                value={values.industry}
+                onChange={(v) => set("industry", asString(v))}
                 readOnly={readOnly}
-                options={activeOptions}
-                value={values.isActive ? "active" : "inactive"}
-                onChange={(v) => set("isActive", v === "active")}
+              />
+              <Select
+                label="Lĩnh vực"
+                placeholder={ph("Chọn lĩnh vực")}
+                options={fieldOptions}
+                value={values.field}
+                onChange={(v) => set("field", asString(v))}
+                readOnly={readOnly}
               />
             </FormSection>
-          )}
+
+            <FormSection title="3. Ban chấp hành">
+              <div className={styles.boardRadio}>
+                <Radio
+                  name="individual-board"
+                  readOnly={readOnly}
+                  options={yesNoOptions}
+                  value={values.isBoard}
+                  onChange={(v) => set("isBoard", v as "yes" | "no")}
+                />
+              </div>
+
+              {values.isBoard === "yes" && (
+                <>
+                  {boardSelect(
+                    "boardTitle",
+                    "Chức danh",
+                    "Chọn chức danh",
+                    boardTitleOptions
+                  )}
+                  {boardSelect(
+                    "boardTerm",
+                    "Nhiệm kỳ",
+                    "Chọn nhiệm kỳ",
+                    boardTermOptions
+                  )}
+                </>
+              )}
+            </FormSection>
+
+            {mode !== "create" && (
+              <FormSection title="4. Thông tin tài khoản">
+                <Input
+                  label="Thông tin đăng nhập"
+                  readOnly
+                  value={values.loginCode}
+                  onChange={() => undefined}
+                />
+                <Radio
+                  name="individual-active"
+                  label="Tình trạng hoạt động"
+                  readOnly={readOnly}
+                  options={activeOptions}
+                  value={values.isActive ? "active" : "inactive"}
+                  onChange={(v) => set("isActive", v === "active")}
+                />
+              </FormSection>
+            )}
+          </div>
         </div>
-      </div>
-    </CustomerFormLayout>
+      </CustomerFormLayout>
+    </form>
   );
 };
 

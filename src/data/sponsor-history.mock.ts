@@ -27,8 +27,6 @@ type SponsorTemplate = {
   attachment: string;
 };
 
-
-
 const sponsorTemplates: SponsorTemplate[] = [
   {
     date: "2021-10-12",
@@ -183,7 +181,6 @@ const createHistory = (
   }));
 };
 
-
 const createGeneratedHistory = (
   type: SponsorHistoryType,
   entity: SponsorEntity,
@@ -191,16 +188,17 @@ const createGeneratedHistory = (
   return createHistory(type, entity, sponsorTemplates);
 };
 
-
 const getSeedSponsorHistory = (
   type: SponsorHistoryType,
   id?: string,
 ): SponsorHistoryRecord[] => {
   if (!id) return [];
 
-  const entity = getEntities(type).find((item) => item.id === id);
-
-  if (!entity) return [];
+  const entity = getEntities(type).find((item) => item.id === id || item.code === id) || {
+    id,
+    name: `Khách hàng ${id}`,
+    code: id,
+  };
 
   // Giu nguyen du lieu mau da co cua ban chap hanh.
   if (type === "committee" && committeeTemplates[id]) {
@@ -253,7 +251,7 @@ export const getSponsorHistory = (
   id?: string,
   snapshot: SponsorChanges = changes,
 ): SponsorHistoryRecord[] => {
-  if (!id || !getEntities(type).some((entity) => entity.id === id)) return [];
+  if (!id) return [];
   return [
     ...snapshot.added.filter((record) => record.entityType === type && record.entityId === id),
     ...getSeedSponsorHistory(type, id),
