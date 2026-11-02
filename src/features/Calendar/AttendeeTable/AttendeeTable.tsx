@@ -29,6 +29,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
 }) => {
   const isSelect = mode === "select";
   const allChecked = attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
+  const someChecked = attendees.some((a) => selectedIds.includes(a.id));
 
   const columns = useMemo<TableColumn<Attendee>[]>(() => {
     const cols: TableColumn<Attendee>[] = [
@@ -43,6 +44,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         title: (
           <Checkbox
             checked={allChecked}
+            indeterminate={someChecked && !allChecked}
             onChange={(e) => onToggleAll?.(e.target.checked)}
           />
         ),
@@ -64,7 +66,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
       });
     }
     return cols;
-  }, [isSelect, allChecked, selectedIds, onToggle, onToggleAll]);
+  }, [isSelect, allChecked, someChecked, selectedIds, onToggle, onToggleAll]);
 
   return (
     <div className={styles.attendee}>
