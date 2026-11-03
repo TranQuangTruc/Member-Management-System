@@ -9,37 +9,27 @@ import AdminAccount from "../pages/User/AdminAccount/AdminAccount";
 import AdminForm from "../pages/User/AdminAccount/AdminForm";
 import AdminDetail from "../pages/User/AdminAccount/AdminDetail";
 
-const USER_BREADCRUMBS = [
-  { label: "Cài đặt", to: "/settings" },
-  { label: "Quản lý người dùng", to: "/settings/users" },
-];
-
-const ROLE_BREADCRUMBS = [
-  ...USER_BREADCRUMBS,
-  { label: "Quản lý vai trò", to: "/settings/users" },
-];
-
-const ACCOUNT_BREADCRUMBS = [
-  ...USER_BREADCRUMBS,
-  {
-    label: "Tài khoản quản trị",
-    to: "/settings/users/accounts",
-  },
-];
-
 export const userRoutes: RouteObject[] = [
   {
     path: "settings/users",
     element: <User />,
     handle: {
-      breadcrumbs: USER_BREADCRUMBS,
+      breadcrumbs: [
+        { label: "Cài đặt", to: "/settings" },
+        { label: "Quản lý người dùng", to: "/settings/users" },
+      ],
     },
     children: [
+      // Quan ly vai tro
       {
         index: true,
         element: <RoleManagement />,
         handle: {
-          breadcrumbs: ROLE_BREADCRUMBS,
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            { label: "Quản lý vai trò", to: "/settings/users" },
+          ],
         },
       },
       {
@@ -47,7 +37,9 @@ export const userRoutes: RouteObject[] = [
         element: <RoleForm />,
         handle: {
           breadcrumbs: [
-            ...ROLE_BREADCRUMBS,
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            { label: "Quản lý vai trò", to: "/settings/users" },
             { label: "Thêm mới" },
           ],
         },
@@ -57,7 +49,9 @@ export const userRoutes: RouteObject[] = [
         element: <RoleDetail />,
         handle: {
           breadcrumbs: [
-            ...ROLE_BREADCRUMBS,
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            { label: "Quản lý vai trò", to: "/settings/users" },
             { label: "Chi tiết" },
           ],
         },
@@ -67,16 +61,27 @@ export const userRoutes: RouteObject[] = [
         element: <RoleForm />,
         handle: {
           breadcrumbs: [
-            ...ROLE_BREADCRUMBS,
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            { label: "Quản lý vai trò", to: "/settings/users" },
             { label: "Chỉnh sửa" },
           ],
         },
       },
+
+      // Tai khoan quan tri
       {
         path: "accounts",
         element: <AdminAccount />,
         handle: {
-          breadcrumbs: ACCOUNT_BREADCRUMBS,
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            {
+              label: "Tài khoản quản trị",
+              to: "/settings/users/accounts",
+            },
+          ],
         },
       },
       {
@@ -84,7 +89,12 @@ export const userRoutes: RouteObject[] = [
         element: <AdminForm />,
         handle: {
           breadcrumbs: [
-            ...ACCOUNT_BREADCRUMBS,
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            {
+              label: "Tài khoản quản trị",
+              to: "/settings/users/accounts",
+            },
             { label: "Thêm mới" },
           ],
         },
@@ -94,7 +104,12 @@ export const userRoutes: RouteObject[] = [
         element: <AdminDetail />,
         handle: {
           breadcrumbs: [
-            ...ACCOUNT_BREADCRUMBS,
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            {
+              label: "Tài khoản quản trị",
+              to: "/settings/users/accounts",
+            },
             { label: "Chi tiết" },
           ],
         },
@@ -104,7 +119,12 @@ export const userRoutes: RouteObject[] = [
         element: <AdminDetail />,
         handle: {
           breadcrumbs: [
-            ...ACCOUNT_BREADCRUMBS,
+            { label: "Cài đặt", to: "/settings" },
+            { label: "Quản lý người dùng", to: "/settings/users" },
+            {
+              label: "Tài khoản quản trị",
+              to: "/settings/users/accounts",
+            },
             { label: "Chỉnh sửa" },
           ],
         },

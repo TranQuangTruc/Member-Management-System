@@ -29,25 +29,6 @@ const breadcrumbs = [
 
 const categoryPath = "/settings/categories";
 
-const certificatePath = `${categoryPath}/certificates`;
-const organizationPath = `${categoryPath}/organizations`;
-const businessCategoryPath = `${categoryPath}/enterprises`;
-
-const certificateBreadcrumbs = [
-  ...breadcrumbs,
-  { label: "Chứng chỉ", to: certificatePath },
-];
-
-const organizationBreadcrumbs = [
-  ...breadcrumbs,
-  { label: "Tổ chức", to: organizationPath },
-];
-
-const businessCategoryBreadcrumbs = [
-  ...breadcrumbs,
-  { label: "Doanh nghiệp", to: businessCategoryPath },
-];
-
 export const categoryRoutes: RouteObject[] = [
   {
     path: "settings/categories",
@@ -199,7 +180,14 @@ export const categoryRoutes: RouteObject[] = [
         path: "certificates",
         element: <CertificateLayout />,
         handle: {
-          breadcrumbs: certificateBreadcrumbs,
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            {
+              label: "Chứng chỉ",
+              to: "/settings/categories/certificates",
+            },
+          ],
         },
         children: [
           {
@@ -211,7 +199,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <CertificateForm mode="create" />,
             handle: {
               breadcrumbs: [
-                ...certificateBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Chứng chỉ",
+                  to: "/settings/categories/certificates",
+                },
                 { label: "Thêm mới" },
               ],
             },
@@ -221,7 +214,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <CertificateForm mode="edit" />,
             handle: {
               breadcrumbs: [
-                ...certificateBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Chứng chỉ",
+                  to: "/settings/categories/certificates",
+                },
                 { label: "Chỉnh sửa" },
               ],
             },
@@ -231,7 +229,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <CertificateForm mode="detail" />,
             handle: {
               breadcrumbs: [
-                ...certificateBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Chứng chỉ",
+                  to: "/settings/categories/certificates",
+                },
                 { label: "Chi tiết" },
               ],
             },
@@ -244,7 +247,14 @@ export const categoryRoutes: RouteObject[] = [
         path: "organizations",
         element: <OrganizationLayout />,
         handle: {
-          breadcrumbs: organizationBreadcrumbs,
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            {
+              label: "Tổ chức",
+              to: "/settings/categories/organizations",
+            },
+          ],
         },
         children: [
           {
@@ -256,7 +266,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <OrganizationForm mode="create" />,
             handle: {
               breadcrumbs: [
-                ...organizationBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Tổ chức",
+                  to: "/settings/categories/organizations",
+                },
                 { label: "Thêm mới" },
               ],
             },
@@ -266,7 +281,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <OrganizationForm mode="edit" />,
             handle: {
               breadcrumbs: [
-                ...organizationBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Tổ chức",
+                  to: "/settings/categories/organizations",
+                },
                 { label: "Chỉnh sửa" },
               ],
             },
@@ -276,7 +296,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <OrganizationForm mode="detail" />,
             handle: {
               breadcrumbs: [
-                ...organizationBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Tổ chức",
+                  to: "/settings/categories/organizations",
+                },
                 { label: "Chi tiết" },
               ],
             },
@@ -289,7 +314,14 @@ export const categoryRoutes: RouteObject[] = [
         path: "enterprises",
         element: <BusinessCategoryLayout />,
         handle: {
-          breadcrumbs: businessCategoryBreadcrumbs,
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            {
+              label: "Doanh nghiệp",
+              to: "/settings/categories/enterprises",
+            },
+          ],
         },
         children: [
           {
@@ -301,7 +333,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <BusinessCategoryForm mode="create" />,
             handle: {
               breadcrumbs: [
-                ...businessCategoryBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Doanh nghiệp",
+                  to: "/settings/categories/enterprises",
+                },
                 { label: "Thêm mới" },
               ],
             },
@@ -311,7 +348,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <BusinessCategoryForm mode="edit" />,
             handle: {
               breadcrumbs: [
-                ...businessCategoryBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Doanh nghiệp",
+                  to: "/settings/categories/enterprises",
+                },
                 { label: "Chỉnh sửa" },
               ],
             },
@@ -321,7 +363,12 @@ export const categoryRoutes: RouteObject[] = [
             element: <BusinessCategoryForm mode="detail" />,
             handle: {
               breadcrumbs: [
-                ...businessCategoryBreadcrumbs,
+                { label: "Cài đặt", to: "/settings/categories" },
+                { label: "Danh mục", to: "/settings/categories" },
+                {
+                  label: "Doanh nghiệp",
+                  to: "/settings/categories/enterprises",
+                },
                 { label: "Chi tiết" },
               ],
             },
