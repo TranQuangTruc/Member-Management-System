@@ -22,7 +22,7 @@
 
 .filters {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--sp-16);
   flex-wrap: wrap;
 }

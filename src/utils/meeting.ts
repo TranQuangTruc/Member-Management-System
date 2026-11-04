@@ -107,6 +107,19 @@ const isValidTime = (h: string, m: string) => {
     mm <= 59
   );
 };
+
+export const validateMeetingTimePart = (
+  part: "hour" | "minute",
+  value: string
+): string | undefined => {
+  if (value === "") return undefined;
+  const number = Number(value);
+  const max = part === "hour" ? 23 : 59;
+  const label = part === "hour" ? "giờ (0-23)" : "phút (0-59)";
+  return Number.isInteger(number) && number >= 0 && number <= max
+    ? undefined
+    : `Vui lòng nhập ${label}`;
+};
 /** Kiểm tra form, trả về object lỗi theo tên field (rỗng = hợp lệ) */
 export const validateMeetingForm = (
   v: MeetingFormValues,
