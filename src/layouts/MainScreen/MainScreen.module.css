@@ -5,7 +5,6 @@
   min-width: 0;
   background: var(--color-orange-50, #fff2e7);
   overflow: hidden;
-  /* border-radius: var(--r-24) */
 }
 
 .background-shape {
@@ -17,6 +16,22 @@
   pointer-events: none;
   object-fit: cover;
   z-index: 0;
+}
+
+/* Lớp phủ mờ khi mở Sidebar trên Mobile/Tablet */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 999;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
 }
 
 .sidebar {
@@ -51,12 +66,6 @@
   margin-left: var(--sp-32);
 }
 
-/* :global(.header) {
-  height: calc(89px * var(--s));
-  width: 100%;
-  background-color: transparent;
-} */
-
 .global-action-bar {
   display: flex;
   flex-direction: column;
@@ -64,7 +73,79 @@
   border-radius: var(--r-08) 0 0 var(--r-08);
   background: var(--color-white, #fff);
 }
+
 .header-main {
   margin-left: var(--sp-32);
   margin-right: calc(111px * var(--s));
+}
+
+/* ==========================================================================
+  RESPONSIVE TABLET (768px - 1199px)
+  Sidebar chuyển thành Drawer, giải phóng không gian cho Main
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .sidebar-backdrop {
+    display: block;
+  }
+
+  .backdrop-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sidebar {
+    width: auto;
+  }
+
+  .header-main {
+    margin-left: var(--sp-24);
+    margin-right: calc(90px * var(--s));
+  }
+
+  .main-body {
+    gap: var(--sp-20);
+  }
+
+  .main-content {
+    margin-left: var(--sp-24);
+  }
+}
+
+/* ==========================================================================
+  RESPONSIVE MOBILE (< 768px)
+  Toàn bộ chiều ngang dành cho Main Content; Action Bar chuyển xuống Bottom Bar
+  ========================================================================== */
+@media screen and (max-width: 767px) {
+  .header-main {
+    margin-left: var(--sp-12);
+    margin-right: var(--sp-12);
+  }
+
+  .main-body {
+    gap: 0;
+  }
+
+  .main-content {
+    margin-left: var(--sp-12);
+    margin-right: var(--sp-12);
+    padding-bottom: calc(85px * var(--s));
+  }
+
+  /* Bottom Action Bar cố định ở đáy màn hình */
+  .global-action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 100;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    border-radius: var(--r-16) var(--r-16) 0 0;
+    box-shadow: 0 calc(-2px * var(--s)) var(--sp-12) rgba(0, 0, 0, 0.1);
+    border-top: 1px solid var(--color-gray-100, #e0e0e0);
+    padding: var(--sp-06) var(--sp-12);
+    background: var(--color-white, #fff);
+  }
 }
