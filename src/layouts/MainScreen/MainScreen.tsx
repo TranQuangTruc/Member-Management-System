@@ -1,11 +1,11 @@
 import styles from "./MainScreen.module.css";
-import { Outlet, useLoaderData } from "react-router-dom";
+import { Outlet, useLoaderData, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import BG from "../../assets/icons/BG.svg";
 import ActionButton, {
   ActionType,
 } from "../../components/ActionButton/ActionButton";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Header from "../../components/Header/Header";
 
 export type PageAction = {
@@ -21,34 +21,62 @@ export type MainContext = {
 
 const MainScreen = () => {
   const [actions, setActionsState] = useState<PageAction[]>([]);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const location = useLocation();
+
   const setActions = useCallback((nextActions: PageAction[]) => {
     setActionsState(nextActions);
   }, []);
   const user = useLoaderData();
 
+  // Tự động đóng sidebar khi chuyển trang
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [location.pathname]);
+
   return (
     <div className={styles["main-screen"]}>
       <img src={BG} alt="" className={styles["background-shape"]} />
-      <Sidebar className={styles.sidebar} />
+
+      {/* Backdrop overlay khi mở Sidebar trên Mobile/Tablet */}
+      <div
+        className={`${styles["sidebar-backdrop"]} ${
+          isSidebarOpen ? styles["backdrop-open"] : ""
+        }`}
+        onClick={() => setIsSidebarOpen(false)}
+        aria-hidden="true"
+      />
+
+      <Sidebar
+        className={styles.sidebar}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+
       <div className={styles["main-right"]}>
         <div className={styles["header-main"]}>
-          <Header user={user} />
+          <Header
+            user={user}
+            onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+          />
         </div>
         <div className={styles["main-body"]}>
           <main className={styles["main-content"]}>
             <Outlet context={{ setActions }} />
           </main>
-          <aside className={styles["global-action-bar"]}>
-            {actions.map((action, index) => (
-              <ActionButton
-                key={`${action.type}-${index}`}
-                type={action.type}
-                text={action.text}
-                onClick={action.onClick}
-                onFileSelect={action.onFileSelect}
-              />
-            ))}
-          </aside>
+          {actions.length > 0 && (
+            <aside className={styles["global-action-bar"]}>
+              {actions.map((action, index) => (
+                <ActionButton
+                  key={`${action.type}-${index}`}
+                  type={action.type}
+                  text={action.text}
+                  onClick={action.onClick}
+                  onFileSelect={action.onFileSelect}
+                />
+              ))}
+            </aside>
+          )}
         </div>
       </div>
     </div>

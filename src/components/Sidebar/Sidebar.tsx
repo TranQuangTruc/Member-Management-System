@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
@@ -23,7 +22,13 @@ const settingItems = [
   { label: "Liên hệ", path: "/settings/contact" },
 ];
 
-const Sidebar = ({ className = "" }: { className?: string }) => {
+interface SidebarProps {
+  className?: string;
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
   const location = useLocation();
   const isSettingPath = location.pathname.startsWith("/settings");
 
@@ -48,6 +53,7 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
   const handleMainMenuClick = () => {
     setSettingsOpen(false);
     setSettingsActive(false);
+    onClose?.();
   };
 
   // Bat hoac tat menu Cai dat
@@ -62,9 +68,23 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
   };
 
   return (
-    <aside className={`${styles.sidebar} ${className}`}>
-      <div className={styles["sidebar-logo"]}>
-        <img src={Logo} alt="Alta Software" />
+    <aside
+      className={`${styles.sidebar} ${isOpen ? styles.open : ""} ${className}`}
+    >
+      <div className={styles["sidebar-top"]}>
+        <div className={styles["sidebar-logo"]}>
+          <img src={Logo} alt="Alta Software" />
+        </div>
+        {onClose && (
+          <button
+            type="button"
+            className={styles["sidebar-close-btn"]}
+            onClick={onClose}
+            aria-label="Đóng menu"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       <nav className={styles["sidebar-nav"]}>
@@ -108,6 +128,7 @@ const Sidebar = ({ className = "" }: { className?: string }) => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                onClick={() => onClose?.()}
                 className={({ isActive }) =>
                   `${styles["sidebar-sublink"]} ${
                     isActive ? styles.active : ""

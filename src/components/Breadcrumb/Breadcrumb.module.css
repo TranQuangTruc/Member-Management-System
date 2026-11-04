@@ -41,3 +41,47 @@
   height: calc(24px * var(--s));
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+  RESPONSIVE TABLET & MOBILE
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .breadcrumb-link {
+    font-size: var(--fs-16);
+  }
+  .breadcrumb-current {
+    font-size: var(--fs-18);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .breadcrumb {
+    max-width: calc(100vw - 120px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0;
+  }
+
+  .breadcrumb-item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Trên mobile thu gọn các cấp trước, chỉ ưu tiên hiển thị tên trang hiện tại */
+  .breadcrumb-item:not(:last-child) {
+    display: none;
+  }
+
+  .breadcrumb-link {
+    font-size: var(--fs-14);
+  }
+
+  .breadcrumb-current {
+    font-size: var(--fs-16);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
