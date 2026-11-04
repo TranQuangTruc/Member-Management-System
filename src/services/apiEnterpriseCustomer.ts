@@ -1,5 +1,5 @@
 import { EnterpriseFormValues } from "../types/typesCustomer";
-import { mapApiToForm, mapFormToApi } from "../utils/mapper/enterpriseMapper";
+import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 
 //addEnterpriseCustomer
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
@@ -16,7 +16,9 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   if (!res.ok) {
     const errorText = await res.json().catch(() => res.statusText);
     console.log(errorText);
-    throw new Error(typeof errorText === "string" ? errorText : JSON.stringify(errorText));
+    throw new Error(
+      typeof errorText === "string" ? errorText : JSON.stringify(errorText)
+    );
   }
   data = await res.json();
   // console.log("3", mapApiToForm(data));

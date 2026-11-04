@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import IndividualForm from "./IndividualForm";
-import { addIndividualCustomer } from "../../../services/individualCustomerApi";
+import { addIndividualCustomer } from "../../../services/apiIndividualCustomer";
 import { IndividualFormValues } from "../../../types/typesCustomer";
 
 // Trang thêm mới khách hàng cá nhân (form ở chế độ "create").

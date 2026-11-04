@@ -27,7 +27,7 @@ import PartnerForm, {
 import {
   validatePartner,
   validatePartnerField,
-} from "../../../utils/validatePartner";
+} from "../../../utils/validate/validatePartner";
 
 import styles from "./PartnerCreate.module.css";
 
@@ -62,7 +62,7 @@ const cloneValues = (values: FormValues): FormValues => ({
 const PartnerCreateDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { loginCode } = useParams<{ loginCode: string }>();
+  const { id } = useParams<{ id: string }>();
 
   const isEditRoute = location.pathname.endsWith("/edit");
 
@@ -72,7 +72,7 @@ const PartnerCreateDetail = () => {
     getPartners
   );
 
-  const partner = partners.find((item) => item.loginCode === loginCode);
+  const partner = partners.find((item) => item.loginCode === id);
 
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [originalValues, setOriginalValues] =
@@ -178,14 +178,14 @@ const PartnerCreateDetail = () => {
   };
 
   const handleEdit = () => {
-    if (!loginCode) return;
+    if (!id) return;
 
     setOriginalValues(cloneValues(values));
     setOriginalContacts(additionalContacts.map((contact) => ({ ...contact })));
     setErrors({});
     setIsEditing(true);
 
-    navigate(`${LIST_PATH}/${loginCode}/edit`);
+    navigate(`${LIST_PATH}/${id}/edit`);
   };
 
   const handleCancel = () => {
@@ -199,11 +199,11 @@ const PartnerCreateDetail = () => {
     setErrors({});
     setIsEditing(false);
 
-    navigate(`${LIST_PATH}/${loginCode}`);
+    navigate(`${LIST_PATH}/${id}`);
   };
 
   const handleSave = () => {
-    if (!partner || !loginCode) return;
+    if (!partner || !id) return;
 
     const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
@@ -224,7 +224,7 @@ const PartnerCreateDetail = () => {
       ? values.personalInfo.cardCode
       : values.cardCode;
 
-    updatePartner(loginCode, {
+    updatePartner(id, {
       loginCode: code.trim(),
       cardCode: cardCode.trim(),
       name: name.trim(),
@@ -235,7 +235,7 @@ const PartnerCreateDetail = () => {
 
     setErrors({});
     setIsEditing(false);
-    navigate(`${LIST_PATH}/${loginCode}`);
+    navigate(`${LIST_PATH}/${id}`);
   };
 
   if (!partner) {

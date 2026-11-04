@@ -181,7 +181,7 @@ const resolveFeeData = (
 
 /* Trang lịch sử đóng hội phí dùng chung cho hội viên, khách hàng và đối tác. */
 const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
-  const { loginCode } = useParams<{ loginCode: string }>();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isCommittee = variant === "committee";
 
@@ -193,8 +193,8 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     getMembershipFeeSnapshot
   );
   const data = useMemo(
-    () => resolveFeeData(variant, loginCode, feeSnapshot),
-    [variant, loginCode, feeSnapshot]
+    () => resolveFeeData(variant, id, feeSnapshot),
+    [variant, id, feeSnapshot]
   );
   const yearOptions = useMemo(
     () =>

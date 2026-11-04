@@ -1,7 +1,7 @@
 import type {
   ContactInfo,
   FormValues,
-} from "../pages/CustomersAndPartners/PartnerCreate/PartnerForm";
+} from "../../pages/CustomersAndPartners/PartnerCreate/PartnerForm";
 import type { Errors } from "./validateCommon";
 import {
   checkRequired,
@@ -113,16 +113,8 @@ export const validatePartner = (
     checkEmail(errors, "contactEmail", values.contactEmail);
 
     additionalContacts.forEach((contact, index) => {
-      checkPhone(
-        errors,
-        `additionalContacts.${index}.phone`,
-        contact.phone
-      );
-      checkEmail(
-        errors,
-        `additionalContacts.${index}.email`,
-        contact.email
-      );
+      checkPhone(errors, `additionalContacts.${index}.phone`, contact.phone);
+      checkEmail(errors, `additionalContacts.${index}.email`, contact.email);
     });
   }
 

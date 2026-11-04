@@ -75,7 +75,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/committee-members/:loginCode/sponsor-history",
+    path: "customers/committee-members/:id/sponsor-history",
     element: <SponsorHistory type="committee" />,
     handle: {
       breadcrumbs: [
@@ -86,7 +86,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/committee-members/:loginCode/fee-history",
+    path: "customers/committee-members/:id/fee-history",
     element: <FeeHistory variant="committee" />,
     handle: {
       breadcrumbs: [
@@ -97,7 +97,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/committee-members/:loginCode/edit",
+    path: "customers/committee-members/:id/edit",
     element: <CommitteeEdit />,
     handle: {
       breadcrumbs: [
@@ -108,7 +108,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/committee-members/:loginCode",
+    path: "customers/committee-members/:id",
     element: <CommitteeDetail />,
     handle: {
       breadcrumbs: [
@@ -123,7 +123,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     element: <PartnerCreate />,
   },
   {
-    path: "customers/partners/:loginCode/sponsor-history",
+    path: "customers/partners/:id/sponsor-history",
     element: <SponsorHistory type="partner" />,
     handle: {
       breadcrumbs: [
@@ -134,7 +134,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/partners/:loginCode",
+    path: "customers/partners/:id",
     element: <PartnerCreateDetail />,
     handle: {
       breadcrumbs: [
@@ -145,7 +145,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/partners/:loginCode/detail",
+    path: "customers/partners/:id/detail",
     element: <PartnerCreateDetail />,
     handle: {
       breadcrumbs: [
@@ -156,7 +156,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/partners/:loginCode/fee-history",
+    path: "customers/partners/:id/fee-history",
     element: <FeeHistory variant="partner" />,
     handle: {
       breadcrumbs: [
@@ -167,7 +167,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/partners/:loginCode/edit",
+    path: "customers/partners/:id/edit",
     element: <PartnerCreateDetail />,
     handle: {
       breadcrumbs: [
@@ -192,7 +192,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/enterprise/:loginCode",
+    path: "customers/enterprise/:id",
     element: <EnterpriseDetail />,
     handle: {
       breadcrumbs: [
@@ -206,7 +206,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/enterprise/:loginCode/edit",
+    path: "customers/enterprise/:id/edit",
     element: <EnterpriseEdit />,
     handle: {
       breadcrumbs: [
@@ -220,7 +220,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/enterprise/:loginCode/sponsor-history",
+    path: "customers/enterprise/:id/sponsor-history",
     element: <SponsorHistory type="enterprise" />,
     handle: {
       breadcrumbs: [
@@ -234,7 +234,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/enterprise/:loginCode/fee-history",
+    path: "customers/enterprise/:id/fee-history",
     element: <FeeHistory variant="enterprise" />,
     handle: {
       breadcrumbs: [
@@ -262,7 +262,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/individual/:loginCode",
+    path: "customers/individual/:id",
     element: <IndividualDetail />,
     handle: {
       breadcrumbs: [
@@ -273,7 +273,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/individual/:loginCode/edit",
+    path: "customers/individual/:id/edit",
     element: <IndividualEdit />,
     handle: {
       breadcrumbs: [
@@ -284,7 +284,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/individual/:loginCode/sponsor-history",
+    path: "customers/individual/:id/sponsor-history",
     element: <SponsorHistory type="individual" />,
     handle: {
       breadcrumbs: [
@@ -295,7 +295,7 @@ export const customerPartnerRoutes: RouteObject[] = [
     },
   },
   {
-    path: "customers/individual/:loginCode/fee-history",
+    path: "customers/individual/:id/fee-history",
     element: <FeeHistory variant="individual" />,
     handle: {
       breadcrumbs: [

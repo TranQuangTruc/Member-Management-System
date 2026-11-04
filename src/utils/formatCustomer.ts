@@ -1,9 +1,3 @@
-// //ISO String sang MM/DD/YYYY
-// export const formatDate = (value: string): string => {
-//   if (!value) return "";
-//   const [year, month, day] = value.slice(0, 10).split("-");
-//   return `${month}/${day}/${year}`;
-// };
 export const formatDateForInput = (value: string): string =>
   value ? value.slice(0, 10) : "";
 /** Chỉ giữ số, tối đa 11 ký tự. */

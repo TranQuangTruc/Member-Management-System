@@ -1,7 +1,7 @@
 /** Các hàm xử lý nghiệp vụ Lịch họp dùng chung */
 import { searchItems } from "./search";
 import { buildDateTime, splitDateTime, toDateKey } from "./date";
-import { isValidEmail } from "./validateCalendar";
+import { isValidEmail } from "./validate/validateCalendar";
 import {
   DEFAULT_DURATION_MS,
   EVENT_KIND_TEXT,
@@ -24,7 +24,7 @@ import type {
 export const getMeetingStatus = (
   start: Date | string,
   end?: Date | string,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): MeetingStatus => {
   const s = new Date(start).getTime();
   const e = end ? new Date(end).getTime() : s + DEFAULT_DURATION_MS;
@@ -44,10 +44,10 @@ export const getOptions = (items: Attendee[], key: FilterKey): Option[] => {
 export const filterAttendees = (
   items: Attendee[],
   filters: AttendeeFilters,
-  keyword: string,
+  keyword: string
 ): Attendee[] => {
   const byFilter = items.filter((a) =>
-    FILTER_FIELDS.every(({ key }) => !filters[key] || a[key] === filters[key]),
+    FILTER_FIELDS.every(({ key }) => !filters[key] || a[key] === filters[key])
   );
   return keyword.trim()
     ? searchItems(byFilter, keyword, (a) => [a.code, a.name, a.email])
@@ -111,7 +111,7 @@ const isValidTime = (h: string, m: string) => {
 export const validateMeetingForm = (
   v: MeetingFormValues,
   mode: FormMode,
-  kind: EventType = "meeting",
+  kind: EventType = "meeting"
 ): Record<string, string> => {
   const errors: Record<string, string> = {};
   if (!v.host.trim())
@@ -153,7 +153,7 @@ export const meetingFromForm = (
   v: MeetingFormValues,
   id: string,
   type: EventType,
-  prev?: Meeting,
+  prev?: Meeting
 ): Meeting => {
   const hasEnd = v.endDate && v.endHour !== "" && v.endMinute !== "";
   return {

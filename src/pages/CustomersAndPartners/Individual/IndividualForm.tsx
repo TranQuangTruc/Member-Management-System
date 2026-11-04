@@ -27,8 +27,8 @@ import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
 import {
   validateIndividual,
   validateIndividualField,
-} from "../../../utils/validateCustomer";
-import { TODAY } from "../../../utils/validateCommon";
+} from "../../../utils/validate/validateCustomer";
+import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./IndividualForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";

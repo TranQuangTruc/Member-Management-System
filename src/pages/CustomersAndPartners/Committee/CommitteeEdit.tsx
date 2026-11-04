@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { getCommittee, updateCommittee } from "../../../services/committeeApi";
+import { getCommittee, updateCommittee } from "../../../services/apiCommittee";
 import CommitteeForm from "./CommitteeForm";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { CommitteeMemberFormState } from "../../../types/typesComittee";
 
 // Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.
 const CommitteeEdit = () => {
-  const { loginCode } = useParams<{ loginCode: string }>();
+  const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
-    location.state?.commitee ?? null
+    location.state?.committee ?? null
   );
 
   useEffect(() => {
     if (location.state?.committee) return;
     const handleGetCommittee = async () => {
       try {
-        if (loginCode) {
-          const data = await getCommittee(loginCode);
+        if (id) {
+          const data = await getCommittee(id);
           if (data && data.loginCode) {
             setCommittee(data);
           }
@@ -29,7 +29,7 @@ const CommitteeEdit = () => {
       }
     };
     handleGetCommittee();
-  }, [loginCode, location.state]);
+  }, [id, location.state]);
 
   const hanldeEdit = async (
     values: CommitteeMemberFormState,
@@ -47,8 +47,9 @@ const CommitteeEdit = () => {
   if (!committee) return <CustomerNotFound />;
   return (
     <CommitteeForm
-      key={loginCode}
+      key={id}
       mode="edit"
+      id={id}
       initialValues={committee}
       onSubmit={hanldeEdit}
     />

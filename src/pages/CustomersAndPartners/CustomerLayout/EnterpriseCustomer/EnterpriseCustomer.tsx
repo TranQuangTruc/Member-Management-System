@@ -32,8 +32,8 @@ import {
   addEnterpriseCustomer,
   deleteEnterpriseCustomer,
   getAllEnterprises,
-} from "../../../../services/enterpriseCustomerApi";
-import { mapApiToForm } from "../../../../utils/mapper/enterpriseMapper";
+} from "../../../../services/apiEnterpriseCustomer";
+import { mapApiToForm } from "../../../../utils/mapper/mapperEnterprise";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 
 const PAGE_SIZE = 6;

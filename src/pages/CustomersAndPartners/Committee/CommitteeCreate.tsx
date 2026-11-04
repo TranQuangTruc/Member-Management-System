@@ -1,14 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import CommitteeForm from "./CommitteeForm";
 import { CommitteeMemberFormState } from "../../../types/typesComittee";
-import { addCommittee } from "../../../services/committeeApi";
+import { addCommittee } from "../../../services/apiCommittee";
 
 // Trang thêm mới dùng form Ban chấp hành ở chế độ create.
 const CommitteeCreate = () => {
   const navigate = useNavigate();
   const handleCreate = async (
     values: CommitteeMemberFormState,
-    avatarFile: File | null 
+    avatarFile: File | null
   ) => {
     // console.log(values);
     const newCommittee = await addCommittee(values, avatarFile);
@@ -20,7 +20,7 @@ const CommitteeCreate = () => {
       },
     });
   };
-  return <CommitteeForm mode="create" onSubmit={handleCreate}/>;
+  return <CommitteeForm mode="create" onSubmit={handleCreate} />;
 };
 
 export default CommitteeCreate;

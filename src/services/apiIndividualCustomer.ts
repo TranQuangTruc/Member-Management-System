@@ -1,5 +1,5 @@
 import { IndividualFormValues } from "../types/typesCustomer";
-import { mapApiToForm, mapFormToApi } from "../utils/mapper/individualMapper";
+import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperIndividual";
 
 //addIndividualCustomer
 export const addIndividualCustomer = async (customer: IndividualFormValues) => {
@@ -88,4 +88,3 @@ export const deleteIndividualCustomer = async (loginCode: string) => {
 export const getAllIndividuals = async () => {
   return await getListIndividual(1, 1000);
 };
-

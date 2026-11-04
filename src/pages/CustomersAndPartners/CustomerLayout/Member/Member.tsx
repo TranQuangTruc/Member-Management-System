@@ -26,8 +26,8 @@ import {
 import {
   getListCommittee,
   searchCount,
-} from "../../../../services/committeeApi";
-import { mapApiToCommitteeForm } from "../../../../utils/mapper/commetteeMapper";
+} from "../../../../services/apiCommittee";
+import { mapApiToCommitteeForm } from "../../../../utils/mapper/mapperCommittee";
 
 type CommitteeTable = {
   loginCode: string;
