@@ -32,11 +32,11 @@ import {
   formatPhoneInput,
 } from "../../../utils/formatCustomer";
 import {
-  TODAY,
   validateEnterprise,
   validateEnterpriseField,
   validateContactField,
 } from "../../../utils/validate/validateCustomer";
+import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./EnterpriseForm.module.css";
 

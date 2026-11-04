@@ -74,6 +74,7 @@
 }
 
 .radio [role="radiogroup"] {
+  align-items: flex-start;
   flex-direction: column;
   flex: 0 0 auto;
   width: auto;

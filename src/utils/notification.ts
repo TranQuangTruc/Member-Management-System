@@ -6,7 +6,7 @@ import {
   splitDateTime,
   toDateKey,
 } from "./date";
-import { isValidEmail } from "./validate/validateCalendar";
+import { isValidNotificationEmail } from "./validate/validateNotification";
 import { hasHtmlText } from "./sanitizeHtml";
 import type { ExtraEmail } from "../types/typesMeeting";
 import type {
@@ -139,7 +139,13 @@ export const validateNotificationForm = (
   if (!hasHtmlText(v.content))
     errors.content = "Vui lòng nhập nội dung thông báo";
 
-  if (v.extraEmails.some((e) => e.checked && !isValidEmail(e.value))) {
+  if (
+    v.extraEmails.some(
+      (e) =>
+        e.checked &&
+        (!e.value.trim() || !isValidNotificationEmail(e.value))
+    )
+  ) {
     errors.extraEmails = "Email không hợp lệ";
   } else if (
     v.recipientIds.length === 0 &&
