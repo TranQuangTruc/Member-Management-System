@@ -2,12 +2,10 @@
 import type { RouteObject } from "react-router-dom";
 
 import Categorie, {
-  categorieTabs,
   CategoryList,
   CategoryPage,
   FieldList,
   FieldPage,
-  simpleCategoryConfig,
 } from "../pages/Categorie/Categorie";
 
 import CertificateLayout from "../pages/Categorie/Certificate/CertificateLayout";
@@ -61,7 +59,11 @@ export const categoryRoutes: RouteObject[] = [
         index: true,
         element: <CategoryList kind="industry" />,
         handle: {
-          breadcrumbs: [...breadcrumbs, { label: "Ngành" }],
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Ngành" },
+          ],
         },
       },
       {
@@ -69,8 +71,9 @@ export const categoryRoutes: RouteObject[] = [
         element: <CategoryPage kind="industry" mode="create" />,
         handle: {
           breadcrumbs: [
-            ...breadcrumbs,
-            { label: "Ngành", to: categoryPath },
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Ngành", to: "/settings/categories" },
             { label: "Thêm mới" },
           ],
         },
@@ -80,8 +83,9 @@ export const categoryRoutes: RouteObject[] = [
         element: <CategoryPage kind="industry" mode="edit" />,
         handle: {
           breadcrumbs: [
-            ...breadcrumbs,
-            { label: "Ngành", to: categoryPath },
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Ngành", to: "/settings/categories" },
             { label: "Chỉnh sửa" },
           ],
         },
@@ -91,19 +95,23 @@ export const categoryRoutes: RouteObject[] = [
         element: <CategoryPage kind="industry" mode="view" />,
         handle: {
           breadcrumbs: [
-            ...breadcrumbs,
-            { label: "Ngành", to: categoryPath },
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Ngành", to: "/settings/categories" },
             { label: "Chi tiết" },
           ],
         },
       },
-
       // Danh muc linh vuc
       {
         path: "fields",
         element: <FieldList />,
         handle: {
-          breadcrumbs: [...breadcrumbs, { label: "Lĩnh vực" }],
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Lĩnh vực" },
+          ],
         },
       },
       {
@@ -111,8 +119,9 @@ export const categoryRoutes: RouteObject[] = [
         element: <FieldPage mode="create" />,
         handle: {
           breadcrumbs: [
-            ...breadcrumbs,
-            { label: "Lĩnh vực", to: `${categoryPath}/fields` },
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Lĩnh vực", to: "/settings/categories/fields" },
             { label: "Thêm mới" },
           ],
         },
@@ -122,8 +131,9 @@ export const categoryRoutes: RouteObject[] = [
         element: <FieldPage mode="edit" />,
         handle: {
           breadcrumbs: [
-            ...breadcrumbs,
-            { label: "Lĩnh vực", to: `${categoryPath}/fields` },
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Lĩnh vực", to: "/settings/categories/fields" },
             { label: "Chỉnh sửa" },
           ],
         },
@@ -133,67 +143,108 @@ export const categoryRoutes: RouteObject[] = [
         element: <FieldPage mode="view" />,
         handle: {
           breadcrumbs: [
-            ...breadcrumbs,
-            { label: "Lĩnh vực", to: `${categoryPath}/fields` },
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Lĩnh vực", to: "/settings/categories/fields" },
             { label: "Chi tiết" },
           ],
         },
       },
-
       // Danh muc thi truong va khach hang muc tieu
-      ...(["market", "targetCustomer"] as const).flatMap((kind): RouteObject[] => {
-        const { path, param, label } = simpleCategoryConfig[kind];
-        const segment = path.split("/").pop() ?? "";
-        const categoryBreadcrumbs = [
-          ...breadcrumbs,
-          {
-            label:
-              categorieTabs.find((tab) => tab.path === path)?.label ?? label,
-            to: path,
-          },
-        ];
-
-        return [
-          {
-            path: `${segment}/new`,
-            element: <CategoryPage kind={kind} mode="create" />,
-            handle: {
-              breadcrumbs: [
-                ...categoryBreadcrumbs,
-                { label: "Thêm mới" },
-              ],
-            },
-          },
-          {
-            path: `${segment}/:${param}/edit`,
-            element: <CategoryPage kind={kind} mode="edit" />,
-            handle: {
-              breadcrumbs: [
-                ...categoryBreadcrumbs,
-                { label: "Chỉnh sửa" },
-              ],
-            },
-          },
-          {
-            path: `${segment}/:${param}`,
-            element: <CategoryPage kind={kind} mode="view" />,
-            handle: {
-              breadcrumbs: [
-                ...categoryBreadcrumbs,
-                { label: "Chi tiết" },
-              ],
-            },
-          },
-          {
-            path: segment,
-            element: <CategoryList key={kind} kind={kind} />,
-            handle: {
-              breadcrumbs: categoryBreadcrumbs,
-            },
-          },
-        ];
-      }),
-
+      {
+        path: "markets/new",
+        element: <CategoryPage kind="market" mode="create" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Thị trường", to: "/settings/categories/markets" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "markets/:marketId/edit",
+        element: <CategoryPage kind="market" mode="edit" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Thị trường", to: "/settings/categories/markets" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
+      {
+        path: "markets/:marketId",
+        element: <CategoryPage kind="market" mode="view" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Thị trường", to: "/settings/categories/markets" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "markets",
+        element: <CategoryList key="market" kind="market" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Thị trường", to: "/settings/categories/markets" },
+          ],
+        },
+      },
+      {
+        path: "target-customers/new",
+        element: <CategoryPage kind="targetCustomer" mode="create" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            { label: "Thêm mới" },
+          ],
+        },
+      },
+      {
+        path: "target-customers/:targetCustomerId/edit",
+        element: <CategoryPage kind="targetCustomer" mode="edit" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            { label: "Chỉnh sửa" },
+          ],
+        },
+      },
+      {
+        path: "target-customers/:targetCustomerId",
+        element: <CategoryPage kind="targetCustomer" mode="view" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            { label: "Chi tiết" },
+          ],
+        },
+      },
+      {
+        path: "target-customers",
+        element: <CategoryList key="targetCustomer" kind="targetCustomer" />,
+        handle: {
+          breadcrumbs: [
+            { label: "Cài đặt", to: "/settings/categories" },
+            { label: "Danh mục", to: "/settings/categories" },
+            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+          ],
+        },
+      },
       // Danh muc chung chi
       {
         path: "certificates",
