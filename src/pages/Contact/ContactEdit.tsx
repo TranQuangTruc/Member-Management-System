@@ -11,6 +11,11 @@ import Input from "../../components/Input/Input";
 import Button from "../../components/Button/Button";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
+import { formatPhoneInput } from "../../utils/formatCustomer";
+import {
+  validateContact,
+  validateContactField,
+} from "../../utils/validate/validateContact";
 
 import styles from "./ContactEdit.module.css";
 
@@ -39,8 +44,6 @@ const contactFields = [
   { name: "address", label: "Địa chỉ" },
 ] as const;
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** Cho phep chinh sua va cap nhat thong tin lien he. */
 const ContactEdit = () => {
   const navigate = useNavigate();
@@ -67,54 +70,48 @@ const ContactEdit = () => {
     return () => context.setActions([]);
   }, [context.setActions]);
 
-  // Cap nhat gia tri va kiem tra email ngay khi nhap.
+  /**
+   * Cap nhat gia tri va validate truong thong tin lien he.
+   */
   const handleChange = (name: keyof ContactInfo, value: string) => {
-    setFormData((previous) => ({ ...previous, [name]: value }));
+    const normalizedValue =
+      name === "hotline" ? formatPhoneInput(value) : value;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: normalizedValue,
+    }));
 
     setErrors((previous) => {
       const next = { ...previous };
 
-      if (name === "email") {
-        const email = value.trim();
-
-        if (email && !EMAIL_REGEX.test(email)) {
-          next.email = "Email không hợp lệ";
-        } else {
-          delete next.email;
-        }
-      } else {
+      if (!normalizedValue.trim()) {
         delete next[name];
+      } else {
+        const error = validateContactField(name, normalizedValue);
+
+        if (error) next[name] = error;
+        else delete next[name];
       }
 
       return next;
     });
   };
 
-  // Kiem tra truong bat buoc va dinh dang email.
+  /**
+   * Kiem tra toan bo thong tin truoc khi cap nhat.
+   */
   const validateForm = () => {
-    const nextErrors: Partial<Record<keyof ContactInfo, string>> = {};
-
-    contactFields.forEach((field) => {
-      const value = formData[field.name].trim();
-
-      if (!value) {
-        nextErrors[field.name] =
-          `Vui lòng nhập ${field.label.toLowerCase()}`;
-      }
-    });
-
-    const email = formData.email.trim();
-
-    if (email && !EMAIL_REGEX.test(email)) {
-      nextErrors.email = "Email không hợp lệ";
-    }
+    const nextErrors = validateContact(formData);
 
     setErrors(nextErrors);
 
     return Object.keys(nextErrors).length === 0;
   };
 
-  // Cap nhat thong tin va quay lai trang xem.
+  /**
+   * Cap nhat thong tin va quay lai trang xem.
+   */
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -125,7 +122,9 @@ const ContactEdit = () => {
     });
   };
 
-  // Kiem tra truong hien tai truoc khi chuyen xuong bang Enter.
+  /**
+   * Kiem tra truong hien tai truoc khi chuyen xuong bang Enter.
+   */
   const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     if (event.key !== "Enter") {
       createFormKeyDown()(event);
@@ -145,35 +144,27 @@ const ContactEdit = () => {
     const value = formData[fieldName]?.trim() ?? "";
     const field = contactFields.find((item) => item.name === fieldName);
 
-    // Giu con tro tai truong hien tai neu chua nhap du lieu.
-    if (!value) {
+    // Kiem tra truong bat buoc va dinh dang.
+    const error = !value
+      ? `Vui lòng nhập ${field?.label.toLowerCase() ?? "thông tin"}`
+      : validateContactField(fieldName, value);
+
+    // Giu con tro tai truong hien tai neu du lieu khong hop le.
+    if (error) {
       setErrors((previous) => ({
         ...previous,
-        [fieldName]: `Vui lòng nhập ${
-          field?.label.toLowerCase() ?? "thông tin"
-        }`,
+        [fieldName]: error,
       }));
 
       target.focus();
       return;
     }
 
-    // Kiem tra email nhung khong doi den khi nhan Enter moi hien loi.
-    if (fieldName === "email" && !EMAIL_REGEX.test(value)) {
-      setErrors((previous) => ({
-        ...previous,
-        email: "Email không hợp lệ",
-      }));
-
-      target.focus();
-      return;
-    }
-
-    // Chi chuyen xuong truong tiep theo khi truong hien tai hop le.
+    // Chuyen xuong truong tiep theo khi truong hien tai hop le.
     const inputs = Array.from(
       event.currentTarget.querySelectorAll<HTMLInputElement>(
-        'input:not([type="hidden"]):not([disabled])',
-      ),
+        'input:not([type="hidden"]):not([disabled])'
+      )
     );
 
     const currentIndex = inputs.indexOf(target);
@@ -183,7 +174,9 @@ const ContactEdit = () => {
     }
   };
 
-  // Huy thay doi va quay lai voi thong tin truoc khi chinh sua.
+  /**
+   * Huy thay doi va quay lai trang xem.
+   */
   const handleCancel = () => {
     navigate("/settings/contact", {
       state: { contactInfo: savedInfo ?? initialContactInfo },
