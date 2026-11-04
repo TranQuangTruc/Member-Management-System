@@ -12,6 +12,7 @@ import { industryOptions, fieldOptions, marketOptions } from "../../data/options
 import type { ClubMode, ClubValues } from "../../types/typesClub";
 import type { Errors } from "../../types/typesCustomer";
 import { validateClub } from "../../utils/club";
+import { TODAY } from "../../utils/validate/validateCommon";
 import { normalizeText } from "../../utils/search";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
@@ -28,7 +29,7 @@ const basicFields: Field[] = [
   { name: "email", label: "Email", type: "email" },
   { name: "website", label: "Website" },
   { name: "fanpage", label: "Fanpage" },
-  { name: "foundedDate", label: "Ngày thành lập", type: "date" },
+  { name: "foundedDate", label: "Ngày thành lập", type: "date", max: TODAY },
   { name: "decision", label: "Quyết định thành lập" },
 ];
 // Chung form thêm và chi tiết; không thêm hành động sửa Club khi Figma chưa có.
@@ -37,15 +38,19 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode === "view";
-  // Giữ bản nháp ở form cho đến khi submit hợp lệ.
+  // Cập nhật bản nháp và chỉ xóa lỗi đã được sửa hợp lệ.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
-    setValues((current) => ({ ...current, [name]: value }));
-    setErrors((current) => {
-      const next = { ...current };
-      delete next[name];
-      return next;
-    });
+    const nextValues = { ...values, [name]: value };
+    setValues(nextValues);
+    const checked = validate(nextValues);
+    setErrors((current) =>
+      Object.fromEntries(
+        Object.keys(current)
+          .filter((key) => checked[key])
+          .map((key) => [key, checked[key]]),
+      ),
+    );
   };
   // Xóa lỗi liên hệ đã được sửa hợp lệ, không đụng đến lỗi ở các mục khác.
   const changeContacts = (contacts: ClubValues["contacts"]) => {
@@ -58,13 +63,13 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
       ),
     );
   };
-  // Kiểm tra trùng mã trước khi thêm vào store.
-  const validate = () => {
-    const next = validateClub(values);
+  // Dùng cùng quy tắc kiểm tra form và mã trùng khi nhập hoặc submit.
+  const validate = (nextValues: ClubValues = values) => {
+    const next = validateClub(nextValues);
     if (
       mode === "create" &&
       getClubSnapshot().clubs.some(
-        (club) => normalizeText(club.code) === normalizeText(values.code),
+        (club) => normalizeText(club.code) === normalizeText(nextValues.code),
       )
     )
       next.code = "Mã câu lạc bộ đã tồn tại.";

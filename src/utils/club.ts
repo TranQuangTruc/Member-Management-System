@@ -6,7 +6,7 @@ import type {
   PartnerKind,
 } from "../types/typesClub";
 import type { Errors } from "../types/typesCustomer";
-import { normalizeText } from "./search";
+import { checkRequired, validateCommonField } from "./validate/validateCommon";
 import { getClubSnapshot } from "../data/clubs.mock";
 import {
   certificateOptions,
@@ -17,52 +17,64 @@ import {
   targetCustomerOptions,
 } from "../data/options.mock";
 
+import { normalizeText } from "./search";
+
 // Đọc nhãn option dùng chung mà không làm thay đổi giá trị được lưu.
 export const clubLabel = (options: Array<{ value: string; label: string }>, value: string) =>
   options.find((option) => option.value === value)?.label ?? value;
-// Hiển thị ngày ISO của Club bằng dd/MM/yyyy, không chuyển qua UTC.
-export const clubDate = (value: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split("-").reverse().join("/") : value;
-// Kiểm tra ngày thực tế và giới hạn ngày sinh; không chấp nhận 31/02 hoặc ngày tương lai.
-export const validClubDate = (value: string, pastOnly = false) => {
+
+// Kiểm tra header CSV theo tên cột; bỏ cột STT khi đối chiếu dữ liệu.
+export const clubCsvRows = (rows: string[][], headers: string[]): Record<string, string>[] => {
+  if (rows.length < 2) throw new Error("File CSV không có dữ liệu.");
+  const normalized = rows[0].map(normalizeText);
+  const indexes = headers.map((header) => normalized.indexOf(normalizeText(header)));
+  const missing = headers.filter((_header, index) => indexes[index] < 0);
+  if (missing.length) throw new Error(`File thiếu cột: ${missing.join(", ")}.`);
+  return rows.slice(1).map((row, index) => {
+    if (indexes.some((column) => column >= row.length))
+      throw new Error(`Dòng ${index + 2} thiếu cột dữ liệu.`);
+    return Object.fromEntries(
+      headers.map((header, column) => [header, row[indexes[column]].trim()]),
+    );
+  });
+};
+
+// Kiểm tra ngày ISO có thật (ví dụ 31/02 là sai), cần cho dữ liệu nhập CSV.
+const validClubDate = (value: string): boolean => {
   if (!value) return true;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(0);
   date.setFullYear(year, month - 1, day);
   date.setHours(0, 0, 0, 0);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
   return (
     year > 0 &&
     date.getFullYear() === year &&
     date.getMonth() === month - 1 &&
-    date.getDate() === day &&
-    (!pastOnly || date <= today)
+    date.getDate() === day
   );
 };
-// Dùng cùng thông báo khi nhập trực tiếp và nhập CSV.
-export const checkClubFields = (values: object, required: Record<string, string>): Errors => {
+// Dùng quy tắc chung cho các trường đơn và kiểm tra thêm lựa chọn, ngày thực tế của Club.
+const checkClubFields = (values: object, required: Record<string, string>): Errors => {
   const errors: Errors = {};
   const fields = values as Record<string, unknown>;
   Object.entries(required).forEach(([key, label]) => {
     const value = fields[key];
-    if (Array.isArray(value) ? !value.length : typeof value !== "string" || !value.trim())
-      errors[key] = `Vui lòng nhập hoặc chọn ${label.toLowerCase()}.`;
+    const message = `Vui lòng nhập hoặc chọn ${label.toLowerCase()}.`;
+    if (Array.isArray(value)) {
+      if (!value.length) errors[key] = message;
+    } else {
+      checkRequired(errors, key, typeof value === "string" ? value : undefined, message);
+    }
   });
   Object.entries(fields).forEach(([key, value]) => {
     if (typeof value !== "string" || !value.trim()) return;
-    if (/email$/i.test(key) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()))
-      errors[key] = "Email không hợp lệ.";
-    if (
-      /phone$/i.test(key) &&
-      !/^(?:0|\+?84)(?:[35789]\d{8}|2\d{9})$/.test(value.replace(/[\s.()-]/g, ""))
-    )
-      errors[key] = "Số điện thoại Việt Nam không hợp lệ.";
-    if (/(?:birthday|foundedDate)$/.test(key) && !validClubDate(value, key === "birthday"))
+    const commonError = validateCommonField(key, value);
+    if (commonError) errors[key] = commonError;
+    if (/(?:birthday|foundedDate)$/.test(key) && !validClubDate(value))
       errors[key] =
         key === "birthday"
-          ? "Ngày sinh không hợp lệ hoặc ở tương lai."
+          ? "Ngày sinh không hợp lệ."
           : "Ngày thành lập không hợp lệ.";
   });
   const choices: Record<string, string[]> = {
@@ -108,7 +120,7 @@ const checkContacts = (
       ),
     ),
   );
-// Form Club: chỉ bắt buộc những trường được đánh dấu trong frame 1:7647.
+// Kiểm tra thông tin câu lạc bộ và các liên hệ; dùng cho cả form và nhập CSV.
 export const validateClub = (values: ClubValues): Errors => ({
   ...checkClubFields(values, {
     code: "Mã câu lạc bộ",
@@ -130,13 +142,14 @@ export const validateBoard = (values: BoardValues): Errors => {
     errors.submit = "Vui lòng nhập thông tin ban điều hành.";
   return errors;
 };
-// Cùng schema cho khách hàng/đối tác, phân biệt đúng các trường và trạng thái trong Figma.
+// Kiểm tra khách hàng/đối tác theo từng loại, gồm liên hệ và dữ liệu liên kết trong Club.
 export const validateClubCustomer = (
   values: ClubCustomerValues,
   kind: CustomerKind,
   partnerType: PartnerKind,
   clubId: string,
 ): Errors => {
+  // Các trường bắt buộc phụ thuộc loại khách hàng và loại đối tác.
   const required: Record<string, string> = { loginCode: "Mã đăng nhập", cardCode: "Mã thẻ" };
   if (kind === "enterprise" || partnerType === "company") required.nameVi = "Tên doanh nghiệp";
   else required.fullName = "Họ và tên";
@@ -164,6 +177,8 @@ export const validateClubCustomer = (
   if (kind === "partner" && partnerType === "company")
     Object.assign(required, { category: "Phân loại", organisationId: "Doanh nghiệp" });
   if (kind === "enterprise" && values.hasClub === "yes") required.clubs = "Câu lạc bộ";
+
+  // Kiểm tra riêng thông tin lãnh đạo của doanh nghiệp và đối tác doanh nghiệp.
   const leaderRequired: Record<string, string> =
     kind === "enterprise"
       ? {
@@ -183,6 +198,8 @@ export const validateClubCustomer = (
           ]),
         )
       : {};
+
+  // Câu lạc bộ và doanh nghiệp được chọn phải còn tồn tại và thuộc đúng phạm vi.
   const snapshot = getClubSnapshot();
   if (
     kind === "enterprise" &&
@@ -207,19 +224,4 @@ export const validateClubCustomer = (
     ...leaderErrors,
     ...checkContacts(values, kind === "enterprise" ? leaderRequired : {}),
   };
-};
-// Kiểm tra header CSV theo tên cột; bỏ cột STT khi đối chiếu dữ liệu.
-export const clubCsvRows = (rows: string[][], headers: string[]): Record<string, string>[] => {
-  if (rows.length < 2) throw new Error("File CSV không có dữ liệu.");
-  const normalized = rows[0].map(normalizeText);
-  const indexes = headers.map((header) => normalized.indexOf(normalizeText(header)));
-  const missing = headers.filter((_header, index) => indexes[index] < 0);
-  if (missing.length) throw new Error(`File thiếu cột: ${missing.join(", ")}.`);
-  return rows.slice(1).map((row, index) => {
-    if (indexes.some((column) => column >= row.length))
-      throw new Error(`Dòng ${index + 2} thiếu cột dữ liệu.`);
-    return Object.fromEntries(
-      headers.map((header, column) => [header, row[indexes[column]].trim()]),
-    );
-  });
 };

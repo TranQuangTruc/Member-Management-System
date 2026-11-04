@@ -9,7 +9,6 @@ import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../data/options.mock";
 import { emptyContact } from "../../data/customers.mock";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import { clubDate } from "../../utils/club";
 import inputStyles from "../../components/Input/Input.module.css";
 import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
@@ -23,6 +22,7 @@ export type Field = {
   multiple?: boolean;
   alignControl?: boolean;
   placeholder?: string;
+  max?: string;
 };
 type FieldsProps = {
   fields: Field[];
@@ -82,7 +82,6 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
                     onChange={(next) => onChange(field.name, next)}
                     required={field.required}
                     readOnly={readOnly}
-                    className={styles["radio-choices"]}
                   />
                 ) : (
                   <Select
@@ -116,8 +115,9 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
             id={id}
             name={field.name}
             label={field.label}
-            value={readOnly && field.type === "date" ? clubDate(text) : text}
-            type={readOnly ? "text" : (field.type ?? "text")}
+            value={text}
+            type={field.type ?? "text"}
+            max={field.max}
             readOnly={readOnly}
             required={field.required}
             placeholder={field.placeholder ?? `Nhập ${field.label.toLowerCase()}`}
