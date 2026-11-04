@@ -157,6 +157,48 @@
   z-index: 2;
 }
 
+/* Datetime-local & native date styling to match custom date input */
+.input-element[type="datetime-local"],
+.input-element[type="date"] {
+  position: relative;
+}
+
+.input-element[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.input-element[type="date"]::-webkit-calendar-picker-indicator {
+  width: calc(2rem * var(--s));
+  height: calc(2rem * var(--s));
+  margin-left: auto;
+  padding: 0;
+  background: url("../../assets/icons/Calendar.svg") no-repeat center / contain;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.input-element[type="datetime-local"]::-webkit-datetime-edit,
+.input-element[type="date"]::-webkit-datetime-edit {
+  color: var(--color-gray-500);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  padding: 0;
+}
+
+.input-element[type="datetime-local"]::-webkit-datetime-edit-fields-wrapper,
+.input-element[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+.input-element[type="datetime-local"]:not(.input-filled)::-webkit-datetime-edit,
+.input-element[type="date"]:not(.input-filled)::-webkit-datetime-edit {
+  color: var(--color-gray-200);
+}
+
+.input-element[type="datetime-local"]:read-only::-webkit-calendar-picker-indicator,
+.input-element[type="date"]:read-only::-webkit-calendar-picker-indicator,
+.input-element[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator,
+.input-element[type="date"]:disabled::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
 .input-date-button img {
   width: calc(2rem * var(--s));
   height: calc(2rem * var(--s));
