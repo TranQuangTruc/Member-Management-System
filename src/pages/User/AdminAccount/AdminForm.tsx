@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
   useLocation,
@@ -42,7 +43,7 @@ type FormValues = {
   phone: string;
   password: string;
   confirmPassword: string;
-  role: string;
+  roleId: string;
   status: string;
 };
 
@@ -55,7 +56,7 @@ const INITIAL_VALUES: FormValues = {
   phone: "",
   password: "",
   confirmPassword: "",
-  role: "",
+  roleId: "",
   status: "",
 };
 
@@ -68,7 +69,7 @@ function getInitialValues(account: AdminAccountModel): FormValues {
     phone: account.phone ?? "",
     password: "",
     confirmPassword: "",
-    role: account.role ?? "",
+    roleId: account.roleId === null ? "" : String(account.roleId),
     status: account.isActive ? "active" : "inactive",
   };
 }
@@ -98,9 +99,10 @@ function AdminForm() {
   const [savedAvatar, setSavedAvatar] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
 
+  // Tao danh sach vai tro theo ID.
   const roleOptions = roles.map((item) => ({
     label: item.name,
-    value: item.name,
+    value: String(item.id),
   }));
 
   // Dong bo du lieu khi mo tai khoan can xem hoac chinh sua.
@@ -182,8 +184,8 @@ function AdminForm() {
           }
         }
 
-        if (field === "role" && value) {
-          delete next.role;
+        if (field === "roleId" && value) {
+          delete next.roleId;
         }
 
         if (field === "status" && value) {
@@ -295,8 +297,8 @@ function AdminForm() {
         : "Mật khẩu nhập lại không khớp.";
     }
 
-    if (!values.role) {
-      nextErrors.role = "Vui lòng chọn vai trò.";
+    if (!values.roleId) {
+      nextErrors.roleId = "Vui lòng chọn vai trò.";
     }
 
     if (!values.status) {
@@ -404,7 +406,7 @@ function AdminForm() {
         fullName: values.fullName.trim(),
         email: values.email.trim(),
         phone: values.phone,
-        role: values.role,
+        roleId: Number(values.roleId),
         isActive: values.status === "active",
         lastAccess: "",
         avatar,
@@ -424,7 +426,7 @@ function AdminForm() {
               ...item,
               email: values.email.trim(),
               phone: values.phone,
-              role: values.role,
+              roleId: Number(values.roleId),
               isActive: values.status === "active",
               avatar,
             }
@@ -558,9 +560,9 @@ function AdminForm() {
                 <Select
                   label="Vai trò"
                   options={roleOptions}
-                  value={values.role}
+                  value={values.roleId}
                   onChange={(value) =>
-                    updateField("role", String(value ?? ""))
+                    updateField("roleId", String(value ?? ""))
                   }
                   placeholder="Chọn vai trò"
                   className={styles.roleSelect}
@@ -568,16 +570,20 @@ function AdminForm() {
               ) : (
                 <Input
                   label="Vai trò"
-                  value={values.role || "-"}
+                  value={
+                    roles.find(
+                      (item) => item.id === Number(values.roleId),
+                    )?.name ?? "-"
+                  }
                   onChange={() => {}}
                   readOnly
                   position="left"
                 />
               )}
 
-              {editing && errors.role && (
+              {editing && errors.roleId && (
                 <span className={styles.roleError} role="alert">
-                  {errors.role}
+                  {errors.roleId}
                 </span>
               )}
             </div>
@@ -595,7 +601,7 @@ function AdminForm() {
                   />
 
                   {errors.status && (
-                    <span className={styles.statusError}             role="alert">
+                    <span className={styles.statusError} role="alert">
                       {errors.status}
                     </span>
                   )}
