@@ -10,6 +10,11 @@ import type {
   CategoryValues,
 } from "../CategoryForm/CategoryForm";
 
+import {
+  checkCategoryRequired,
+  validateCategoryField,
+} from "../../../utils/validate/validateCategory";
+
 const ORGANIZATION_PATH = "/settings/categories/organizations";
 
 const EMPTY_VALUES: CategoryValues = {
@@ -61,7 +66,7 @@ function OrganizationForm({
     }
   }, [mode, currentOrganization]);
 
-  // Cap nhat gia tri va xoa loi cua truong dang nhap
+  // Cap nhat gia tri va kiem tra loi cua truong dang nhap
   function handleChange(
     field: keyof CategoryValues,
     value: string
@@ -71,38 +76,42 @@ function OrganizationForm({
       [field]: value,
     }));
 
+    const error = validateCategoryField(field, value, "tổ chức");
+
     setErrors((previous) => ({
       ...previous,
-      [field]: "",
+      [field]: error ?? "",
     }));
   }
 
-  // Kiem tra ten va ma to chuc
+  // Kiem tra ma to chuc da ton tai hay chua
+  function checkDuplicateCode(code: string) {
+    return organizations.some(
+      (item) =>
+        item.id !== organizationId &&
+        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+    );
+  }
+
+  // Kiem tra ten, ma to chuc va ma trung lap
   function validateForm() {
-    const nextErrors: CategoryErrors = {};
-    const name = values.name.trim();
-    const code = values.code.trim();
+    const nextErrors: Record<string, string> = {};
 
-    if (!name) {
-      nextErrors.name = "Vui lòng nhập tên tổ chức";
+    checkCategoryRequired(nextErrors, values, "tổ chức");
+
+    if (!nextErrors.code && checkDuplicateCode(values.code)) {
+      nextErrors.code = "Mã tổ chức đã tồn tại";
     }
 
-    if (!code) {
-      nextErrors.code = "Vui lòng nhập mã tổ chức";
-    } else {
-      const isDuplicate = organizations.some(
-        (item) =>
-          item.id !== organizationId &&
-          item.code.trim().toLowerCase() === code.toLowerCase()
-      );
+    const categoryErrors: CategoryErrors = {
+      name: nextErrors.name,
+      code: nextErrors.code,
+    };
 
-      if (isDuplicate) {
-        nextErrors.code = "Mã tổ chức đã tồn tại";
-      }
-    }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    setErrors(categoryErrors);
+    return Object.keys(categoryErrors).every(
+      (key) => !categoryErrors[key as keyof CategoryErrors]
+    );
   }
 
   // Xu ly Enter de kiem tra truong va chuyen focus
@@ -128,22 +137,24 @@ function OrganizationForm({
     event.preventDefault();
 
     const fieldName = target.name;
-    const value = target.value.trim();
+    const value = target.value;
 
     // Kiem tra ten to chuc truoc khi chuyen sang ma
     if (fieldName === "name") {
-      if (!value) {
-        setErrors((previous) => ({
-          ...previous,
-          name: "Vui lòng nhập tên tổ chức",
-        }));
-        return;
-      }
+      const nameError = validateCategoryField(
+        "name",
+        value,
+        "tổ chức"
+      );
 
       setErrors((previous) => ({
         ...previous,
-        name: "",
+        name: nameError ?? "",
       }));
+
+      if (nameError) {
+        return;
+      }
 
       const codeInput = event.currentTarget.elements.namedItem("code");
 
@@ -156,21 +167,21 @@ function OrganizationForm({
 
     // Kiem tra ma to chuc truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      if (!value) {
+      const codeError = validateCategoryField(
+        "code",
+        value,
+        "tổ chức"
+      );
+
+      if (codeError) {
         setErrors((previous) => ({
           ...previous,
-          code: "Vui lòng nhập mã tổ chức",
+          code: codeError,
         }));
         return;
       }
 
-      const isDuplicate = organizations.some(
-        (item) =>
-          item.id !== organizationId &&
-          item.code.trim().toLowerCase() === value.toLowerCase()
-      );
-
-      if (isDuplicate) {
+      if (checkDuplicateCode(value)) {
         setErrors((previous) => ({
           ...previous,
           code: "Mã tổ chức đã tồn tại",

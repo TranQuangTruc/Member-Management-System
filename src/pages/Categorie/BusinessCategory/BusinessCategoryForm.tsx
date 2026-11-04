@@ -10,6 +10,12 @@ import type {
   CategoryValues,
 } from "../CategoryForm/CategoryForm";
 
+import type { Errors } from "../../../utils/validate/validateCommon";
+import {
+  checkCategoryRequired,
+  validateCategoryField,
+} from "../../../utils/validate/validateCategory";
+
 type BusinessCategoryFormProps = {
   mode: "create" | "detail" | "edit";
 };
@@ -61,7 +67,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     }
   }, [mode, currentCategory]);
 
-  // Cap nhat gia tri va xoa loi cua truong dang nhap
+  // Cap nhat gia tri va kiem tra loi cua truong dang nhap
   function handleChange(
     field: keyof CategoryValues,
     value: string
@@ -71,38 +77,43 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       [field]: value,
     }));
 
+    const error = validateCategoryField(field, value, "doanh nghiệp");
+
     setErrors((previous) => ({
       ...previous,
-      [field]: "",
+      [field]: error ?? "",
     }));
   }
 
-  // Kiem tra ten va ma doanh nghiep
+  // Kiem tra ma doanh nghiep da ton tai hay chua
+  function checkDuplicateCode(code: string) {
+    return businessCategories.some(
+      (item) =>
+        item.id !== businessCategoryId &&
+        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+    );
+  }
+
+  // Kiem tra ten, ma doanh nghiep va ma trung lap
   function validateForm() {
-    const nextErrors: CategoryErrors = {};
-    const name = values.name.trim();
-    const code = values.code.trim();
+    const nextErrors: Errors = {};
 
-    if (!name) {
-      nextErrors.name = "Vui lòng nhập tên doanh nghiệp";
+    checkCategoryRequired(nextErrors, values, "doanh nghiệp");
+
+    if (!nextErrors.code && checkDuplicateCode(values.code)) {
+      nextErrors.code = "Mã doanh nghiệp đã tồn tại";
     }
 
-    if (!code) {
-      nextErrors.code = "Vui lòng nhập mã doanh nghiệp";
-    } else {
-      const isDuplicate = businessCategories.some(
-        (item) =>
-          item.id !== businessCategoryId &&
-          item.code.trim().toLowerCase() === code.toLowerCase()
-      );
+    const categoryErrors: CategoryErrors = {
+      name: nextErrors.name,
+      code: nextErrors.code,
+    };
 
-      if (isDuplicate) {
-        nextErrors.code = "Mã doanh nghiệp đã tồn tại";
-      }
-    }
+    setErrors(categoryErrors);
 
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    return Object.keys(categoryErrors).every(
+      (key) => !categoryErrors[key as keyof CategoryErrors]
+    );
   }
 
   // Xu ly Enter de kiem tra truong va chuyen focus
@@ -128,22 +139,24 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     event.preventDefault();
 
     const fieldName = target.name;
-    const value = target.value.trim();
+    const value = target.value;
 
     // Kiem tra ten doanh nghiep truoc khi chuyen sang ma
     if (fieldName === "name") {
-      if (!value) {
-        setErrors((previous) => ({
-          ...previous,
-          name: "Vui lòng nhập tên doanh nghiệp",
-        }));
-        return;
-      }
+      const nameError = validateCategoryField(
+        "name",
+        value,
+        "doanh nghiệp"
+      );
 
       setErrors((previous) => ({
         ...previous,
-        name: "",
+        name: nameError ?? "",
       }));
+
+      if (nameError) {
+        return;
+      }
 
       const codeInput = event.currentTarget.elements.namedItem("code");
 
@@ -156,21 +169,21 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
     // Kiem tra ma doanh nghiep truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      if (!value) {
+      const codeError = validateCategoryField(
+        "code",
+        value,
+        "doanh nghiệp"
+      );
+
+      if (codeError) {
         setErrors((previous) => ({
           ...previous,
-          code: "Vui lòng nhập mã doanh nghiệp",
+          code: codeError,
         }));
         return;
       }
 
-      const isDuplicate = businessCategories.some(
-        (item) =>
-          item.id !== businessCategoryId &&
-          item.code.trim().toLowerCase() === value.toLowerCase()
-      );
-
-      if (isDuplicate) {
+      if (checkDuplicateCode(value)) {
         setErrors((previous) => ({
           ...previous,
           code: "Mã doanh nghiệp đã tồn tại",

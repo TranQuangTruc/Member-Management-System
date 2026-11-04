@@ -1,3 +1,4 @@
+
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -24,15 +25,17 @@ import PartnerForm, {
   type FormValues,
 } from "./PartnerForm";
 
-import {
-  validatePartner,
-  validatePartnerField,
-} from "../../../utils/validate/validatePartner";
+import { validatePartner } from "../../../utils/validate/validatePartner";
+import { validateCommonField } from "../../../utils/validate/validateCommon";
+import { formatPhoneInput } from "../../../utils/formatCustomer";
 
 import styles from "./PartnerCreate.module.css";
 
 const LIST_PATH = "/customers/partners";
 
+/**
+ * Chuyen thong tin doi tac sang du lieu cua form.
+ */
 const mapPartnerToForm = (partner: Partner): FormValues => {
   const values = createEmptyValues();
 
@@ -53,11 +56,30 @@ const mapPartnerToForm = (partner: Partner): FormValues => {
   return values;
 };
 
+/**
+ * Sao chep gia tri form de luu trang thai ban dau.
+ */
 const cloneValues = (values: FormValues): FormValues => ({
   ...values,
   personalInfo: { ...values.personalInfo },
   industryInfo: { ...values.industryInfo },
 });
+
+/**
+ * Xoa loi cua mot truong.
+ */
+const clearError = (
+  setErrors: React.Dispatch<React.SetStateAction<Record<string, string>>>,
+  field: string
+) => {
+  setErrors((prev) => {
+    if (!prev[field]) return prev;
+
+    const next = { ...prev };
+    delete next[field];
+    return next;
+  });
+};
 
 const PartnerCreateDetail = () => {
   const navigate = useNavigate();
@@ -100,47 +122,65 @@ const PartnerCreateDetail = () => {
     setIsEditing(location.pathname.endsWith("/edit"));
   }, [partner, location.pathname]);
 
-  const clearError = (field: string) => {
-    setErrors((prev) => {
-      if (!prev[field]) return prev;
+  /**
+   * Validate mot truong bang validateCommon.
+   */
+  const validateField = (field: string, value: string) => {
+    const error = validateCommonField(field, value);
 
-      const next = { ...prev };
-      delete next[field];
-      return next;
-    });
+    if (error) {
+      setErrors((prev) => ({ ...prev, [field]: error }));
+    } else {
+      clearError(setErrors, field);
+    }
   };
 
+  /**
+   * Cap nhat gia tri cua form.
+   */
   const updateValue = <K extends keyof FormValues>(
     key: K,
     value: FormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
 
-    const error = validatePartnerField(String(key), value);
-    if (error) {
-      setErrors((prev) => ({ ...prev, [String(key)]: error }));
-    } else {
-      clearError(String(key));
-    }
+    validateField(String(key), String(value ?? ""));
   };
 
+  /**
+   * Cap nhat thong tin ca nhan.
+   */
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
     value: string
   ) => {
+    const normalizedValue =
+      field === "phone" ? formatPhoneInput(value) : value;
+
     setValues((prev) => ({
       ...prev,
-      personalInfo: { ...prev.personalInfo, [field]: value },
+      personalInfo: {
+        ...prev.personalInfo,
+        [field]: normalizedValue,
+      },
     }));
 
-    const error = validatePartnerField(field, value);
+    const validateName =
+      field === "loginCode" ? "partnerCode" : String(field);
+
+    const error = validateCommonField(validateName, normalizedValue);
+    const key = `personalInfo.${field}`;
+
     if (error) {
-      setErrors((prev) => ({ ...prev, [`personalInfo.${field}`]: error }));
+      setErrors((prev) => ({ ...prev, [key]: error }));
     } else {
-      clearError(`personalInfo.${field}`);
+      clearError(setErrors, key);
     }
   };
 
+  /**
+   * Cap nhat thong tin nganh va linh vuc.
+   */
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
     value: string | string[]
@@ -151,32 +191,39 @@ const PartnerCreateDetail = () => {
     }));
   };
 
+  /**
+   * Them nguoi phu trach moi.
+   */
   const handleAddContact = () => {
     setAdditionalContacts((prev) => [...prev, createEmptyContact()]);
   };
 
+  /**
+   * Cap nhat thong tin nguoi phu trach bo sung.
+   */
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
     value: string
   ) => {
+    const normalizedValue =
+      field === "phone" ? formatPhoneInput(value) : value;
+
     setAdditionalContacts((prev) =>
       prev.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact
+        i === index
+          ? { ...contact, [field]: normalizedValue }
+          : contact
       )
     );
 
-    const error = validatePartnerField(field, value);
-    if (error) {
-      setErrors((prev) => ({
-        ...prev,
-        [`additionalContacts.${index}.${field}`]: error,
-      }));
-    } else {
-      clearError(`additionalContacts.${index}.${field}`);
-    }
+    const key = `additionalContacts.${index}.${field}`;
+    validateField(key, normalizedValue);
   };
 
+  /**
+   * Chuyen form sang trang thai chinh sua.
+   */
   const handleEdit = () => {
     if (!id) return;
 
@@ -188,6 +235,9 @@ const PartnerCreateDetail = () => {
     navigate(`${LIST_PATH}/${id}/edit`);
   };
 
+  /**
+   * Huy chinh sua va khoi phuc du lieu ban dau.
+   */
   const handleCancel = () => {
     if (!isEditing) {
       navigate(LIST_PATH);
@@ -202,6 +252,9 @@ const PartnerCreateDetail = () => {
     navigate(`${LIST_PATH}/${id}`);
   };
 
+  /**
+   * Validate va luu thong tin doi tac.
+   */
   const handleSave = () => {
     if (!partner || !id) return;
 
@@ -211,15 +264,19 @@ const PartnerCreateDetail = () => {
     if (Object.keys(nextErrors).length > 0) return;
 
     const isIndividual = values.partnerType === "individual";
+
     const code = isIndividual
       ? values.personalInfo.loginCode
       : values.loginCode;
+
     const name = isIndividual
       ? values.personalInfo.fullName
       : values.companyNameVi;
+
     const category = isIndividual
       ? values.personalInfo.emailRegion
       : values.category1;
+
     const cardCode = isIndividual
       ? values.personalInfo.cardCode
       : values.cardCode;
@@ -268,7 +325,7 @@ const PartnerCreateDetail = () => {
           errors={errors}
           readOnly={readOnly}
           additionalContacts={additionalContacts}
-          onValueChange={(k, v) => updateValue(k, v)}
+          onValueChange={(key, value) => updateValue(key, value)}
           onPersonalInfoChange={handlePersonalInfoChange}
           onIndustryInfoChange={handleIndustryInfoChange}
           onAdditionalContactChange={handleAdditionalContactChange}

@@ -10,6 +10,11 @@ import type {
   CategoryValues,
 } from "../CategoryForm/CategoryForm";
 
+import {
+  checkCategoryRequired,
+  validateCategoryField,
+} from "../../../utils/validate/validateCategory";
+
 type CertificateFormProps = {
   mode: "create" | "detail" | "edit";
 };
@@ -40,8 +45,6 @@ function CertificateForm({ mode }: CertificateFormProps) {
     (item) => item.id === certificateId
   );
 
-  const isReadOnly = mode === "detail";
-
   // Nap du lieu chung chi khi mo trang chi tiet hoac chinh sua
   useEffect(() => {
     if (mode === "create") {
@@ -60,41 +63,38 @@ function CertificateForm({ mode }: CertificateFormProps) {
     }
   }, [mode, certificate]);
 
-  // Cap nhat gia tri va xoa loi cua truong dang nhap
+  // Cap nhat gia tri va kiem tra loi cua truong dang nhap
   const handleChange = (field: keyof CategoryValues, value: string) => {
     setValues((currentValues) => ({
       ...currentValues,
       [field]: value,
     }));
 
+    const error = validateCategoryField(field, value, "chứng chỉ");
+
     setErrors((currentErrors) => ({
       ...currentErrors,
-      [field]: "",
+      [field]: error ?? "",
     }));
+  };
+
+  // Kiem tra ma chung chi da ton tai hay chua
+  const checkDuplicateCode = (code: string) => {
+    return certificates.some(
+      (item) =>
+        item.id !== certificateId &&
+        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+    );
   };
 
   // Kiem tra cac truong bat buoc va ma chung chi trung lap
   const validateForm = () => {
     const nextErrors: CategoryErrors = {};
-    const name = values.name.trim();
-    const code = values.code.trim();
 
-    if (!name) {
-      nextErrors.name = "Vui lòng nhập tên chứng chỉ";
-    }
+    checkCategoryRequired(nextErrors, values, "chứng chỉ");
 
-    if (!code) {
-      nextErrors.code = "Vui lòng nhập mã chứng chỉ";
-    } else {
-      const isDuplicate = certificates.some(
-        (item) =>
-          item.id !== certificateId &&
-          item.code.trim().toLowerCase() === code.toLowerCase()
-      );
-
-      if (isDuplicate) {
-        nextErrors.code = "Mã chứng chỉ đã tồn tại";
-      }
+    if (!nextErrors.code && checkDuplicateCode(values.code)) {
+      nextErrors.code = "Mã chứng chỉ đã tồn tại";
     }
 
     setErrors(nextErrors);
@@ -114,22 +114,22 @@ function CertificateForm({ mode }: CertificateFormProps) {
     event.preventDefault();
 
     const fieldName = target.name;
-    const value = target.value.trim();
+    const value = target.value;
 
     // Kiem tra ten chung chi truoc khi chuyen sang ma
     if (fieldName === "name") {
-      if (!value) {
-        setErrors((currentErrors) => ({
-          ...currentErrors,
-          name: "Vui lòng nhập tên chứng chỉ",
-        }));
-        return;
-      }
+      const nameError = validateCategoryField(
+        "name",
+        value,
+        "chứng chỉ"
+      );
 
       setErrors((currentErrors) => ({
         ...currentErrors,
-        name: "",
+        name: nameError ?? "",
       }));
+
+      if (nameError) return;
 
       const codeInput = event.currentTarget.elements.namedItem("code");
 
@@ -142,21 +142,21 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
     // Kiem tra ma chung chi truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      if (!value) {
+      const codeError = validateCategoryField(
+        "code",
+        value,
+        "chứng chỉ"
+      );
+
+      if (codeError) {
         setErrors((currentErrors) => ({
           ...currentErrors,
-          code: "Vui lòng nhập mã chứng chỉ",
+          code: codeError,
         }));
         return;
       }
 
-      const isDuplicate = certificates.some(
-        (item) =>
-          item.id !== certificateId &&
-          item.code.trim().toLowerCase() === value.toLowerCase()
-      );
-
-      if (isDuplicate) {
+      if (checkDuplicateCode(value)) {
         setErrors((currentErrors) => ({
           ...currentErrors,
           code: "Mã chứng chỉ đã tồn tại",
