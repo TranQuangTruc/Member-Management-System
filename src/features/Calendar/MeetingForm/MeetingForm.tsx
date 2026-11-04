@@ -11,6 +11,7 @@ import { EMPTY_FILTERS, EVENT_KIND_TEXT } from "../../../data/constantsMeeting";
 import {
   createEmptyForm,
   filterAttendees,
+  validateMeetingTimePart,
   validateMeetingForm,
 } from "../../../utils/meeting";
 import type {
@@ -28,7 +29,11 @@ const ENTER_VALIDATE_KEY: Record<string, string> = {
   host: "host",
   title: "title",
   location: "location",
+  startHour: "startHour",
+  startMinute: "startMinute",
   startDate: "startDate", // kiểm tra khi rời ô cuối của nhóm thời gian bắt đầu
+  endHour: "endHour",
+  endMinute: "endMinute",
   endDate: "endDate",
 };
 
@@ -72,6 +77,58 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
 
   // Enter trên Input: kiểm tra trường, hiện lỗi tại trường; trả về false nếu không hợp lệ
   const validateField = (name: string) => {
+    const isStart = name.startsWith("start");
+    const isTimePart = name.endsWith("Hour") || name.endsWith("Minute");
+
+    if (isTimePart) {
+      const value = values[name as keyof MeetingFormValues] as string;
+      const part = name.endsWith("Hour") ? "hour" : "minute";
+      const isOptionalEnd =
+        !isStart &&
+        values.endHour === "" &&
+        values.endMinute === "" &&
+        values.endDate === "";
+      const message = isOptionalEnd
+        ? undefined
+        : !value
+          ? `Vui lòng nhập ${part === "hour" ? "giờ" : "phút"}`
+          : validateMeetingTimePart(part, value);
+
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (message) next[name] = message;
+        else delete next[name];
+        return next;
+      });
+      return !message;
+    }
+
+    if (name === "startDate" || name === "endDate") {
+      const isEndEmpty =
+        name === "endDate" &&
+        values.endDate === "" &&
+        values.endHour === "" &&
+        values.endMinute === "";
+      const hasIncompleteEnd =
+        name === "endDate" &&
+        (values.endDate === "" ||
+          values.endHour === "" ||
+          values.endMinute === "");
+      const message = isEndEmpty
+        ? undefined
+        : hasIncompleteEnd
+          ? "Vui lòng nhập đầy đủ thời gian kết thúc"
+          : validateMeetingForm(values, mode, kind)[name];
+
+      setErrors((prev) => {
+        const next = { ...prev };
+        if (message) next[name] = message;
+        else delete next[name];
+        return next;
+      });
+      return !message;
+    }
+
     const key = ENTER_VALIDATE_KEY[name];
     if (!key) return true;
     const message = validateMeetingForm(values, mode, kind)[key];
@@ -118,11 +175,42 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   };
 
   // Handler chung cho mọi Input/textarea (theo name field)
-  const handleChange = (name: string, value: string) =>
-    setValues((prev) => ({
-      ...prev,
+  const handleChange = (name: string, value: string) => {
+    const next = {
+      ...values,
       [name as keyof MeetingFormValues]: value,
-    }));
+    };
+    const error =
+      name.endsWith("Hour") || name.endsWith("Minute")
+        ? validateMeetingTimePart(
+            name.endsWith("Hour") ? "hour" : "minute",
+            value
+          )
+        : undefined;
+
+    setValues(next);
+    setErrors((current) => {
+      const updated = { ...current };
+      if (error) updated[name] = error;
+      else delete updated[name];
+
+      if (name === "startDate" && value === "") {
+        updated.startDate = "Vui lòng nhập ngày bắt đầu";
+      } else if (name === "startDate" && value !== "") {
+        delete updated.startDate;
+      }
+      if (name === "endDate" && value === "") {
+        if (next.endHour !== "" || next.endMinute !== "") {
+          updated.endDate = "Vui lòng nhập ngày kết thúc";
+        } else {
+          delete updated.endDate;
+        }
+      } else if (name === "endDate" && value !== "") {
+        delete updated.endDate;
+      }
+      return updated;
+    });
+  };
 
   const handleFilter = (key: FilterKey, value: string) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -239,6 +327,8 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             hour={values.startHour}
             minute={values.startMinute}
             date={values.startDate}
+            hourError={errors.startHour}
+            minuteError={errors.startMinute}
             error={errors.startDate}
             onChange={handleChange}
           />
@@ -248,6 +338,8 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             hour={values.endHour}
             minute={values.endMinute}
             date={values.endDate}
+            hourError={errors.endHour}
+            minuteError={errors.endMinute}
             error={errors.endDate}
             onChange={handleChange}
           />

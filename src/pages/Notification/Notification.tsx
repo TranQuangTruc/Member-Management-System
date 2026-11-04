@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import styles from "./Notification.module.css";
@@ -47,34 +47,6 @@ const Notification: React.FC = () => {
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const dateFilterRef = useRef<HTMLDivElement>(null);
-
-  // Bộ lọc ngày chỉ mở lịch khi click, không cho nhập ngày bằng bàn phím.
-  useEffect(() => {
-    const container = dateFilterRef.current;
-    if (!container) return;
-    const textInputs = Array.from(
-      container.querySelectorAll<HTMLInputElement>('input[type="text"]'),
-    );
-    const nativeInputs = Array.from(
-      container.querySelectorAll<HTMLInputElement>('input[type="date"]'),
-    );
-    const handlers = textInputs.map((textInput, index) => {
-      const nativeInput = nativeInputs[index];
-      textInput.readOnly = true;
-      const openPicker = () => {
-        try {
-          nativeInput?.showPicker?.();
-        } catch {
-          nativeInput?.focus();
-        }
-      };
-      textInput.addEventListener("click", openPicker);
-      return () => textInput.removeEventListener("click", openPicker);
-    });
-    return () => handlers.forEach((remove) => remove());
-  }, []);
-
   const loadItems = useCallback(() => getNotifications().then(setItems), []);
 
   useEffect(() => {
@@ -227,16 +199,14 @@ const Notification: React.FC = () => {
                 setPage(1);
               }}
             />
-            <div ref={dateFilterRef}>
-              <DateRangePicker
-                label="Thời gian gửi"
-                value={dateRange}
-                onChange={(value) => {
-                  setDateRange(value);
-                  setPage(1);
-                }}
-              />
-            </div>
+            <DateRangePicker
+              label="Thời gian gửi"
+              value={dateRange}
+              onChange={(value) => {
+                setDateRange(value);
+                setPage(1);
+              }}
+            />
           </div>
           <Search
             value={keyword}

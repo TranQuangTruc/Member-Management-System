@@ -8,6 +8,8 @@ type TimeFieldProps = {
   hour: string;
   minute: string;
   date: string; // yyyy-mm-dd
+  hourError?: string;
+  minuteError?: string;
   error?: string;
   onChange: (name: string, value: string) => void;
 };
@@ -19,6 +21,8 @@ const TimeField: React.FC<TimeFieldProps> = ({
   hour,
   minute,
   date,
+  hourError,
+  minuteError,
   error,
   onChange,
 }) => {
@@ -34,6 +38,8 @@ const TimeField: React.FC<TimeFieldProps> = ({
             name={`${prefix}Hour`}
             placeholder="Giờ"
             value={hour}
+            max="23"
+            error={hourError}
             onChange={(v) => onChange(`${prefix}Hour`, v)}
           />
         </div>
@@ -45,6 +51,8 @@ const TimeField: React.FC<TimeFieldProps> = ({
             name={`${prefix}Minute`}
             placeholder="Phút"
             value={minute}
+            max="59"
+            error={minuteError}
             onChange={(v) => onChange(`${prefix}Minute`, v)}
           />
         </div>
