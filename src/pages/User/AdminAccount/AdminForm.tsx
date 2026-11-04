@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
   useLocation,
@@ -12,6 +13,16 @@ import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdmi
 
 import { formatPhoneInput } from "../../../utils/formatCustomer";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import {
+  checkRequired,
+  checkEmail,
+  checkPhone,
+  checkPassword,
+  validateEmail,
+  validatePhone,
+  validatePassword,
+  type Errors,
+} from "../../../utils/validate/validateCommon";
 
 import cameraWhite from "../../../assets/icons/camera-white.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
@@ -32,9 +43,6 @@ const STATUS_OPTIONS = [
   { label: "Ngưng hoạt động", value: "inactive" },
 ];
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_REGEX = /^0\d{9,10}$/;
-
 type FormValues = {
   username: string;
   fullName: string;
@@ -42,11 +50,11 @@ type FormValues = {
   phone: string;
   password: string;
   confirmPassword: string;
-  role: string;
+  roleId: string;
   status: string;
 };
 
-type FormErrors = Partial<Record<keyof FormValues | "avatar", string>>;
+type FormErrors = Errors;
 
 const INITIAL_VALUES: FormValues = {
   username: "",
@@ -55,7 +63,7 @@ const INITIAL_VALUES: FormValues = {
   phone: "",
   password: "",
   confirmPassword: "",
-  role: "",
+  roleId: "",
   status: "",
 };
 
@@ -68,7 +76,7 @@ function getInitialValues(account: AdminAccountModel): FormValues {
     phone: account.phone ?? "",
     password: "",
     confirmPassword: "",
-    role: account.role ?? "",
+    roleId: account.roleId === null ? "" : String(account.roleId),
     status: account.isActive ? "active" : "inactive",
   };
 }
@@ -98,9 +106,10 @@ function AdminForm() {
   const [savedAvatar, setSavedAvatar] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
 
+  // Tao danh sach vai tro theo ID.
   const roleOptions = roles.map((item) => ({
     label: item.name,
-    value: item.name,
+    value: String(item.id),
   }));
 
   // Dong bo du lieu khi mo tai khoan can xem hoac chinh sua.
@@ -127,32 +136,36 @@ function AdminForm() {
       setErrors((currentErrors) => {
         const next = { ...currentErrors };
 
-        if (field === "username" && value.trim()) {
-          delete next.username;
-        }
-
-        if (field === "fullName" && value.trim()) {
-          delete next.fullName;
+        if (field === "username" || field === "fullName") {
+          if (value.trim()) {
+            delete next[field];
+          } else if (creating) {
+            next[field] =
+              field === "username"
+                ? "Vui lòng nhập tên đăng nhập."
+                : "Vui lòng nhập tên người dùng.";
+          }
         }
 
         if (field === "email") {
           if (!value.trim()) {
             next.email = "Vui lòng nhập email người dùng.";
-          } else if (!EMAIL_REGEX.test(value.trim())) {
-            next.email = "Email không đúng định dạng.";
           } else {
-            delete next.email;
+            const error = validateEmail(value);
+
+            if (error) next.email = error;
+            else delete next.email;
           }
         }
 
         if (field === "phone") {
           if (!value.trim()) {
             next.phone = "Vui lòng nhập số điện thoại.";
-          } else if (!PHONE_REGEX.test(value)) {
-            next.phone =
-              "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
           } else {
-            delete next.phone;
+            const error = validatePhone(value);
+
+            if (error) next.phone = error;
+            else delete next.phone;
           }
         }
 
@@ -161,10 +174,11 @@ function AdminForm() {
             next.password = creating
               ? "Vui lòng nhập mật khẩu."
               : "Vui lòng nhập mật khẩu mới.";
-          } else if (nextValues.password.length < 8) {
-            next.password = "Mật khẩu phải có ít nhất 8 ký tự.";
           } else {
-            delete next.password;
+            const error = validatePassword(nextValues.password, 8);
+
+            if (error) next.password = error;
+            else delete next.password;
           }
 
           if (!nextValues.confirmPassword.trim()) {
@@ -182,8 +196,8 @@ function AdminForm() {
           }
         }
 
-        if (field === "role" && value) {
-          delete next.role;
+        if (field === "roleId" && value) {
+          delete next.roleId;
         }
 
         if (field === "status" && value) {
@@ -208,6 +222,7 @@ function AdminForm() {
         ...current,
         avatar: "Vui lòng chọn file hình ảnh.",
       }));
+
       event.target.value = "";
       return;
     }
@@ -255,55 +270,88 @@ function AdminForm() {
     const nextErrors: FormErrors = {};
 
     if (creating) {
-      if (!values.username.trim()) {
-        nextErrors.username = "Vui lòng nhập tên đăng nhập.";
-      }
+      checkRequired(
+        nextErrors,
+        "username",
+        values.username,
+        "Vui lòng nhập tên đăng nhập."
+      );
 
-      if (!values.fullName.trim()) {
-        nextErrors.fullName = "Vui lòng nhập tên người dùng.";
-      }
+      checkRequired(
+        nextErrors,
+        "fullName",
+        values.fullName,
+        "Vui lòng nhập tên người dùng."
+      );
     }
 
-    if (!values.email.trim()) {
-      nextErrors.email = "Vui lòng nhập email người dùng.";
-    } else if (!EMAIL_REGEX.test(values.email.trim())) {
-      nextErrors.email = "Email không đúng định dạng.";
-    }
+    checkRequired(
+      nextErrors,
+      "email",
+      values.email,
+      "Vui lòng nhập email người dùng."
+    );
 
-    if (!values.phone.trim()) {
-      nextErrors.phone = "Vui lòng nhập số điện thoại.";
-    } else if (!PHONE_REGEX.test(values.phone)) {
-      nextErrors.phone =
-        "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
-    }
+    checkRequired(
+      nextErrors,
+      "phone",
+      values.phone,
+      "Vui lòng nhập số điện thoại."
+    );
 
-    if (!values.password.trim()) {
-      nextErrors.password = creating
-        ? "Vui lòng nhập mật khẩu."
-        : "Vui lòng nhập mật khẩu mới.";
-    } else if (values.password.length < 8) {
-      nextErrors.password = "Mật khẩu phải có ít nhất 8 ký tự.";
-    }
+    checkRequired(
+      nextErrors,
+      "password",
+      values.password,
+      creating ? "Vui lòng nhập mật khẩu." : "Vui lòng nhập mật khẩu mới."
+    );
 
-    if (!values.confirmPassword.trim()) {
-      nextErrors.confirmPassword = creating
+    checkRequired(
+      nextErrors,
+      "confirmPassword",
+      values.confirmPassword,
+      creating
         ? "Vui lòng xác nhận mật khẩu."
-        : "Vui lòng nhập lại mật khẩu mới.";
-    } else if (values.password !== values.confirmPassword) {
+        : "Vui lòng nhập lại mật khẩu mới."
+    );
+
+    checkRequired(
+      nextErrors,
+      "roleId",
+      values.roleId,
+      "Vui lòng chọn vai trò."
+    );
+
+    checkRequired(
+      nextErrors,
+      "status",
+      values.status,
+      "Vui lòng chọn trạng thái."
+    );
+
+    if (!nextErrors.email) {
+      checkEmail(nextErrors, "email", values.email);
+    }
+
+    if (!nextErrors.phone) {
+      checkPhone(nextErrors, "phone", values.phone);
+    }
+
+    if (!nextErrors.password) {
+      checkPassword(nextErrors, "password", values.password, 8);
+    }
+
+    if (
+      !nextErrors.confirmPassword &&
+      values.password !== values.confirmPassword
+    ) {
       nextErrors.confirmPassword = creating
         ? "Mật khẩu xác nhận không khớp."
         : "Mật khẩu nhập lại không khớp.";
     }
 
-    if (!values.role) {
-      nextErrors.role = "Vui lòng chọn vai trò.";
-    }
-
-    if (!values.status) {
-      nextErrors.status = "Vui lòng chọn trạng thái.";
-    }
-
     setErrors(nextErrors);
+
     return Object.keys(nextErrors).length === 0;
   };
 
@@ -322,26 +370,19 @@ function AdminForm() {
     ) {
       error = "Vui lòng nhập tên người dùng.";
     } else if (field === "email") {
-      if (!values.email.trim()) {
-        error = "Vui lòng nhập email người dùng.";
-      } else if (!EMAIL_REGEX.test(values.email.trim())) {
-        error = "Email không đúng định dạng.";
-      }
+      error = !values.email.trim()
+        ? "Vui lòng nhập email người dùng."
+        : validateEmail(values.email) ?? "";
     } else if (field === "phone") {
-      if (!values.phone.trim()) {
-        error = "Vui lòng nhập số điện thoại.";
-      } else if (!PHONE_REGEX.test(values.phone)) {
-        error =
-          "Số điện thoại phải bắt đầu bằng 0 và gồm 10 hoặc 11 chữ số.";
-      }
+      error = !values.phone.trim()
+        ? "Vui lòng nhập số điện thoại."
+        : validatePhone(values.phone) ?? "";
     } else if (field === "password") {
-      if (!values.password.trim()) {
-        error = creating
+      error = !values.password.trim()
+        ? creating
           ? "Vui lòng nhập mật khẩu."
-          : "Vui lòng nhập mật khẩu mới.";
-      } else if (values.password.length < 8) {
-        error = "Mật khẩu phải có ít nhất 8 ký tự.";
-      }
+          : "Vui lòng nhập mật khẩu mới."
+        : validatePassword(values.password, 8) ?? "";
     } else if (field === "confirmPassword") {
       if (!values.confirmPassword.trim()) {
         error = creating
@@ -358,9 +399,9 @@ function AdminForm() {
       const next = { ...current };
 
       if (error) {
-        next[field as keyof FormErrors] = error;
+        next[field] = error;
       } else {
-        delete next[field as keyof FormErrors];
+        delete next[field];
       }
 
       return next;
@@ -404,7 +445,7 @@ function AdminForm() {
         fullName: values.fullName.trim(),
         email: values.email.trim(),
         phone: values.phone,
-        role: values.role,
+        roleId: Number(values.roleId),
         isActive: values.status === "active",
         lastAccess: "",
         avatar,
@@ -424,12 +465,12 @@ function AdminForm() {
               ...item,
               email: values.email.trim(),
               phone: values.phone,
-              role: values.role,
+              roleId: Number(values.roleId),
               isActive: values.status === "active",
               avatar,
             }
-          : item,
-      ),
+          : item
+      )
     );
 
     const nextValues = {
@@ -558,9 +599,9 @@ function AdminForm() {
                 <Select
                   label="Vai trò"
                   options={roleOptions}
-                  value={values.role}
+                  value={values.roleId}
                   onChange={(value) =>
-                    updateField("role", String(value ?? ""))
+                    updateField("roleId", String(value ?? ""))
                   }
                   placeholder="Chọn vai trò"
                   className={styles.roleSelect}
@@ -568,16 +609,20 @@ function AdminForm() {
               ) : (
                 <Input
                   label="Vai trò"
-                  value={values.role || "-"}
+                  value={
+                    roles.find(
+                      (item) => item.id === Number(values.roleId)
+                    )?.name ?? "-"
+                  }
                   onChange={() => {}}
                   readOnly
                   position="left"
                 />
               )}
 
-              {editing && errors.role && (
+              {editing && errors.roleId && (
                 <span className={styles.roleError} role="alert">
-                  {errors.role}
+                  {errors.roleId}
                 </span>
               )}
             </div>
@@ -595,7 +640,7 @@ function AdminForm() {
                   />
 
                   {errors.status && (
-                    <span className={styles.statusError}             role="alert">
+                    <span className={styles.statusError} role="alert">
                       {errors.status}
                     </span>
                   )}

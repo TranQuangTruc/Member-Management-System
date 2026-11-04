@@ -4,7 +4,7 @@ export type AdminAccount = {
   fullName: string;
   email?: string;
   phone: string;
-  role: string;
+  roleId: number | null;
   isActive: boolean;
   lastAccess: string;
   password?: string;
