@@ -140,6 +140,7 @@
 
 .input-element-date {
   padding-right: calc(4rem * var(--s));
+  cursor: pointer;
 }
 
 .input-date-button {
