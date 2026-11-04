@@ -10,7 +10,7 @@ import {
 
 // Trang chỉnh sửa khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualEdit = () => {
-  const { loginCode } = useParams<{ loginCode: string }>();
+    const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [customer, setCustomer] = useState<IndividualFormValues | null>(
@@ -21,8 +21,8 @@ const IndividualEdit = () => {
     if (location.state?.customer) return;
     const handleLoadCustomer = async () => {
       try {
-        if (loginCode) {
-          const data = await getIndividualCustomer(loginCode);
+        if (id) {
+          const data = await getIndividualCustomer(id);
           if (!data) return;
           setCustomer(data);
         }
@@ -31,7 +31,7 @@ const IndividualEdit = () => {
       }
     };
     handleLoadCustomer();
-  }, [loginCode, location.state]);
+  }, [id, location.state]);
 
   const handleEdit = async (value: IndividualFormValues) => {
     try {
@@ -39,7 +39,7 @@ const IndividualEdit = () => {
       if (!data) {
         return;
       }
-      navigate(`/customers/individual/${loginCode}`, {
+      navigate(`/customers/individual/${id}`, {
         replace: true,
         state: {
           customer: value,
@@ -53,7 +53,7 @@ const IndividualEdit = () => {
   if (!customer) return <CustomerNotFound />;
   return (
     <IndividualForm
-      key={loginCode}
+      key={id}
       mode="edit"
       initialValues={customer}
       onSubmit={handleEdit}

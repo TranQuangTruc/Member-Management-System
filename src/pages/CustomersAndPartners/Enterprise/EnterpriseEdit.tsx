@@ -10,7 +10,7 @@ import {
 
 // Trang chỉnh sửa khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseEdit = () => {
-  const { loginCode } = useParams<{ loginCode: string }>();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
@@ -21,8 +21,8 @@ const EnterpriseEdit = () => {
     if (location.state?.customer) return;
     const handleLoadCustomer = async () => {
       try {
-        if (loginCode) {
-          const data = await getEnterpriseCustomer(loginCode);
+        if (id) {
+          const data = await getEnterpriseCustomer(id);
           if (!data) return;
           setCustomer(data);
         }
@@ -31,7 +31,7 @@ const EnterpriseEdit = () => {
       }
     };
     handleLoadCustomer();
-  }, [loginCode, location.state]);
+  }, [id, location.state]);
 
   const handleEdit = async (value: EnterpriseFormValues) => {
     try {
@@ -39,7 +39,7 @@ const EnterpriseEdit = () => {
       if (!data) {
         return;
       }
-      navigate(`/customers/enterprise/${loginCode}`, {
+      navigate(`/customers/enterprise/${id}`, {
         replace: true,
         state: {
           customer: value,
@@ -53,7 +53,7 @@ const EnterpriseEdit = () => {
   if (!customer) return <CustomerNotFound />;
   return (
     <EnterpriseForm
-      key={loginCode}
+      key={id}
       mode="edit"
       initialValues={customer}
       onSubmit={handleEdit}

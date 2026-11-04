@@ -206,7 +206,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
     try {
       if (mode === "create" && onSubmit) {
         await onSubmit(form, avatarFile);
-      } else if (mode === "edit" && id && onSubmit) {
+      } else if (mode === "edit" && onSubmit) {
         await onSubmit(form, avatarFile);
       }
     } catch (err) {

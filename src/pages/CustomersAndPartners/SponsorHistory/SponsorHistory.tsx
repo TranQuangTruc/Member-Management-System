@@ -38,7 +38,7 @@ type SponsorHistoryProps = {
 
 // Hien thi lich su tai tro cho cac loai doi tuong
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
-  const { loginCode } = useParams<{ loginCode: string }>();
+    const { id } = useParams<{ id: string }>();
 
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -47,8 +47,8 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   // Lay lich su tai tro theo loai doi tuong va loginCode
   const snapshot = useSyncExternalStore(subscribeSponsors, getSponsorSnapshot);
   const sponsorHistory = useMemo(
-    () => getSponsorHistory(type, loginCode, snapshot),
-    [type, loginCode, snapshot],
+    () => getSponsorHistory(type, id, snapshot),
+    [type, id, snapshot]
   );
 
   // Tim kiem va loc lich su theo tu khoa va ngay

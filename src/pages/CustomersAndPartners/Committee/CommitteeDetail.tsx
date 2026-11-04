@@ -7,7 +7,7 @@ import { getCommittee } from "../../../services/committeeApi";
 
 // Hiển thị dữ liệu hội viên bằng form chung ở chế độ chỉ xem.
 const CommitteeDetail = () => {
-  const { loginCode } = useParams<{ loginCode: string }>();
+  const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
     location.state?.committee ?? null
@@ -17,8 +17,8 @@ const CommitteeDetail = () => {
     if (location.state?.committee) return;
     const handleDetail = async () => {
       try {
-        if (loginCode) {
-          const data = await getCommittee(loginCode);
+        if (id) {
+          const data = await getCommittee(id);
           if (!data.loginCode) throw new Error("Ban chấp hành không tồn tại");
           setCommittee(data);
         }
@@ -27,12 +27,10 @@ const CommitteeDetail = () => {
       }
     };
     handleDetail();
-  }, [loginCode, location.state]);
+  }, [id, location.state]);
 
   if (!committee) return <CustomerNotFound />;
-  return (
-    <CommitteeForm key={loginCode} mode="view" initialValues={committee} />
-  );
+  return <CommitteeForm key={id} mode="view" initialValues={committee} />;
 };
 
 export default CommitteeDetail;
