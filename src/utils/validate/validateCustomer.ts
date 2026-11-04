@@ -4,7 +4,7 @@ import type {
   Errors,
   FormMode,
   IndividualFormValues,
-} from "../types/typesCustomer";
+} from "../../types/typesCustomer";
 import {
   EMAIL_REGEX,
   PHONE_REGEX,
@@ -129,7 +129,12 @@ export const validateEnterprise = (
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
 
   if (mode === "create") {
-    checkRequired(errors, "password", values.password, "Vui lòng nhập mật khẩu");
+    checkRequired(
+      errors,
+      "password",
+      values.password,
+      "Vui lòng nhập mật khẩu"
+    );
   }
 
   checkLoginCode(errors, "loginCode", values.loginCode);
@@ -178,7 +183,12 @@ export const validateIndividual = (
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
 
   if (mode === "create") {
-    checkRequired(errors, "password", values.password, "Vui lòng nhập mật khẩu");
+    checkRequired(
+      errors,
+      "password",
+      values.password,
+      "Vui lòng nhập mật khẩu"
+    );
   }
 
   checkLoginCode(errors, "loginCode", values.loginCode);

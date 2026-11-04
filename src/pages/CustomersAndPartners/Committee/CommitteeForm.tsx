@@ -27,7 +27,7 @@ import {
   TODAY,
   validateCommittee,
   validateCommitteeField,
-} from "../../../utils/validateCommittee";
+} from "../../../utils/validate/validateCommittee";
 
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;

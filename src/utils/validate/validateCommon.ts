@@ -86,7 +86,10 @@ export const validateCommonField = (
   }
 
   // 2. Email: email, leaderEmail, contactEmail (bỏ qua emailRegion)
-  if ((lower === "email" || lower.endsWith("email")) && !lower.includes("region")) {
+  if (
+    (lower === "email" || lower.endsWith("email")) &&
+    !lower.includes("region")
+  ) {
     return validateEmail(value);
   }
 

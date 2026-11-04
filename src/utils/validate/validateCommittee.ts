@@ -1,5 +1,5 @@
-import type { CommitteeMemberFormState } from "../types/typesComittee";
-import type { FormMode, Errors } from "../types/typesCustomer";
+import type { CommitteeMemberFormState } from "../../types/typesComittee";
+import type { FormMode, Errors } from "../../types/typesCustomer";
 import {
   EMAIL_REGEX,
   PHONE_REGEX,
@@ -69,31 +69,11 @@ export const validateCommittee = (
     values.loginCode,
     "Vui lòng nhập mã đăng nhập"
   );
-  checkRequired(
-    errors,
-    "fullName",
-    values.fullName,
-    "Vui lòng nhập họ và tên"
-  );
+  checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
   checkRequired(errors, "gender", values.gender, "Vui lòng chọn giới tính");
-  checkRequired(
-    errors,
-    "email",
-    values.email,
-    "Vui lòng nhập địa chỉ email"
-  );
-  checkRequired(
-    errors,
-    "phone",
-    values.phone,
-    "Vui lòng nhập số điện thoại"
-  );
-  checkRequired(
-    errors,
-    "password",
-    values.password,
-    "Vui lòng nhập mật khẩu"
-  );
+  checkRequired(errors, "email", values.email, "Vui lòng nhập địa chỉ email");
+  checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
+  checkRequired(errors, "password", values.password, "Vui lòng nhập mật khẩu");
   checkRequired(
     errors,
     "position",

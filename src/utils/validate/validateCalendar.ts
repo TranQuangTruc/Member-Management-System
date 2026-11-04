@@ -2,4 +2,5 @@
 import { EMAIL_REGEX } from "./validateCommon";
 
 /** Kiểm tra email hợp lệ */
-export const isValidEmail = (email: string): boolean => EMAIL_REGEX.test(email.trim());
+export const isValidEmail = (email: string): boolean =>
+  EMAIL_REGEX.test(email.trim());

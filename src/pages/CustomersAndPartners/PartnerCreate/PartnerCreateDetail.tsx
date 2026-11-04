@@ -27,7 +27,7 @@ import PartnerForm, {
 import {
   validatePartner,
   validatePartnerField,
-} from "../../../utils/validatePartner";
+} from "../../../utils/validate/validatePartner";
 
 import styles from "./PartnerCreate.module.css";
 

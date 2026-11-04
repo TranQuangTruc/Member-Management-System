@@ -36,7 +36,7 @@ import {
   validateEnterprise,
   validateEnterpriseField,
   validateContactField,
-} from "../../../utils/validateCustomer";
+} from "../../../utils/validate/validateCustomer";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./EnterpriseForm.module.css";
 
@@ -272,7 +272,11 @@ const EnterpriseForm = ({
         handleSubmit();
       }}
     >
-      <CustomerFormLayout title={TITLES[mode]} locked={readOnly} footer={footer}>
+      <CustomerFormLayout
+        title={TITLES[mode]}
+        locked={readOnly}
+        footer={footer}
+      >
         <div className={styles.columns}>
           {/* ============================ CỘT TRÁI ============================ */}
           <div className={styles.column}>
@@ -312,7 +316,13 @@ const EnterpriseForm = ({
                 "Nhập địa chỉ văn phòng giao dịch"
               )}
               {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
-              {text("phone", "Số điện thoại", "Nhập số điện thoại", true, "tel")}
+              {text(
+                "phone",
+                "Số điện thoại",
+                "Nhập số điện thoại",
+                true,
+                "tel"
+              )}
               {text("website", "Website", "Nhập website")}
               {text("fanpage", "Fanpage", "Nhập fanpage")}
               {text(

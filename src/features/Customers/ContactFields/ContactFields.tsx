@@ -1,9 +1,14 @@
 import React from "react";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
-import { genderOptions, type Contact, type Errors, type Gender } from "../../../types/typesCustomer";
+import {
+  genderOptions,
+  type Contact,
+  type Errors,
+  type Gender,
+} from "../../../types/typesCustomer";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
-import { TODAY } from "../../../utils/validateCustomer";
+import { TODAY } from "../../../utils/validate/validateCustomer";
 
 type ContactFieldsProps = {
   value: Contact;
