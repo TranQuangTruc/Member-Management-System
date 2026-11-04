@@ -1,5 +1,7 @@
 import type { ActivityErrors, ActivityParticipant, ActivityRecord, ActivityStatus, ActivityValues } from "../../types/typesActivity";
 import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
+import { formatDate, formatTime } from "../../utils/date";
+import { checkEmail, checkRequired } from "../../utils/validate/validateCommon";
 
 export const statusLabels: Record<ActivityStatus, string> = {
   upcoming: "Chưa diễn ra", ongoing: "Đang diễn ra", ended: "Đã kết thúc",
@@ -27,8 +29,7 @@ export const formatDateTime = (value: string, separator = " "): string => {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  const pad = (number: number) => String(number).padStart(2, "0");
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}${separator}${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+  return `${formatTime(date)}${separator}${formatDate(date)}`;
 };
 
 // Đồng bộ trang hiển thị và STT khi số dòng bị giảm sau khi lọc hoặc xóa.
@@ -59,15 +60,16 @@ export const validateTimes = (values: ActivityValues, futureOnly = false, now = 
   return errors;
 };
 
-// Kiểm tra các trường được đánh dấu bắt buộc và dữ liệu người ngoài hệ thống đã thêm.
+// Kiểm tra dữ liệu hoạt động và từng khách mời; dùng quy tắc required, email chung.
 export const validateActivity = (values: ActivityValues, futureOnly = false): ActivityErrors => {
+  // Giữ quy tắc thời gian riêng của Activity, sau đó kiểm tra các trường bắt buộc.
   const errors = validateTimes(values, futureOnly);
-  if (!values.name.trim()) errors.name = "Vui lòng nhập tên hoạt động.";
+  checkRequired(errors, "name", values.name, "Vui lòng nhập tên hoạt động.");
   if (!values.audience.length) errors.audience = "Vui lòng chọn đối tượng được tham gia.";
   values.guests.forEach((guest) => {
-    if (!guest.name.trim()) errors[`guests.${guest.id}.name`] = "Vui lòng nhập họ và tên.";
-    if (!guest.email.trim()) errors[`guests.${guest.id}.email`] = "Vui lòng nhập email.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email.trim())) errors[`guests.${guest.id}.email`] = "Email không hợp lệ.";
+    checkRequired(errors, `guests.${guest.id}.name`, guest.name, "Vui lòng nhập họ và tên.");
+    checkRequired(errors, `guests.${guest.id}.email`, guest.email, "Vui lòng nhập email.");
+    checkEmail(errors, `guests.${guest.id}.email`, guest.email);
   });
   return errors;
 };

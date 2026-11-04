@@ -31,6 +31,7 @@ import type {
 import type { Contact, Errors } from "../../../types/typesCustomer";
 import { normalizeText } from "../../../utils/search";
 import { validateClubCustomer } from "../../../utils/club";
+import { TODAY } from "../../../utils/validate/validateCommon";
 import { formatMoneyInput } from "../../../utils/formatCustomer";
 import { ClubContacts, FormFields, FormShell, type Field } from "../FormFields";
 import ClubNotice from "../ClubNotice";
@@ -155,7 +156,6 @@ const CustomerFields = ({
                 { value: "individual", label: "Đối tác cá nhân" },
               ]}
               onChange={(value) => setPartnerType(value as PartnerKind)}
-              className={styles["radio-choices"]}
             />
           </div>
         </div>
@@ -207,7 +207,7 @@ const CustomerFields = ({
         ...(kind === "enterprise"
           ? [
               { name: "fanpage", label: "Fanpage" },
-              { name: "foundedDate", label: "Ngày thành lập", type: "date" as const },
+              { name: "foundedDate", label: "Ngày thành lập", type: "date" as const, max: TODAY },
               { name: "charterCapital", label: "Vốn điều lệ" },
               { name: "revenue2021", label: "Doanh thu trước gia nhập" },
             ]
@@ -219,7 +219,7 @@ const CustomerFields = ({
         { name: "position", label: "Chức vụ" },
         ...(kind === "individual"
           ? [
-              { name: "birthday", label: "Ngày sinh", type: "date" as const, required: true },
+              { name: "birthday", label: "Ngày sinh", type: "date" as const, required: true, max: TODAY },
               {
                 name: "gender",
                 label: "Giới tính",

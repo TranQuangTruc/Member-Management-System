@@ -10,10 +10,11 @@ import {
   subscribeClubs,
   updateBoard,
 } from "../../../data/clubs.mock";
-import { genderOptions } from "../../../data/options.mock";
+import { boardTermOptions, genderOptions } from "../../../data/options.mock";
 import type { BoardValues, ClubMode } from "../../../types/typesClub";
 import type { Errors } from "../../../types/typesCustomer";
 import { validateBoard } from "../../../utils/club";
+import { TODAY } from "../../../utils/validate/validateCommon";
 import { normalizeText } from "../../../utils/search";
 import { FormFields, FormShell, type Field } from "../FormFields";
 import ClubNotice from "../ClubNotice";
@@ -23,7 +24,7 @@ const personalFields: Field[] = [
   { name: "code", label: "Mã BĐH", placeholder: "Nhập mã ban điều hành" },
   { name: "fullName", label: "Họ và tên" },
   { name: "gender", label: "Giới tính", type: "radio", options: genderOptions },
-  { name: "birthday", label: "Ngày sinh", type: "date" },
+  { name: "birthday", label: "Ngày sinh", type: "date", max: TODAY },
   { name: "phone", label: "Số điện thoại", type: "tel" },
   { name: "unit", label: "Đơn vị" },
   { name: "position", label: "Chức vụ" },
@@ -44,27 +45,36 @@ const CommitteeFields = ({
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode === "view";
-  // Chỉ cập nhật bản nháp và xóa lỗi của trường vừa sửa.
+  const terms = values.terms.split(",").map((term) => term.trim()).filter(Boolean);
+  // Dùng lựa chọn nhiệm kỳ chung và giữ các giá trị đã lưu từ CSV.
+  const termOptions = Array.from(
+    new Set([...boardTermOptions.map((option) => option.label), ...terms]),
+  ).map((term) => ({ label: term, value: term }));
+  // Giữ lỗi còn hiệu lực và xóa lỗi đã sửa, kể cả lỗi form trống.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
-    setValues((current) => ({ ...current, [name]: value }));
-    setErrors((current) => {
-      const next = { ...current };
-      delete next[name];
-      if (typeof value === "string" && value.trim()) delete next.submit;
-      return next;
-    });
+    const nextValue = name === "terms" && Array.isArray(value) ? value.join(", ") : value;
+    const nextValues = { ...values, [name]: nextValue };
+    setValues(nextValues);
+    const checked = validate(nextValues);
+    setErrors((current) =>
+      Object.fromEntries(
+        Object.keys(current)
+          .filter((key) => checked[key])
+          .map((key) => [key, checked[key]]),
+      ),
+    );
   };
   // Không cho trùng mã BĐH trong cùng Club khi mã được nhập.
-  const validate = () => {
-    const next = validateBoard(values);
+  const validate = (nextValues: BoardValues = values) => {
+    const next = validateBoard(nextValues);
     if (
-      values.code &&
+      nextValues.code &&
       getClubSnapshot().boards.some(
         (record) =>
           record.clubId === clubId &&
           record.id !== id &&
-          normalizeText(record.code) === normalizeText(values.code),
+          normalizeText(record.code) === normalizeText(nextValues.code),
       )
     )
       next.code = "Mã BĐH đã tồn tại.";
@@ -112,9 +122,16 @@ const CommitteeFields = ({
           <FormFields
             fields={[
               { name: "clubTitle", label: "Chức danh câu lạc bộ" },
-              { name: "terms", label: "Nhiệm kỳ" },
+              {
+                name: "terms",
+                label: "Nhiệm kỳ",
+                type: "select",
+                multiple: true,
+                options: termOptions,
+                placeholder: "Chọn nhiệm kỳ (được phép chọn nhiều)",
+              },
             ]}
-            values={values}
+            values={{ ...values, terms }}
             readOnly={readOnly}
             errors={errors}
             onChange={change}

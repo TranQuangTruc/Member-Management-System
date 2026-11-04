@@ -2,7 +2,8 @@ import { useId, useState } from "react";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import type { LevelValues } from "../../types/typesLevel";
-import { formatMoneyInput } from "../../utils/formatCustomer";
+import { formatMoneyInput, unformatMoneyInput } from "../../utils/formatCustomer";
+import { checkRequired, type Errors } from "../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./LevelForm.module.css";
@@ -40,10 +41,10 @@ const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormPr
 
   // Dùng cùng quy tắc bắt buộc khi nhấn Enter và khi lưu toàn bộ form.
   const validateValues = (): FormErrors => {
-    const nextErrors: FormErrors = {};
-    if (!values.name.trim()) nextErrors.name = "Vui lòng nhập tên hạng thành viên.";
-    if (!values.monthlyFee) nextErrors.monthlyFee = "Vui lòng nhập mức phí phải nộp.";
-    if (!values.minimumContribution) nextErrors.minimumContribution = "Vui lòng nhập đóng góp tối thiểu.";
+    const nextErrors: Errors = {};
+    checkRequired(nextErrors, "name", values.name, "Vui lòng nhập tên hạng thành viên.");
+    checkRequired(nextErrors, "monthlyFee", values.monthlyFee, "Vui lòng nhập mức phí phải nộp.");
+    checkRequired(nextErrors, "minimumContribution", values.minimumContribution, "Vui lòng nhập đóng góp tối thiểu.");
     return nextErrors;
   };
 
@@ -65,8 +66,8 @@ const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormPr
     onSave({
       name: values.name.trim(),
       description: values.description,
-      monthlyFee: Number(values.monthlyFee.replace(/\./g, "")),
-      minimumContribution: Number(values.minimumContribution.replace(/\./g, "")),
+      monthlyFee: unformatMoneyInput(values.monthlyFee),
+      minimumContribution: unformatMoneyInput(values.minimumContribution),
     });
   };
 

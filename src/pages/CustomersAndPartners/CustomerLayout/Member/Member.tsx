@@ -19,6 +19,7 @@ import {
 
 import { normalizeText } from "../../../../utils/search";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
+import { validateEmail, validateLoginCode } from "../../../../utils/validate/validateCommon";
 import {
   CommitteeApi,
   CommitteeMemberFormState,
@@ -100,6 +101,9 @@ const readMembers = (
       .map((column) => csvHeaders[column]);
     if (missingValues.length > 0) {
       errors.push(`Thiếu dữ liệu: ${missingValues.join(", ")}.`);
+    }
+    for (const error of [validateLoginCode(values[0]), validateEmail(values[2])]) {
+      if (error) errors.push(error);
     }
     const status = normalizeText(values[5]);
     if (
