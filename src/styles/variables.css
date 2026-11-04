@@ -95,6 +95,9 @@
   --color-gray-600: #4d4d4d;
   --color-gray-700: #333333;
   --color-gray-900: #0a0a0a;
+  /*them moi */
+  --color-gray-800: #5d5d5d;
+  --color-gray-900: #888;
 
   --color-text: #1e0d03;
   --color-grey-1: #c8c8c8;
@@ -106,6 +109,8 @@
   --color-red-500: #c1393e;
   /*them moi*/
   --color-red-600: #fd6161;
+  --color-red-700: #ff0000;
+  --color-red-900: #ec3740;
   --color-logout: #c93c45; /*nut logout*/
 
   --color-red-status: #fd5959;
@@ -132,7 +137,17 @@
   --DC2626: #dc2626;
   --E1FFE4: #e1ffe4;
   --FFEEDF: #ffeedf;
+  /*them moi*/
+  --FFE3CD: #ffe3cd;
   --FFE6E1: #ffe6e1;
+  --FEE7D5: #fee7d5;
+  --F6F6F6: #f6f6f6; 
+  --FFB80070: #ffb80070;
+  --FFF8DD: #fff8dd;
+  --FCF7F4: #fcf7f4;
+  --E5E5E5: #e5e5e5;
+  --E66A00: #e66a00;
+  --E7E9F2: #e7e9f2;
 }
 
 /* Màn hình dưới 1600px */

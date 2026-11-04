@@ -1,10 +1,9 @@
-
 .main-screen {
   position: relative;
   display: flex;
   flex: 1;
   min-width: 0;
-  background: var(--orange-50, #fff2e7);
+  background: var(--color-orange-50, #fff2e7);
   overflow: hidden;
   /* border-radius: var(--r-24) */
 }
@@ -63,7 +62,7 @@
   flex-direction: column;
   flex-shrink: 0;
   border-radius: var(--r-08) 0 0 var(--r-08);
-  background: var(--White, #fff);
+  background: var(--color-white, #fff);
 }
 .header-main {
   margin-left: var(--sp-32);

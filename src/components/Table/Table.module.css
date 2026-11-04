@@ -1,7 +1,7 @@
 .wrapper {
   width: 100%;
   overflow-x: auto;
-  background: #ffffff;
+  background: var(--color-white);
   border-radius: var(--r-08);
 }
 
@@ -11,14 +11,14 @@
   table-layout: fixed;
   font-family: var(--font);
   font-size: var(--fs-16);
-  color: #666666;
+  color: var(--color-gray-500);
 }
 
 .th {
   padding: var(--sp-08) var(--sp-16) var(--sp-08) var(--sp-08);
   height: calc(48px * var(--s));
-  background: #ffe3cd;
-  color: #803b03;
+  background: var(--color-orange-100); /* #ffe3cd */
+  color: var(--color-orange-700); /* #803b03 */
   font-size: var(--fs-16);
   font-weight: var(--fw-700);
   white-space: nowrap;
@@ -37,7 +37,7 @@
 
 .row,
 .rowClickable {
-  background: #ffffff;
+  background: var(--color-white);
 }
 
 .rowClickable {
@@ -54,5 +54,5 @@
 .empty {
   padding: var(--sp-32);
   text-align: center;
-  color: #666666;
+  color: var(--color-gray-500);
 }

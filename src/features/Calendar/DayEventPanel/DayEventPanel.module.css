@@ -15,7 +15,7 @@
   justify-content: space-between;
   padding: var(--sp-06) var(--sp-12);
   font-family: var(--font);
-  color: #fff;
+  color: var(--color-white);
   background: var(--color-orange-500);
 }
 
@@ -54,7 +54,9 @@
   font-size: var(--fs-14);
   cursor: pointer;
   border-radius: 1px 4px 4px 1px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .item:hover {
   transform: translateY(calc(-3px * var(--s)));
@@ -76,32 +78,32 @@
 .item--meeting {
   --item-border-color: var(--color-green);
 
-  background: #e1ffe4;
+  background: var(--E1FFE4);
 }
 
 .item--event {
   --item-border-color: var(--color-yellow);
 
-  background: #ffb80070;
+  background: var(--FFB80070);
 }
 
 /* Màu thẻ theo trạng thái (trang Lịch họp / Lịch sự kiện) */
 .item--ongoing {
   --item-border-color: var(--color-green);
 
-  background: #e1ffe4;
+  background: var(--E1FFE4);
 }
 
 .item--upcoming {
   --item-border-color: var(--color-yellow);
 
-  background: #fff8dd;
+  background: var(--FFF8DD);
 }
 
 .item--ended {
   --item-border-color: var(--color-red-status);
 
-  background: #ffe6e1;
+  background: var(--FFE6E1);
 }
 
 .item__title {

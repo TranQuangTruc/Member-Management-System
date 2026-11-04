@@ -23,7 +23,7 @@
   flex: 0 0 calc(15rem * var(--s));
   width: calc(15rem * var(--s));
   padding: calc(0.9rem * var(--s)) 0 0 0;
-  color: #4d4d4d;
+  color: var(--color-gray-600);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
@@ -32,7 +32,7 @@
 }
 
 .radio-required {
-  color: #ff0000;
+  color: var(--color-red-700);
   font-weight: var(--fw-500);
 }
 
@@ -61,7 +61,7 @@
   align-items: center;
   gap: var(--sp-08);
   min-height: var(--sp-24);
-  color: #666666;
+  color: var(--color-gray-600);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
@@ -99,9 +99,9 @@
   justify-content: center;
   width: var(--sp-20);
   height: var(--sp-20);
-  border: 1.5px solid #ff7506;
+  border: 1.5px solid var(--color-orange-500);
   border-radius: 50%;
-  background-color: #ffffff;
+  background-color: var(--color-white);
   transition: border-color 0.2s ease;
 }
 
@@ -110,13 +110,13 @@
   width: var(--sp-10);
   height: var(--sp-10);
   border-radius: 50%;
-  background-color: #ff7506;
+  background-color: var(--color-orange-500);
   content: "";
 }
 
 /* Focus bằng bàn phím */
 .radio-input:focus-visible + .radio-circle {
-  outline: 2px solid #ff7506;
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 3px;
 }
 
@@ -128,16 +128,16 @@
 }
 
 .radio-option--readonly .radio-circle {
-  border-color: #a3a3a3;
-  background-color: #e0e0e0;
+  border-color: var(--color-gray-300);
+  background-color: var(--color-gray-100);
 }
 
 .radio-option--readonly .radio-input:checked + .radio-circle::after {
-  background-color: #a3a3a3;
+  background-color: var(--color-gray-300);
 }
 
 .radio-option--readonly .radio-input:focus-visible + .radio-circle {
-  outline-color: #a3a3a3;
+  outline-color: var(--color-gray-300);
 }
 
 /* Responsive */

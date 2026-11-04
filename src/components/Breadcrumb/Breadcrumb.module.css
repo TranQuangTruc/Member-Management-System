@@ -13,7 +13,7 @@
 }
 
 .breadcrumb-link {
-  color: #5D5D5D;
+  color: var(--color-gray-800);
   font-family: var(--font);
   font-size: var(--fs-20);
   font-style: normal;
@@ -27,7 +27,7 @@
 }
 
 .breadcrumb-current {
-  color: var(--orange-500, #FF7506);
+  color: var(--color-orange-500);
   font-family: var(--font);
   font-size: var(--fs-24);
   font-style: normal;

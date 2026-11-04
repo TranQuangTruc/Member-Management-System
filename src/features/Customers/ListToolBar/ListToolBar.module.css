@@ -1,4 +1,3 @@
-
 .toolbar {
   display: flex;
   flex-wrap: nowrap;
@@ -32,7 +31,7 @@
 
 /* Nhãn tim kiem */
 .searchLabel {
-  color: var(--orange-600, #BF5805);
+  color: var(--color-orange-600, #bf5805);
   font-size: var(--fs-14);
   font-weight: var(--fw-400);
 }
