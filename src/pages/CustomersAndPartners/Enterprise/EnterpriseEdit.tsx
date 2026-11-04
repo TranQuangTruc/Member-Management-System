@@ -6,7 +6,7 @@ import { EnterpriseFormValues } from "../../../types/typesCustomer";
 import {
   getEnterpriseCustomer,
   putEnterpriseCustomer,
-} from "../../../services/enterpriseCustomerApi";
+} from "../../../services/apiEnterpriseCustomer";
 
 // Trang chỉnh sửa khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseEdit = () => {

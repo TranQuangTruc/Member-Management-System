@@ -11,7 +11,7 @@ import lockIcon from "../../assets/icons/Lock.svg";
 import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
-import loginApi from "../../services/loginApi";
+import loginApi from "../../services/apiLogin";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import Checkbox from "../../components/Checkbox/Checkbox";
 

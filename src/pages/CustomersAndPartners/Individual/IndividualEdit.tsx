@@ -6,11 +6,11 @@ import { IndividualFormValues } from "../../../types/typesCustomer";
 import {
   getIndividualCustomer,
   putIndividualCustomer,
-} from "../../../services/individualCustomerApi";
+} from "../../../services/apiIndividualCustomer";
 
 // Trang chỉnh sửa khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualEdit = () => {
-    const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [customer, setCustomer] = useState<IndividualFormValues | null>(

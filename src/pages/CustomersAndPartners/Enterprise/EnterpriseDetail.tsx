@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import EnterpriseForm from "./EnterpriseForm";
-import { getEnterpriseCustomer } from "../../../services/enterpriseCustomerApi";
+import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../types/typesCustomer";
 
 // Trang xem chi tiết khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.

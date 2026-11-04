@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import IndividualForm from "./IndividualForm";
-import { getIndividualCustomer } from "../../../services/individualCustomerApi";
+import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
 import { IndividualFormValues } from "../../../types/typesCustomer";
 
 // Trang xem chi tiết khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { getCommittee, updateCommittee } from "../../../services/committeeApi";
+import { getCommittee, updateCommittee } from "../../../services/apiCommittee";
 import CommitteeForm from "./CommitteeForm";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { CommitteeMemberFormState } from "../../../types/typesComittee";
 
 // Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.
 const CommitteeEdit = () => {
-    const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(

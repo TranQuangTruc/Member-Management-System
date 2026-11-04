@@ -19,7 +19,7 @@ import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
 import { contactRoutes } from "./contactRoutes";
-import authApi from "../services/authApi";
+import authApi from "../services/apiAuth";
 
 const requireAuth = async () => {
   // const res = await authApi();

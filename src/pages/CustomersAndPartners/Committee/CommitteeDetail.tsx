@@ -3,7 +3,7 @@ import CommitteeForm from "./CommitteeForm";
 import { useEffect, useState } from "react";
 import { CommitteeMemberFormState } from "../../../types/typesComittee";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
-import { getCommittee } from "../../../services/committeeApi";
+import { getCommittee } from "../../../services/apiCommittee";
 
 // Hiển thị dữ liệu hội viên bằng form chung ở chế độ chỉ xem.
 const CommitteeDetail = () => {

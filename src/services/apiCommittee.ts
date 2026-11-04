@@ -3,7 +3,7 @@ import {
   appendFormData,
   mapApiToCommitteeForm,
   mapFormToCommitteeApi,
-} from "../utils/mapper/commetteeMapper";
+} from "../utils/mapper/mapperCommittee";
 
 export const getCommittee = async (loginCode: string) => {
   const res = await fetch(`/api/Member/member/${loginCode}`, {

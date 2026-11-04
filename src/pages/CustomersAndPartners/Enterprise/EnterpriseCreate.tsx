@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import EnterpriseForm from "./EnterpriseForm";
-import { addEnterpriseCustomer } from "../../../services/enterpriseCustomerApi";
+import { addEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../types/typesCustomer";
 
 const EnterpriseCreate = () => {

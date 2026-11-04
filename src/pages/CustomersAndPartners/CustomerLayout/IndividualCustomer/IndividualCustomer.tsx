@@ -1,9 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
@@ -34,16 +29,24 @@ import {
   addIndividualCustomer,
   deleteIndividualCustomer,
   getAllIndividuals,
-} from "../../../../services/individualCustomerApi";
-import { mapApiToForm } from "../../../../utils/mapper/individualMapper";
+} from "../../../../services/apiIndividualCustomer";
+import { mapApiToForm } from "../../../../utils/mapper/mapperIndividual";
 import { IndividualFormValues } from "../../../../types/typesCustomer";
 
 const PAGE_SIZE = 6;
 
 // Tạo danh sách mục menu hành động (chi tiết, chỉnh sửa, lịch sử tài trợ, lịch sử hội phí, xóa) cho một khách hàng.
 const getMenuItems = (loginCode: string): ActionMenuOption[] => [
-  { key: "detail", label: "Chi tiết", path: `/customers/individual/${loginCode}` },
-  { key: "edit", label: "Chỉnh sửa", path: `/customers/individual/${loginCode}/edit` },
+  {
+    key: "detail",
+    label: "Chi tiết",
+    path: `/customers/individual/${loginCode}`,
+  },
+  {
+    key: "edit",
+    label: "Chỉnh sửa",
+    path: `/customers/individual/${loginCode}/edit`,
+  },
   {
     key: "sponsor-history",
     label: "Lịch sử tài trợ",
@@ -345,7 +348,11 @@ const IndividualCustomer = () => {
             onChange={onFilter(setBoardTitle)}
           />
         </ListToolbar>
-        <Table<IndividualRow> columns={columns} data={pageRows} rowKey="loginCode" />
+        <Table<IndividualRow>
+          columns={columns}
+          data={pageRows}
+          rowKey="loginCode"
+        />
       </div>
 
       <div>
