@@ -13,7 +13,7 @@
   width: calc(466px * var(--s));
   border-radius: var(--r-16);
   overflow: hidden;
-  background: #fff;
+  background: var(--color-white);
 }
 
 /* HEADER */
@@ -27,11 +27,11 @@
 }
 
 .modal-header.warning {
-  background: #ff7506;
+  background: var(--color-orange-500);
 }
 
 .modal-header.danger {
-  background: #ef0000;
+  background: var(--color-red-700);
 }
 
 /* SVG */
@@ -59,7 +59,7 @@
   font-style: normal;
   font-weight: var(--fw-400);
   line-height: 120%;
-  color: #4d4d4d;
+  color: var(--color-gray-600);
 }
 
 .modal-actions {
@@ -70,19 +70,19 @@
 
 /* --- MẶC ĐỊNH (WARNING) --- */
 :global(.button).modal-cancel-button {
-  background: #fff;
-  border: 1.5px solid #ff7506;
-  color: #ff7506;
+  background: var(--color-white);
+  border: 1.5px solid var(--color-orange-500);
+  color: var(--color-orange-500);
 }
 
 :global(.button).modal-danger-button {
-  background: #ef0000;
+  background: var(--color-red-700);
   border: none;
-  color: #fff;
+  color: var(--color-white);
 }
 
 /* --- DẠNG DANGER --- */
 .confirm-modal:has(.modal-header.danger) :global(.button).modal-cancel-button {
-  border: 1.5px solid #ef0000;
-  color: #ef0000;
+  border: 1.5px solid var(--color-red-700);
+  color: var(--color-red-700);
 }

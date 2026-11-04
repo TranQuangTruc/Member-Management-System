@@ -65,7 +65,7 @@
 }
 
 .form__danger.form__danger {
-  background: #ff0f00;
+  background: var(--color-red-700);
   color: var(--color-white);
 }
 

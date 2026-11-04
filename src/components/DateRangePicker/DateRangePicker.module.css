@@ -50,7 +50,7 @@
   min-width: 0;
   border: 0;
   overflow: hidden;
-  color: var(--color-gray-200);
+  color: var(--color-gray-500);
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-400);
@@ -129,7 +129,7 @@
   border: var(--sp-01) solid var(--color-gray-50);
   border-radius: var(--r-12);
   background: var(--color-white);
-  box-shadow: 0 var(--sp-04) var(--sp-16) var(--0000000D, rgb(0 0 0 / 8%));
+  box-shadow: 0 var(--sp-04) var(--sp-16) rgb(0 0 0 / 8%);
   color: var(--color-gray-500);
   font-family: var(--font);
 }
@@ -203,6 +203,22 @@
 .dayInRange,
 .day:hover {
   background: var(--color-blue-50);
+}
+
+.dayInRange[data-range-start] {
+  background: linear-gradient(to right, transparent 50%, var(--color-blue-50) 50%);
+}
+
+.dayInRange[data-range-end] {
+  background: linear-gradient(to right, var(--color-blue-50) 50%, transparent 50%);
+}
+
+.dayInRange[data-range-start][data-range-end] {
+  background: none;
+}
+
+.day[aria-current="date"] {
+  box-shadow: inset 0 0 0 var(--sp-01) var(--color-blue-500);
 }
 
 .dayStart,

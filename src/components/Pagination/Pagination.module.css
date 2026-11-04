@@ -16,7 +16,7 @@
   border: none;
   border-radius: var(--r-04);
   background: transparent;
-  color: #858585;
+  color: var(--color-gray-400);
   font: inherit;
   cursor: pointer;
   transition:
@@ -25,34 +25,34 @@
 }
 
 .button:hover:not(:disabled):not(.active) {
-  background: #fee7d5;
-  color: #ff7506;
+  background: var(--FEE7D5);
+  color: var(--color-orange-500);
 }
 
 .button:focus-visible {
-  outline: 2px solid #ff7506;
+  outline: 2px solid var(--color-orange-500);
   outline-offset: 1px;
 }
 
 .active {
-  background: #ff7506;
-  color: #ffffff;
+  background: var(--color-orange-500);
+  color: var(--color-white);
   font-weight: var(--fw-700);
   cursor: default;
 }
 
 .arrow {
-  color: #858585;
+  color: var(--color-gray-400);
 }
 
 .arrow:disabled {
-  color: #a3a3a3;
+  color: var(--color-gray-300);
   pointer-events: none;
 }
 
 .ellipsis {
   width: var(--sp-32);
   text-align: center;
-  color: #858585;
+  color: var(--color-gray-400);
   user-select: none;
 }

@@ -14,21 +14,21 @@
   font-weight: var(--fw-700);
   line-height: normal;
   cursor: pointer;
-  box-shadow: 0 0 6px 0 #E7E9F2;
+  box-shadow: 0 0 6px 0 var(--E7E9F2);
 }
 
 /* Đồng ý */
 .button-primary {
   border: none;
-  background: #FF7506;
-  color: var(--white, #ffffff);
+  background: var(--color-orange-500);
+  color: var(--color-white);
 }
 
 /* Hủy */
 .button-outline {
   background: transparent;
-  border: 1.5px solid #FF7506;
-  color: #FF7506;
+  border: 1.5px solid var(--color-orange-500);
+  color: var(--color-orange-500);
 }
 
 .button-hover:hover {

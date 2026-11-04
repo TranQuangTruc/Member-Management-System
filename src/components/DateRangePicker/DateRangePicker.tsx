@@ -208,7 +208,7 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
 
   const selectDate = (date: string) => {
     if (activeField === "startDate" || !value.startDate) {
-      onChange({ startDate: date, endDate: value.endDate >= date ? value.endDate : "" });
+      onChange({ startDate: date, endDate: "" });
       setActiveField("endDate");
       setFocusedDate(date);
       setVisibleMonth(toDate(date));
@@ -220,11 +220,14 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
     closeCalendar();
   };
 
-  const moveMonth = (offset: number) => {
-    const next = toDate(toDateValue(visibleMonth));
+  const moveMonth = (offset: number, anchor = visibleMonth) => {
+    const next = toDate(toDateValue(anchor));
     next.setDate(1);
     next.setMonth(next.getMonth() + offset);
     if (next.getFullYear() >= 1 && next.getFullYear() <= 9999) {
+      const lastDate = new Date(next.getTime());
+      lastDate.setMonth(lastDate.getMonth() + 1, 0);
+      next.setDate(Math.min(anchor.getDate(), lastDate.getDate()));
       setVisibleMonth(next);
       setFocusedDate(toDateValue(next));
     }
@@ -241,13 +244,7 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
     date.setDate(1 - offset + index);
     return date;
   });
-  const selectedRangeTitle = value.startDate && value.endDate
-    ? (value.startDate.slice(0, 7) === value.endDate.slice(0, 7)
-      ? `${toDate(value.startDate).getDate()}–${toDate(value.endDate).getDate()} ${monthLabel.format(toDate(value.endDate))}`
-      : `${formatDate(value.startDate)} – ${formatDate(value.endDate)}`)
-    : "";
-  const title = selectedRangeTitle && value.startDate.slice(0, 7) === toDateValue(visibleMonth).slice(0, 7)
-    ? selectedRangeTitle : monthLabel.format(visibleMonth);
+  const title = monthLabel.format(visibleMonth);
 
   return (
     <div ref={wrapperRef} className={`${styles.dateFilter} ${isOpen ? styles.rangeOpen : ""} ${className}`} role="group" aria-labelledby={`${id}-label`}
@@ -284,9 +281,9 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
       {isOpen && !disabled && (
         <div ref={calendarRef} id={calendarId} className={styles.calendar} role="dialog" aria-label={`${label}: chọn ${activeField === "startDate" ? "ngày bắt đầu" : "ngày kết thúc"}`}>
           <div className={styles.calendarHeader}>
-            <button type="button" className={styles.monthButton} aria-label="Tháng trước" disabled={firstDay.getFullYear() === 1 && firstDay.getMonth() === 0} onClick={() => moveMonth(-1)}>‹</button>
+            <button type="button" className={styles.monthButton} aria-label="Tháng trước" disabled={firstDay.getFullYear() === 1 && firstDay.getMonth() === 0} onClick={() => moveMonth(-1)}>{"\u2039"}</button>
             <span className={styles.calendarTitle} aria-live="polite">{title}</span>
-            <button type="button" className={styles.monthButton} aria-label="Tháng sau" disabled={firstDay.getFullYear() === 9999 && firstDay.getMonth() === 11} onClick={() => moveMonth(1)}>›</button>
+            <button type="button" className={styles.monthButton} aria-label="Tháng sau" disabled={firstDay.getFullYear() === 9999 && firstDay.getMonth() === 11} onClick={() => moveMonth(1)}>{"\u203a"}</button>
           </div>
           <div className={styles.weekdays} aria-hidden="true">{weekdays.map((day) => <span key={day}>{day}</span>)}</div>
           <div className={styles.days}>
@@ -296,7 +293,10 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
               const end = dateValue === value.endDate;
               const inRange = Boolean(value.startDate && value.endDate && dateValue > value.startDate && dateValue < value.endDate);
               return (
-                <div key={dateValue} className={inRange ? styles.dayInRange : undefined}>
+                <div key={dateValue}
+                  className={value.startDate && value.endDate && (start || end || inRange) ? styles.dayInRange : undefined}
+                  data-range-start={start || undefined}
+                  data-range-end={end || undefined}>
                   <button type="button" data-date={dateValue}
                     className={[styles.day, date.getMonth() !== visibleMonth.getMonth() ? styles.dayOutside : "", start ? styles.dayStart : "", end && !start ? styles.dayEnd : ""].filter(Boolean).join(" ")}
                     tabIndex={dateValue === focusedDate ? 0 : -1}
@@ -305,6 +305,11 @@ const DateRangePicker = ({ value, onChange, label = "Thời gian", disabled = fa
                     aria-current={dateValue === toDateValue(new Date()) ? "date" : undefined}
                     onClick={() => selectDate(dateValue)}
                     onKeyDown={(event) => {
+                      if (event.key === "PageUp" || event.key === "PageDown") {
+                        event.preventDefault();
+                        moveMonth(event.key === "PageUp" ? -1 : 1, date);
+                        return;
+                      }
                       const movement: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -((date.getDay() + 6) % 7), End: 6 - ((date.getDay() + 6) % 7) };
                       if (!(event.key in movement)) return;
                       event.preventDefault();

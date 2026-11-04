@@ -157,7 +157,7 @@
   padding: var(--sp-24);
   border: var(--sp-01) solid var(--color-grey-3);
   border-radius: calc(var(--r-16) * var(--s));
-  background: #fcf7f4;
+  background: var(--FCF7F4);
 }
 
 .subgroupsRows {

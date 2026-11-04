@@ -100,9 +100,9 @@
 }
 
 .card :global(.status--warning) {
-  background-color: #ffeedf;
-  border-color: #ffb800;
-  color: #ffb800;
+  background-color: var(--FFEEDF);
+  border-color: var(--color-yellow);
+  color: var(--color-yellow);
 }
 
 .filterRow {
