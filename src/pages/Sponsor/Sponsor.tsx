@@ -149,27 +149,27 @@ const Sponsor = () => {
     {
       key: "customer",
       title: "Tên Khách hàng",
-      width: "16.5%",
+      width: "15%",
       render: (_, row) =>
         row.kind === "sponsor" ? row.record.customerName : "",
     },
     {
       key: "product",
       title: "Sản phẩm tài trợ",
-      width: "12%",
+      width: "16%",
       render: (_, row) =>
         row.kind === "sponsor" ? row.record.product : "Tổng cộng (VNĐ)",
     },
     {
       key: "unit",
       title: "Đơn vị",
-      width: "8.5%",
+      width: "8%",
       render: (_, row) => (row.kind === "sponsor" ? row.record.unit : ""),
     },
     {
       key: "quantity",
       title: "Số lượng",
-      width: "8.5%",
+      width: "8%",
       align: "center",
       render: (_, row) =>
         row.kind === "sponsor" ? formatAmount(row.record.quantity) : "",
@@ -177,7 +177,7 @@ const Sponsor = () => {
     {
       key: "amount",
       title: "Thành tiền (VNĐ)",
-      width: "14%",
+      width: "17%",
       align: "right",
       render: (_, row) =>
         formatAmount(row.kind === "sponsor" ? row.record.amount : row.amount),
@@ -185,7 +185,7 @@ const Sponsor = () => {
     {
       key: "date",
       title: "Ngày tài trợ",
-      width: "11%",
+      width: "10%",
       align: "center",
       render: (_, row) =>
         row.kind === "sponsor" ? formatDate(row.record.date) : "",
@@ -193,13 +193,13 @@ const Sponsor = () => {
     {
       key: "recipient",
       title: "Người nhận",
-      width: "13.5%",
+      width: "12%",
       render: (_, row) => (row.kind === "sponsor" ? row.record.recipient : ""),
     },
     {
       key: "actions",
       title: "Hành động",
-      width: "11%",
+      width: "9%",
       align: "center",
       render: (_, row) =>
         row.kind === "sponsor" ? (

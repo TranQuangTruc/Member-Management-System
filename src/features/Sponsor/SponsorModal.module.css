@@ -29,8 +29,8 @@
 }
 
 .add .label,
-.add .field :global(.input-label),
-.add .field :global(.select-label) {
+.add .field .input-label,
+.add .field .select-label {
   white-space: nowrap;
 }
 
@@ -83,8 +83,8 @@
 }
 
 .label,
-.field :global(.input-label),
-.field :global(.select-label) {
+.field .input-label,
+.field .select-label {
   display: flex;
   align-items: center;
   flex: initial;
@@ -97,24 +97,24 @@
   line-height: 1.25;
 }
 
-.field :global(.input-control),
-.field :global(.select-control) {
+.field .input-control,
+.field .select-control {
   flex: initial;
   width: 100%;
   max-width: 100%;
   min-width: 0;
 }
 
-.field :global(.input-element),
-.field :global(.select-trigger) {
+.field .input-element,
+.field .select-trigger {
   border-radius: calc(var(--r-08) * var(--s));
 }
 
-.field :global(.select-trigger) {
+.field .select-trigger {
   padding-right: var(--sp-12);
 }
 
-.automatic :global(.input-element) {
+.automatic .input-element {
   color: var(--color-gray-200);
 }
 
@@ -282,8 +282,8 @@
   }
 
   .add .label,
-  .add .field :global(.input-label),
-  .add .field :global(.select-label) {
+  .add .field .input-label,
+  .add .field .select-label {
     white-space: normal;
   }
 }
@@ -314,14 +314,14 @@
   }
 
   .label,
-  .field :global(.input-label),
-  .field :global(.select-label) {
+  .field .input-label,
+  .field .select-label {
     min-height: 0;
   }
 
   .add .label,
-  .add .field :global(.input-label),
-  .add .field :global(.select-label) {
+  .add .field .input-label,
+  .add .field .select-label {
     white-space: normal;
   }
 
