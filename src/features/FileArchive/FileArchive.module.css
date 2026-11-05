@@ -9,6 +9,7 @@
 /* BỘ LỌC VÀ TÌM KIẾM */
 .file-archive-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--sp-16);
@@ -126,7 +127,7 @@
   height: var(--sp-24);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .file-archive-toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -135,5 +136,25 @@
   .file-archive-select,
   .file-archive-search {
     width: 100%;
+  }
+
+  .file-archive-search {
+    order: -1;
+    min-height: 40px;
+  }
+
+  .file-archive-select :global(.select-trigger) {
+    min-height: 40px;
+  }
+
+  .file-archive-download,
+  .file-archive-delete {
+    flex-shrink: 0;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .file-archive table {
+    min-width: 560px;
   }
 }
