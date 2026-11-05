@@ -28,13 +28,30 @@
   }
 
   .attendee :global([class*="Table_wrapper"]) table {
-    width: calc(1200px * var(--s));
-    min-width: calc(1200px * var(--s));
+    width: max-content;
+    min-width: 1200px;
     max-width: none;
+    table-layout: auto;
+  }
+
+  .attendee:has(.attendee__extra--view)
+    :global([class*="Table_wrapper"])
+    col:last-child {
+    width: 140px !important;
+  }
+
+  .attendee :global([class*="Table_th"]),
+  .attendee :global([class*="Table_td"]) {
+    height: calc(48px * 0.8);
+    min-height: calc(48px * 0.8);
+    overflow: visible;
+    white-space: nowrap;
+    text-overflow: clip;
+    overflow-wrap: normal;
   }
 
   .attendee__extra {
-    min-width: calc(1200px * var(--s));
+    min-width: 1200px;
   }
 }
 

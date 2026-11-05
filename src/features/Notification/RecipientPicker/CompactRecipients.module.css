@@ -31,13 +31,24 @@
   }
 
   .wrap :global([class*="Table_wrapper"]) table {
-    width: calc(900px * var(--s));
-    min-width: calc(900px * var(--s));
+    width: max-content;
+    min-width: 900px;
     max-width: none;
+    table-layout: auto;
+  }
+
+  .wrap :global([class*="Table_th"]),
+  .wrap :global([class*="Table_td"]) {
+    height: calc(48px * 0.8);
+    min-height: calc(48px * 0.8);
+    overflow: visible;
+    white-space: nowrap;
+    text-overflow: clip;
+    overflow-wrap: normal;
   }
 
   .extra {
-    min-width: calc(900px * var(--s));
+    min-width: 900px;
   }
 }
 

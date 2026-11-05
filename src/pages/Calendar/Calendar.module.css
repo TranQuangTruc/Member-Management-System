@@ -27,21 +27,21 @@
 
 @media (max-width: 1199px) {
   .calendar__body {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(188px * var(--s));
+    gap: var(--sp-16);
     align-items: flex-start;
     max-width: 100%;
-    overflow-x: scroll;
-    scrollbar-gutter: stable;
-    padding-bottom: var(--sp-08);
+    overflow: visible;
   }
 
   .calendar__body > :first-child {
-    flex: 0 0 calc(700px * var(--s));
-    min-width: calc(700px * var(--s));
+    min-width: 0;
   }
 
   .calendar__body > :last-child {
-    flex: 0 0 calc(188px * var(--s));
+    min-width: 0;
+    width: 100%;
   }
 }
 

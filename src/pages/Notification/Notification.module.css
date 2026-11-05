@@ -32,6 +32,8 @@
   justify-content: center;
   align-items: center;
   gap: var(--sp-08);
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .iconButton {
@@ -87,6 +89,8 @@
   .filters {
     width: 100%;
     gap: var(--sp-08);
+    order: 2;
+    flex-direction: column;
   }
 
   .filters > * {
@@ -94,10 +98,19 @@
     min-width: 0;
   }
 
+  .filters > :first-child {
+    order: 2;
+  }
+
+  .filters > :last-child {
+    order: 1;
+  }
+
   .toolbar > :last-child {
-    width: calc(350px * var(--s));
+    width: 100%;
     flex: 0 0 auto;
     align-self: flex-start;
+    order: 1;
     box-sizing: border-box;
     height: calc(44px * var(--s));
     min-height: calc(44px * var(--s));
@@ -110,7 +123,10 @@
   }
 
   .page :global(.frame) table {
-    min-width: calc(760px * var(--s));
+    width: 1100px;
+    min-width: 1100px;
+    max-width: none;
+    table-layout: fixed;
   }
 
   .page :global([class*="Table_wrapper"]) {
@@ -129,14 +145,26 @@
     background: var(--color-gray-300);
   }
 
+  .page :global([class*="Table_th"]),
+  .page :global([class*="Table_td"]) {
+    height: calc(48px * 0.8);
+    min-height: calc(48px * 0.8);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+  }
+
   .iconButton {
-    width: var(--sp-40);
-    height: var(--sp-40);
+    width: var(--sp-24);
+    min-width: 0;
+    height: var(--sp-32);
+    min-height: 0;
   }
 
   .iconButton img {
-    width: var(--sp-24);
-    height: var(--sp-24);
+    width: 14px;
+    height: 14px;
   }
 }
 
