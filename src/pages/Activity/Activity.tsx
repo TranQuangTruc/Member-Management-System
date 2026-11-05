@@ -106,7 +106,7 @@ const Activity = () => {
       {filtered.length > pageSize && (
         <div className={styles.footer}><Pagination total={filtered.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} /></div>
       )}
-      <ConfirmModal className={styles["confirm-dialog"]} open={Boolean(pendingDelete)} message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`} type="danger" onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
+      <ConfirmModal open={Boolean(pendingDelete)} message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`} type="danger" onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </section>
   );
 };

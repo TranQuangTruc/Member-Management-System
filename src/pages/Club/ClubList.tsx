@@ -136,7 +136,6 @@ const ClubList = <T extends { id: string }>({
       render: (_value, record) => (
         <ActionMenu
           variant="secondary"
-          className={styles["row-menu"]}
           items={menu(record)}
           onSelect={(key) => {
             if (key === "delete") setPendingDelete(record);
@@ -231,7 +230,6 @@ const ClubList = <T extends { id: string }>({
         />
       </div>
       <ConfirmModal
-        className={styles["confirm-dialog"]}
         open={Boolean(pendingDelete)}
         message={deleteMessage}
         onCancel={() => setPendingDelete(null)}
