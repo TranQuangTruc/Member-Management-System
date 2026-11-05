@@ -8,3 +8,15 @@
   border-radius: var(--r-16);
   margin-bottom: var(--sp-15);
 }
+
+@media (max-width: 767px) {
+  .calendar-layout {
+    gap: var(--sp-12);
+    padding: 0 var(--sp-16) var(--sp-40);
+  }
+
+  .calendar-layout > :first-child {
+    max-width: 100%;
+    overflow-x: visible;
+  }
+}

@@ -5,6 +5,40 @@
   font-family: var(--font);
 }
 
+@media (max-width: 767px) {
+  .wrap {
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    -ms-overflow-style: scrollbar;
+  }
+
+  .wrap::-webkit-scrollbar {
+    height: var(--sp-08);
+  }
+
+  .wrap::-webkit-scrollbar-thumb {
+    border-radius: var(--r-08);
+    background: var(--color-gray-300);
+  }
+
+  .wrap :global([class*="Table_wrapper"]) {
+    width: max-content;
+    min-width: calc(760px * var(--s));
+    overflow: visible;
+  }
+
+  .wrap :global([class*="Table_wrapper"]) table {
+    width: calc(760px * var(--s));
+    min-width: calc(760px * var(--s));
+    max-width: none;
+  }
+
+  .extra {
+    min-width: calc(760px * var(--s));
+  }
+}
+
 .table td {
   border-bottom: 1px solid var(--color-gray-50);
 }

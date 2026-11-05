@@ -24,3 +24,71 @@
 .calendar__legend-label--dark span {
   color: var(--color-gray-600);
 }
+
+@media (max-width: 1199px) {
+  .calendar__body {
+    display: flex;
+    align-items: flex-start;
+    max-width: 100%;
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+    padding-bottom: var(--sp-08);
+  }
+
+  .calendar__body > :first-child {
+    flex: 0 0 calc(700px * var(--s));
+    min-width: calc(700px * var(--s));
+  }
+
+  .calendar__body > :last-child {
+    flex: 0 0 calc(188px * var(--s));
+  }
+}
+
+@media (max-width: 767px) {
+  .calendar {
+    padding-bottom: var(--sp-40);
+  }
+
+  .calendar__filters {
+    gap: var(--sp-08);
+  }
+
+  .calendar__filters > * {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .calendar__body {
+    display: block;
+    overflow: visible;
+    margin-bottom: var(--sp-24);
+  }
+
+  .calendar__body > :first-child {
+    width: 100%;
+    min-width: 0;
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+  }
+
+  .calendar__body > :first-child > :is(:first-child, :last-child) {
+    min-width: calc(700px * var(--s));
+  }
+
+  .calendar__body > :last-child {
+    width: 100%;
+    margin-top: var(--sp-16);
+  }
+
+  .calendar__body :global([class*="DayEventPanel_panel"]) {
+    min-height: 0;
+    height: auto;
+    margin-top: 0;
+  }
+
+  .calendar__legend {
+    flex-wrap: wrap;
+    gap: var(--sp-12);
+  }
+}

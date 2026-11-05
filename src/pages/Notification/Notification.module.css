@@ -6,7 +6,7 @@
   min-width: 0;
   min-height: calc(656px * var(--s));
   padding: var(--sp-24);
-  border-radius: calc(var(--r-16) * var(--s));
+  border-radius: var(--r-16);
   background: var(--color-white);
   color: var(--color-gray-500);
   font-family: var(--font);
@@ -51,4 +51,97 @@
   display: block;
   width: var(--sp-24);
   height: var(--sp-24);
+}
+
+@media (max-width: 1199px) {
+  .toolbar {
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .filters {
+    flex: 0 0 auto;
+  }
+
+  .toolbar > :last-child {
+    flex: 0 0 calc(350px * var(--s));
+    align-self: flex-end;
+    box-sizing: border-box;
+    height: calc(44px * var(--s));
+    min-height: calc(44px * var(--s));
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--sp-16);
+    padding-bottom: calc(var(--sp-16) + var(--sp-40));
+  }
+
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--sp-16);
+  }
+
+  .filters {
+    width: 100%;
+    gap: var(--sp-08);
+  }
+
+  .filters > * {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .toolbar > :last-child {
+    width: calc(350px * var(--s));
+    flex: 0 0 auto;
+    align-self: flex-start;
+    box-sizing: border-box;
+    height: calc(44px * var(--s));
+    min-height: calc(44px * var(--s));
+    max-height: calc(44px * var(--s));
+  }
+
+  .page :global(.frame) {
+    min-width: 0;
+    overflow-x: visible;
+  }
+
+  .page :global(.frame) table {
+    min-width: calc(760px * var(--s));
+  }
+
+  .page :global([class*="Table_wrapper"]) {
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    -ms-overflow-style: scrollbar;
+  }
+
+  .page :global([class*="Table_wrapper"])::-webkit-scrollbar {
+    height: var(--sp-08);
+  }
+
+  .page :global([class*="Table_wrapper"])::-webkit-scrollbar-thumb {
+    border-radius: var(--r-08);
+    background: var(--color-gray-300);
+  }
+
+  .iconButton {
+    width: var(--sp-40);
+    height: var(--sp-40);
+  }
+
+  .iconButton img {
+    width: var(--sp-24);
+    height: var(--sp-24);
+  }
+}
+
+@media (max-width: 479px) {
+  .filters > * {
+    flex-basis: 100%;
+  }
 }

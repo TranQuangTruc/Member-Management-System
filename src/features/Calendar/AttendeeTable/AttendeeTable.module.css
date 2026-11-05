@@ -4,6 +4,40 @@
   min-width: 0;
 }
 
+@media (max-width: 767px) {
+  .attendee {
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    -ms-overflow-style: scrollbar;
+  }
+
+  .attendee::-webkit-scrollbar {
+    height: var(--sp-08);
+  }
+
+  .attendee::-webkit-scrollbar-thumb {
+    border-radius: var(--r-08);
+    background: var(--color-gray-300);
+  }
+
+  .attendee :global([class*="Table_wrapper"]) {
+    width: max-content;
+    min-width: calc(1200px * var(--s));
+    overflow: visible;
+  }
+
+  .attendee :global([class*="Table_wrapper"]) table {
+    width: calc(1200px * var(--s));
+    min-width: calc(1200px * var(--s));
+    max-width: none;
+  }
+
+  .attendee__extra {
+    min-width: calc(1200px * var(--s));
+  }
+}
+
 /* Vùng "Khác": viền cam ngăn với danh sách phía trên */
 .attendee__extra {
   border-top: 1px solid var(--color-orange-500);
