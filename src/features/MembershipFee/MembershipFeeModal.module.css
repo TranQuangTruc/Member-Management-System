@@ -1,3 +1,4 @@
+
 @value input-field, input-control, input-element from "../../components/Input/Input.module.css";
 @value select-label, select-control, select-trigger from "../../components/Select/Select.module.css";
 @value checkbox__input, checkbox__label from "../../components/Checkbox/Checkbox.module.css";
@@ -76,8 +77,10 @@
 
 .formGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, calc(458px * var(--s))));
-  justify-content: space-between;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: calc(972px * var(--s));
+  margin: 0 auto;
   gap: calc(56px * var(--s));
 }
 
@@ -95,7 +98,7 @@
   min-width: 0;
 }
 
-/* Control mặc định có chiều rộng cố định; form hai cột cần dùng hết chiều rộng cột. */
+/* Control mac dinh co chieu rong co dinh; form hai cot can dung het chieu rong cot. */
 
 .column :global(.input-control),
 .column :global(.select-control) {
@@ -419,7 +422,7 @@
   color: var(--color-red-500);
 }
 
-/* Bảng chi tiết có header trắng, hàng 64px và badge không viền theo thiết kế. */
+/* Bang chi tiet co header trang, hang 64px va badge khong vien theo thiet ke. */
 
 .detailTable th {
   height: calc(64px * var(--s));
@@ -443,7 +446,7 @@
   border-radius: calc(var(--r-24) * var(--s));
 }
 
-/* --fs-14 làm tròn thành 12px ở breakpoint; badge giữ 14 × 0,8 để khớp tỷ lệ thiết kế. */
+/* --fs-14 lam tron thanh 12px o breakpoint; badge giu 14 x --s de khop ty le thiet ke. */
 
 .feeStatus :global(.status__text) {
   font-size: calc(14px * var(--s));
@@ -455,35 +458,51 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .dialog {
+    width: calc(100vw - 2 * var(--sp-12));
     max-width: calc(100vw - 2 * var(--sp-12));
     max-height: calc(100dvh - 2 * var(--sp-12));
   }
+
   .dialogContent {
     padding: var(--sp-20);
   }
+
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-24);
   }
+
   .title {
     margin-bottom: var(--sp-24);
   }
+
   .actions {
-    position: sticky;
-    bottom: calc(-1 * var(--sp-20));
-    margin-top: var(--sp-16);
-    padding: var(--sp-16) 0;
-    background: var(--color-white);
-  }
+  position: static;
+  flex-wrap: wrap;
+  margin-top: var(--sp-16);
+  padding: var(--sp-16) 0;
+  background: var(--color-white);
+}
+
   .detailTable th,
   .detailTable td {
     padding-left: var(--sp-04);
     padding-right: var(--sp-04);
   }
+
   .feeStatus {
     padding: var(--sp-04);
     gap: var(--sp-04);
+  }
+
+  .addAttachment {
+    min-height: var(--sp-40);
+  }
+
+  .attachmentList button {
+    min-width: var(--sp-36);
+    min-height: var(--sp-36);
   }
 }

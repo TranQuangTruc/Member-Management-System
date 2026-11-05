@@ -1,3 +1,4 @@
+
 @value filter-select, filter-select-wrapper from "../../components/Filter/Filter.module.css";
 @value status__text from "../../components/Status/Status.module.css";
 
@@ -80,7 +81,7 @@
   border-radius: calc(40px * var(--s));
 }
 
-/* --fs-14 hiện làm tròn thành 12px; badge dùng 14 × --s để giữ đúng tỷ lệ thiết kế. */
+/* --fs-14 hien lam tron thanh 12px; badge dung 14 x --s de giu dung ty le thiet ke. */
 .feeStatus :global(.status__text) {
   font-size: calc(14px * var(--s));
 }
@@ -134,7 +135,8 @@
   }
 
   .search {
-    margin-left: auto;
+    order: -1;
+    margin-left: 0;
   }
 }
 
@@ -143,13 +145,31 @@
     padding: var(--sp-16);
   }
 
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-16);
+  }
+
   .filters {
     flex-wrap: wrap;
+    align-items: flex-start;
     width: 100%;
   }
 
   .search {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .statusFilter :global(.filter-select-wrapper) {
+    width: min(calc(220px * var(--s)), 100%);
+  }
+
+  .infoButton {
+    width: var(--sp-40);
+    height: var(--sp-40);
   }
 }

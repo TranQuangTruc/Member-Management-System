@@ -1,12 +1,10 @@
+
 @value input-label, input-control, input-element from "../../components/Input/Input.module.css";
 @value select-label, select-control, select-trigger from "../../components/Select/Select.module.css";
 
 .dialog {
-  display: flex;
-  flex-direction: column;
   position: fixed;
   inset: 0;
-  zoom: calc(0.8 / var(--s));
   width: calc(1456px * var(--s));
   min-height: min(calc(596px * var(--s)), calc(100dvh - 2 * var(--sp-24)));
   max-width: calc(100vw - 2 * var(--sp-24));
@@ -57,7 +55,6 @@
 
 .body {
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
 }
@@ -150,6 +147,7 @@
   border: 0;
   color: var(--color-gray-500);
   font: inherit;
+  cursor: pointer;
 }
 
 .dateButton img,
@@ -243,8 +241,8 @@
   display: flex;
   justify-content: center;
   gap: var(--sp-16);
-  margin-top: auto;
-  padding-top: var(--sp-32);
+  margin-top: var(--sp-16);
+  padding-top: var(--sp-16);
 }
 
 .error {
@@ -282,20 +280,62 @@
   .add .column:nth-child(2) .field {
     grid-template-columns: calc(224px * var(--s)) minmax(0, 1fr);
   }
+
+  .add .label,
+  .add .field :global(.input-label),
+  .add .field :global(.select-label) {
+    white-space: normal;
+  }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .dialog {
-    padding: var(--sp-24);
+    width: calc(100vw - 2 * var(--sp-12));
+    max-width: calc(100vw - 2 * var(--sp-12));
+    min-height: 0;
+    max-height: calc(100dvh - 2 * var(--sp-12));
+    padding: var(--sp-20);
+  }
+
+  .title {
+    margin-bottom: var(--sp-24);
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-16);
   }
 
   .field,
   .column:nth-child(2) .field,
   .add .column:nth-child(2) .field {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-08);
+  }
+
+  .label,
+  .field :global(.input-label),
+  .field :global(.select-label) {
+    min-height: 0;
+  }
+
+  .add .label,
+  .add .field :global(.input-label),
+  .add .field :global(.select-label) {
+    white-space: normal;
   }
 
   .fieldError {
     margin-left: 0;
+  }
+
+  .actions {
+    margin-top: var(--sp-16);
+    padding-top: var(--sp-16);
+  }
+
+  .fileList button {
+    min-width: var(--sp-36);
+    min-height: var(--sp-36);
   }
 }
