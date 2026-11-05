@@ -125,6 +125,7 @@
     flex-shrink: 0;
     transform: none;
     padding-top: var(--sp-19);
+    margin-block: auto;
   }
 
   .oops-illustration {
@@ -149,6 +150,7 @@
   }
 
   .oops-footer {
+    margin-top: 0;
     padding: var(--sp-24) var(--sp-16) var(--sp-16);
   }
 }

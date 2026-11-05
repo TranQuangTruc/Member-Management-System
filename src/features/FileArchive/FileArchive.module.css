@@ -140,11 +140,6 @@
 
   .file-archive-search {
     order: -1;
-    min-height: 40px;
-  }
-
-  .file-archive-select :global(.select-trigger) {
-    min-height: 40px;
   }
 
   .file-archive-download,
