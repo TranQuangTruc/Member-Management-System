@@ -164,6 +164,11 @@
   height: calc(40px * var(--s));
 }
 
+.update-button {
+  min-width: max-content;
+  white-space: nowrap;
+}
+
 /* Căn trên các ô đang nhập để lỗi chỉ tăng chiều cao xuống dưới, không kéo Input lên. */
 .editable-guests td {
   vertical-align: top;

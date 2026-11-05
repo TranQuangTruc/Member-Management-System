@@ -282,7 +282,7 @@ const Select: React.FC<SelectProps> = ({
                       checked={isSelected}
                       disabled={readOnly}
                       onChange={() => handleSelect(option.value)}
-                      className={`${styles["select-option"]} ${isSelected ? styles["select-option-selected"] : ""}`}
+                      className={`${styles["select-option"]} ${styles["select-option-multiple"]} ${isSelected ? styles["select-option-selected"] : ""}`}
                     />
                   </div>
                 );
