@@ -4,8 +4,14 @@
   min-width: 0;
 }
 
+.attendee :global([class*="Table_wrapper"]) {
+  border-bottom: 1px solid var(--color-orange-500);
+}
+
 @media (max-width: 767px) {
   .attendee {
+    width: 100%;
+    min-width: 0;
     overflow-x: scroll;
     scrollbar-gutter: stable;
     scrollbar-width: auto;
@@ -22,8 +28,8 @@
   }
 
   .attendee :global([class*="Table_wrapper"]) {
-    width: max-content;
-    min-width: calc(1200px * var(--s));
+    width: 1200px;
+    min-width: 1200px;
     overflow: visible;
   }
 
@@ -51,13 +57,17 @@
   }
 
   .attendee__extra {
+    width: 1200px;
     min-width: 1200px;
+  }
+
+  .attendee__extra--view {
+    width: 1200px;
   }
 }
 
 /* Vùng "Khác": viền cam ngăn với danh sách phía trên */
 .attendee__extra {
-  border-top: 1px solid var(--color-orange-500);
   font-family: var(--font);
   font-size: var(--fs-16);
   color: var(--color-gray-500);
@@ -92,7 +102,7 @@
 
 /* Email dài quá cột thì cắt và hiện "..." như các ô trong bảng */
 .attendee__extra--view > div > div {
-  overflow: hidden;
+  overflow: visible;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }

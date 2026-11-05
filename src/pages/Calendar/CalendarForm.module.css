@@ -65,6 +65,20 @@
 
   .page__card :global(form) [class*="input-control"] {
     flex: none;
+    height: auto;
+    min-height: 0;
+  }
+
+  .page__card :global(form) [class*="input-element"] {
+    height: auto;
+    min-height: calc(4rem * var(--s));
+  }
+
+  .page__card :global(form) [class*="input-error-message"] {
+    position: static;
+    display: block;
+    margin-top: var(--sp-04);
+    line-height: 1.5;
   }
 
   .page__card :global(form) [class*="time__inputs"] {
@@ -80,6 +94,20 @@
     scrollbar-gutter: stable;
     scrollbar-width: auto;
     -ms-overflow-style: scrollbar;
+  }
+
+  .page__card
+    :global([class*="AttendeeTable_attendee"])
+    :global([class*="Table_wrapper"]) {
+    overflow-x: visible;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .page__card
+    :global([class*="AttendeeTable_attendee"])
+    :global([class*="Table_wrapper"])::-webkit-scrollbar {
+    display: none;
   }
 
   .page__card :global([class*="Table_wrapper"])::-webkit-scrollbar {

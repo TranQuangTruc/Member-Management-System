@@ -9,6 +9,8 @@
 
 @media (max-width: 767px) {
   .wrap {
+    width: 100%;
+    min-width: 0;
     overflow-x: scroll;
     scrollbar-gutter: stable;
     scrollbar-width: auto;
@@ -25,8 +27,8 @@
   }
 
   .wrap :global([class*="Table_wrapper"]) {
-    width: max-content;
-    min-width: calc(900px * var(--s));
+    width: 900px;
+    min-width: 900px;
     overflow: visible;
   }
 
@@ -48,6 +50,7 @@
   }
 
   .extra {
+    width: 900px;
     min-width: 900px;
   }
 }
@@ -72,13 +75,16 @@
   border-bottom: 1px solid var(--color-gray-50);
 }
 
+.table {
+  border-bottom: 1px solid var(--color-orange-500);
+}
+
 /* Vùng "Khác": viền cam ngăn với danh sách phía trên */
 .extra {
   display: flex;
   flex-direction: column;
   gap: var(--sp-08);
   padding: var(--sp-08) 0 var(--sp-16);
-  border-top: 1px solid var(--color-orange-500);
   color: var(--color-gray-500);
   font-size: var(--fs-16);
 }
