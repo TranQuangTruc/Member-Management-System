@@ -68,7 +68,7 @@ const Activity = () => {
     { key: "startsAt", title: "Thời gian bắt đầu", dataIndex: "startLabel", width: "12.11%" },
     { key: "endsAt", title: "Thời gian kết thúc", dataIndex: "endLabel", width: "15.87%" },
     {
-      key: "status", title: "Trạng thái", width: "calc(160px * var(--s))",
+      key: "status", title: "Trạng thái", width: "max(128px, calc(160px * var(--s)))",
       render: (_value, activity) => {
         const status = getStatus(activity);
         return <Status text={statusLabels[status]} status={statusTypes[status]} />;
@@ -96,7 +96,7 @@ const Activity = () => {
       {message && <p className={inputStyles["input-error-message"]} role="alert">{message}</p>}
       <div className={`frame ${styles["list-content"]}`}>
         <div className={styles.toolbar}>
-          <DateRangePicker value={period} onChange={(value) => { setPeriod(value); setPage(1); }} />
+          <DateRangePicker className={styles["period-control"]} value={period} onChange={(value) => { setPeriod(value); setPage(1); }} />
           <Search value={keyword} onChange={(value) => { setKeyword(value); setPage(1); }} className={styles["search-control"]} />
         </div>
         <div className={styles["table-scroll"]}>
@@ -106,7 +106,7 @@ const Activity = () => {
       {filtered.length > pageSize && (
         <div className={styles.footer}><Pagination total={filtered.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} /></div>
       )}
-      <ConfirmModal open={Boolean(pendingDelete)} message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`} type="danger" onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
+      <ConfirmModal className={styles["confirm-dialog"]} open={Boolean(pendingDelete)} message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`} type="danger" onConfirm={confirmDelete} onCancel={() => setPendingDelete(null)} />
     </section>
   );
 };

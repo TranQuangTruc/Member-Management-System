@@ -151,7 +151,7 @@ const GuestTable = ({
           columns={columns}
           data={pageItems(guests, currentPage, pageSize)}
           rowKey="id"
-          className={!readOnly ? styles["editable-guests"] : undefined}
+          className={`${styles["guest-table"]} ${!readOnly ? styles["editable-guests"] : ""}`}
         />
       </div>
       {(showPagination || guests.length > pageSize) && (
@@ -427,7 +427,6 @@ const ActivityForm = ({
                 <Select
                   id={`${fieldId}-audience`}
                   name="audience"
-                  className={styles["audience-select"]}
                   options={audienceOptions}
                   multiple
                   value={

@@ -86,7 +86,7 @@ const Club = () => {
         {
           key: "isActive",
           title: "Tình trạng hoạt động",
-          width: "calc(190px * var(--s))",
+          width: "max(152px, calc(190px * var(--s)))",
           render: (_value, club) => (
             <Status
               text={club.isActive ? "Đang hoạt động" : "Ngưng hoạt động"}

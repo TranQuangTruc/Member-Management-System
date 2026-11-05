@@ -1,3 +1,9 @@
+@value input-control, input-element from "../../components/Input/Input.module.css";
+@value select-trigger, select-option from "../../components/Select/Select.module.css";
+@value filter-select-wrapper, filter-option from "../../components/Filter/Filter.module.css";
+@value dateField, datePicker, calendarButton, calendar, day, monthButton from "../../components/DateRangePicker/DateRangePicker.module.css";
+@value button as page-button from "../../components/Pagination/Pagination.module.css";
+
 .card,
 .list-card,
 .people-card {
@@ -107,11 +113,6 @@
 
 .field-control {
   min-width: 0;
-}
-
-/* Chỉ căn trái lựa chọn của Select Multi đối tượng, tránh wrapper Checkbox căn giữa theo cột. */
-.audience-select [data-select-dropdown] > div > div {
-  flex-direction: row;
 }
 
 .file-picker,
@@ -268,15 +269,130 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1100px) {
+/* Dùng cùng mốc tablet với variables.css; bảng giữ độ rộng để đọc và cuộn. */
+@media (max-width: 1199px) {
+  /* Form không có thanh hành động bên phải; danh sách đã có gap của MainScreen. */
+  .card {
+    width: calc(100% - var(--sp-24));
+  }
+
+  .list-card,
+  .people-card {
+    width: calc(100% - var(--sp-04));
+  }
+
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .activity-table {
+    min-width: 1100px;
+  }
+
+  .people-table {
+    min-width: 1000px;
+  }
+
+  .guest-table {
+    min-width: 640px;
+  }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
+  .card,
+  .list-card,
+  .people-card {
+    width: 100%;
+    margin-bottom: var(--sp-24);
+    overflow-wrap: anywhere;
+  }
+
   .field {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field-label {
+    padding-top: 0;
+  }
+
+  /* Control chung chưa có prop độ rộng responsive; chỉ chỉnh bố cục trong form này. */
+  .card .input-control {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .card .input-element,
+  .card .select-trigger,
+  .file-picker {
+    min-height: 40px;
+  }
+
+  .card .select-option,
+  .people-content .filter-option {
+    min-height: 36px;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .search-control {
+    order: -1;
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .period-control {
+    width: 100%;
+  }
+
+  .period-control .dateField {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .period-control .datePicker,
+  .people-content .filter-select-wrapper {
+    height: 40px;
+  }
+
+  .period-control .datePicker {
+    padding-block: 0;
+  }
+
+  .period-control .calendarButton,
+  .period-control .monthButton {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .people-content .filter-select-wrapper {
+    width: 100%;
+  }
+
+  .period-control .calendar {
+    width: 100%;
+    max-width: 352px;
+  }
+
+  .period-control .day {
+    min-height: 36px;
+  }
+
+  .row-actions {
+    grid-template-columns: repeat(3, 36px);
+  }
+
+  .info-link,
+  .delete-guest {
+    width: 36px;
+    height: 36px;
+  }
+
+  .info-link img,
+  .delete-guest img {
+    width: 20px;
+    height: 20px;
   }
 
   .guest-heading {
@@ -286,5 +402,42 @@
   .guest-heading h2,
   .guest-heading button {
     grid-column: 1;
+  }
+
+  .guest-heading button {
+    justify-self: start;
+  }
+
+  .footer > button,
+  .wide-button,
+  .participants-button,
+  .confirm-dialog button {
+    width: auto;
+    min-width: 100px;
+    min-height: 40px;
+    height: auto;
+    white-space: normal;
+  }
+
+  .footer .page-button,
+  .guest-pagination .page-button,
+  .page-end .page-button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 479px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat {
+    min-height: 0;
+    padding: var(--sp-12);
+  }
+
+  .stat-label {
+    min-height: 0;
   }
 }
