@@ -2,8 +2,8 @@
   display: flex;
   align-items: stretch;
   width: 100%;
-  border-bottom: 1px solid var(--E5E5E5);
-  gap: 10px;
+  border-bottom: 1px solid var(--E5E5E5, #e5e5e5);
+  gap: var(--sp-10);
   margin-top: var(--sp-22);
 }
 
@@ -44,4 +44,45 @@
   color: var(--color-orange-500, #ff7506);
   font-weight: var(--fw-700);
   border-bottom-color: var(--color-orange-500, #ff7506);
+}
+
+/* ==========================================================================
+  RESPONSIVE TABLET & MOBILE (< 1200px & < 768px)
+  Cho phép vuốt ngang các tab mượt mà, không làm tràn chiều ngang trang
+  ========================================================================== */
+@media screen and (max-width: 1199px) {
+  .tab-navigation {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: var(--sp-08);
+  }
+
+  .tab-navigation::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-navigation-item {
+    width: auto;
+    flex-shrink: 0;
+    padding: var(--sp-08) var(--sp-20);
+    font-size: var(--fs-15, 1.5rem);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .tab-navigation {
+    margin-top: var(--sp-12);
+    gap: var(--sp-06);
+  }
+
+  .tab-navigation-item {
+    padding: var(--sp-08) var(--sp-14);
+    font-size: var(--fs-14);
+  }
+
+  .tab-navigation-item:hover:not(.active) {
+    transform: none;
+    box-shadow: none;
+  }
 }

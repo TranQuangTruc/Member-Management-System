@@ -261,6 +261,7 @@ const Sponsor = () => {
         data={rows}
         rowKey={(row) => (row.kind === "sponsor" ? row.record.id : "total")}
         className={styles.table}
+        hasTotalRow
       />
       <Pagination
         total={filteredRecords.length}

@@ -211,6 +211,17 @@
 }
 
 @media (max-width: 767px) {
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  .club-table,
+  .board-table,
+  .customer-table {
+    min-width: 0;
+    width: 100%;
+  }
+
   /* MainScreen đã có đủ hai lề trên mobile. */
   .list-card,
   .list-card:not(.notice-card),

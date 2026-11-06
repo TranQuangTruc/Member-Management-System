@@ -329,6 +329,17 @@
     align-items: stretch;
   }
 
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  .activity-table,
+  .people-table,
+  .guest-table {
+    min-width: 0;
+    width: 100%;
+  }
+
   .search-control {
     order: -1;
     width: 100%;

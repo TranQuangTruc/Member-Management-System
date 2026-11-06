@@ -254,6 +254,7 @@ const MembershipFee = () => {
         data={tableRows}
         rowKey={(row) => (row.kind === "fee" ? row.fee.id : "total")}
         className={styles.table}
+        hasTotalRow
       />
       <Pagination
         total={filteredRecords.length}
