@@ -37,21 +37,11 @@
   overflow-x: auto;
 }
 
-.activity-table {
-  min-width: calc(1100px * var(--s));
-}
-
-.people-table {
-  min-width: calc(1000px * var(--s));
-}
-
 .row-actions {
-  display: grid;
-  grid-template-columns: repeat(3, calc(24px * var(--s)));
-  width: fit-content;
-  margin-inline: auto;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: calc(6px * var(--s));
+  gap: var(--sp-08);
 }
 
 .info-link,
@@ -59,9 +49,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(24px * var(--s));
-  height: calc(24px * var(--s));
   flex-shrink: 0;
+}
+
+.info-link {
+  width: var(--sp-24);
+  height: var(--sp-32);
+}
+
+.delete-guest {
+  width: 36px;
+  height: 36px;
 }
 
 .info-link:focus-visible,
@@ -73,8 +71,8 @@
 
 .info-link img,
 .delete-guest img {
-  width: 100%;
-  height: 100%;
+  width: calc(24px * var(--s));
+  height: calc(24px * var(--s));
   object-fit: contain;
 }
 
@@ -175,9 +173,27 @@
 }
 
 .guest-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
   min-width: 0;
   padding: var(--sp-04) 0;
   white-space: normal;
+}
+
+.guest-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+  min-width: 0;
+}
+
+.guest-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-08);
+  font-size: var(--fs-16);
 }
 
 .guest-cell {
@@ -273,6 +289,14 @@
   white-space: nowrap;
 }
 
+/* Tablet giữ bảng đủ rộng để cuộn; desktop dùng độ rộng linh hoạt của Table chung. */
+@media (max-width: 1199.98px) {
+  .activity-table,
+  .people-table {
+    min-width: 1100px;
+  }
+}
+
 /* Dùng cùng mốc tablet với variables.css; bảng giữ độ rộng để đọc và cuộn. */
 @media (max-width: 1199px) {
   /* Form không có thanh hành động bên phải; danh sách đã có gap của MainScreen. */
@@ -287,14 +311,6 @@
 
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .activity-table {
-    min-width: 1100px;
-  }
-
-  .people-table {
-    min-width: 1000px;
   }
 
   .guest-table {
@@ -325,6 +341,10 @@
     width: 100%;
   }
 
+  .guest-card .guest-field {
+    padding: 0;
+  }
+
   .toolbar {
     align-items: stretch;
   }
@@ -333,11 +353,13 @@
     overflow-x: visible;
   }
 
-  .activity-table,
-  .people-table,
-  .guest-table {
-    min-width: 0;
-    width: 100%;
+  .row-actions {
+    gap: 0;
+  }
+
+  .info-link {
+    width: 36px;
+    height: 36px;
   }
 
   .search-control {

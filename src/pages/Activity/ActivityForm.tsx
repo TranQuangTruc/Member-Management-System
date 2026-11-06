@@ -55,19 +55,20 @@ const GuestTable = ({
   const [page, setPage] = useState(1);
   const currentPage = pageNumber(guests.length, page, pageSize);
 
-  // Dùng Input chung cho từng trường; ID ổn định khi xóa hoặc đổi trang.
-  const renderField = (guest: ActivityGuest, field: "name" | "email") => {
-    const inputId = `${guest.id}-${field}`;
+  // Table dựng cả bảng và card; mỗi phiên bản cần ID riêng để nhãn trỏ đúng ô nhập.
+  const renderField = (guest: ActivityGuest, field: "name" | "email", mobile = false) => {
+    const inputId = `${guest.id}-${field}-${mobile ? "mobile" : "table"}`;
+    const label = field === "name" ? "Họ và tên" : "Email";
     return (
       <div className={styles["guest-field"]}>
-        <label htmlFor={inputId} className={styles["sr-only"]}>
-          {field === "name" ? "Họ và tên" : "Email"} người tham dự{" "}
-          {guests.findIndex((item) => item.id === guest.id) + 1}
+        <label htmlFor={inputId} className={mobile ? inputStyles["input-label"] : styles["sr-only"]}>
+          {label}{!mobile && ` người tham dự ${guests.findIndex((item) => item.id === guest.id) + 1}`}
         </label>
         <Input
           id={inputId}
           name={`guests.${guest.id}.${field}`}
           type={field === "email" ? "email" : "text"}
+          placeholder={field === "name" ? "Nhập họ và tên" : "Nhập email"}
           value={guest[field]}
           onChange={(value) => onChange(guest.id, field, value)}
           required
@@ -76,6 +77,18 @@ const GuestTable = ({
       </div>
     );
   };
+
+  // Giữ cùng thao tác xóa cho dòng desktop và card mobile.
+  const renderRemove = (guest: ActivityGuest) => (
+    <button
+      type="button"
+      className={styles["delete-guest"]}
+      onClick={() => onRemove(guest.id)}
+      aria-label={`Xóa người tham dự ${guest.name || guests.indexOf(guest) + 1}`}
+    >
+      <img src={deleteIcon} alt="" />
+    </button>
+  );
 
   const columns: TableColumn<ActivityGuest>[] = [
     {
@@ -115,14 +128,7 @@ const GuestTable = ({
       align: "center",
       render: (_value, guest) => (
         <div className={styles["guest-cell"]}>
-          <button
-            type="button"
-            className={styles["delete-guest"]}
-            onClick={() => onRemove(guest.id)}
-            aria-label={`Xóa người tham dự ${guest.name || guests.indexOf(guest) + 1}`}
-          >
-            <img src={deleteIcon} alt="" />
-          </button>
+          {renderRemove(guest)}
         </div>
       ),
     });
@@ -152,6 +158,16 @@ const GuestTable = ({
           data={pageItems(guests, currentPage, pageSize)}
           rowKey="id"
           className={`${styles["guest-table"]} ${!readOnly ? styles["editable-guests"] : ""}`}
+          renderMobileCard={readOnly ? undefined : (guest, index) => (
+            <div className={styles["guest-card"]}>
+              <div className={styles["guest-card-heading"]}>
+                <span>Người tham dự {(currentPage - 1) * pageSize + index + 1}</span>
+                {renderRemove(guest)}
+              </div>
+              {renderField(guest, "name", true)}
+              {renderField(guest, "email", true)}
+            </div>
+          )}
         />
       </div>
       {(showPagination || guests.length > pageSize) && (
@@ -328,7 +344,7 @@ const ActivityForm = ({
             >
               File đính kèm
             </label>
-            <div className={styles["field-control"]}>
+            <div className={inputStyles["input-control"]}>
               {readOnly ? (
                 fileHref ? (
                   <a

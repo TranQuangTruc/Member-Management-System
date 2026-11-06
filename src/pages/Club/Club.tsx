@@ -74,11 +74,13 @@ const Club = () => {
         {
           key: "market",
           title: "Thị trường",
+          width: "max(128px, calc(160px * var(--s)))",
           render: (_value, club) => clubLabel(marketOptions, club.market),
         },
         {
           key: "members",
           title: "Số lượng thành viên",
+          width: "max(152px, calc(190px * var(--s)))",
           align: "center",
           render: (_value, club) =>
             memberCounts.get(club.id) ?? 0,
