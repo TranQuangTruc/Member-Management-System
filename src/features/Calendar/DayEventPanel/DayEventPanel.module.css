@@ -115,3 +115,59 @@
   color: var(--color-gray-600);
   font-weight: var(--fw-400);
 }
+
+/* ==========================================================================
+  RESPONSIVE MOBILE (< 768px)
+  DayEventPanel hiển thị dạng danh sách thẻ chi tiết ngay dưới lưới lịch
+  ========================================================================== */
+@media screen and (max-width: 767px) {
+  .panel {
+    margin-top: 0;
+    min-height: auto;
+    border-radius: var(--r-08);
+  }
+
+  .panel__head {
+    padding: var(--sp-08) var(--sp-12);
+  }
+
+  .panel__day {
+    font-size: var(--fs-18);
+    font-weight: var(--fw-700);
+  }
+
+  .panel__lunar {
+    font-size: var(--fs-12);
+  }
+
+  .panel__list {
+    padding: var(--sp-10);
+    gap: var(--sp-08);
+  }
+
+  .panel__empty {
+    padding: var(--sp-08) 0;
+    text-align: center;
+  }
+
+  .item {
+    padding: var(--sp-10) var(--sp-12);
+    font-size: var(--fs-12);
+    border-radius: var(--r-04);
+  }
+
+  .item:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .item__title {
+    font-size: var(--fs-14);
+    font-weight: var(--fw-700);
+  }
+
+  .item__name {
+    font-size: var(--fs-12);
+    line-height: 1.4;
+  }
+}

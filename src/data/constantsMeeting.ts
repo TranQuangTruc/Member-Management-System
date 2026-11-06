@@ -44,6 +44,7 @@ export const EVENT_TYPE_STATUS: Record<EventType, StatusType> = {
 
 /** Tiêu đề các thứ trong tuần (bắt đầu từ Thứ 2) */
 export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+export const WEEKDAYS_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
 /** Tháng 01 - 12 cho Select */
 export const MONTH_OPTIONS: Option[] = Array.from({ length: 12 }, (_, i) => {

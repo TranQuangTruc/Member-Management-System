@@ -123,7 +123,11 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
               showType={!type}
             />
           ) : (
-            <div aria-hidden="true" />
+            <div className={styles["calendar__hint-panel"]}>
+              <p className={styles["calendar__hint-text"]}>
+                Chạm vào một ngày trên lịch để xem chi tiết sự kiện
+              </p>
+            </div>
           )}
         </div>
 
