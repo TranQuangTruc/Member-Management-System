@@ -12,7 +12,7 @@
 @media (max-width: 767px) {
   .calendar-layout {
     gap: var(--sp-12);
-    padding: var(--sp-02) var(--sp-25) var(--sp-17) var(--sp-32);
+    padding: var(--sp-08) var(--sp-10) var(--sp-16);
   }
 
   .calendar-layout > :first-child {
