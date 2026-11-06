@@ -1,3 +1,7 @@
+@value breadcrumb from "../../components/Breadcrumb/Breadcrumb.module.css";
+@value button from "../../components/Button/Button.module.css";
+@value action-button, action-button-icon from "../../components/ActionButton/ActionButton.module.css";
+
 .main-screen {
   position: relative;
   display: flex;
@@ -86,6 +90,17 @@
   Sidebar chuyển thành Drawer, giải phóng không gian cho Main
   ========================================================================== */
 @media screen and (max-width: 1199px) {
+  .profile-screen .button,
+  .profile-screen .global-action-bar .action-button,
+  .home-screen .global-action-bar .action-button {
+    min-height: 40px;
+  }
+
+  .profile-screen .global-action-bar .action-button-icon,
+  .home-screen .global-action-bar .action-button-icon {
+    width: 24px;
+  }
+
   .sidebar-backdrop {
     display: block;
   }
@@ -175,5 +190,11 @@
   }
   .main-body:not(:has(.global-action-bar)) .main-content {
     margin-right: var(--sp-12);
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .profile-screen .breadcrumb {
+    display: none;
   }
 }

@@ -35,7 +35,15 @@ const MainScreen = () => {
   }, [location.pathname]);
 
   return (
-    <div className={styles["main-screen"]}>
+    <div
+      className={`${styles["main-screen"]}${
+        location.pathname.replace(/\/+$/, "") === "/profile"
+          ? ` ${styles["profile-screen"]}`
+          : location.pathname === "/"
+            ? ` ${styles["home-screen"]}`
+            : ""
+      }`}
+    >
       <img src={BG} alt="" className={styles["background-shape"]} />
 
       {/* Backdrop overlay khi mở Sidebar trên Mobile/Tablet */}

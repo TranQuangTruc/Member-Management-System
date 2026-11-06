@@ -9,7 +9,7 @@ import { useOutletContext } from "react-router-dom";
 
 import Table, { TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
-import Select from "../../components/Select/Select";
+import Filter from "../../components/Filter/Filter";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
@@ -31,12 +31,7 @@ const sampleFiles: ArchiveFile[] = [
   { id: 3, name: "Quy chế hoạt động", format: ".pdf" },
 ];
 
-const formatOptions = [
-  { label: "Tất cả", value: "all" },
-  { label: ".docx", value: ".docx" },
-  { label: ".xlsx", value: ".xlsx" },
-  { label: ".pdf", value: ".pdf" },
-];
+const formatFilters = ["Tất cả", ".docx", ".xlsx", ".pdf"];
 
 const FileArchive: React.FC = () => {
   const { setActions } = useOutletContext<MainContext>();
@@ -176,19 +171,14 @@ const FileArchive: React.FC = () => {
   return (
     <div className={styles["file-archive"]}>
       <div className={styles["file-archive-toolbar"]}>
-        <Select
+        <Filter
           label="Định dạng"
-          options={formatOptions}
-          value={format}
+          filters={formatFilters}
+          value={format === "all" ? formatFilters[0] : format}
           onChange={(value) => {
-            if (typeof value === "string") {
-              setFormat(value);
-            }
+            setFormat(value === formatFilters[0] ? "all" : value);
           }}
-          className={[
-            styles["file-archive-select"],
-            format !== "all" ? styles["format-active"] : "",
-          ].filter(Boolean).join(" ")}
+          className={styles["file-archive-filter"]}
         />
 
         <Search
