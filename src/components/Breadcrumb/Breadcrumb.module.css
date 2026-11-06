@@ -74,6 +74,11 @@
     display: none;
   }
 
+  /* Ẩn chevron ngăn cách nếu các cấp trước đã bị ẩn */
+  .breadcrumb-item:last-child .breadcrumb-icon {
+    display: none;
+  }
+
   .breadcrumb-link {
     font-size: var(--fs-14);
   }

@@ -134,4 +134,13 @@
   .money-column .field {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .table-scroll {
+    overflow-x: visible;
+  }
+
+  .level-table {
+    min-width: 0;
+    width: 100%;
+  }
 }

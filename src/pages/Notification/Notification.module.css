@@ -141,7 +141,7 @@
     table-layout: auto;
   }
 
-  .page :global([class*="Table_wrapper"]) {
+  .page :global([class*="Table_wrapper"]:not([class*="hasCardMode"])) {
     overflow-x: scroll;
     scrollbar-gutter: stable;
     scrollbar-width: auto;
