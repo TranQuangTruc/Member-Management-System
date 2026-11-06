@@ -89,33 +89,4 @@
     flex-wrap: wrap;
   }
 
-  .page__card :global([class*="Table_wrapper"]) {
-    overflow-x: scroll;
-    scrollbar-gutter: stable;
-    scrollbar-width: auto;
-    -ms-overflow-style: scrollbar;
-  }
-
-  .page__card
-    :global([class*="AttendeeTable_attendee"])
-    :global([class*="Table_wrapper"]) {
-    overflow-x: visible;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  .page__card
-    :global([class*="AttendeeTable_attendee"])
-    :global([class*="Table_wrapper"])::-webkit-scrollbar {
-    display: none;
-  }
-
-  .page__card :global([class*="Table_wrapper"])::-webkit-scrollbar {
-    height: var(--sp-08);
-  }
-
-  .page__card :global([class*="Table_wrapper"])::-webkit-scrollbar-thumb {
-    border-radius: var(--r-08);
-    background: var(--color-gray-300);
-  }
 }
