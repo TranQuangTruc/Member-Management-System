@@ -12,7 +12,7 @@
   margin: auto;
   padding: var(--sp-40);
   border: 0;
-  border-radius: calc(var(--r-16) * var(--s));
+  border-radius: var(--r-16);
   background: var(--color-white);
   color: var(--color-gray-600);
   font-family: var(--font);
@@ -36,10 +36,6 @@
 
 .title {
   margin: 0 0 var(--sp-32);
-  color: var(--color-orange-700);
-  font-size: var(--fs-32);
-  font-weight: var(--fw-700);
-  line-height: 1.2;
 }
 
 .fields {
@@ -107,7 +103,7 @@
 
 .field .input-element,
 .field .select-trigger {
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
 }
 
 .field .select-trigger {
@@ -123,7 +119,7 @@
   position: relative;
   height: var(--sp-40);
   border: var(--sp-01) solid var(--color-gray-100);
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
   background: var(--color-white);
 }
 
@@ -225,7 +221,7 @@
   display: block;
   min-height: var(--sp-40);
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
 }
 
 .boxedLinks {

@@ -8,7 +8,7 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: calc(var(--r-16) * var(--s));
+  border-radius: var(--r-16);
   background: var(--color-white);
   color: var(--color-gray-700);
   font-family: var(--font);
@@ -44,10 +44,6 @@
 
 .title {
   margin: 0 0 var(--sp-40);
-  color: var(--color-orange-700);
-  font-size: var(--fs-32);
-  font-weight: var(--fw-700);
-  line-height: 1.2;
 }
 
 .body {
@@ -63,7 +59,7 @@
 }
 
 .actions button {
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
 }
 
 .detail .actions {
@@ -120,7 +116,7 @@
 }
 
 .customerSelect button {
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
 }
 
 /* Input tự động */
@@ -153,7 +149,6 @@
   margin-bottom: var(--sp-12);
 }
 
-
 /* Căn checkbox và label ngang hàng */
 .fees > div > label,
 .debtYears > div > label {
@@ -184,7 +179,7 @@
   margin: 0;
   padding: 0;
   border: 1.5px solid var(--color-gray-900);
-  border-radius: calc(var(--r-04) * var(--s));
+  border-radius: var(--r-04);
   background: var(--color-white);
   appearance: none;
   -webkit-appearance: none;
@@ -229,7 +224,6 @@
 .debtYears > div > label > span:last-child {
   line-height: normal;
 }
-
 
 /* Danh sách năm còn nợ */
 .debtYears {
@@ -331,7 +325,7 @@
   height: var(--sp-40);
   padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
   border: 1px solid var(--color-gray-100);
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
   background: var(--color-white);
   color: var(--color-gray-500);
   font-family: var(--font);
@@ -388,7 +382,7 @@
   height: var(--sp-40);
   padding: var(--sp-10) var(--sp-12);
   border: 1px solid var(--color-gray-100);
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
   color: var(--color-orange-500);
 }
 
@@ -489,7 +483,7 @@
 
 .feeStatus {
   border: 0;
-  border-radius: calc(var(--r-24) * var(--s));
+  border-radius: var(--r-24);
 }
 
 /* Giữ cỡ chữ badge theo tỷ lệ thiết kế */
