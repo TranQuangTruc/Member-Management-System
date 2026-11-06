@@ -13,7 +13,6 @@
 .sidebar-top {
   display: flex;
   justify-content: center;
-  align-items: center;
   position: relative;
   width: 100%;
   margin-bottom: var(--sp-32);
@@ -38,8 +37,6 @@
   display: none;
   position: absolute;
   right: 0;
-  top: 50%;
-  transform: translateY(-50%);
   width: calc(32px * var(--s));
   height: calc(32px * var(--s));
   min-width: 28px;
