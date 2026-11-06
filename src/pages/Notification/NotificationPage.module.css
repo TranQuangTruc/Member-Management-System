@@ -6,8 +6,64 @@
   min-width: 0;
   margin-bottom: var(--sp-15);
   padding: var(--sp-24);
+  padding-bottom: calc(var(--sp-24) + var(--sp-40));
   border-radius: calc(var(--r-16) * var(--s));
   background: var(--color-white);
   color: var(--color-gray-500);
   font-family: var(--font);
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--sp-16);
+    padding-bottom: calc(var(--sp-16) + var(--sp-40));
+  }
+
+  .page :global(form) {
+    width: 100%;
+  }
+
+  .page :global(form) [class*="row"],
+  .page :global(form) [class*="sendRow"] {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--sp-08);
+  }
+
+  .page :global(form) [class*="label"],
+  .page :global(form) [class*="control"],
+  .page :global(form) [class*="sendRow"] > :first-child {
+    flex: none;
+    width: 100%;
+  }
+
+  .page :global(form) [class*="full"],
+  .page :global(form) [class*="full"] > div,
+  .page :global(form) [class*="input-control"] {
+    width: 100%;
+  }
+
+  .page :global(form) [class*="timeIndent"] {
+    margin-left: 0;
+  }
+
+  .page :global(form) [class*="actions"] {
+    flex-wrap: wrap;
+  }
+
+  .page :global([class*="Table_wrapper"]) {
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+    scrollbar-width: auto;
+    -ms-overflow-style: scrollbar;
+  }
+
+  .page :global([class*="Table_wrapper"])::-webkit-scrollbar {
+    height: var(--sp-08);
+  }
+
+  .page :global([class*="Table_wrapper"])::-webkit-scrollbar-thumb {
+    border-radius: var(--r-08);
+    background: var(--color-gray-300);
+  }
 }

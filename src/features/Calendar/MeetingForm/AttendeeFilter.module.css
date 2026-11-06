@@ -11,3 +11,42 @@
   gap: var(--sp-16);
   flex-wrap: wrap;
 }
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .filter {
+    flex-wrap: nowrap;
+  }
+
+  .filter__selects {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .filter > :last-child {
+    flex: 0 0 calc(350px * var(--s));
+    width: calc(350px * var(--s));
+    min-width: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .filter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter__selects {
+    order: 2;
+  }
+
+  .filter > :last-child {
+    order: 1;
+    width: 100%;
+    flex: 0 0 auto;
+    align-self: stretch;
+    box-sizing: border-box;
+    height: calc(44px * var(--s));
+    min-height: calc(44px * var(--s));
+    max-height: calc(44px * var(--s));
+  }
+}
