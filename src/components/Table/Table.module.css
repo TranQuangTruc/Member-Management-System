@@ -115,9 +115,7 @@
     padding: var(--sp-14) var(--sp-16);
     width: 100%;
     box-sizing: border-box;
-    transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease,
+    transition: transform 0.15s ease, box-shadow 0.15s ease,
       background-color 0.15s ease;
   }
 
@@ -213,15 +211,15 @@
     font-weight: var(--fw-400);
     flex-shrink: 0;
     max-width: 45%;
-    font-size: var(--fs-14);
+    font-size: var(--fs-16);
   }
 
   .cardValue {
     color: var(--color-text, #1e0d03);
-    font-weight: var(--fw-500);
+    font-weight: var(--fw-400);
     text-align: right;
     word-break: break-word;
-    font-size: var(--fs-14);
+    font-size: var(--fs-16);
   }
 
   /* ========================================================================

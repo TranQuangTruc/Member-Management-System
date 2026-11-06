@@ -64,6 +64,10 @@
   margin-left: var(--sp-32);
 }
 
+.main-body:not(:has(.global-action-bar)) .main-content {
+  margin-right: var(--sp-32);
+}
+
 .global-action-bar {
   display: flex;
   flex-direction: column;
@@ -117,6 +121,9 @@
   .main-content {
     margin-left: var(--sp-24);
   }
+  .main-body:not(:has(.global-action-bar)) .main-content {
+    margin-right: var(--sp-24);
+  }
 }
 
 /* ==========================================================================
@@ -165,5 +172,8 @@
     border-top: 1px solid var(--color-gray-100, #e0e0e0);
     padding: var(--sp-06) var(--sp-12);
     background: var(--color-white, #fff);
+  }
+  .main-body:not(:has(.global-action-bar)) .main-content {
+    margin-right: var(--sp-12);
   }
 }
