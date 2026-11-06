@@ -9,6 +9,7 @@ import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../data/options.mock";
 import { emptyContact } from "../../data/customers.mock";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
+import { unformatMoneyInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
 import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
@@ -16,7 +17,7 @@ import styles from "./Club.module.css";
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "date" | "email" | "tel" | "radio" | "select";
+  type?: "text" | "date" | "email" | "tel" | "number" | "radio" | "select";
   required?: boolean;
   options?: Option[];
   multiple?: boolean;
@@ -115,8 +116,8 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
             id={id}
             name={field.name}
             label={field.label}
-            value={text}
-            type={field.type ?? "text"}
+            value={field.type === "number" && !readOnly && text ? unformatMoneyInput(text) : text}
+            type={field.type === "number" && readOnly ? "text" : field.type ?? "text"}
             max={field.max}
             readOnly={readOnly}
             required={field.required}

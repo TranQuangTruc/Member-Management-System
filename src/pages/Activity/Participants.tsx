@@ -40,9 +40,9 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
 
   const columns: TableColumn<ParticipantRow>[] = [
     { key: "stt", title: "STT", width: "calc(64px * var(--s))", align: "center", render: (_value, _person, index) => (currentPage - 1) * pageSize + index + 1 },
-    { key: "code", title: "Mã Khách hàng", dataIndex: "code", width: "11.16%", align: "center" },
+    { key: "code", title: "Mã Khách hàng", dataIndex: "code", width: "max(120px, calc(160px * var(--s)))", align: "center" },
     { key: "name", title: "Tên Khách hàng", dataIndex: "name", width: "19.30%" },
-    { key: "email", title: "Email", dataIndex: "email", width: "23.79%" },
+    { key: "email", title: "Email", dataIndex: "email" },
     {
       key: "status", title: "Trạng thái tham gia", width: "20.63%",
       render: (_value, person) => { const status = participantStatus(activity, person); return <Status text={status.label} status={status.type} />; },

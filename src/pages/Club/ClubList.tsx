@@ -178,10 +178,10 @@ const ClubList = <T extends { id: string }>({
           <h2 className="h2">Xác nhận dữ liệu: {pendingImport.name}</h2>
           <div className={styles["table-scroll"]}>
             <Table<Record<string, string>>
-              className={styles["preview-table"]}
               columns={csvHeaders.map((header) => ({
                 key: header,
                 title: header,
+                width: "max(160px, calc(200px * var(--s)))",
                 render: (_value, row: Record<string, string>) => row[header],
               }))}
               data={pendingImport.rows}

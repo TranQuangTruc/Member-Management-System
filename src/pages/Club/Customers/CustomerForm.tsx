@@ -208,8 +208,8 @@ const CustomerFields = ({
           ? [
               { name: "fanpage", label: "Fanpage" },
               { name: "foundedDate", label: "Ngày thành lập", type: "date" as const, max: TODAY },
-              { name: "charterCapital", label: "Vốn điều lệ" },
-              { name: "revenue2021", label: "Doanh thu trước gia nhập" },
+              { name: "charterCapital", label: "Vốn điều lệ", type: "number" as const },
+              { name: "revenue2021", label: "Doanh thu trước gia nhập", type: "number" as const },
             ]
           : []),
       ]

@@ -109,7 +109,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       key: "loginCode",
       title: kind === "partner" ? "Mã đối tác" : "Mã Khách hàng",
       dataIndex: "loginCode",
-      width: "calc(130px * var(--s))",
+      width: kind === "partner" ? "calc(120px * var(--s))" : "max(120px, calc(150px * var(--s)))",
       align: "center",
     },
     {
@@ -145,6 +145,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       {
         key: "target",
         title: "Khách hàng mục tiêu",
+        width: "max(152px, calc(190px * var(--s)))",
         render: (_value, record) =>
           record.targetCustomers.map((value) => clubLabel(targetCustomerOptions, value)).join(", "),
       },
@@ -160,12 +161,14 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       {
         key: "type",
         title: "Loại đối tác",
+        width: "calc(190px * var(--s))",
         render: (_value, record) =>
           record.partnerType === "company" ? "Đối tác doanh nghiệp" : "Đối tác cá nhân",
       },
       {
         key: "category",
         title: "Phân loại",
+        width: "calc(110px * var(--s))",
         render: (_value, record) =>
           record.partnerType !== "company"
             ? ""
@@ -343,7 +346,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       csvHeaders={headers}
       csvRow={csvRow}
       prepareImport={prepareImport}
-      tableClass={styles["customer-table"]}
+      tableClass={styles[kind === "partner" ? "partner-table" : "customer-table"]}
     >
       <TabNavigation
         tabs={(Object.keys(labels) as CustomerKind[]).map((tab) => ({
