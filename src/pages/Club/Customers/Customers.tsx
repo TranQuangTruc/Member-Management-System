@@ -179,7 +179,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
   columns.push({
     key: "status",
     title: "Tình trạng hoạt động",
-    width: "calc(190px * var(--s))",
+    width: "max(152px, calc(190px * var(--s)))",
     render: (_value, record) => (
       <Status
         text={record.isActive ? "Đang hoạt động" : "Ngưng hoạt động"}

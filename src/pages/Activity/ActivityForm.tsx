@@ -81,7 +81,7 @@ const GuestTable = ({
     {
       key: "stt",
       title: "STT",
-      width: "calc(64px * var(--s))",
+      width: "max(56px, calc(80px * var(--s)))",
       align: "center",
       render: (_value, _guest, index) => readOnly ? (currentPage - 1) * pageSize + index + 1 : (
         <div className={styles["guest-cell"]}>
@@ -111,7 +111,7 @@ const GuestTable = ({
     columns.push({
       key: "actions",
       title: "Hành động",
-      width: "calc(120px * var(--s))",
+      width: "max(112px, calc(144px * var(--s)))",
       align: "center",
       render: (_value, guest) => (
         <div className={styles["guest-cell"]}>
@@ -151,7 +151,7 @@ const GuestTable = ({
           columns={columns}
           data={pageItems(guests, currentPage, pageSize)}
           rowKey="id"
-          className={!readOnly ? styles["editable-guests"] : undefined}
+          className={`${styles["guest-table"]} ${!readOnly ? styles["editable-guests"] : ""}`}
         />
       </div>
       {(showPagination || guests.length > pageSize) && (
@@ -427,7 +427,6 @@ const ActivityForm = ({
                 <Select
                   id={`${fieldId}-audience`}
                   name="audience"
-                  className={styles["audience-select"]}
                   options={audienceOptions}
                   multiple
                   value={
@@ -497,6 +496,7 @@ const ActivityForm = ({
           <Button
             text={mode === "create" ? "Thêm" : "Cập nhật"}
             type="submit"
+            className={mode === "edit" ? styles["update-button"] : undefined}
           />
         )}
       </div>

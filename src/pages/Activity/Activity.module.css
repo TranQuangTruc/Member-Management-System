@@ -1,3 +1,7 @@
+@value input-control from "../../components/Input/Input.module.css";
+@value filter-select-wrapper from "../../components/Filter/Filter.module.css";
+@value dateField from "../../components/DateRangePicker/DateRangePicker.module.css";
+
 .card,
 .list-card,
 .people-card {
@@ -67,7 +71,8 @@
   outline-offset: 3px;
 }
 
-.info-link img {
+.info-link img,
+.delete-guest img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -107,11 +112,6 @@
 
 .field-control {
   min-width: 0;
-}
-
-/* Chỉ căn trái lựa chọn của Select Multi đối tượng, tránh wrapper Checkbox căn giữa theo cột. */
-.audience-select [data-select-dropdown] > div > div {
-  flex-direction: row;
 }
 
 .file-picker,
@@ -162,6 +162,11 @@
   align-self: flex-start;
   width: auto;
   height: calc(40px * var(--s));
+}
+
+.update-button {
+  min-width: max-content;
+  white-space: nowrap;
 }
 
 /* Căn trên các ô đang nhập để lỗi chỉ tăng chiều cao xuống dưới, không kéo Input lên. */
@@ -268,15 +273,78 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1100px) {
+/* Dùng cùng mốc tablet với variables.css; bảng giữ độ rộng để đọc và cuộn. */
+@media (max-width: 1199px) {
+  /* Form không có thanh hành động bên phải; danh sách đã có gap của MainScreen. */
+  .card {
+    width: calc(100% - var(--sp-24));
+  }
+
+  .list-card,
+  .people-card {
+    width: calc(100% - var(--sp-04));
+  }
+
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .activity-table {
+    min-width: 1100px;
+  }
+
+  .people-table {
+    min-width: 1000px;
+  }
+
+  .guest-table {
+    min-width: 640px;
+  }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
+  .card,
+  .list-card,
+  .people-card {
+    width: 100%;
+    margin-bottom: var(--sp-24);
+    overflow-wrap: anywhere;
+  }
+
   .field {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field-label {
+    padding-top: 0;
+  }
+
+  /* Control chung chưa có prop độ rộng responsive; chỉ chỉnh bố cục trong form này. */
+  .card .input-control {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .search-control {
+    order: -1;
+    width: 100%;
+  }
+
+  .period-control {
+    width: 100%;
+  }
+
+  .period-control .dateField {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .people-content .filter-select-wrapper {
+    width: 100%;
   }
 
   .guest-heading {
@@ -286,5 +354,24 @@
   .guest-heading h2,
   .guest-heading button {
     grid-column: 1;
+  }
+
+  .guest-heading button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 479px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat {
+    min-height: 0;
+    padding: var(--sp-12);
+  }
+
+  .stat-label {
+    min-height: 0;
   }
 }

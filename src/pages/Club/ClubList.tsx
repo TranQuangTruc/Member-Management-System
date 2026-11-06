@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Filter from "../../components/Filter/Filter";
@@ -58,6 +58,8 @@ const ClubList = <T extends { id: string }>({
 }: ListProps<T>) => {
   const { setActions } = useOutletContext<MainContext>();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const headingRef = useRef<HTMLElement>(null);
   const [keyword, setKeyword] = useState("");
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [page, setPage] = useState(1);
@@ -81,6 +83,22 @@ const ClubList = <T extends { id: string }>({
   );
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
   const current = useRef({ filtered, csvHeaders, csvRow, prepareImport });
+  useEffect(() => {
+    const nav = headingRef.current?.querySelector("nav");
+    if (!nav) return;
+    // Hiện trọn tab đang chọn, chỉ cuộn ngang thanh tab.
+    const revealTab = () => {
+      const tab = nav.querySelector('a[aria-current="page"]');
+      if (!tab) return;
+      const bounds = nav.getBoundingClientRect();
+      const active = tab.getBoundingClientRect();
+      if (active.left < bounds.left) nav.scrollBy({ left: active.left - bounds.left });
+      else if (active.right > bounds.right) nav.scrollBy({ left: active.right - bounds.right });
+    };
+    revealTab();
+    window.addEventListener("resize", revealTab);
+    return () => window.removeEventListener("resize", revealTab);
+  }, [pathname]);
   // Toolbar đọc dữ liệu mới nhất mà không đăng ký lại theo mọi lần render của context.
   useEffect(() => {
     current.current = { filtered, csvHeaders, csvRow, prepareImport };
@@ -146,7 +164,7 @@ const ClubList = <T extends { id: string }>({
   ];
   return (
     <section className={`content ${styles["list-card"]}`}>
-      <header>
+      <header ref={headingRef} className={styles["list-heading"]}>
         <h1 className="h1">{title}</h1>
         {children}
       </header>
@@ -160,6 +178,7 @@ const ClubList = <T extends { id: string }>({
           <h2 className="h2">Xác nhận dữ liệu: {pendingImport.name}</h2>
           <div className={styles["table-scroll"]}>
             <Table<Record<string, string>>
+              className={styles["preview-table"]}
               columns={csvHeaders.map((header) => ({
                 key: header,
                 title: header,
