@@ -46,10 +46,6 @@
 }
 
 @media (max-width: 767px) {
-  .calendar {
-    padding-bottom: var(--sp-40);
-  }
-
   .calendar__filters {
     flex-wrap: wrap;
     row-gap: var(--sp-12);
