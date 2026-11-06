@@ -53,6 +53,17 @@ export const router = createBrowserRouter([
     errorElement: <Oops />,
     children: [
       ...homeRoutes,
+      {
+        path: "/profile",
+        element: <Profile />,
+        errorElement: <Oops />,
+        handle: {
+          breadcrumbs: [
+            { label: "Trang chủ", to: "/" },
+            { label: "Thông tin cơ bản" },
+          ],
+        },
+      },
       ...clubRoutes,
       ...customerPartnerRoutes,
       ...activityRoutes,
@@ -65,18 +76,6 @@ export const router = createBrowserRouter([
       ...categoryRoutes,
       ...contactRoutes,
     ],
-  },
-  {
-    path: "/profile",
-    element: <Profile />,
-    loader: requireAuth,
-    errorElement: <Oops />,
-    handle: {
-      breadcrumbs: [
-        { label: "Trang chủ", to: "/" },
-        { label: "Thông tin cơ bản" },
-      ],
-    },
   },
   {
     path: "*",

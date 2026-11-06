@@ -129,7 +129,7 @@
   }
 
   .oops-illustration {
-    width: min(calc(281px * var(--s)), 100%);
+    width: min(calc(480px * var(--s)), 100%);
   }
 
   .oops-title {
@@ -170,7 +170,7 @@
   }
 
   .oops-illustration {
-    width: min(calc(197px * var(--s)), 100%);
+    width: min(calc(400px * var(--s)), 100%);
   }
 
   .oops-title {
@@ -184,12 +184,22 @@
   }
 
   .oops-content .oops-back-button {
-    width: 100%;
+    width: min(calc(540px * var(--s)), 100%);
     margin-top: var(--sp-24);
     font-size: var(--fs-14);
   }
 
   .oops-footer {
     padding: var(--sp-24) var(--sp-10) var(--sp-10);
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .oops-illustration {
+    width: min(240px, 100%);
+  }
+
+  .oops-content .oops-back-button {
+    width: min(320px, 100%);
   }
 }
