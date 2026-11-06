@@ -3,8 +3,8 @@
 .page {
   position: relative;
   display: flex;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--FFE3CD);
   background-image: url("../../assets/images/BG.svg");
   background-position: center;
@@ -16,7 +16,8 @@
 .left {
   position: relative;
   z-index: 1;
-  flex: 0 0 45%;
+  flex: 45 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -181,7 +182,8 @@
 .right {
   position: relative;
   z-index: 1;
-  flex: 0 0 55%;
+  flex: 55 1 0;
+  min-width: 0;
   display: flex;
   align-items: center;
   padding-right: calc(46px * var(--s));
@@ -210,17 +212,59 @@
   font-size: var(--fs-14);
 }
 
-@media (max-width: 1086px) {
+@media (max-width: 1199px) {
+  .page {
+    flex-direction: column;
+    gap: var(--sp-24);
+  }
+
   .right {
     display: none;
   }
 
   .left {
-    flex: 1;
+    flex: 1 0 auto;
     width: 100%;
+    padding: var(--sp-32) var(--sp-24);
   }
 
-  .form {
-    width: 90%;
+  .copyright {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 var(--sp-24) var(--sp-24);
+    text-align: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .options {
+    flex-wrap: wrap;
+    gap: var(--sp-08) var(--sp-16);
+  }
+
+  .checkbox > label {
+    min-height: 40px;
+  }
+
+  .forgot {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  .eyeBtn {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+  }
+
+  .eyeBtn img {
+    width: var(--sp-24);
+    height: auto;
+  }
+
+  .submit {
+    min-height: 40px;
   }
 }
