@@ -67,3 +67,30 @@
 .emails__input input {
   border-color: transparent;
 }
+
+@media (max-width: 767px) {
+  .emails__row {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: var(--sp-08);
+  }
+
+  .emails__check,
+  .emails__title {
+    padding-left: 0;
+  }
+
+  .emails__title {
+    grid-column: 2;
+    white-space: nowrap;
+  }
+
+  .emails__input {
+    grid-column: 3;
+    padding: 0;
+  }
+
+  .emails__add {
+    grid-column: 2 / 4;
+    margin-left: 0;
+  }
+}

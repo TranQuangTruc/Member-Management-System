@@ -49,13 +49,7 @@
   cursor: pointer;
 }
 
-.iconButton img {
-  display: block;
-  width: var(--sp-24);
-  height: var(--sp-24);
-}
-
-@media (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199px) {
   .toolbar {
     align-items: flex-end;
     flex-wrap: wrap;
@@ -71,6 +65,18 @@
     box-sizing: border-box;
     height: calc(44px * var(--s));
     min-height: calc(44px * var(--s));
+  }
+
+  .page :global([class*="Table_wrapper"]) {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .page :global([class*="Table_wrapper"]) table {
+    width: max-content;
+    min-width: 1100px;
+    max-width: none;
+    table-layout: auto;
   }
 }
 
@@ -134,39 +140,6 @@
     overflow-x: visible;
   }
 
-  .page :global(.frame) table {
-    width: max-content;
-    min-width: 1100px;
-    max-width: none;
-    table-layout: auto;
-  }
-
-  .page :global([class*="Table_wrapper"]:not([class*="hasCardMode"])) {
-    overflow-x: scroll;
-    scrollbar-gutter: stable;
-    scrollbar-width: auto;
-    -ms-overflow-style: scrollbar;
-  }
-
-  .page :global([class*="Table_wrapper"])::-webkit-scrollbar {
-    height: var(--sp-08);
-  }
-
-  .page :global([class*="Table_wrapper"])::-webkit-scrollbar-thumb {
-    border-radius: var(--r-08);
-    background: var(--color-gray-300);
-  }
-
-  .page :global([class*="Table_th"]),
-  .page :global([class*="Table_td"]) {
-    height: calc(48px * 0.8);
-    min-height: calc(48px * 0.8);
-    overflow: visible;
-    white-space: nowrap;
-    text-overflow: clip;
-    overflow-wrap: normal;
-  }
-
   .iconButton {
     width: var(--sp-24);
     min-width: 0;
@@ -174,10 +147,6 @@
     min-height: 0;
   }
 
-  .iconButton img {
-    width: 14px;
-    height: 14px;
-  }
 }
 
 @media (max-width: 479px) {
