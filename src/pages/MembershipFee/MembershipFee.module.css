@@ -5,7 +5,7 @@
   min-width: 0;
   min-height: calc(761px * var(--s));
   padding: var(--sp-24) var(--sp-24) var(--sp-40);
-  border-radius: calc(var(--r-16) * var(--s));
+  border-radius: var(--r-16);
   background: var(--color-white);
   font-family: var(--font);
   color: var(--color-gray-500);
@@ -28,7 +28,7 @@
 
 .search {
   flex: 0 0 auto;
-  border-radius: calc(var(--r-08) * var(--s));
+  border-radius: var(--r-08);
 }
 
 .statusFilter {
@@ -40,17 +40,10 @@
   width: 100%;
 }
 
-.statusFilter > div > button {
-  width: 100%;
-  box-sizing: border-box;
-  border-radius: calc(var(--r-08) * var(--s));
-}
-
 .table {
   width: 100%;
   min-width: 0;
-  border-radius: calc(var(--r-08) * var(--s))
-    calc(var(--r-08) * var(--s)) 0 0;
+  border-radius: var(--r-08) var(--r-08) 0 0;
 }
 
 .table table {
@@ -97,7 +90,7 @@
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: calc(var(--r-04) * var(--s));
+  border-radius: var(--r-04);
   background: transparent;
   cursor: pointer;
 }
@@ -118,6 +111,7 @@
   width: var(--sp-24);
   height: var(--sp-24);
   margin: auto;
+  flex-shrink: 0;
 }
 
 .pagination {
@@ -131,6 +125,7 @@
   font-size: var(--fs-16);
 }
 
+/* Tablet và màn hình nhỏ hơn */
 @media (max-width: 1279px) {
   .toolbar {
     flex-wrap: wrap;
@@ -142,6 +137,7 @@
   }
 }
 
+/* Mobile */
 @media (max-width: 600px) {
   .page {
     padding: var(--sp-16);
@@ -179,10 +175,5 @@
 
   .statusFilter > div > button {
     width: 100%;
-  }
-
-  .infoButton {
-    width: var(--sp-40);
-    height: var(--sp-40);
   }
 }

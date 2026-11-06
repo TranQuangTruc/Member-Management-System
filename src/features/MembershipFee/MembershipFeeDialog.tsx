@@ -49,7 +49,9 @@ const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }
       }}
     >
       <div className={styles.dialogContent}>
-        <h2 id={titleId} className={styles.title}>{title}</h2>
+        <h2 id={titleId} className={`h1 ${styles.title}`}>
+          {title}
+        </h2>
         <div className={styles.body}>{children}</div>
         <div className={styles.actions}>{footer}</div>
       </div>

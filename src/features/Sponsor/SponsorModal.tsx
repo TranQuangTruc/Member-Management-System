@@ -232,7 +232,7 @@ const SponsorModal = ({ open, record, onClose, onSubmit }: SponsorModalProps) =>
         const rect = event.currentTarget.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
       }}>
-      <h2 id={titleId} className={styles.title}>{record ? "Chi tiết tài trợ" : "Thêm tài trợ"}</h2>
+      <h2 id={titleId} className={`h1 ${styles.title}`}>{record ? "Chi tiết tài trợ" : "Thêm tài trợ"}</h2>
       {record ? <SponsorDetail record={record} onClose={onClose} /> : <SponsorForm onClose={onClose} onSubmit={onSubmit} />}
     </dialog>,
     document.body,
