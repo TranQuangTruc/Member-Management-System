@@ -75,10 +75,12 @@
 
 .radio [role="radiogroup"] {
   align-items: flex-start;
+  box-sizing: border-box;
   flex-direction: column;
   flex: 0 0 auto;
   width: auto;
   gap: var(--sp-12);
+  padding-top: calc(0.9rem * var(--s));
 }
 
 /* Hàng giờ : phút + ngày, thẳng cột với các lựa chọn radio phía trên */

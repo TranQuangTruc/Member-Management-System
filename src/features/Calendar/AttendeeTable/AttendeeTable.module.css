@@ -8,64 +8,6 @@
   border-bottom: 1px solid var(--color-orange-500);
 }
 
-@media (max-width: 767px) {
-  .attendee {
-    width: 100%;
-    min-width: 0;
-    overflow-x: scroll;
-    scrollbar-gutter: stable;
-    scrollbar-width: auto;
-    -ms-overflow-style: scrollbar;
-  }
-
-  .attendee::-webkit-scrollbar {
-    height: var(--sp-08);
-  }
-
-  .attendee::-webkit-scrollbar-thumb {
-    border-radius: var(--r-08);
-    background: var(--color-gray-300);
-  }
-
-  .attendee :global([class*="Table_wrapper"]) {
-    width: 1200px;
-    min-width: 1200px;
-    overflow: visible;
-  }
-
-  .attendee :global([class*="Table_wrapper"]) table {
-    width: max-content;
-    min-width: 1200px;
-    max-width: none;
-    table-layout: auto;
-  }
-
-  .attendee:has(.attendee__extra--view)
-    :global([class*="Table_wrapper"])
-    col:last-child {
-    width: 140px !important;
-  }
-
-  .attendee :global([class*="Table_th"]),
-  .attendee :global([class*="Table_td"]) {
-    height: calc(48px * 0.8);
-    min-height: calc(48px * 0.8);
-    overflow: visible;
-    white-space: nowrap;
-    text-overflow: clip;
-    overflow-wrap: normal;
-  }
-
-  .attendee__extra {
-    width: 1200px;
-    min-width: 1200px;
-  }
-
-  .attendee__extra--view {
-    width: 1200px;
-  }
-}
-
 /* Vùng "Khác": viền cam ngăn với danh sách phía trên */
 .attendee__extra {
   font-family: var(--font);

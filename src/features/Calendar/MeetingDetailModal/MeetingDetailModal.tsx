@@ -63,6 +63,7 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
       open={open}
       title={text.detailTitle}
       onClose={onClose}
+      className={styles.detailModal}
       footer={
         <>
           <Button text="Đóng" primary={false} onClick={onClose} />
