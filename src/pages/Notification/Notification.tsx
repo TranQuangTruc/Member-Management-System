@@ -182,7 +182,7 @@ const Notification: React.FC = () => {
   ];
 
   return (
-    <section className={styles.page} aria-labelledby="notification-title">
+    <section className={`content ${styles.page}`} aria-labelledby="notification-title">
       <h1 id="notification-title" className="h1">
         Danh sách thông báo
       </h1>

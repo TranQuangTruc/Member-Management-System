@@ -159,7 +159,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
     <div className={styles.list}>
       <div className={styles.searchGroup}>
         <span className={styles.searchLabel}>Tìm kiếm</span>
-        <Search value={keyword} placeholder={`Tìm bằng mã/tên ${listLabel}`} onChange={(text) => { setKeyword(text); setPage(1); }} />
+        <Search className={styles.search} value={keyword} placeholder={`Tìm bằng mã/tên ${listLabel}`} onChange={(text) => { setKeyword(text); setPage(1); }} />
       </div>
       <Table columns={columns} data={filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey="id" />
       <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} className={styles.pagination} />
@@ -222,7 +222,7 @@ export const FieldList = () => {
     <div className={styles.list}>
       <div className={styles.fieldToolbar}>
         <Filter label="Ngành" filters={filters} value={industry} onChange={(value) => { setIndustry(value); setPage(1); }} />
-        <Search value={keyword} placeholder="Tìm bằng mã/tên lĩnh vực" onChange={(text) => { setKeyword(text); setPage(1); }} />
+        <Search className={styles.search} value={keyword} placeholder="Tìm bằng mã/tên lĩnh vực" onChange={(text) => { setKeyword(text); setPage(1); }} />
       </div>
       <Table columns={columns} data={filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey="id" />
       <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} className={styles.pagination} />
