@@ -127,13 +127,21 @@
 
 /* Tablet và màn hình nhỏ hơn */
 @media (max-width: 1279px) {
+  .page {
+    min-height: auto;
+  }
+
+  .pagination {
+    margin-top: 0;
+    padding-top: var(--sp-24);
+  }
+
   .toolbar {
     flex-wrap: wrap;
   }
 
   .search {
-    order: -1;
-    margin-left: 0;
+    margin-left: auto;
   }
 }
 
@@ -157,6 +165,7 @@
   }
 
   .search {
+    order: -1;
     flex: 0 0 auto;
     width: 100%;
     min-width: 0;
