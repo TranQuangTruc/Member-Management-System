@@ -242,8 +242,8 @@ const ActivityForm = ({
     return () => URL.revokeObjectURL(url);
   }, [selectedFile]);
 
-  // Giữ lỗi chưa hợp lệ và xóa lỗi đã được sửa, kể cả thời gian và các dòng khách mời.
-  const changeValues = (next: ActivityValues, checkTimes = false) => {
+  // Báo lỗi định dạng của ô vừa nhập; ô trống chỉ báo bắt buộc khi submit.
+  const changeValues = (next: ActivityValues, changes: Record<string, string> = {}, checkTimes = false) => {
     if (readOnly) return;
     setValues(next);
     setErrors((current) => {
@@ -251,6 +251,10 @@ const ActivityForm = ({
       const remaining: ActivityErrors = {};
       Object.keys(current).forEach((key) => {
         if (checked[key]) remaining[key] = checked[key];
+      });
+      Object.entries(changes).forEach(([key, value]) => {
+        if (value.trim() && checked[key]) remaining[key] = checked[key];
+        else delete remaining[key];
       });
       if (checkTimes) Object.assign(remaining, validateTimes(next, mode === "create"));
       return remaining;
@@ -275,9 +279,9 @@ const ActivityForm = ({
     if (error) setErrors({ submit: error });
   };
 
-  // Enter chỉ kiểm tra trường đang nhập và giữ focus tại lỗi trước khi chuyển ô.
-  const validateField = (name: string) => {
-    const error = validateActivity(values, mode === "create")[name];
+  // Chưa báo required khi Enter chuyển ô trống; giữ focus khi có lỗi định dạng.
+  const validateField = (name: string, input: HTMLInputElement) => {
+    const error = input.value.trim() ? validateActivity(values, mode === "create")[name] : undefined;
     setErrors((current) => {
       const next = { ...current };
       if (error) next[name] = error;
@@ -302,19 +306,30 @@ const ActivityForm = ({
             <span className={inputStyles["input-required"]}> *</span>
           )}
         </label>
-        <Input
-          id={`${fieldId}-${key}`}
-          name={key}
-          value={
-            readOnly && dateField ? formatDateTime(values[key]) : values[key]
-          }
-          type={!readOnly && dateField ? "datetime-local" : "text"}
-          onChange={(value) => changeValues({ ...values, [key]: value }, dateField)}
-          placeholder={placeholder}
-          required={key === "name"}
-          readOnly={readOnly}
-          error={errors[key]}
-        />
+        <div
+          className={dateField && !readOnly
+            ? `${styles["date-control"]} ${!values[key] ? styles["date-empty"] : ""}`
+            : undefined}
+        >
+          <Input
+            id={`${fieldId}-${key}`}
+            name={key}
+            value={
+              readOnly && dateField ? formatDateTime(values[key]) : values[key]
+            }
+            type={!readOnly && dateField ? "datetime-local" : "text"}
+            onChange={(value) => changeValues({ ...values, [key]: value }, { [key]: value }, dateField)}
+            placeholder={placeholder}
+            required={key === "name"}
+            readOnly={readOnly}
+            error={errors[key]}
+          />
+          {dateField && !readOnly && !values[key] && (
+            <span className={styles["date-placeholder"]} aria-hidden="true">
+              {placeholder}
+            </span>
+          )}
+        </div>
       </div>
     );
   };
@@ -489,12 +504,15 @@ const ActivityForm = ({
           })
         }
         onChange={(id, field, value) =>
-          changeValues({
-            ...values,
-            guests: values.guests.map((guest) =>
-              guest.id === id ? { ...guest, [field]: value } : guest,
-            ),
-          })
+          changeValues(
+            {
+              ...values,
+              guests: values.guests.map((guest) =>
+                guest.id === id ? { ...guest, [field]: value } : guest,
+              ),
+            },
+            { [`guests.${id}.${field}`]: value },
+          )
         }
       />
       {errors.submit && (

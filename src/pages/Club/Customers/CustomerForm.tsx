@@ -30,7 +30,7 @@ import type {
 } from "../../../types/typesClub";
 import type { Contact, Errors } from "../../../types/typesCustomer";
 import { normalizeText } from "../../../utils/search";
-import { validateClubCustomer } from "../../../utils/club";
+import { updateClubErrors, validateClubCustomer } from "../../../utils/club";
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { formatMoneyInput } from "../../../utils/formatCustomer";
 import { ClubContacts, FormFields, FormShell, type Field } from "../FormFields";
@@ -85,37 +85,28 @@ const CustomerFields = ({
     } else navigate(listPath);
   };
 
-  // Giữ các lỗi còn hiệu lực và xóa lỗi đã sửa, kể cả trường liên hệ lồng nhau.
-  const changeValues = (next: ClubCustomerValues) => {
+  // Kiểm tra trường vừa sửa và giữ lỗi còn hiệu lực ở các mục khác.
+  const changeValues = (next: ClubCustomerValues, changes: Record<string, string | string[]> = {}) => {
     if (readOnly) return;
     setValues(next);
-    const checked = validateClubCustomer(next, kind, partnerType, clubId);
-    setErrors((current) =>
-      Object.fromEntries(
-        Object.keys(current)
-          .filter((key) => checked[key])
-          .map((key) => [key, checked[key]]),
-      ),
-    );
+    setErrors((current) => updateClubErrors(current, validate(next), changes));
   };
   // Dùng lại bộ định dạng tiền của dự án cho hai ô có số tiền.
-  const change = (name: string, value: string | string[]) =>
-    changeValues({
-      ...values,
-      [name]:
-        ["charterCapital", "revenue2021"].includes(name) && typeof value === "string"
-          ? formatMoneyInput(value)
-          : value,
-    });
+  const change = (name: string, value: string | string[]) => {
+    const nextValue = ["charterCapital", "revenue2021"].includes(name) && typeof value === "string"
+      ? formatMoneyInput(value)
+      : value;
+    changeValues({ ...values, [name]: nextValue }, { [name]: nextValue });
+  };
   // Kiểm tra các yêu cầu theo đúng loại khách hàng và tính duy nhất của mã trong Club.
-  const validate = () => {
-    const checked = validateClubCustomer(values, kind, partnerType, clubId);
+  const validate = (nextValues: ClubCustomerValues = values) => {
+    const checked = validateClubCustomer(nextValues, kind, partnerType, clubId);
     if (
       getClubSnapshot().customers.some(
         (record) =>
           record.clubId === clubId &&
           record.id !== id &&
-          normalizeText(record.loginCode) === normalizeText(values.loginCode),
+          normalizeText(record.loginCode) === normalizeText(nextValues.loginCode),
       )
     )
       checked.loginCode = "Mã đăng nhập đã tồn tại trong câu lạc bộ.";
@@ -399,7 +390,10 @@ const CustomerFields = ({
                       : ["fullName", "phone", "gender", "email"]
                   }
                   onChange={(field, value) =>
-                    changeValues({ ...values, leader: { ...values.leader, [field]: value } })
+                    changeValues(
+                      { ...values, leader: { ...values.leader, [field]: value } },
+                      { [`leader.${field}`]: value },
+                    )
                   }
                 />
               </FormSection>
@@ -409,7 +403,7 @@ const CustomerFields = ({
                 errors={errors}
                 readOnly={readOnly}
                 required={kind === "enterprise" ? requiredContacts : []}
-                onChange={(contacts) => changeValues({ ...values, contacts })}
+                onChange={(contacts, changes) => changeValues({ ...values, contacts }, changes)}
               />
             </>
           )}

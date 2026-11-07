@@ -166,6 +166,8 @@ const Input = ({
 
   const handleOpenPicker = () => {
     if (readOnly || !nativeDateRef.current) return;
+    // iOS mở lịch theo focus, kể cả khi showPicker tồn tại nhưng không hoạt động.
+    nativeDateRef.current.focus();
     try {
       if (typeof nativeDateRef.current.showPicker === "function") {
         nativeDateRef.current.showPicker();

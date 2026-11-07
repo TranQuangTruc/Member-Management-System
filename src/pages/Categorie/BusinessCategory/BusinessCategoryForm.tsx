@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { BusinessCategoryContext } from "./BusinessCategoryLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
+import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -232,7 +233,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       setBusinessCategories((previous) => [
         ...previous,
         {
-          id: crypto.randomUUID(),
+          id: createCategoryId(),
           ...savedValues,
         },
       ]);

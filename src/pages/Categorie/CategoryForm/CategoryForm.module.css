@@ -1,4 +1,6 @@
 
+@value input-field, input-position-left, input-label, input-control, input-element from "../../../components/Input/Input.module.css";
+
 .form-page {
   display: flex;
   flex-direction: column;
@@ -114,9 +116,8 @@
   padding-top: calc(48px * var(--s));
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
   .form-page {
-    width: 100%;
     height: auto;
     min-height: calc(438px * var(--s));
   }
@@ -134,7 +135,69 @@
     width: 100%;
   }
 
-  .form-actions {
-    padding-top: calc(48px * var(--s));
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .form-page {
+    width: calc(100% - var(--sp-24));
+  }
+
+  .form-right {
+    gap: var(--sp-10);
+  }
+
+  .description-label {
+    flex: 0 0 calc(150px * var(--s));
+    padding-top: var(--sp-12);
   }
 }
+
+@media (max-width: 767px) {
+  .form-page {
+    min-height: 0;
+    margin-bottom: var(--sp-24);
+    overflow-wrap: anywhere;
+  }
+
+  .form-title {
+    font-size: var(--fs-24);
+  }
+
+  .form-page .input-field,
+  .form-right {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-page .input-position-left > .input-label {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .form-page .input-control {
+    width: 100%;
+  }
+
+  .form-page .input-element {
+    height: auto;
+  }
+
+  .form-right {
+    gap: var(--sp-10);
+  }
+
+  .description-label {
+    padding-top: 0;
+  }
+
+  .description-input {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+}
+
