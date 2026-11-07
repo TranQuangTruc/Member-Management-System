@@ -6,6 +6,7 @@ import type {
 import { memberRecords } from "./committee.mock";
 import { getPartners } from "./partners.mock";
 import { getCustomersState } from "./customers.mock";
+import createId from "../utils/createId";
 
 type SponsorEntity = {
   id: string;
@@ -289,7 +290,7 @@ export const addSponsorRecord = (input: SponsorInput): void => {
 
   const record: SponsorHistoryRecord = {
     ...input,
-    id: `sponsor-${crypto.randomUUID()}`,
+    id: `sponsor-${createId()}`,
     amount,
     programCode: input.programCode.trim(),
     product: input.product.trim(),

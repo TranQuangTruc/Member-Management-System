@@ -154,31 +154,31 @@
 .debtYears > div > label {
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-08);
+  gap: var(--sp-12);
 }
 
-/* Khung checkbox kích thước 15x15px */
+/* Khung checkbox bên ngoài: 24x24px */
 .fees > div > label > span:first-child,
 .debtYears > div > label > span:first-child {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 15px;
-  width: 15px;
-  height: 15px;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
 }
 
-/* Tùy chỉnh input checkbox */
+/* Khung checkbox */
 .fees > div > label > span:first-child > input,
 .debtYears > div > label > span:first-child > input {
   position: absolute;
   inset: 0;
-  width: 15px;
-  height: 15px;
+  width: 24px;
+  height: 24px;
   margin: 0;
   padding: 0;
-  border: 1.5px solid var(--color-gray-900);
+  border: 1px solid var(--color-gray-700);
   border-radius: var(--r-04);
   background: var(--color-white);
   appearance: none;
@@ -186,34 +186,34 @@
   cursor: pointer;
 }
 
-/* Giữ nền trắng và viền xám khi được chọn */
+/* Giữ nền trắng khi checkbox được chọn */
 .fees > div > label > span:first-child > input:checked,
 .debtYears > div > label > span:first-child > input:checked {
-  border-color: var(--color-gray-900);
+  border-color: var(--color-gray-700);
   background: var(--color-white);
 }
 
-/* Hiển thị dấu tick */
+/* Icon dấu tick bên trong: 18x18px */
 .fees > div > label > span:first-child > img,
 .debtYears > div > label > span:first-child > img {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
   filter: brightness(0);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-/* Chỉ hiện dấu tick khi checkbox được chọn */
+/* Hiện dấu tick khi được chọn */
 .fees > div > label > span:first-child > input:checked + img,
 .debtYears > div > label > span:first-child > input:checked + img {
   opacity: 1;
 }
 
-/* Ẩn dấu tick khi checkbox chưa được chọn */
+/* Ẩn dấu tick khi chưa chọn */
 .fees > div > label > span:first-child > input:not(:checked) + img,
 .debtYears > div > label > span:first-child > input:not(:checked) + img {
   opacity: 0;
@@ -223,6 +223,17 @@
 .fees > div > label > span:last-child,
 .debtYears > div > label > span:last-child {
   line-height: normal;
+}
+
+/* Hiển thị dấu cấm trên cả checkbox và label khi disabled */
+.fees label:has(input:disabled) > span:first-child,
+.debtYears label:has(input:disabled) > span:first-child {
+  cursor: not-allowed;
+}
+
+.fees label:has(input:disabled) input,
+.debtYears label:has(input:disabled) input {
+  cursor: not-allowed !important;
 }
 
 /* Danh sách năm còn nợ */
@@ -246,11 +257,12 @@
 }
 
 .yearInput {
+  box-sizing: border-box;
   width: var(--sp-24);
   height: var(--sp-24);
   padding: 0;
   border: 1px solid var(--color-gray-700);
-  border-radius: calc(6px * var(--s));
+  border-radius: var(--r-04);
   background: var(--color-white);
   text-align: center;
 }

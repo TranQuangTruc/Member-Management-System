@@ -1,4 +1,5 @@
 import { memberRecords } from "./committee.mock";
+import createId from "../utils/createId";
 import type {
   MembershipFeeCustomer,
   MembershipFeePayment,
@@ -120,7 +121,7 @@ export const applyMembershipFeePayment = (records: MembershipFeeRecord[], paymen
     content: payment.content.trim(),
     attachments: [...payment.attachments],
   };
-  const paymentId = crypto.randomUUID();
+  const paymentId = createId();
   return [
     ...records.map((record): MembershipFeeRecord => payment.debtRecordIds.includes(record.id)
       ? { ...record, ...details, status: "completed" }
