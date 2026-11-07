@@ -1,9 +1,9 @@
 .filter {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-16);
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse; /* khi không đủ chỗ, ô tìm kiếm xuống hàng thì nằm TRÊN các filter */
 }
 
 .filter__selects {
@@ -12,27 +12,11 @@
   flex-wrap: wrap;
 }
 
-@media (min-width: 768px) and (max-width: 1199px) {
-  .filter {
-    flex-wrap: nowrap;
-  }
-
-  .filter__selects {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .filter > :last-child {
-    flex: 0 0 calc(350px * var(--s));
-    width: calc(350px * var(--s));
-    min-width: 0;
-  }
-}
-
 @media (max-width: 767px) {
   .filter {
     align-items: stretch;
     flex-direction: column;
+    flex-wrap: nowrap;
   }
 
   .filter__selects {

@@ -98,42 +98,42 @@ const Notification: React.FC = () => {
     {
       key: "index",
       title: "STT",
-      width: "5%",
+      width: "6%",
       align: "center",
       render: (_v, _r, index) =>
         (currentPage - 1) * NOTIFICATION_PAGE_SIZE + index + 1,
     },
-    { key: "title", title: "Tiêu đề", width: "24%", dataIndex: "title" },
+    { key: "title", title: "Tiêu đề", width: "18%", dataIndex: "title" },
     {
       key: "channel",
       title: "Hình thức",
-      width: "10%",
+      width: "9%",
       render: (_v, n) => CHANNEL_LABEL[n.channel],
     },
     {
       key: "sendAt",
       title: "Thời gian gửi",
-      width: "13%",
+      width: "11%",
       render: (_v, n) => formatSendTime(n.sendAt),
     },
     {
       key: "count",
       title: "Số người nhận",
-      width: "9%",
+      width: "12%",
       align: "center",
       render: (_v, n) => getRecipientCount(n),
     },
-    { key: "creator", title: "Người tạo", width: "10%", dataIndex: "creator" },
+    { key: "creator", title: "Người tạo", width: "9%", dataIndex: "creator" },
     {
       key: "createdAt",
       title: "Ngày tạo",
-      width: "13%",
+      width: "12%",
       render: (_v, n) => formatSendTime(n.createdAt),
     },
     {
       key: "status",
       title: "Trạng thái",
-      width: "10%",
+      width: "13%",
       render: (_v, n) => (
         <Status
           text={NOTIFICATION_STATUS_LABEL[n.status]}
@@ -144,7 +144,7 @@ const Notification: React.FC = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "8%",
+      width: "10%",
       align: "center",
       render: (_v, n) => (
         <div className={styles.rowActions}>

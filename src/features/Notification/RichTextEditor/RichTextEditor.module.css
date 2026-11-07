@@ -69,12 +69,6 @@
   line-height: 1.1;
 }
 
-.sizeA {
-  display: inline-flex;
-  align-items: baseline;
-  font-weight: var(--fw-500);
-}
-
 .menuWrap {
   position: relative;
 }

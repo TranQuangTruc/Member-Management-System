@@ -4,7 +4,11 @@ import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Status from "../../../components/Status/Status";
 import Checkbox from "../../../components/Checkbox/Checkbox";
-import { ATTENDEE_COLUMNS, CONFIRM_LABEL, CONFIRM_TYPE } from "../../../data/constantsMeeting";
+import {
+  ATTENDEE_COLUMNS,
+  CONFIRM_LABEL,
+  CONFIRM_TYPE,
+} from "../../../data/constantsMeeting";
 import type { Attendee } from "../../../types/typesMeeting";
 
 type AttendeeTableProps = {
@@ -28,13 +32,25 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
   extra,
 }) => {
   const isSelect = mode === "select";
-  const allChecked = attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
+  const allChecked =
+    attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
   const someChecked = attendees.some((a) => selectedIds.includes(a.id));
 
   const columns = useMemo<TableColumn<Attendee>[]>(() => {
     const cols: TableColumn<Attendee>[] = [
-      { key: "index", title: "STT", width: 60, render: (_v, _r, index) => index + 1 },
-      ...ATTENDEE_COLUMNS.map((c) => ({ key: c.key, title: c.label, dataIndex: c.key })),
+      {
+        key: "index",
+        title: "STT",
+        width: 60,
+        align: "center",
+        render: (_v, _r, index) => index + 1,
+      },
+      ...ATTENDEE_COLUMNS.map((c) => ({
+        key: c.key,
+        title: c.label,
+        dataIndex: c.key,
+        align: c.key === "code" ? ("center" as const) : undefined,
+      })),
     ];
 
     if (isSelect) {
@@ -50,7 +66,10 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         ),
         width: 56,
         render: (_v, record) => (
-          <Checkbox checked={selectedIds.includes(record.id)} onChange={() => onToggle?.(record.id)} />
+          <Checkbox
+            checked={selectedIds.includes(record.id)}
+            onChange={() => onToggle?.(record.id)}
+          />
         ),
       });
     } else {
@@ -61,7 +80,10 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         width: 190,
         render: (_v, record) =>
           record.confirm ? (
-            <Status text={CONFIRM_LABEL[record.confirm]} status={CONFIRM_TYPE[record.confirm]} />
+            <Status
+              text={CONFIRM_LABEL[record.confirm]}
+              status={CONFIRM_TYPE[record.confirm]}
+            />
           ) : null,
       });
     }
@@ -74,7 +96,9 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
 
       {/* Mode view: hàng "Khác" hiển thị email ngoài danh sách */}
       {!isSelect && extraEmails.length > 0 && (
-        <div className={`${styles["attendee__extra"]} ${styles["attendee__extra--view"]}`}>
+        <div
+          className={`${styles["attendee__extra"]} ${styles["attendee__extra--view"]}`}
+        >
           <span>Khác</span>
           <div>
             {extraEmails.map((email) => (
@@ -85,7 +109,9 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
       )}
 
       {/* Mode select: vùng "Khác" do form truyền vào (EmailList) */}
-      {isSelect && extra && <div className={styles["attendee__extra"]}>{extra}</div>}
+      {isSelect && extra && (
+        <div className={styles["attendee__extra"]}>{extra}</div>
+      )}
     </div>
   );
 };

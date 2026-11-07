@@ -49,6 +49,12 @@
   cursor: pointer;
 }
 
+.page :global([class*="Table_th"]) {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
 @media (min-width: 768px) and (max-width: 1199px) {
   .toolbar {
     align-items: flex-end;
@@ -74,10 +80,11 @@
 
   .page :global([class*="Table_wrapper"]) table {
     width: max-content;
-    min-width: 1100px;
+    min-width: 1280px;
     max-width: none;
     table-layout: auto;
   }
+
 }
 
 @media (max-width: 767px) {
