@@ -1,4 +1,3 @@
-
 .contact-page {
   display: flex;
   flex-direction: column;
@@ -58,5 +57,21 @@
 
   .contact-grid {
     gap: var(--sp-16);
+  }
+
+  div.contact-input {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-08);
+  }
+
+  .contact-input :global(label[class*="input-label"]) {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .contact-input :global([class*="input-control"]) {
+    width: 100%;
   }
 }

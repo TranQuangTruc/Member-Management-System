@@ -166,15 +166,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--sp-16);
   width: 100%;
   min-width: 0;
   margin-top: calc(40px * var(--s));
 }
 
-/* Responsive tablet */
-@media (max-width: 1000px) {
+@media (max-width: 767px) {
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -182,10 +181,26 @@
   .infoBox {
     padding: var(--sp-24);
   }
+
+  .infoBox :global([class*="input-control"]) {
+    width: 100%;
+  }
+
+  /* Nhãn nằm trên ô nhập */
+  .infoBox :global([class*="input-field"][class*="input-position-left"]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-04);
+  }
+
+  .infoBox :global(label[class*="input-label"]) {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
 }
 
-/* Responsive mobile */
-@media (max-width: 600px) {
+@media (max-width: 480px) {
   .permissionContent {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -40,3 +40,52 @@
   outline-offset: 2px;
   border-radius: var(--r-04);
 }
+
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+  .table table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .table th,
+  .table td {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .toolbarArea :global([class*="ListToolBar_toolbar"]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbarArea :global([class*="ListToolBar_searchWrapper"]) {
+    order: -1;
+    flex: 0 0 auto;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .toolbarArea :global([class*="ListToolBar_filters"]) {
+    flex-wrap: wrap;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .table :global([class*="Table_cardValue"]) {
+    min-width: 0;
+  }
+
+  .table :global([class*="Status_status--"]) {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .table :global([class*="Status_status__text"]) {
+    white-space: normal;
+    text-align: left;
+  }
+}

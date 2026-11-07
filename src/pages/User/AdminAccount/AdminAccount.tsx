@@ -1,4 +1,3 @@
-
 import { useCallback, useMemo, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
@@ -22,11 +21,7 @@ import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 const PAGE_SIZE = 6;
 
-const STATUS_OPTIONS = [
-  "Tất cả",
-  "Đang hoạt động",
-  "Ngưng hoạt động",
-];
+const STATUS_OPTIONS = ["Tất cả", "Đang hoạt động", "Ngưng hoạt động"];
 
 // Them truong role de hien thi ten vai tro tren bang.
 type AdminAccountRow = AdminAccountModel & {
@@ -36,8 +31,7 @@ type AdminAccountRow = AdminAccountModel & {
 function AdminAccount() {
   const navigate = useNavigate();
 
-  const { roles, accounts, setAccounts } =
-    useOutletContext<UserPageContext>();
+  const { roles, accounts, setAccounts } = useOutletContext<UserPageContext>();
 
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState("Tất cả");
@@ -51,32 +45,24 @@ function AdminAccount() {
 
   // Tao danh sach ten vai tro de loc tai khoan.
   const roleOptions = useMemo(
-    () => [
-      "Tất cả",
-      ...Array.from(new Set(roles.map((role) => role.name))),
-    ],
+    () => ["Tất cả", ...Array.from(new Set(roles.map((role) => role.name)))],
     [roles],
   );
 
   // Tim ten vai tro theo ID cua tai khoan.
   const getRoleName = useCallback(
-    (roleId: number | null) =>
-      roles.find((role) => role.id === roleId)?.name,
+    (roleId: number | null) => roles.find((role) => role.id === roleId)?.name,
     [roles],
   );
 
   // Loc tai khoan theo tu khoa, trang thai va vai tro.
   const filteredAccounts = useMemo(() => {
-    const searchedAccounts = searchItems(
-      accounts,
-      keyword,
-      (account) => [
-        account.username,
-        account.fullName,
-        account.phone,
-        getRoleName(account.roleId),
-      ],
-    );
+    const searchedAccounts = searchItems(accounts, keyword, (account) => [
+      account.username,
+      account.fullName,
+      account.phone,
+      getRoleName(account.roleId),
+    ]);
 
     return searchedAccounts.filter((account) => {
       const matchesStatus =
@@ -85,18 +71,11 @@ function AdminAccount() {
         (statusFilter === "Ngưng hoạt động" && !account.isActive);
 
       const matchesRole =
-        roleFilter === "Tất cả" ||
-        getRoleName(account.roleId) === roleFilter;
+        roleFilter === "Tất cả" || getRoleName(account.roleId) === roleFilter;
 
       return matchesStatus && matchesRole;
     });
-  }, [
-    accounts,
-    keyword,
-    statusFilter,
-    roleFilter,
-    getRoleName,
-  ]);
+  }, [accounts, keyword, statusFilter, roleFilter, getRoleName]);
 
   const totalPages = Math.max(
     1,
@@ -109,10 +88,7 @@ function AdminAccount() {
   const paginatedAccounts = useMemo(() => {
     const startIndex = (safePage - 1) * PAGE_SIZE;
 
-    return filteredAccounts.slice(
-      startIndex,
-      startIndex + PAGE_SIZE,
-    );
+    return filteredAccounts.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredAccounts, safePage]);
 
   // Tao du lieu hien thi ten vai tro tren bang.
@@ -172,10 +148,7 @@ function AdminAccount() {
       (account) => account.id !== deletedId,
     ).length;
 
-    const nextTotalPages = Math.max(
-      1,
-      Math.ceil(remainingCount / PAGE_SIZE),
-    );
+    const nextTotalPages = Math.max(1, Math.ceil(remainingCount / PAGE_SIZE));
 
     setCurrentPage((page) => Math.min(page, nextTotalPages));
   };
@@ -242,18 +215,13 @@ function AdminAccount() {
             className={styles.iconButton}
             aria-label={`Xem tài khoản ${account.username}`}
             title="Chi tiết"
-            onClick={() =>
-              navigate(`/settings/users/accounts/${account.id}`)
-            }
+            onClick={() => navigate(`/settings/users/accounts/${account.id}`)}
           >
             <img src={infoIcon} alt="" />
           </button>
 
           {account.isActive ? (
-            <span
-              className={styles.iconPlaceholder}
-              aria-hidden="true"
-            />
+            <span className={styles.iconPlaceholder} aria-hidden="true" />
           ) : (
             <button
               type="button"
@@ -273,31 +241,34 @@ function AdminAccount() {
   return (
     <>
       <div className="frame">
-        <ListToolbar
-          keyword={keyword}
-          onKeywordChange={handleSearch}
-          searchLabel="Từ khóa"
-          searchPosition="right"
-        >
-          <Filter
-            label="Trạng thái hoạt động"
-            filters={STATUS_OPTIONS}
-            value={statusFilter}
-            onChange={handleStatusChange}
-          />
+        <div className={styles.toolbarArea}>
+          <ListToolbar
+            keyword={keyword}
+            onKeywordChange={handleSearch}
+            searchLabel="Từ khóa"
+            searchPosition="right"
+          >
+            <Filter
+              label="Trạng thái hoạt động"
+              filters={STATUS_OPTIONS}
+              value={statusFilter}
+              onChange={handleStatusChange}
+            />
 
-          <Filter
-            label="Vai trò"
-            filters={roleOptions}
-            value={roleFilter}
-            onChange={handleRoleChange}
-          />
-        </ListToolbar>
+            <Filter
+              label="Vai trò"
+              filters={roleOptions}
+              value={roleFilter}
+              onChange={handleRoleChange}
+            />
+          </ListToolbar>
+        </div>
 
         <Table<AdminAccountRow>
           columns={columns}
           data={tableAccounts}
           rowKey="id"
+          className={styles.table}
         />
       </div>
 
