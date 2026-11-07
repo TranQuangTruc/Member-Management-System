@@ -228,7 +228,7 @@ const Sponsor = () => {
   ];
 
   return (
-    <section className={styles.page} aria-labelledby="sponsor-title">
+    <section className={`content ${styles.page}`} aria-labelledby="sponsor-title">
       <h1 id="sponsor-title" className="h1">
         Danh sách tài trợ
       </h1>

@@ -4,7 +4,6 @@
   width: 100%;
   min-width: 0;
   min-height: calc(761px * var(--s));
-  padding: var(--sp-24) var(--sp-24) var(--sp-40);
   border-radius: var(--r-16);
   background: var(--color-white);
   font-family: var(--font);
@@ -147,10 +146,6 @@
 
 /* Mobile */
 @media (max-width: 600px) {
-  .page {
-    padding: var(--sp-16);
-  }
-
   .toolbar {
     flex-direction: column;
     align-items: stretch;

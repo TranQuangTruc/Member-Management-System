@@ -209,7 +209,7 @@ const MembershipFee = () => {
   ];
 
   return (
-    <section className={styles.page} aria-labelledby="membership-fee-title">
+    <section className={`content ${styles.page}`} aria-labelledby="membership-fee-title">
       <h1 id="membership-fee-title" className="h1">
         Quản lý hội phí
       </h1>

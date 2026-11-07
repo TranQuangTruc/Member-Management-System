@@ -1,5 +1,4 @@
 @value input-field, input-position-left, input-label, input-control from "../../components/Input/Input.module.css";
-@value search from "../../components/Search/Search.module.css";
 @value filter-select-wrapper from "../../components/Filter/Filter.module.css";
 @value select-label, select-control from "../../components/Select/Select.module.css";
 
