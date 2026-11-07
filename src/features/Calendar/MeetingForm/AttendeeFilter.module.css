@@ -1,6 +1,5 @@
 .filter {
   display: flex;
-  /* wrap-reverse đảo trục dọc: flex-start lúc này = căn đáy, để ô search thẳng đáy với ô select (dưới label) */
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-16);
@@ -11,24 +10,6 @@
   display: flex;
   gap: var(--sp-16);
   flex-wrap: wrap;
-}
-
-@media (min-width: 768px) and (max-width: 1199px) {
-  .filter {
-    flex-wrap: nowrap;
-    align-items: flex-end; /* nowrap: trục dọc bình thường, căn đáy */
-  }
-
-  .filter__selects {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .filter > :last-child {
-    flex: 0 0 calc(350px * var(--s));
-    width: calc(350px * var(--s));
-    min-width: 0;
-  }
 }
 
 @media (max-width: 767px) {
