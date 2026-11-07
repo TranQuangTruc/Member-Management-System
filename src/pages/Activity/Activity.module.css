@@ -138,6 +138,17 @@
   opacity: 0;
 }
 
+/* Cho chuột mở lịch ở cả ô ngày giờ; giữ nguyên thao tác native trên màn cảm ứng. */
+@media (hover: hover) and (pointer: fine) {
+  .date-control .input-element::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+}
+
 .date-control .input-element::-webkit-date-and-time-value {
   min-width: 0;
   text-align: left;
