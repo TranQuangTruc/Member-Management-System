@@ -19,14 +19,17 @@ import {
 
 import { normalizeText } from "../../../../utils/search";
 import { parseCsv } from "../../../../utils/parseCsvCustomer";
-import { validateEmail, validateLoginCode } from "../../../../utils/validate/validateCommon";
+import {
+  validateEmail,
+  validateLoginCode,
+} from "../../../../utils/validate/validateCommon";
 import {
   CommitteeApi,
   CommitteeMemberFormState,
 } from "../../../../types/typesComittee";
 import {
   getListCommittee,
-  searchCount,
+  getCountCommittee,
 } from "../../../../services/apiCommittee";
 import { mapApiToCommitteeForm } from "../../../../utils/mapper/mapperCommittee";
 
@@ -102,7 +105,10 @@ const readMembers = (
     if (missingValues.length > 0) {
       errors.push(`Thiếu dữ liệu: ${missingValues.join(", ")}.`);
     }
-    for (const error of [validateLoginCode(values[0]), validateEmail(values[2])]) {
+    for (const error of [
+      validateLoginCode(values[0]),
+      validateEmail(values[2]),
+    ]) {
       if (error) errors.push(error);
     }
     const status = normalizeText(values[5]);
@@ -214,7 +220,7 @@ const Member = () => {
         }
         // Đếm tổng số lượng cho phân trang
         try {
-          const count = await searchCount(1, statusParam, searchParam);
+          const count = await getCountCommittee(1, statusParam, searchParam);
           if (typeof count === "number") {
             setTotal(count);
           } else if (count && typeof count.count === "number") {

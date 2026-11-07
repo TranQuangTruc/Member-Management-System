@@ -48,6 +48,7 @@ export interface EnterpriseFormValues {
   award: string;
   commendation: string;
   // 7, 8, 9
+  leaderEmail?: string | null;
   leader: Contact;
   contacts: Contact[];
   clubs: string[];

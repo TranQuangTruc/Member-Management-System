@@ -52,7 +52,9 @@ export const mapApiToForm = (dataBe: any): EnterpriseFormValues => {
     return "";
   };
   const hanldeTime = (value: string | null): string => {
-    return value !== null && value !== undefined ? formatDateForInput(value) : "";
+    return value !== null && value !== undefined
+      ? formatDateForInput(value)
+      : "";
   };
   return {
     ...dataBe,
@@ -91,7 +93,17 @@ export const mapApiToForm = (dataBe: any): EnterpriseFormValues => {
         : "",
     foundedDate: hanldeTime(dataBe.foundedDate),
     contacts: (dataBe.contacts ?? [])
-      .filter((contact: any) => contact !== null && contact !== undefined)
+      .filter((contact: any) => {
+        if (!contact) return false;
+        if (
+          dataBe.leader?.email &&
+          contact.email?.toLowerCase().trim() ===
+            dataBe.leader.email.toLowerCase().trim()
+        ) {
+          return false;
+        }
+        return true;
+      })
       .map((contact: any) => {
         return {
           ...contact,

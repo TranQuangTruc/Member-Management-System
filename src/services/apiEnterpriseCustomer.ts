@@ -1,3 +1,4 @@
+import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 
@@ -60,20 +61,81 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   return await res.json();
 };
 
-export const getListEnterprise = async (
-  pageNumber: number,
-  pageSize: number
-) => {
-  const res = await fetch(`/api/EnterpriseCustomer/${pageNumber}/${pageSize}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+//getListEnterprise   -   fixed
+export interface getListEnterpriseProps {
+  pageNumber?: number;
+  pageSize?: number;
+  field?: string;
+  market?: string;
+  targetCustomer?: string;
+  address?: string;
+  searchText?: string;
+  signal?: AbortSignal;
+}
+export const getListEnterprise = async ({
+  pageNumber = 1,
+  pageSize = 6,
+  field,
+  market,
+  targetCustomer,
+  address,
+  searchText,
+  signal,
+}: getListEnterpriseProps = {}) => {
+  const [f, m, t, a] = [field, market, targetCustomer, address].map(toWildcard);
+  const s = searchText?.trim() || WILDCARD;
+  const res = await fetch(
+    `/api/EnterpriseCustomer/${pageNumber}/${pageSize}/${f}/${m}` +
+      `?targetCustomer=${t}&address=${a}&searchText=${s}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
+    }
+  );
   if (!res.ok) {
     throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
   }
   return await res.json();
+};
+
+//getCountEnterprise
+export interface getCountEnterprisePros {
+  field?: string;
+  market?: string;
+  targetCustomer?: string;
+  address?: string;
+  searchText?: string;
+  signal?: AbortSignal;
+}
+export const getCountEnterprise = async ({
+  field,
+  market,
+  targetCustomer,
+  address,
+  searchText,
+  signal,
+}: getCountEnterprisePros = {}) => {
+  const [f, m, t, a] = [field, market, targetCustomer, address].map(toWildcard);
+  const s = searchText?.trim() || WILDCARD;
+  const res = await fetch(
+    `/api/EnterpriseCustomer/count/${f}/${m}` +
+      `?targetCustomer=${t}&address=${a}&searchText=${s}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
+    }
+  );
+  if (!res.ok) {
+    throw new Error("Phân trang thất bại");
+  }
+  const data = await res.json();
+  return data.count;
 };
 
 //deleteEnterpriseCustomer
@@ -88,9 +150,4 @@ export const deleteEnterpriseCustomer = async (loginCode: string) => {
     throw new Error("Xóa khách hàng doanh nghiệp thất bại");
   }
   return await res.json();
-};
-
-//getAllEnterprises
-export const getAllEnterprises = async () => {
-  return await getListEnterprise(1, 1000);
 };

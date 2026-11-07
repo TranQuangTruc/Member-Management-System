@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
@@ -31,7 +37,9 @@ import { searchItems } from "../../../../utils/search";
 import {
   addEnterpriseCustomer,
   deleteEnterpriseCustomer,
-  getAllEnterprises,
+  getCountEnterprise,
+  getListEnterprise,
+  getListEnterpriseProps,
 } from "../../../../services/apiEnterpriseCustomer";
 import { mapApiToForm } from "../../../../utils/mapper/mapperEnterprise";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
@@ -98,25 +106,94 @@ const EnterpriseCustomer = () => {
   const [target, setTarget] = useState(ALL);
   const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
+  const [total, setTotal] = useState<number>(1);
+  const previousKeyword = useRef("");
+
+  //handleSearch
+  const handleSearch = (value: string) => {
+    setSearchInput(value);
+    const normalized = value.trim();
+    if (normalized === previousKeyword.current) return;
+    previousKeyword.current = normalized;
+    setKeyword(normalized);
+    setPage(1);
+  };
+
+  // const toEnterpriseRow = (enterprise: EnterpriseFormValues): EnterpriseRow => {
+  //   return {
+  //     loginCode: enterprise.loginCode,
+  //     nameVi: enterprise.nameVi,
+  //     field: enterprise.field,
+  //     markets: enterprise.markets.join(", "),
+  //     targetCustomers: enterprise.targetCustomers.join(", "),
+  //     isActive: enterprise.isActive,
+  //   };
+  // };
 
   // Tải danh sách khách hàng doanh nghiệp từ API
-  const getListEnterprises = useCallback(async () => {
+  const getList = useCallback(
+    async (
+      {
+        pageNumber = page,
+        pageSize = PAGE_SIZE,
+        field: selectedField = field,
+        market: selectedMarket = market,
+        targetCustomer = target,
+        address: selectedAddress = address,
+        searchText = keyword,
+      }: getListEnterpriseProps = {},
+      signal?: AbortSignal
+    ) => {
+      try {
+        const list = await getListEnterprise({
+          pageNumber: pageNumber,
+          pageSize: pageSize,
+          field: selectedField,
+          market: selectedMarket,
+          targetCustomer: targetCustomer,
+          address: selectedAddress,
+          searchText: searchText,
+          signal,
+        });
+        const result: EnterpriseFormValues[] = list.map((item: any) =>
+          mapApiToForm(item)
+        );
+        setEnterprises(result);
+      } catch (error) {
+        console.error("Lỗi lấy danh sách doanh nghiệp:", error);
+      }
+    },
+    [page, field, market, target, address, keyword]
+  );
+  useEffect(() => {
+    const controller = new AbortController();
+    getList({}, controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [getList]);
+
+  // getCount => gọi duy nhất 1 lần khi component được render tránh gọi lại gây lãng phí
+  const getCount = useCallback(async (signal?: AbortSignal) => {
     try {
-      const list = await getAllEnterprises();
-      const result: EnterpriseFormValues[] = list.map((item: any) =>
-        mapApiToForm(item)
-      );
-      setEnterprises(result);
-    } catch (error) {
-      console.error("Lỗi lấy danh sách doanh nghiệp:", error);
+      const count = await getCountEnterprise({
+        signal,
+      });
+      setTotal(count);
+    } catch (err) {
+      console.log(err);
     }
   }, []);
-
   useEffect(() => {
-    getListEnterprises();
-  }, [getListEnterprises]);
+    const controller = new AbortController();
+    getCount(controller.signal);
+    return () => {
+      controller.abort();
+    };
+  }, [getCount]);
 
   // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
   const onFilter =
@@ -177,15 +254,13 @@ const EnterpriseCustomer = () => {
     }));
   }, [enterprises, field, market, target, address, keyword]);
 
-  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
   // Xóa khách hàng doanh nghiệp
   const handleConfirmDelete = async () => {
     if (!deleteCode) return;
     try {
       await deleteEnterpriseCustomer(deleteCode);
       alert("Xóa khách hàng thành công!");
-      await getListEnterprises();
+      await getList();
     } catch (err: any) {
       console.error("Lỗi xóa doanh nghiệp:", err);
       alert(`Xóa thất bại: ${err?.message || err}`);
@@ -254,14 +329,14 @@ const EnterpriseCustomer = () => {
         }
 
         setPage(1);
-        await getListEnterprises();
+        await getList();
         alert(`Đã nhập thành công ${added}/${dataRows.length} dòng.`);
       } catch (err: any) {
         console.error("Lỗi khi đọc file CSV:", err);
         alert(`Đọc file CSV thất bại: ${err?.message || err}`);
       }
     },
-    [enterprises, getListEnterprises]
+    [enterprises, getList]
   );
 
   // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
@@ -371,13 +446,7 @@ const EnterpriseCustomer = () => {
   return (
     <>
       <div className="frame">
-        <ListToolbar
-          keyword={keyword}
-          onKeywordChange={(value) => {
-            setKeyword(value);
-            setPage(1);
-          }}
-        >
+        <ListToolbar keyword={searchInput} onKeywordChange={handleSearch}>
           <Filter
             label="Lĩnh vực"
             filters={fieldFilterOptions}
@@ -405,14 +474,14 @@ const EnterpriseCustomer = () => {
         </ListToolbar>
         <Table<EnterpriseRow>
           columns={columns}
-          data={pageRows}
+          data={rows}
           rowKey="loginCode"
         />
       </div>
 
       <div>
         <Pagination
-          total={rows.length}
+          total={total}
           currentPage={page}
           pageSize={PAGE_SIZE}
           onChange={setPage}

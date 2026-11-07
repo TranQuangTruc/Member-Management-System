@@ -93,11 +93,7 @@ export const getListCommittee = async ({
   return await res.json();
 };
 
-export const searchCount = async (
-  type: number,
-  status: number,
-  text: string
-) => {
+export const getCountCommittee = async (type: number, status: number, text: string) => {
   const res = await fetch(
     `/api/Member/count/bch/${type}/${status}?searchText=${text}`,
     {
