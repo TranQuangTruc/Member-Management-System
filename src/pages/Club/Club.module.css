@@ -1,6 +1,7 @@
 @value input-field, input-position-left, input-label, input-control, input-element from "../../components/Input/Input.module.css";
 @value radio-field, radio-label, radio-control, radio-options, radio-option from "../../components/Radio/Radio.module.css";
 @value filter-select-wrapper, filter-options from "../../components/Filter/Filter.module.css";
+@value select-control from "../../components/Select/Select.module.css";
 
 .list-card,
 .form-card,
@@ -262,10 +263,17 @@
     white-space: normal;
   }
 
-  .form-card .input-control,
+  .form-card .input-field > .input-control,
   .form-card .radio-control {
     flex: 1 1 auto;
     width: 100%;
+  }
+
+  /* Thắng rule width:auto/flex-basis:0 của FormSection, chỉ trong form Club trên mobile. */
+  .form-card .input-control .select-control {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
   }
 
   .form-card .radio-options {
@@ -273,7 +281,7 @@
   }
 
   .size-section .radio-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .partner-choice .radio-options {
@@ -300,7 +308,7 @@
   }
 
   .filters > div {
-    flex: 1 1 160px;
+    flex: 1 1 0;
     min-width: 0;
   }
 

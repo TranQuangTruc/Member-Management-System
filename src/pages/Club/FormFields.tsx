@@ -9,7 +9,7 @@ import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../data/options.mock";
 import { emptyContact } from "../../data/customers.mock";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import { unformatMoneyInput } from "../../utils/formatCustomer";
+import { formatPhoneInput, unformatMoneyInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
 import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
@@ -123,7 +123,7 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
             required={field.required}
             placeholder={field.placeholder ?? `Nhập ${field.label.toLowerCase()}`}
             error={errors[field.name]}
-            onChange={(next) => onChange(field.name, next)}
+            onChange={(next) => onChange(field.name, field.type === "tel" ? formatPhoneInput(next) : next)}
           />
         );
       })}
@@ -134,7 +134,7 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
 type ContactsProps = {
   title: string;
   values: Contact[];
-  onChange: (values: Contact[]) => void;
+  onChange: (values: Contact[], changes?: Record<string, string>) => void;
   errors: Errors;
   readOnly: boolean;
   required?: Array<keyof Contact>;
@@ -160,6 +160,7 @@ export const ClubContacts = ({
           onChange={(field, value) =>
             onChange(
               values.map((item, row) => (row === index ? { ...item, [field]: value } : item)),
+              { [`contacts.${index}.${field}`]: value },
             )
           }
         />
@@ -205,9 +206,9 @@ export const FormShell = ({
   className = "",
   saveLabel = "Thêm",
 }: ShellProps) => {
-  // Enter chỉ hiện lỗi của trường đang nhập.
-  const validateField = (name: string) => {
-    const error = validate()[name];
+  // Enter chuyển ô trống mà chưa báo required; các lỗi định dạng vẫn giữ focus tại ô sai.
+  const validateField = (name: string, input: HTMLInputElement) => {
+    const error = input.value.trim() ? validate()[name] : undefined;
     setErrors((current) => {
       const next = { ...current };
       if (error) next[name] = error;

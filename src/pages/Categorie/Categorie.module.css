@@ -1,3 +1,8 @@
+@value input-field, input-position-left, input-label, input-control from "../../components/Input/Input.module.css";
+@value search from "../../components/Search/Search.module.css";
+@value filter-select-wrapper from "../../components/Filter/Filter.module.css";
+@value select-label, select-control from "../../components/Select/Select.module.css";
+
 .page,
 .list,
 .industryForm,
@@ -8,10 +13,18 @@
 
 .page {
   width: min(100%, calc(1484px * var(--s)));
+  min-width: 0;
+}
+
+/* Tiêu đề phải đọc đủ; cột hẹp được xuống dòng thay vì hiện dấu ba chấm. */
+.page th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
 }
 
 .industryForm {
-  width: min(calc(100% - 80px * var(--s)), calc(1484px * var(--s)));
+  max-width: calc(1484px * var(--s));
   gap: var(--sp-24);
   min-height: calc(438px * var(--s));
   border-radius: calc(var(--r-16) * var(--s));
@@ -247,7 +260,12 @@
   height: var(--sp-24);
 }
 
-@media (max-width: 900px) {
+/* Cùng mốc tablet với Activity/Club; chỉ bảng cuộn, không kéo rộng cả trang. */
+@media (max-width: 1199px) {
+  .page table {
+    min-width: 900px;
+  }
+
   .formColumns {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-16);
@@ -264,7 +282,73 @@
   }
 }
 
-@media (max-width: 600px) {
+/* Khi form còn nhãn ngang, Mô tả và Select dùng cùng cột nhãn với Input. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .industryForm {
+    width: calc(100% - var(--sp-24));
+  }
+
+  .descriptionField {
+    gap: var(--sp-10);
+  }
+
+  .descriptionField > label {
+    flex: 0 0 calc(150px * var(--s));
+    height: auto;
+    padding-top: var(--sp-12);
+  }
+
+  /* Select chung đổi bố cục ở 768px; giữ nhãn ngang đồng nhất với các ô tại tablet. */
+  .fieldSelect {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .fieldSelect .select-label {
+    flex: 0 0 calc(150px * var(--s));
+    width: calc(150px * var(--s));
+    min-height: var(--sp-40);
+  }
+
+  .fieldSelect .select-control {
+    flex: 0 1 calc(458px * var(--s));
+  }
+}
+
+@media (max-width: 767px) {
+  .page,
+  .industryForm {
+    margin-bottom: var(--sp-24);
+    overflow-wrap: anywhere;
+  }
+
+  .industryForm,
+  .subgroupsPanel {
+    min-height: 0;
+    border-radius: var(--r-16);
+  }
+
+  /* Input không có prop đổi vị trí theo breakpoint; chỉ đổi bố cục nhãn/control. */
+  .industryForm .input-field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .industryForm .input-position-left > .input-label {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .industryForm .input-control {
+    width: 100%;
+  }
+
+  /* Lỗi nằm dưới ô nhập, không tính vào chiều cao của input. */
+  .industryForm .formFields input[type="text"] {
+    height: auto;
+  }
+
   .descriptionField {
     flex-direction: column;
     gap: var(--sp-08);
@@ -274,4 +358,50 @@
     flex: none;
     height: auto;
   }
+
+  .description {
+    width: 100%;
+  }
+
+  .subgroupRow {
+    gap: 0;
+  }
+
+  .subgroup {
+    max-width: 100%;
+  }
+
+  .subgroup + .subgroup {
+    border-top: var(--sp-01) solid var(--color-orange-200);
+  }
+
+  .searchGroup,
+  .fieldToolbar {
+    align-items: stretch;
+  }
+
+  .searchGroup .search,
+  .fieldToolbar .search,
+  .fieldToolbar .filter-select-wrapper {
+    width: 100%;
+  }
+
+  .fieldToolbar .search {
+    order: -1;
+  }
+
+  .fieldToolbar > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .iconButton {
+    width: 36px;
+    min-height: 36px;
+  }
+
+  .addSubgroup {
+    min-height: 36px;
+  }
 }
+

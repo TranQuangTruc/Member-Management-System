@@ -1,4 +1,6 @@
 
+@value searchWrapper from "../../../features/Customers/ListToolBar/ListToolBar.module.css";
+
 .icon-button {
   display: inline-flex;
   align-items: center;
@@ -16,4 +18,28 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-06);
+}
+
+.list-frame {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .list-frame {
+    min-height: 0;
+    height: auto;
+    flex: 1;
+  }
+
+  /* Toolbar chung có flex-basis cố định; cho ô tìm kiếm vừa chiều ngang card. */
+  .list-frame .searchWrapper {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .icon-button {
+    width: 36px;
+    height: 36px;
+  }
 }

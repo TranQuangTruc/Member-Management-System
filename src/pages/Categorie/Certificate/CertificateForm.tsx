@@ -5,6 +5,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import { CertificateContext } from "./CertificateLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
+import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -204,7 +205,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
     }
 
     const newCertificate = {
-      id: crypto.randomUUID(),
+      id: createCategoryId(),
       code: values.code.trim(),
       name: values.name.trim(),
       description: values.description.trim(),

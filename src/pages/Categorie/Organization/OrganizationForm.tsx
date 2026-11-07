@@ -5,6 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { OrganizationContext } from "./OrganizationLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
+import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -230,7 +231,7 @@ function OrganizationForm({
       setOrganizations((previous) => [
         ...previous,
         {
-          id: crypto.randomUUID(),
+          id: createCategoryId(),
           ...savedValues,
         },
       ]);

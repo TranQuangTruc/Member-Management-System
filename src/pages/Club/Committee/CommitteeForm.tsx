@@ -13,7 +13,7 @@ import {
 import { boardTermOptions, genderOptions } from "../../../data/options.mock";
 import type { BoardValues, ClubMode } from "../../../types/typesClub";
 import type { Errors } from "../../../types/typesCustomer";
-import { validateBoard } from "../../../utils/club";
+import { updateClubErrors, validateBoard } from "../../../utils/club";
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { normalizeText } from "../../../utils/search";
 import { FormFields, FormShell, type Field } from "../FormFields";
@@ -50,20 +50,14 @@ const CommitteeFields = ({
   const termOptions = Array.from(
     new Set([...boardTermOptions.map((option) => option.label), ...terms]),
   ).map((term) => ({ label: term, value: term }));
-  // Giữ lỗi còn hiệu lực và xóa lỗi đã sửa, kể cả lỗi form trống.
+  // Kiểm tra ô vừa nhập ngay; lỗi form trống chỉ xuất hiện khi submit.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
     const nextValue = name === "terms" && Array.isArray(value) ? value.join(", ") : value;
     const nextValues = { ...values, [name]: nextValue };
     setValues(nextValues);
     const checked = validate(nextValues);
-    setErrors((current) =>
-      Object.fromEntries(
-        Object.keys(current)
-          .filter((key) => checked[key])
-          .map((key) => [key, checked[key]]),
-      ),
-    );
+    setErrors((current) => updateClubErrors(current, checked, { [name]: nextValue }));
   };
   // Không cho trùng mã BĐH trong cùng Club khi mã được nhập.
   const validate = (nextValues: BoardValues = values) => {

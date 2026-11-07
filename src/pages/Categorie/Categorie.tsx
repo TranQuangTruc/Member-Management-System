@@ -17,6 +17,7 @@ import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import plusCircle from "../../assets/icons/plus-circle.svg";
 import minusCircle from "../../assets/icons/minus-circle.svg";
 import inputStyles from "../../components/Input/Input.module.css";
+import { createCategoryId } from "./helpers";
 import styles from "./Categorie.module.css";
 
 export const categorieTabs = [
@@ -195,11 +196,11 @@ export const FieldList = () => {
 
   const columns: TableColumn<FieldRecord>[] = [
     { key: "index", title: "STT", width: "7%", align: "center", render: (_, __, index) => (currentPage - 1) * pageSize + index + 1 },
-    { key: "code", title: "Mã lĩnh vực", dataIndex: "code", width: "10%" },
+    { key: "code", title: "Mã lĩnh vực", dataIndex: "code", width: "13%" },
     { key: "name", title: "Tên lĩnh vực", dataIndex: "name", width: "21%" },
     { key: "description", title: "Mô tả", dataIndex: "description", width: "21%" },
     {
-      key: "industries", title: "Ngành", width: "27%",
+      key: "industries", title: "Ngành", width: "24%",
       render: (_, field) => field.industryIds.map((id) => industryNames.get(id)).filter(Boolean).join(", ") || "--",
     },
     {
@@ -238,7 +239,7 @@ export const FieldList = () => {
   );
 };
 
-const createSubgroup = (): FieldSubgroup => ({ id: crypto.randomUUID(), name: "", description: "" });
+const createSubgroup = (): FieldSubgroup => ({ id: createCategoryId(), name: "", description: "" });
 
 const FieldForm = ({ mode, record }: { mode: CategoryFormMode; record?: FieldRecord }) => {
   const { records, fields, setFields } = useOutletContext<IndustryContext>();
@@ -279,7 +280,7 @@ const FieldForm = ({ mode, record }: { mode: CategoryFormMode; record?: FieldRec
         return;
       }
       const field: FieldRecord = {
-        id: record?.id ?? crypto.randomUUID(), name: trimmedName, code: trimmedCode, description: description.trim(),
+        id: record?.id ?? createCategoryId(), name: trimmedName, code: trimmedCode, description: description.trim(),
         industryIds: industryIds.filter((industryId) => records.some((record) => record.id === industryId)),
         groups: groups.map((group) => ({ ...group, name: group.name.trim(), description: group.description.trim() }))
           .filter((group) => group.name || group.description),
@@ -388,7 +389,7 @@ const CategoryForm = ({ mode, record, kind }: { mode: CategoryFormMode; record?:
         document.getElementById(`${id}-${nextErrors.name ? "name" : "code"}`)?.focus();
         return;
       }
-      const category: Industry = { id: record?.id ?? crypto.randomUUID(), name: trimmedName, code: trimmedCode, description: description.trim() };
+      const category: Industry = { id: record?.id ?? createCategoryId(), name: trimmedName, code: trimmedCode, description: description.trim() };
       setRecords((previous) => record
         ? previous.map((item) => item.id === record.id ? category : item)
         : [category, ...previous]);

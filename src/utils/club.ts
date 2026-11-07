@@ -19,6 +19,23 @@ import {
 
 import { normalizeText } from "./search";
 
+// Báo lỗi định dạng khi nhập; trường vừa xóa trống chỉ được báo bắt buộc khi submit.
+export const updateClubErrors = (
+  current: Errors,
+  checked: Errors,
+  changes: Record<string, string | string[]>,
+): Errors => {
+  const next = Object.fromEntries(
+    Object.keys(current).filter((key) => checked[key]).map((key) => [key, checked[key]]),
+  );
+  Object.entries(changes).forEach(([key, value]) => {
+    const filled = Array.isArray(value) ? value.length > 0 : Boolean(value.trim());
+    if (filled && checked[key]) next[key] = checked[key];
+    else delete next[key];
+  });
+  return next;
+};
+
 // Đọc nhãn option dùng chung mà không làm thay đổi giá trị được lưu.
 export const clubLabel = (options: Array<{ value: string; label: string }>, value: string) =>
   options.find((option) => option.value === value)?.label ?? value;

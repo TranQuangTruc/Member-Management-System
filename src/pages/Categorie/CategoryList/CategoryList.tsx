@@ -76,13 +76,10 @@ function CategoryList({
         item.name,
         item.description,
       ]),
-    [items, keyword]
+    [items, keyword],
   );
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredItems.length / pageSize)
-  );
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
 
   const safePage = Math.min(currentPage, totalPages);
 
@@ -111,14 +108,11 @@ function CategoryList({
     const selectedId = selectedItem.id;
 
     setItems((currentItems) =>
-      currentItems.filter((item) => item.id !== selectedId)
+      currentItems.filter((item) => item.id !== selectedId),
     );
 
     const remainingCount = filteredItems.length - 1;
-    const nextTotalPages = Math.max(
-      1,
-      Math.ceil(remainingCount / pageSize)
-    );
+    const nextTotalPages = Math.max(1, Math.ceil(remainingCount / pageSize));
 
     setCurrentPage((page) => Math.min(page, nextTotalPages));
     setShowDeleteModal(false);
@@ -187,7 +181,7 @@ function CategoryList({
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles["list-frame"]}`}>
         <ListToolbar
           keyword={keyword}
           onKeywordChange={handleSearch}

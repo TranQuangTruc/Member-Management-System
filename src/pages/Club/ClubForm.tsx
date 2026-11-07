@@ -11,7 +11,7 @@ import {
 import { industryOptions, fieldOptions, marketOptions } from "../../data/options.mock";
 import type { ClubMode, ClubValues } from "../../types/typesClub";
 import type { Errors } from "../../types/typesCustomer";
-import { validateClub } from "../../utils/club";
+import { updateClubErrors, validateClub } from "../../utils/club";
 import { TODAY } from "../../utils/validate/validateCommon";
 import { normalizeText } from "../../utils/search";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
@@ -38,30 +38,20 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode === "view";
-  // Cập nhật bản nháp và chỉ xóa lỗi đã được sửa hợp lệ.
+  // Kiểm tra định dạng ngay theo giá trị mới, không báo required khi vừa xóa ô nhập.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
     const nextValues = { ...values, [name]: value };
     setValues(nextValues);
     const checked = validate(nextValues);
-    setErrors((current) =>
-      Object.fromEntries(
-        Object.keys(current)
-          .filter((key) => checked[key])
-          .map((key) => [key, checked[key]]),
-      ),
-    );
+    setErrors((current) => updateClubErrors(current, checked, { [name]: value }));
   };
-  // Xóa lỗi liên hệ đã được sửa hợp lệ, không đụng đến lỗi ở các mục khác.
-  const changeContacts = (contacts: ClubValues["contacts"]) => {
+  // Áp dụng cùng kiểm tra cho từng ô liên hệ; thêm một dòng trống chưa tạo lỗi required.
+  const changeContacts = (contacts: ClubValues["contacts"], changes: Record<string, string> = {}) => {
+    if (readOnly) return;
     const next = { ...values, contacts };
     setValues(next);
-    const checked = validateClub(next);
-    setErrors((current) =>
-      Object.fromEntries(
-        Object.entries(current).filter(([key]) => !key.startsWith("contacts.") || checked[key]),
-      ),
-    );
+    setErrors((current) => updateClubErrors(current, validate(next), changes));
   };
   // Dùng cùng quy tắc kiểm tra form và mã trùng khi nhập hoặc submit.
   const validate = (nextValues: ClubValues = values) => {
