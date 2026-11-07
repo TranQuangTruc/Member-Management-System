@@ -55,7 +55,7 @@
   white-space: nowrap;
 }
 
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 767px) and (max-width: 1199px) {
   .toolbar {
     align-items: flex-end;
     flex-wrap: wrap;
@@ -84,7 +84,6 @@
     max-width: none;
     table-layout: auto;
   }
-
 }
 
 @media (max-width: 767px) {
@@ -153,7 +152,6 @@
     height: var(--sp-32);
     min-height: 0;
   }
-
 }
 
 @media (max-width: 479px) {

@@ -84,7 +84,12 @@
   }
 
   .calendar__filters > * {
-    flex: 1;
+    flex: 0 1 calc(178px * var(--s));
+    min-width: 0;
+  }
+
+  .calendar__filters :global([class*="Filter_filter-select-wrapper"]) {
+    width: 100%;
     min-width: 0;
   }
 
