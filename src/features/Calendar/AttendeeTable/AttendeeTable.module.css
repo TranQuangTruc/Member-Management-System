@@ -8,6 +8,37 @@
   border-bottom: 1px solid var(--color-orange-500);
 }
 
+/* Desktop (>= 1200px): tiêu đề cột xuống dòng thay vì bị cắt "..." (48px của bảng chung là chiều cao tối thiểu) */
+@media screen and (min-width: 1200px) {
+  .attendee th {
+    vertical-align: top; /* cột 1 dòng bám trên, không nằm giữa dọc khi cột khác xuống 2 dòng */
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    line-height: 120%;
+  }
+}
+
+/*
+ * <= 1199px (tablet): bảng cuộn ngang nên tiêu đề + nội dung hiện đầy đủ, không xuống dòng, không "...".
+ * Cột tự giãn theo nội dung (table-layout: auto) thay vì chia theo width cố định.
+ */
+@media screen and (max-width: 1199px) {
+  .attendee table {
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .attendee th,
+  .attendee td {
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
 /* Vùng "Khác": viền cam ngăn với danh sách phía trên */
 .attendee__extra {
   font-family: var(--font);
