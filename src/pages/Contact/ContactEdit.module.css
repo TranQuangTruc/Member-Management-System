@@ -1,4 +1,3 @@
-
 .contact-edit-page {
   display: flex;
   flex-direction: column;
@@ -71,14 +70,32 @@
     gap: var(--sp-16);
   }
 
+  div.contact-edit-input {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-08);
+  }
+
+  .contact-edit-input :global(label[class*="input-label"]) {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .contact-edit-input :global([class*="input-control"]) {
+    width: 100%;
+  }
+
   .contact-edit-actions {
     flex-wrap: wrap;
     margin-top: var(--sp-28);
     padding-bottom: var(--sp-24);
   }
 
-  .contact-edit-button {
-    width: calc(107px * var(--s));
+  .contact-edit-actions .contact-edit-button {
+    width: auto;
+    min-width: calc(107px * var(--s));
     min-height: calc(40px * var(--s));
+    white-space: nowrap;
   }
 }

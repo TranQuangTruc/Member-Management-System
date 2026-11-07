@@ -255,7 +255,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* Đóng / Chỉnh sửa luôn nằm ngang nhau */
   gap: var(--sp-16);
   width: 100%;
   min-width: 0;
@@ -274,7 +274,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .formGrid {
     padding: var(--sp-12);
   }
@@ -289,7 +289,71 @@
     white-space: normal;
   }
 
-  .formActions {
-    flex-wrap: wrap;
+  /* Input */
+  .formColumn :global([class*="input-field"][class*="input-position-left"]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-04);
+  }
+
+  .formColumn :global(label[class*="input-label"]) {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .formColumn :global([class*="input-control"]) {
+    width: 100%;
+  }
+
+  /* Select (Vai trò) */
+  .formColumn :global([class*="select-field"]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-04);
+  }
+
+  .formColumn :global([class*="select-label"]) {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .formColumn :global([class*="select-control"]) {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  /* Radio (Trạng thái) */
+  .formColumn :global([class*="radio-field"]) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-04);
+  }
+
+  .formColumn :global([class*="radio-label"]) {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .formColumn :global([class*="radio-control"]) {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  /* Lỗi không còn thụt vào theo bề rộng nhãn */
+  .roleError,
+  .statusError {
+    margin-left: 0;
+  }
+
+  .statusGroup:has(.statusValue) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-04);
+  }
+
+  .statusValue {
+    grid-column: 1;
   }
 }

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Outlet,
@@ -8,6 +7,7 @@ import {
 } from "react-router-dom";
 
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
+import styles from "./User.module.css";
 import { MainContext } from "../../layouts/MainScreen/MainScreen";
 
 import { initialRoles } from "../../data/roles.mock";
@@ -49,17 +49,11 @@ function User() {
   const isAdminEdit = /^\/settings\/users\/accounts\/\d+\/edit$/.test(
     currentPath,
   );
-  const isAdminDetail = /^\/settings\/users\/accounts\/\d+$/.test(
-    currentPath,
-  );
+  const isAdminDetail = /^\/settings\/users\/accounts\/\d+$/.test(currentPath);
 
   const isCreateRole = currentPath === `${USER_PATH}/create`;
-  const isRoleEdit = /^\/settings\/users\/roles\/\d+\/edit$/.test(
-    currentPath,
-  );
-  const isRoleDetail = /^\/settings\/users\/roles\/\d+$/.test(
-    currentPath,
-  );
+  const isRoleEdit = /^\/settings\/users\/roles\/\d+\/edit$/.test(currentPath);
+  const isRoleDetail = /^\/settings\/users\/roles\/\d+$/.test(currentPath);
 
   const isFormPage =
     isCreateRole ||
@@ -117,14 +111,18 @@ function User() {
   };
 
   return (
-  <div className="content">
-    <h1 className="h1">{getTitle()}</h1>
+    <div className="content">
+      <h1 className="h1">{getTitle()}</h1>
 
-    {!isFormPage && <TabNavigation tabs={userTabs} />}
+      {!isFormPage && (
+        <div className={styles.tabs}>
+          <TabNavigation tabs={userTabs} />
+        </div>
+      )}
 
-    <Outlet context={pageContext} />
-  </div>
-);
+      <Outlet context={pageContext} />
+    </div>
+  );
 }
 
 export default User;

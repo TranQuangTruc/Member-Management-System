@@ -30,7 +30,7 @@ function RoleManagement() {
   // Tim theo ma va ten vai tro, khong phan biet dau tieng Viet
   const filteredRoles = useMemo(
     () => searchItems(roles, keyword, (role) => [role.code, role.name]),
-    [roles, keyword]
+    [roles, keyword],
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredRoles.length / PAGE_SIZE));
@@ -56,7 +56,7 @@ function RoleManagement() {
     if (!selectedRole) return;
 
     setRoles((currentRoles) =>
-      currentRoles.filter((role) => role.id !== selectedRole.id)
+      currentRoles.filter((role) => role.id !== selectedRole.id),
     );
 
     setShowDeleteModal(false);
@@ -73,10 +73,10 @@ function RoleManagement() {
               (filteredRoles.some((role) => role.id === selectedRole.id)
                 ? 1
                 : 0)) /
-              PAGE_SIZE
-          )
-        )
-      )
+              PAGE_SIZE,
+          ),
+        ),
+      ),
     );
   };
 
@@ -135,18 +135,25 @@ function RoleManagement() {
   return (
     <>
       <div className="frame">
-        <ListToolbar
-          keyword={keyword}
-          onKeywordChange={handleSearch}
-          searchLabel="Tìm kiếm"
-          searchPosition="left"
-        >
-          <></>
-        </ListToolbar>
+        <div className={styles.toolbarArea}>
+          <ListToolbar
+            keyword={keyword}
+            onKeywordChange={handleSearch}
+            searchLabel="Tìm kiếm"
+            searchPosition="left"
+          >
+            <></>
+          </ListToolbar>
+        </div>
 
         {/* Bang danh sach vai tro */}
         <div>
-          <Table<Role> columns={columns} data={paginatedRoles} rowKey="id" />
+          <Table<Role>
+            columns={columns}
+            data={paginatedRoles}
+            rowKey="id"
+            className={styles.table}
+          />
         </div>
       </div>
 
