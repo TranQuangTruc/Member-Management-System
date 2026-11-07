@@ -19,4 +19,12 @@
     max-width: 100%;
     overflow-x: visible;
   }
+
+  .calendar-layout > :first-child > * {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+  }
 }
