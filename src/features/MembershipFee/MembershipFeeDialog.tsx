@@ -14,6 +14,7 @@ type MembershipFeeDialogProps = {
 
 const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }: MembershipFeeDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -22,6 +23,7 @@ const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
+    titleRef.current?.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
@@ -49,7 +51,7 @@ const MembershipFeeDialog = ({ open, title, variant, onClose, children, footer }
       }}
     >
       <div className={styles.dialogContent}>
-        <h2 id={titleId} className={`h1 ${styles.title}`}>
+        <h2 ref={titleRef} id={titleId} tabIndex={-1} autoFocus className={`h1 ${styles.title}`}>
           {title}
         </h2>
         <div className={styles.body}>{children}</div>
