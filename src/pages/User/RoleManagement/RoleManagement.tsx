@@ -6,7 +6,7 @@ import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
-import ListToolbar from "../../../features/Customers/ListToolBar/ListToolBar";
+
 
 import { searchItems } from "../../../utils/search";
 import type { Role } from "../../../types/typesRole";
@@ -15,6 +15,7 @@ import styles from "./RoleManagement.module.css";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
+import searchIcon from "../../../assets/icons/fi_search.svg";
 
 const PAGE_SIZE = 6;
 
@@ -136,14 +137,21 @@ function RoleManagement() {
     <>
       <div className="frame">
         <div className={styles.toolbarArea}>
-          <ListToolbar
-            keyword={keyword}
-            onKeywordChange={handleSearch}
-            searchLabel="Tìm kiếm"
-            searchPosition="left"
-          >
-            <></>
-          </ListToolbar>
+          <div className={styles.searchWrapper}>
+            <label className={styles.searchLabel}>Tìm kiếm</label>
+
+            <div className={styles.searchField}>
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => handleSearch(e.target.        value)}
+                placeholder="Từ khóa"
+                className={styles.searchInput}
+              />
+
+              <img src={searchIcon} alt="" className={styles.searchIcon} />
+            </div>
+          </div>
         </div>
 
         {/* Bang danh sach vai tro */}

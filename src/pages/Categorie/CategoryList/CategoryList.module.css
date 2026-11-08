@@ -1,6 +1,4 @@
 
-@value searchWrapper from "../../../features/Customers/ListToolBar/ListToolBar.module.css";
-
 .icon-button {
   display: inline-flex;
   align-items: center;
@@ -24,6 +22,66 @@
   min-width: 0;
 }
 
+/* Khu vuc tim kiem */
+.toolbar-area {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  margin: var(--sp-22) 0 var(--sp-16);
+}
+
+.search-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  width: calc(350px * var(--s));
+}
+
+.search-label {
+  color: var(--color-orange-600, #bf5805);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(44px * var(--s));
+  box-sizing: border-box;
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+  background: var(--color-white);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  color: var(--color-gray-700);
+}
+
+.search-input::placeholder {
+  color: var(--color-gray-200);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  font-style: italic;
+}
+
+.search-icon {
+  width: calc(20px * var(--s));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
 @media (max-width: 767px) {
   .list-frame {
     min-height: 0;
@@ -31,11 +89,8 @@
     flex: 1;
   }
 
-  /* Toolbar chung có flex-basis cố định; cho ô tìm kiếm vừa chiều ngang card. */
-  .list-frame .searchWrapper {
-    flex: 1 1 auto;
+  .search-wrapper {
     width: 100%;
-    min-width: 0;
   }
 
   .icon-button {
