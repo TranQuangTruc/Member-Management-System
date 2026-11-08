@@ -124,7 +124,7 @@ function CategoryList({
     {
       key: "index",
       title: "STT",
-      width: "7%",
+      width: "12%",
       align: "center",
       render: (_value, item) =>
         filteredItems.findIndex((entry) => entry.id === item.id) + 1,
@@ -133,25 +133,25 @@ function CategoryList({
       key: "code",
       title: codeTitle,
       dataIndex: "code",
-      width: "25%",
+      width: "14%",
       align: "center",
     },
     {
       key: "name",
       title: nameTitle,
       dataIndex: "name",
-      width: "30%",
+      width: "26%",
     },
     {
       key: "description",
       title: "Mô tả",
       dataIndex: "description",
-      width: "23%",
+      width: "30%",
     },
     {
       key: "actions",
       title: "Hành động",
-      width: "15%",
+      width: "18%",
       align: "center",
       render: (_value, item) => (
         <div className={styles.actions}>
