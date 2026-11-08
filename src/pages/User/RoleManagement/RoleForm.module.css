@@ -200,7 +200,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 479px) {
   .permissionContent {
     grid-template-columns: minmax(0, 1fr);
   }

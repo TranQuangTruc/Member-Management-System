@@ -3,10 +3,12 @@ import styles from "./EmailList.module.css";
 import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import type { ExtraEmail } from "../../../types/typesMeeting";
+import { getExtraEmailError } from "../../../utils/validate/validateCalendar";
 
 type EmailListProps = {
   emails: ExtraEmail[];
-  error?: string;
+  error?: string; // có giá trị = form đã kiểm tra → hiện lỗi ở từng ô sai
+  isValid?: (email: string) => boolean; // cách kiểm tra định dạng (mặc định: email lịch)
   onChange: (emails: ExtraEmail[]) => void;
 };
 
@@ -15,7 +17,12 @@ type EmailListProps = {
  * Mỗi dòng là lưới cùng cột với bảng người tham dự phía trên:
  * checkbox (cột chọn) | chữ "Khác" | ô nhập email (thẳng cột Email).
  */
-const EmailList: React.FC<EmailListProps> = ({ emails, error, onChange }) => {
+const EmailList: React.FC<EmailListProps> = ({
+  emails,
+  error,
+  isValid,
+  onChange,
+}) => {
   // Cập nhật 1 dòng theo index
   const update = (index: number, patch: Partial<ExtraEmail>) =>
     onChange(emails.map((e, i) => (i === index ? { ...e, ...patch } : e)));
@@ -45,7 +52,7 @@ const EmailList: React.FC<EmailListProps> = ({ emails, error, onChange }) => {
               name={`extraEmail${i}`}
               placeholder="Nhập email"
               value={e.value}
-              error={i === 0 ? error : undefined}
+              error={error ? getExtraEmailError(e, isValid) : undefined}
               onChange={(value) => handleInput(i, value)}
             />
           </div>

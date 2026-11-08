@@ -157,9 +157,7 @@
   .control :global([class*="input-control"]) {
     width: 100%;
   }
-}
 
-@media (max-width: 767px) {
   .field,
   .money-column .field {
     grid-template-columns: minmax(0, 1fr);

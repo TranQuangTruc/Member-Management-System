@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import styles from "./RecipientPicker.module.css";
 import Filter from "../../../components/Filter/Filter";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
+import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import EmailList from "../../Calendar/MeetingForm/EmailList";
 import CompactRecipients from "./CompactRecipients";
 import { EMPTY_FILTERS } from "../../../data/constantsMeeting";
@@ -105,6 +106,7 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
             <EmailList
               emails={extraEmails}
               error={extraError}
+              isValid={isValidNotificationEmail}
               onChange={onExtraEmailsChange}
             />
           }

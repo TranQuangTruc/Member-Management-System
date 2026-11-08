@@ -81,9 +81,7 @@
   .toolbarArea :global([class*="Filter_filter-select-wrapper"]) {
     width: 100%;
   }
-}
 
-@media screen and (max-width: 767px) {
   .table :global([class*="Table_cardValue"]) {
     min-width: 0;
   }
@@ -97,9 +95,7 @@
     white-space: normal;
     text-align: left;
   }
-}
 
-@media screen and (max-width: 767px) {
   .actions {
     justify-content: flex-end;
   }

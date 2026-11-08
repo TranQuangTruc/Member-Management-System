@@ -7,6 +7,7 @@ import {
   toDateKey,
 } from "./date";
 import { isValidNotificationEmail } from "./validate/validateNotification";
+import { validateExtraEmails } from "./validate/validateCalendar";
 import { hasHtmlText } from "./sanitizeHtml";
 import type { ExtraEmail } from "../types/typesMeeting";
 import type {
@@ -42,7 +43,7 @@ const isValidTime = (h: string, m: string) => {
 /** Kiểm tra riêng giờ hoặc phút khi nhấn Enter (trả về "" nếu hợp lệ) */
 export const validateTimePart = (
   part: "hour" | "minute",
-  value: string
+  value: string,
 ): string => {
   const n = Number(value);
   const max = part === "hour" ? 23 : 59;
@@ -72,7 +73,7 @@ export const createEmptyNotificationForm = (): NotificationFormValues => ({
 
 /** Đổi NotificationItem thành giá trị form Sửa */
 export const formFromNotification = (
-  n: NotificationItem
+  n: NotificationItem,
 ): NotificationFormValues => {
   const s = splitDateTime(n.sendAt);
   return {
@@ -95,7 +96,7 @@ export const formFromNotification = (
 /** Đổi sendMode: "now" lấy giờ hiện tại, "custom" để trống giờ/phút cho người dùng nhập */
 export const applySendMode = (
   v: NotificationFormValues,
-  sendMode: SendMode
+  sendMode: SendMode,
 ): NotificationFormValues =>
   sendMode === "now"
     ? { ...v, sendMode, ...getNowParts() }
@@ -114,7 +115,7 @@ export const getCheckedEmails = (emails: ExtraEmail[]): string[] =>
 /** Kiểm tra form, trả về object lỗi theo tên field (rỗng = hợp lệ) */
 export const validateNotificationForm = (
   v: NotificationFormValues,
-  _mode: NotificationFormMode
+  _mode: NotificationFormMode,
 ): Record<string, string> => {
   const errors: Record<string, string> = {};
 
@@ -139,14 +140,12 @@ export const validateNotificationForm = (
   if (!hasHtmlText(v.content))
     errors.content = "Vui lòng nhập nội dung thông báo";
 
-  if (
-    v.extraEmails.some(
-      (e) =>
-        e.checked &&
-        (!e.value.trim() || !isValidNotificationEmail(e.value))
-    )
-  ) {
-    errors.extraEmails = "Email không hợp lệ";
+  const extraEmailError = validateExtraEmails(
+    v.extraEmails,
+    isValidNotificationEmail,
+  );
+  if (extraEmailError) {
+    errors.extraEmails = extraEmailError;
   } else if (
     v.recipientIds.length === 0 &&
     getCheckedEmails(v.extraEmails).length === 0
@@ -164,7 +163,7 @@ export const validateNotificationForm = (
 export const notificationFromForm = (
   v: NotificationFormValues,
   id: string,
-  prev?: NotificationItem
+  prev?: NotificationItem,
 ): NotificationItem => {
   const now = new Date();
   const immediate = v.sendMode === "now";
