@@ -38,11 +38,13 @@ import {
   addEnterpriseCustomer,
   deleteEnterpriseCustomer,
   getCountEnterprise,
+  getCountEnterprisePros,
   getListEnterprise,
   getListEnterpriseProps,
 } from "../../../../services/apiEnterpriseCustomer";
 import { mapApiToForm } from "../../../../utils/mapper/mapperEnterprise";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
+import debounce from "lodash/debounce";
 
 const PAGE_SIZE = 6;
 
@@ -112,15 +114,41 @@ const EnterpriseCustomer = () => {
   const [total, setTotal] = useState<number>(1);
   const previousKeyword = useRef("");
 
+  //debouncedSearch
+  const debouncedSearch = useMemo(
+    () =>
+      debounce(
+        (value: string) => {
+          if (value === previousKeyword.current) return;
+          previousKeyword.current = value;
+          setKeyword(value);
+          setPage(1);
+        },
+        500,
+        {
+          maxWait: 3000,
+        }
+      ),
+    []
+  );
   //handleSearch
   const handleSearch = (value: string) => {
     setSearchInput(value);
-    const normalized = value.trim();
-    if (normalized === previousKeyword.current) return;
-    previousKeyword.current = normalized;
-    setKeyword(normalized);
-    setPage(1);
+    debouncedSearch(value.trim());
   };
+  //handleSearchKeyDown
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      debouncedSearch.flush();
+    }
+  };
+  //Cleanup debounce
+  useEffect(() => {
+    return () => {
+      debouncedSearch.cancel();
+    };
+  }, [debouncedSearch]);
 
   // const toEnterpriseRow = (enterprise: EnterpriseFormValues): EnterpriseRow => {
   //   return {
@@ -135,18 +163,16 @@ const EnterpriseCustomer = () => {
 
   // Tải danh sách khách hàng doanh nghiệp từ API
   const getList = useCallback(
-    async (
-      {
-        pageNumber = page,
-        pageSize = PAGE_SIZE,
-        field: selectedField = field,
-        market: selectedMarket = market,
-        targetCustomer = target,
-        address: selectedAddress = address,
-        searchText = keyword,
-      }: getListEnterpriseProps = {},
-      signal?: AbortSignal
-    ) => {
+    async ({
+      pageNumber = page,
+      pageSize = PAGE_SIZE,
+      field: selectedField = field,
+      market: selectedMarket = market,
+      targetCustomer = target,
+      address: selectedAddress = address,
+      searchText = keyword,
+      signal,
+    }: getListEnterpriseProps = {}) => {
       try {
         const list = await getListEnterprise({
           pageNumber: pageNumber,
@@ -162,34 +188,51 @@ const EnterpriseCustomer = () => {
           mapApiToForm(item)
         );
         setEnterprises(result);
-      } catch (error) {
-        console.error("Lỗi lấy danh sách doanh nghiệp:", error);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        console.error("Lỗi lấy danh sách doanh nghiệp:", err);
       }
     },
     [page, field, market, target, address, keyword]
   );
   useEffect(() => {
     const controller = new AbortController();
-    getList({}, controller.signal);
+    getList({ signal: controller.signal });
     return () => {
       controller.abort();
     };
   }, [getList]);
 
   // getCount => gọi duy nhất 1 lần khi component được render tránh gọi lại gây lãng phí
-  const getCount = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const count = await getCountEnterprise({
-        signal,
-      });
-      setTotal(count);
-    } catch (err) {
-      console.log(err);
-    }
-  }, []);
+  const getCount = useCallback(
+    async ({
+      field: selectedField = field,
+      market: selectedMarket = market,
+      targetCustomer = target,
+      address: selectedAddress = address,
+      searchText = keyword,
+      signal,
+    }: getCountEnterprisePros = {}) => {
+      try {
+        const count = await getCountEnterprise({
+          field: selectedField,
+          market: selectedMarket,
+          targetCustomer: targetCustomer,
+          address: selectedAddress,
+          searchText: searchText,
+          signal,
+        });
+        setTotal(count);
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        console.log(err);
+      }
+    },
+    [keyword, field, market, target, address]
+  );
   useEffect(() => {
     const controller = new AbortController();
-    getCount(controller.signal);
+    getCount({ signal: controller.signal });
     return () => {
       controller.abort();
     };
@@ -234,10 +277,8 @@ const EnterpriseCustomer = () => {
           address === ALL ||
           (c.headOffice &&
             c.headOffice.toLowerCase().includes(address.toLowerCase()));
-
         return matchField && matchMarket && matchTarget && matchAddress;
       });
-
     return searchItems(filtered, keyword, ({ c }) => [
       c.loginCode,
       c.nameVi,
@@ -278,7 +319,6 @@ const EnterpriseCustomer = () => {
           alert("File CSV không có dữ liệu!");
           return;
         }
-
         const existingCodes = new Set(enterprises.map((c) => c.loginCode));
         const list: EnterpriseFormValues[] = dataRows
           .map((cols) => {
@@ -446,7 +486,11 @@ const EnterpriseCustomer = () => {
   return (
     <>
       <div className="frame">
-        <ListToolbar keyword={searchInput} onKeywordChange={handleSearch}>
+        <ListToolbar
+          keyword={searchInput}
+          onKeywordChange={handleSearch}
+          onKeyDown={handleSearchKeyDown}
+        >
           <Filter
             label="Lĩnh vực"
             filters={fieldFilterOptions}

@@ -9,6 +9,7 @@ type ListToolbarProps = {
   searchLabel?: string;
   searchPosition?: "left" | "right";
   searchPlaceholder?: string;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 };
 
 const ListToolbar = ({
@@ -18,6 +19,7 @@ const ListToolbar = ({
   searchLabel,
   searchPosition = "right",
   searchPlaceholder,
+  onKeyDown,
 }: ListToolbarProps) => {
   return (
     <div
@@ -41,6 +43,7 @@ const ListToolbar = ({
           value={keyword}
           onChange={onKeywordChange}
           placeholder={searchPlaceholder}
+          onKeyDown={onKeyDown}
         />
       </div>
     </div>
