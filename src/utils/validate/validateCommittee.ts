@@ -73,7 +73,6 @@ export const validateCommittee = (
   checkRequired(errors, "gender", values.gender, "Vui lòng chọn giới tính");
   checkRequired(errors, "email", values.email, "Vui lòng nhập địa chỉ email");
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
-  checkRequired(errors, "password", values.password, "Vui lòng nhập mật khẩu");
   checkRequired(
     errors,
     "position",
@@ -95,7 +94,6 @@ export const validateCommittee = (
     values.dateOfBirth,
     "Ngày sinh không được lớn hơn ngày hiện tại"
   );
-  checkPassword(errors, "password", values.password, 6);
 
   return errors;
 };

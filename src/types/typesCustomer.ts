@@ -36,7 +36,7 @@ export interface EnterpriseFormValues {
   charterCapital: string;
   revenue2021: string;
   email: string;
-  password: string;
+  password?: string;
   // 2 - 5
   industry: string;
   field: string;
@@ -68,7 +68,7 @@ export interface IndividualFormValues {
   gender: Gender;
   phone: string;
   email: string;
-  password: string;
+  password?: string;
   unit: string;
   industry: string;
   field: string;

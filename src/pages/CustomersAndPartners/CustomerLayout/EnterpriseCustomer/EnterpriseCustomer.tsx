@@ -16,7 +16,6 @@ import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
-import { emptyEnterprise } from "../../../../data/customers.mock";
 import {
   addressOptions,
   fieldOptions,
@@ -29,20 +28,15 @@ import {
   filterList,
   labelOf,
   valueOf,
-  valuesOf,
 } from "../../../../utils/optionsCustomer";
-import { downloadCsv } from "../../../../utils/downloadCsvCustomer";
-import { parseCsv } from "../../../../utils/parseCsvCustomer";
-import { searchItems } from "../../../../utils/search";
+import { date, downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import {
-  addEnterpriseCustomer,
   deleteEnterpriseCustomer,
   getCountEnterprise,
   getCountEnterprisePros,
   getListEnterprise,
   getListEnterpriseProps,
 } from "../../../../services/apiEnterpriseCustomer";
-import { mapApiToForm } from "../../../../utils/mapper/mapperEnterprise";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 import debounce from "lodash/debounce";
 
@@ -95,11 +89,28 @@ const getMenuItems = (loginCode: string): ActionMenuOption[] => [
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
+// handleToEnterpriseRow
+const handleToEnterpriseRow = (
+  enterprises: EnterpriseFormValues[]
+): EnterpriseRow[] => {
+  return enterprises.map((item) => ({
+    loginCode: item.loginCode,
+    nameVi: item.nameVi,
+    field: labelOf(fieldOptions, item.field) || item.field || "",
+    markets: (item.markets || [])
+      .map((value) => labelOf(marketOptions, value) || value)
+      .join(", "),
+    targetCustomers: (item.targetCustomers || [])
+      .map((value) => labelOf(targetCustomerOptions, value) || value)
+      .join(", "),
+    isActive: Boolean(item.isActive),
+  }));
+};
+
 // Trang danh sách khách hàng doanh nghiệp: tìm kiếm, lọc, phân trang, nhập/xuất CSV và menu hành động.
 const EnterpriseCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
-
   const [enterprises, setEnterprises] = useState<EnterpriseFormValues[]>([]);
   // const [loading, setLoading] = useState(false);
 
@@ -111,7 +122,7 @@ const EnterpriseCustomer = () => {
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
-  const [total, setTotal] = useState<number>(1);
+  const [total, setTotal] = useState<number>(0);
   const previousKeyword = useRef("");
 
   //debouncedSearch
@@ -150,44 +161,40 @@ const EnterpriseCustomer = () => {
     };
   }, [debouncedSearch]);
 
-  // const toEnterpriseRow = (enterprise: EnterpriseFormValues): EnterpriseRow => {
-  //   return {
-  //     loginCode: enterprise.loginCode,
-  //     nameVi: enterprise.nameVi,
-  //     field: enterprise.field,
-  //     markets: enterprise.markets.join(", "),
-  //     targetCustomers: enterprise.targetCustomers.join(", "),
-  //     isActive: enterprise.isActive,
-  //   };
-  // };
+  const rows = useMemo<EnterpriseRow[]>(() => {
+    return handleToEnterpriseRow(enterprises);
+  }, [enterprises]);
 
   // Tải danh sách khách hàng doanh nghiệp từ API
   const getList = useCallback(
-    async ({
-      pageNumber = page,
-      pageSize = PAGE_SIZE,
-      field: selectedField = field,
-      market: selectedMarket = market,
-      targetCustomer = target,
-      address: selectedAddress = address,
-      searchText = keyword,
-      signal,
-    }: getListEnterpriseProps = {}) => {
+    async (
+      {
+        pageNumber = page,
+        pageSize = PAGE_SIZE,
+        field: selectedField = field,
+        market: selectedMarket = market,
+        targetCustomer = target,
+        address: selectedAddress = address,
+        searchText = keyword,
+        signal,
+      }: getListEnterpriseProps = {},
+      skipSet?: boolean
+    ) => {
       try {
         const list = await getListEnterprise({
           pageNumber: pageNumber,
           pageSize: pageSize,
-          field: selectedField,
-          market: selectedMarket,
-          targetCustomer: targetCustomer,
-          address: selectedAddress,
+          field: valueOf(fieldOptions, selectedField) || selectedField,
+          market: valueOf(marketOptions, selectedMarket) || selectedMarket,
+          targetCustomer:
+            valueOf(targetCustomerOptions, targetCustomer) || targetCustomer,
+          address: valueOf(addressOptions, selectedAddress) || selectedAddress,
           searchText: searchText,
           signal,
         });
-        const result: EnterpriseFormValues[] = list.map((item: any) =>
-          mapApiToForm(item)
-        );
-        setEnterprises(result);
+        if (skipSet) return list;
+        setEnterprises(list);
+        return;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         console.error("Lỗi lấy danh sách doanh nghiệp:", err);
@@ -203,7 +210,7 @@ const EnterpriseCustomer = () => {
     };
   }, [getList]);
 
-  // getCount => gọi duy nhất 1 lần khi component được render tránh gọi lại gây lãng phí
+  // getCount
   const getCount = useCallback(
     async ({
       field: selectedField = field,
@@ -215,14 +222,16 @@ const EnterpriseCustomer = () => {
     }: getCountEnterprisePros = {}) => {
       try {
         const count = await getCountEnterprise({
-          field: selectedField,
-          market: selectedMarket,
-          targetCustomer: targetCustomer,
-          address: selectedAddress,
+          field: valueOf(fieldOptions, selectedField) || selectedField,
+          market: valueOf(marketOptions, selectedMarket) || selectedMarket,
+          targetCustomer:
+            valueOf(targetCustomerOptions, targetCustomer) || targetCustomer,
+          address: valueOf(addressOptions, selectedAddress) || selectedAddress,
           searchText: searchText,
           signal,
         });
         setTotal(count);
+        return count;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         console.log(err);
@@ -245,63 +254,18 @@ const EnterpriseCustomer = () => {
       setPage(1);
     };
 
-  // Lọc và tìm kiếm dữ liệu
-  const rows = useMemo<EnterpriseRow[]>(() => {
-    const filtered = enterprises
-      .map((c) => {
-        const fieldLabel = labelOf(fieldOptions, c.field) || c.field || "";
-        const marketLabels = (c.markets || [])
-          .map((v) => labelOf(marketOptions, v) || v)
-          .filter(Boolean);
-        const targetLabels = (c.targetCustomers || [])
-          .map((v) => labelOf(targetCustomerOptions, v) || v)
-          .filter(Boolean);
-        return {
-          c,
-          fieldLabel,
-          marketLabels,
-          targetLabels,
-        };
-      })
-      .filter(({ c, fieldLabel, marketLabels, targetLabels }) => {
-        const matchField = field === ALL || fieldLabel === field;
-        const matchMarket =
-          market === ALL ||
-          marketLabels.includes(market) ||
-          (marketLabels.length === 0 && market === ALL);
-        const matchTarget =
-          target === ALL ||
-          targetLabels.includes(target) ||
-          (targetLabels.length === 0 && target === ALL);
-        const matchAddress =
-          address === ALL ||
-          (c.headOffice &&
-            c.headOffice.toLowerCase().includes(address.toLowerCase()));
-        return matchField && matchMarket && matchTarget && matchAddress;
-      });
-    return searchItems(filtered, keyword, ({ c }) => [
-      c.loginCode,
-      c.nameVi,
-      c.email,
-      c.phone,
-      c.headOffice,
-    ]).map(({ c, fieldLabel, marketLabels, targetLabels }) => ({
-      loginCode: c.loginCode,
-      nameVi: c.nameVi,
-      field: fieldLabel,
-      markets: marketLabels.join(", "),
-      targetCustomers: targetLabels.join(", "),
-      isActive: Boolean(c.isActive),
-    }));
-  }, [enterprises, field, market, target, address, keyword]);
-
   // Xóa khách hàng doanh nghiệp
   const handleConfirmDelete = async () => {
     if (!deleteCode) return;
     try {
       await deleteEnterpriseCustomer(deleteCode);
-      alert("Xóa khách hàng thành công!");
-      await getList();
+      //lùi trang nếu vừa xóa dòng duy nhất còn lại của trang hiện tại (từ trang 2 trở đi)
+      const isLastItemOnPage = enterprises.length === 1 && page > 1;
+      const targetPage = isLastItemOnPage ? page - 1 : page;
+      if (isLastItemOnPage) {
+        setPage(targetPage);
+      }
+      await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
     } catch (err: any) {
       console.error("Lỗi xóa doanh nghiệp:", err);
       alert(`Xóa thất bại: ${err?.message || err}`);
@@ -310,76 +274,157 @@ const EnterpriseCustomer = () => {
     }
   };
 
-  // Nhập khách hàng từ file CSV
+  //handleExportCsv
+  const handleExportCsv = useCallback(async () => {
+    try {
+      const total = await getCount();
+      if (!total) {
+        alert("Không có dữ liệu để xuất!");
+        return;
+      }
+      const allData = await getList(
+        {
+          pageNumber: 1,
+          pageSize: total,
+        },
+        true
+      );
+      if (!allData || allData.length === 0) {
+        alert("Không có dữ liệu để xuất!");
+        return;
+      }
+      // 2. Chuyển đổi dữ liệu sang định dạng bảng tiếng Việt
+      const csvData = [
+        [
+          "STT",
+          "Mã Khách hàng",
+          "Tên Khách hàng",
+          "Lĩnh vực",
+          "Thị trường",
+          "Khách hàng mục tiêu",
+          "Tình trạng hoạt động",
+        ],
+        ...handleToEnterpriseRow(allData).map((item, index) => [
+          String(index + 1),
+          item.loginCode || "",
+          item.nameVi || "",
+          item.field,
+          item.markets,
+          item.targetCustomers,
+          statusText(item.isActive),
+        ]),
+      ];
+      // 3. Tải file về
+      downloadCsv(`danh-sach-doanh-nghiep-${date}.csv`, csvData);
+    } catch (err: any) {
+      console.error("Lỗi xuất file CSV:", err);
+      alert(`Xuất file thất bại: ${err?.message || err}`);
+    }
+  }, [getCount, getList]);
+  const handleExportCsvRef = useRef(handleExportCsv);
+  useEffect(() => {
+    handleExportCsvRef.current = handleExportCsv;
+  }, [handleExportCsv]);
+
+  // importCsv
   const importCsv = useCallback(
     async (file: File) => {
-      try {
-        const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
-        if (dataRows.length === 0) {
-          alert("File CSV không có dữ liệu!");
-          return;
-        }
-        const existingCodes = new Set(enterprises.map((c) => c.loginCode));
-        const list: EnterpriseFormValues[] = dataRows
-          .map((cols) => {
-            const [
-              ,
-              code = "",
-              name = "",
-              fieldLabel = "",
-              markets = "",
-              targets = "",
-              status = "",
-            ] = cols.map((c) => c.trim());
-
-            return {
-              ...emptyEnterprise(),
-              loginCode: code,
-              nameVi: name,
-              headOffice: "Chưa cập nhật",
-              phone: "0000000000",
-              email: `${code.toLowerCase()}@example.com`,
-              password: "Password123!",
-              field: valueOf(fieldOptions, fieldLabel) || fieldLabel,
-              markets: valuesOf(marketOptions, markets),
-              targetCustomers: valuesOf(targetCustomerOptions, targets),
-              isActive: status !== statusText(false),
-            };
-          })
-          // bỏ dòng thiếu mã/tên và dòng trùng mã đã có
-          .filter(
-            (v) => v.loginCode && v.nameVi && !existingCodes.has(v.loginCode)
-          );
-
-        if (list.length === 0) {
-          alert(
-            "Không có dòng hợp lệ để nhập (có thể do thiếu mã/tên hoặc mã đã tồn tại)."
-          );
-          return;
-        }
-
-        let added = 0;
-        for (const item of list) {
-          try {
-            await addEnterpriseCustomer(item);
-            added++;
-          } catch (err) {
-            console.error(`Lỗi khi nhập khách hàng ${item.loginCode}:`, err);
-          }
-        }
-
-        setPage(1);
-        await getList();
-        alert(`Đã nhập thành công ${added}/${dataRows.length} dòng.`);
-      } catch (err: any) {
-        console.error("Lỗi khi đọc file CSV:", err);
-        alert(`Đọc file CSV thất bại: ${err?.message || err}`);
-      }
+      alert("Tính tăng tạm thời tắt");
+      //   try {
+      //     const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
+      //     if (dataRows.length === 0) {
+      //       alert("File CSV không có dữ liệu!");
+      //       return;
+      //     }
+      //     //Set để lọc các dòng bị trùng mã trong cùng 1 file CSV
+      //     const seenCodesInCsv = new Set<string>();
+      //     const validList: EnterpriseFormValues[] = [];
+      //     let invalidCount = 0;
+      //     for (const cols of dataRows) {
+      //       const [
+      //         ,
+      //         code = "",
+      //         name = "",
+      //         fieldLabel = "",
+      //         markets = "",
+      //         targets = "",
+      //         status = "",
+      //       ] = cols.map((c) => c.trim());
+      //       // 1. Kiểm tra bắt buộc phải có Mã và Tên
+      //       if (!code || !name) {
+      //         invalidCount++;
+      //         continue;
+      //       }
+      //       // 2. Chặn trùng mã ngay trong chính file CSV
+      //       if (seenCodesInCsv.has(code)) {
+      //         invalidCount++;
+      //         continue;
+      //       }
+      //       seenCodesInCsv.add(code);
+      //       // 3. Chuyển đổi nhãn tiếng Việt sang mã tiếng Anh để lưu vào DB
+      //       validList.push({
+      //         ...emptyEnterprise(),
+      //         loginCode: code,
+      //         nameVi: name,
+      //         headOffice: "Chưa cập nhật",
+      //         phone: "0000000000",
+      //         email: `${code.toLowerCase()}@example.com`,
+      //         password: "Password123!",
+      //         field: valueOf(fieldOptions, fieldLabel) || fieldLabel,
+      //         markets: valuesOf(marketOptions, markets),
+      //         targetCustomers: valuesOf(targetCustomerOptions, targets),
+      //         isActive: status !== statusText(false),
+      //       });
+      //     }
+      //     if (validList.length === 0) {
+      //       alert(
+      //         "Không có dòng hợp lệ để nhập (file thiếu Mã/Tên hoặc toàn bộ bị trùng mã)!"
+      //       );
+      //       return;
+      //     }
+      //     // 4. Gửi lần lượt từng bản ghi lên Backend
+      //     let successCount = 0;
+      //     let failCount = 0;
+      //     for (const item of validList) {
+      //       try {
+      //         await addEnterpriseCustomer(item);
+      //         successCount++;
+      //       } catch (err) {
+      //         console.error(`Lỗi khi nhập khách hàng ${item.loginCode}:`, err);
+      //         failCount++;
+      //       }
+      //     }
+      //     // 5. Cập nhật lại giao diện về trang 1 và đếm lại tổng số lượng
+      //     setPage(1);
+      //     await Promise.all([getList({ pageNumber: 1 }), getCount()]);
+      //     // 6. Báo cáo kết quả chi tiết cho người dùng
+      //     let message = `Kết quả nhập CSV:\n- Nhập thành công: ${successCount}/${dataRows.length} dòng.`;
+      //     if (failCount > 0) {
+      //       message += `\n- Thất bại (có thể do mã đã tồn tại trong hệ thống): ${failCount} dòng.`;
+      //     }
+      //     if (invalidCount > 0) {
+      //       message += `\n- Bỏ qua do thiếu dữ liệu hoặc trùng mã trong file: ${invalidCount} dòng.`;
+      //     }
+      //     alert(message);
+      //   } catch (err: any) {
+      //     console.error("Lỗi khi đọc file CSV:", err);
+      //     alert(`Đọc file CSV thất bại: ${err?.message || err}`);
+      //   }
     },
-    [enterprises, getList]
+    // [getList, getCount]
+    []
   );
 
-  // Đăng ký các nút thao tác trên thanh tiêu đề (thêm, nhập CSV, xuất CSV) và gỡ khi rời trang.
+  //1.0 giữ dữ liệu mới nhất mà không làm trigger lại useEffect của setActions
+  const rowsRef = useRef(rows);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
+  const importCsvRef = useRef(importCsv);
+  useEffect(() => {
+    importCsvRef.current = importCsv;
+  }, [importCsv]);
+  //1.1 chỉ chạy 1 lần khi vào trang
   useEffect(() => {
     setActions([
       {
@@ -388,35 +433,15 @@ const EnterpriseCustomer = () => {
       },
       {
         type: "upload",
-        onFileSelect: importCsv,
+        onFileSelect: (file) => importCsvRef.current(file),
       },
       {
         type: "export",
-        onClick: () =>
-          downloadCsv("khach-hang-doanh-nghiep.csv", [
-            [
-              "STT",
-              "Mã Khách hàng",
-              "Tên Khách hàng",
-              "Lĩnh vực",
-              "Thị trường",
-              "Khách hàng mục tiêu",
-              "Tình trạng hoạt động",
-            ],
-            ...rows.map((r, index) => [
-              String(index + 1),
-              r.loginCode,
-              r.nameVi,
-              r.field,
-              r.markets,
-              r.targetCustomers,
-              statusText(r.isActive),
-            ]),
-          ]),
+        onClick: () => handleExportCsvRef.current(),
       },
     ]);
     return () => setActions([]);
-  }, [setActions, navigate, rows, importCsv]);
+  }, [setActions, navigate]);
 
   const columns: TableColumn<EnterpriseRow>[] = [
     {

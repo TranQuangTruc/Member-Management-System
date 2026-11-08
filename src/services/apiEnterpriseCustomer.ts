@@ -98,7 +98,8 @@ export const getListEnterprise = async ({
   if (!res.ok) {
     throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
   }
-  return await res.json();
+  const data = await res.json();
+  return data.map(mapApiToForm);;
 };
 
 //getCountEnterprise

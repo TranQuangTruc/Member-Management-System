@@ -11,7 +11,7 @@ export type CommitteeMemberFormState = {
   gender: string;
   phone: string;
   email: string;
-  password: string;
+  password?: string;
   organisationName: string;
   organisationRole: string;
   position: string;

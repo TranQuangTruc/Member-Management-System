@@ -1,9 +1,13 @@
+import { toWildcard, WILDCARD } from "../types/api";
 import { IndividualFormValues } from "../types/typesCustomer";
-import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperIndividual";
+import {
+  mapApiToFormIndividual,
+  mapFormToApiIndividual,
+} from "../utils/mapper/mapperIndividual";
 
 //addIndividualCustomer
 export const addIndividualCustomer = async (customer: IndividualFormValues) => {
-  let data = mapFormToApi(customer);
+  let data = mapFormToApiIndividual(customer);
   const res = await fetch("/api/Individual", {
     method: "POST",
     headers: {
@@ -18,8 +22,9 @@ export const addIndividualCustomer = async (customer: IndividualFormValues) => {
       typeof errorText === "string" ? errorText : JSON.stringify(errorText)
     );
   }
-  data = await res.json();
-  return mapApiToForm(data);
+  // data = await res.json();
+  // return mapApiToFormIndividual(data);
+  return res;
 };
 
 //getIndividualCustomer
@@ -34,12 +39,12 @@ export const getIndividualCustomer = async (loginCode: string) => {
     throw new Error("Lấy thông tin khách hàng thất bại");
   }
   const data = await res.json();
-  return mapApiToForm(data);
+  return mapApiToFormIndividual(data);
 };
 
 //putIndividualCustomer
 export const putIndividualCustomer = async (customer: IndividualFormValues) => {
-  const data = mapFormToApi(customer);
+  const data = mapFormToApiIndividual(customer);
   const res = await fetch(`/api/Individual/${customer.loginCode}`, {
     method: "PUT",
     headers: {
@@ -54,20 +59,76 @@ export const putIndividualCustomer = async (customer: IndividualFormValues) => {
 };
 
 //getListIndividual
-export const getListIndividual = async (
-  pageNumber: number,
-  pageSize: number
-) => {
-  const res = await fetch(`/api/Individual/${pageNumber}/${pageSize}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
+export interface getListIndividualProps {
+  pageNumber?: number;
+  pageSize?: number;
+  industry?: string;
+  field?: string;
+  boardTitle?: string;
+  searchText?: string;
+  signal?: AbortSignal;
+}
+export const getListIndividual = async ({
+  pageNumber = 1,
+  pageSize = 6,
+  industry,
+  field,
+  boardTitle,
+  searchText,
+  signal,
+}: getListIndividualProps = {}) => {
+  const [i, f, b] = [industry, field, boardTitle].map(toWildcard);
+  const s = searchText?.trim() || WILDCARD;
+  const res = await fetch(
+    `/api/Individual/${pageNumber}/${pageSize}` +
+      `?industry=${i}&field=${f}&boardTitle=${b}&searchText=${s}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
+    }
+  );
   if (!res.ok) {
     throw new Error("Lấy danh sách khách hàng cá nhân thất bại");
   }
-  return await res.json();
+  const data = await res.json();
+  return data.map(mapApiToFormIndividual);
+};
+
+//getCountIndividual
+export interface getCountIndividualProps {
+  industry?: string;
+  field?: string;
+  boardTitle?: string;
+  searchText?: string;
+  signal?: AbortSignal;
+}
+export const getCountIndividual = async ({
+  industry,
+  field,
+  boardTitle,
+  searchText,
+  signal,
+}: getCountIndividualProps = {}) => {
+  const [i, f, b] = [industry, field, boardTitle].map(toWildcard);
+  const s = searchText?.trim() || WILDCARD;
+  const res = await fetch(
+    `/api/Individual/count?industry=${i}&field=${f}&boardTitle=${b}&searchText=${s}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
+    }
+  );
+  if (!res.ok) {
+    throw new Error("Lấy số lượng khách hàng cá nhân thất bại");
+  }
+  const data = await res.json();
+  return data.count;
 };
 
 //deleteIndividualCustomer
@@ -82,9 +143,4 @@ export const deleteIndividualCustomer = async (loginCode: string) => {
     throw new Error("Xóa khách hàng cá nhân thất bại");
   }
   return await res.json();
-};
-
-//getAllIndividuals
-export const getAllIndividuals = async () => {
-  return await getListIndividual(1, 1000);
 };

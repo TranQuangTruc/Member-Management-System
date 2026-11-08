@@ -5,6 +5,7 @@ import {
 import { formatDateForInput } from "../formatCustomer";
 
 export const mapFormToCommitteeApi = (committee: CommitteeMemberFormState) => {
+  const { password, ...rest } = committee;
   const handleGender = (gender: string): boolean => {
     if (gender === "male") return true;
     if (gender === "female") return false;
@@ -14,7 +15,7 @@ export const mapFormToCommitteeApi = (committee: CommitteeMemberFormState) => {
     return terms.join(", ");
   };
   return {
-    ...committee,
+    ...rest,
     cardCode: committee.cardCode || null,
     dateOfBirth: committee.dateOfBirth
       ? new Date(committee.dateOfBirth).toISOString()

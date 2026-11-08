@@ -32,13 +32,12 @@ import {
 type FormMode = "create" | "edit" | "view";
 type FormState = CommitteeMemberFormState;
 type FormErrors = Partial<Record<keyof FormState, string>>;
-type TextKey = Exclude<keyof FormState, "terms">;
+type TextKey = Exclude<keyof FormState, "terms" | "password">;
 
 const lockedFields = new Set<keyof FormState>([
   "loginCode",
   "cardCode",
   "email",
-  "password",
 ]);
 
 type FormProps = {
@@ -290,10 +289,6 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
           {renderInput("email", "Email", {
             required: true,
             placeholder: "Nhập/chọn địa chỉ email",
-          })}
-          {renderInput("password", "Mật khẩu", {
-            required: true,
-            placeholder: "Nhập mật khẩu",
           })}
 
           <div
