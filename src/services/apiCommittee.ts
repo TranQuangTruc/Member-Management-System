@@ -2,8 +2,8 @@ import { WILDCARD } from "../types/api";
 import { CommitteeMemberFormState } from "../types/typesComittee";
 import {
   appendFormData,
-  mapApiToCommitteeForm,
-  mapFormToCommitteeApi,
+  mapApiToFormCommittee,
+  mapFormToApiCommittee,
 } from "../utils/mapper/mapperCommittee";
 import { toast } from "../utils/toast";
 
@@ -18,14 +18,14 @@ export const getCommittee = async (loginCode: string) => {
     throw new Error("Lấy thông tin BCH thất bại");
   }
   const data = await res.json();
-  return mapApiToCommitteeForm(data);
+  return mapApiToFormCommittee(data);
 };
 
 export const addCommittee = async (
   committe: CommitteeMemberFormState,
   avatarFile: File | null
 ) => {
-  const committeFormData = mapFormToCommitteeApi(committe);
+  const committeFormData = mapFormToApiCommittee(committe);
   const formData = new FormData();
   appendFormData(formData, committeFormData);
   if (avatarFile) {
@@ -52,7 +52,7 @@ export const updateCommittee = async (
   committee: CommitteeMemberFormState,
   avatarFile: File | null
 ) => {
-  const committeeUpdate = mapFormToCommitteeApi(committee);
+  const committeeUpdate = mapFormToApiCommittee(committee);
   const formData = new FormData();
   appendFormData(formData, committeeUpdate);
   if (avatarFile) {
@@ -66,7 +66,7 @@ export const updateCommittee = async (
     throw new Error("Cập nhập khách hàng thất bại");
   }
   const data = await res.json();
-  return mapApiToCommitteeForm(data);
+  return mapApiToFormCommittee(data);
 };
 
 export const getStatusNumber = (statusLabel?: number | string): number => {
@@ -108,7 +108,7 @@ export const getListCommittee = async ({
     throw new Error("Lấy danh sách ban chấp hành thất bại");
   }
   const data = await res.json();
-  return Array.isArray(data) ? data.map(mapApiToCommitteeForm) : [];
+  return Array.isArray(data) ? data.map(mapApiToFormCommittee) : [];
 };
 
 export interface getCountCommitteeProps {
