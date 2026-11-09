@@ -1,4 +1,3 @@
-
 .dialog {
   position: fixed;
   inset: 0;
@@ -347,9 +346,7 @@
   text-align: left;
   cursor: pointer;
 }
-
-.dateControl:focus-within .dateButton,
-.dateButton:hover {
+.dateControl:focus-within .dateButton {
   border-color: var(--color-orange-500);
 }
 
@@ -382,7 +379,12 @@
   padding: 0;
   border: 0;
   opacity: 0;
-  pointer-events: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.title:focus {
+  outline: none;
 }
 
 .attachmentControl {

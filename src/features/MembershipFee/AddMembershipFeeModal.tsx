@@ -61,12 +61,8 @@ const AddMembershipFeeForm = ({ records, onClose, onSubmit }: Omit<AddMembership
     if (!input) return;
     try {
       if (typeof input.showPicker === "function") input.showPicker();
-      else {
-        input.focus();
-        input.click();
-      }
     } catch {
-      input.focus();
+      // Trình duyệt không hỗ trợ showPicker vẫn xử lý thao tác chạm trực tiếp trên input.
     }
   };
 
@@ -179,28 +175,24 @@ const AddMembershipFeeForm = ({ records, onClose, onSubmit }: Omit<AddMembership
               Ngày đóng <span className={styles.required} aria-hidden="true">*</span>
             </label>
             <div className={styles.dateControl}>
-              <button
-                id={`${id}-date-button`}
-                type="button"
+              <span
                 className={`${styles.dateButton} ${errors.date ? styles.dateError : ""}`}
-                aria-label={paidDate ? `Ngày đóng: ${paidDate.split("-").reverse().join("/")}` : "Chọn ngày đóng"}
-                aria-haspopup="dialog"
-                aria-invalid={Boolean(errors.date)}
-                aria-describedby={errors.date ? `${id}-date-error` : undefined}
-                onClick={openDatePicker}
+                aria-hidden="true"
               >
                 <span className={`${styles.dateValue} ${!paidDate ? styles.datePlaceholder : ""}`}>
                   {paidDate ? paidDate.split("-").reverse().join("/") : "Chọn ngày đóng"}
                 </span>
                 <img className={styles.dateIcon} src={calendarIcon} alt="" />
-              </button>
+              </span>
               <input
+                id={`${id}-date-button`}
                 ref={dateRef}
                 type="date"
                 value={paidDate}
                 className={styles.dateNative}
-                tabIndex={-1}
-                aria-hidden="true"
+                aria-invalid={Boolean(errors.date)}
+                aria-describedby={errors.date ? `${id}-date-error` : undefined}
+                onClick={openDatePicker}
                 onChange={(event) => { setPaidDate(event.target.value); clearError("date"); clearError("years"); }}
               />
             </div>
