@@ -10,12 +10,13 @@ const IndividualCreate = () => {
   const handleCreate = async (values: IndividualFormValues) => {
     const newCustomer = await addIndividualCustomer(values);
     if (!newCustomer) return;
-    navigate(`/customers/individual/${newCustomer.loginCode}`, {
-      replace: true,
-      state: {
-        customer: newCustomer,
-      },
-    });
+    // navigate(`/customers/individual/${newCustomer.loginCode}`, {
+    //   replace: true,
+    //   state: {
+    //     customer: newCustomer,
+    //   },
+    // });
+    navigate("/customers/individual", { replace: true });
   };
   return <IndividualForm mode="create" onSubmit={handleCreate} />;
 };

@@ -13,12 +13,13 @@ const CommitteeCreate = () => {
     // console.log(values);
     const newCommittee = await addCommittee(values, avatarFile);
     if (!newCommittee) return;
-    navigate(`/customers/committee-members/${newCommittee.loginCode}`, {
-      replace: true,
-      state: {
-        committee: newCommittee,
-      },
-    });
+    // navigate(`/customers/committee-members/${newCommittee.loginCode}`, {
+    //   replace: true,
+    //   state: {
+    //     committee: newCommittee,
+    //   },
+    // });
+    navigate("/customers", { replace: true });
   };
   return <CommitteeForm mode="create" onSubmit={handleCreate} />;
 };

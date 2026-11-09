@@ -43,7 +43,6 @@ type TextKey =
   | "birthday"
   | "phone"
   | "email"
-  | "password"
   | "unit";
 
 const formatters: Partial<Record<TextKey, (value: string) => string>> = {
@@ -122,7 +121,6 @@ const IndividualForm = ({
       }
     } catch (err) {
       console.log(err);
-      alert(`Thao tác thất bại: ${err}`);
     } finally {
       setLoading(false);
     }
@@ -264,7 +262,6 @@ const IndividualForm = ({
                 "tel"
               )}
               {text("email", "Email", "Nhập email", true)}
-              {text("password", "Password", "Nhập password", true)}
               {text("unit", "Đơn vị", "Nhập đơn vị")}
             </FormSection>
           </div>

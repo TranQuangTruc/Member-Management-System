@@ -39,12 +39,13 @@ const EnterpriseEdit = () => {
       if (!data) {
         return;
       }
-      navigate(`/customers/enterprise/${id}`, {
-        replace: true,
-        state: {
-          customer: value,
-        },
-      });
+      // navigate(`/customers/enterprise/${id}`, {
+      //   replace: true,
+      //   state: {
+      //     customer: value,
+      //   },
+      // });
+      navigate(-1);
     } catch (err) {
       console.log(err);
     }

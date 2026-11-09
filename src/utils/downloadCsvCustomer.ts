@@ -1,3 +1,10 @@
+const now = new Date();
+export const date = [
+  String(now.getDate()).padStart(2, "0"),
+  String(now.getMonth() + 1).padStart(2, "0"),
+  now.getFullYear(),
+].join("-");
+
 export const downloadCsv = (filename: string, rows: string[][]): void => {
   const escape = (cell: string) => `"${cell.replace(/"/g, '""')}"`;
   const content =

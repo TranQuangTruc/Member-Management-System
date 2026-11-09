@@ -36,15 +36,16 @@ const IndividualEdit = () => {
   const handleEdit = async (value: IndividualFormValues) => {
     try {
       const data = await putIndividualCustomer(value);
-      if (!data) {
+      if (data.msg !== "Updated") {
         return;
       }
-      navigate(`/customers/individual/${id}`, {
-        replace: true,
-        state: {
-          customer: value,
-        },
-      });
+      // navigate(`/customers/individual/${id}`, {
+      //   replace: true,
+      //   state: {
+      //     customer: value,
+      //   },
+      // });
+      navigate(`/customers/individual`, { replace: true });
     } catch (err) {
       console.log(err);
     }

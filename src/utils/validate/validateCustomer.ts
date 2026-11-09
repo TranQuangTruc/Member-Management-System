@@ -128,15 +128,6 @@ export const validateEnterprise = (
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
 
-  if (mode === "create") {
-    checkRequired(
-      errors,
-      "password",
-      values.password,
-      "Vui lòng nhập mật khẩu"
-    );
-  }
-
   checkLoginCode(errors, "loginCode", values.loginCode);
   checkPhone(errors, "phone", values.phone);
   checkEmail(errors, "email", values.email);
@@ -146,7 +137,6 @@ export const validateEnterprise = (
     values.foundedDate,
     "Ngày thành lập không được lớn hơn ngày hiện tại"
   );
-  checkPassword(errors, "password", values.password, 6);
 
   validateContact(errors, "leader", values.leader, ["email"]);
   values.contacts.forEach((contact, index) =>
@@ -182,15 +172,6 @@ export const validateIndividual = (
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");
   checkRequired(errors, "email", values.email, "Vui lòng nhập email");
 
-  if (mode === "create") {
-    checkRequired(
-      errors,
-      "password",
-      values.password,
-      "Vui lòng nhập mật khẩu"
-    );
-  }
-
   checkLoginCode(errors, "loginCode", values.loginCode);
   checkPhone(errors, "phone", values.phone);
   checkEmail(errors, "email", values.email);
@@ -200,7 +181,6 @@ export const validateIndividual = (
     values.birthday,
     "Ngày sinh không được lớn hơn ngày hiện tại"
   );
-  checkPassword(errors, "password", values.password, 6);
 
   if (values.isBoard === "yes") {
     checkRequired(

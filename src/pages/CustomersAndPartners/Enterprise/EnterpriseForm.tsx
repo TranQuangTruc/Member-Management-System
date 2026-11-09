@@ -58,7 +58,6 @@ type TextKey =
   | "charterCapital"
   | "revenue2021"
   | "email"
-  | "password"
   | "certificate"
   | "award"
   | "commendation";
@@ -188,7 +187,6 @@ const EnterpriseForm = ({
       }
     } catch (err) {
       console.log(err);
-      alert(`Thao tác thất bại: ${err}`);
     } finally {
       setLoading(false);
     }
@@ -342,7 +340,6 @@ const EnterpriseForm = ({
                 "Nhập doanh thu năm 2021"
               )}
               {text("email", "Email", "Nhập email", true)}
-              {text("password", "Password", "Nhập password", true)}
             </FormSection>
 
             <FormSection title="2. Ngành - Lĩnh vực">

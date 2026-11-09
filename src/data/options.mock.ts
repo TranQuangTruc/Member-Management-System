@@ -45,7 +45,7 @@ export const marketOptions: Option[] = [
   { label: "Giao thông vận tải", value: "transport" },
   { label: "Logistics", value: "logistics" },
   { label: "Nông nghiệp", value: "agriculture" },
-  { label: "Y tế", value: "health" },
+  { label: "Y tế", value: "healthcare" },
   { label: "Giáo dục", value: "education" },
 ];
 
@@ -84,7 +84,7 @@ export const boardTermOptions: Option[] = [
 
 export const addressOptions: Option[] = [
   { label: "Hà Nội", value: "Hà Nội" },
-  { label: "TP. Hồ Chí Minh", value: "TP. Hồ Chí Minh" },
+  { label: "TP. Hồ Chí Minh", value: "TP.HCM" },
   { label: "Đà Nẵng", value: "Đà Nẵng" },
   { label: "Cần Thơ", value: "Cần Thơ" },
   { label: "Hải Phòng", value: "Hải Phòng" },

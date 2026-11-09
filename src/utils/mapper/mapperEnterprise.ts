@@ -6,30 +6,31 @@ import {
 } from "../formatCustomer";
 
 export const mapFormToApi = (dataFe: EnterpriseFormValues) => {
+  const { password, ...rest } = dataFe;
   const handleGender = (gender: Gender): number | null => {
     if (!gender) return null;
     if (gender === "male") return 0;
     if (gender === "female") return 1;
     return null;
   };
-  const hanldeTime = (value?: string | null) => {
+  const handleTime = (value?: string | null) => {
     return value ? new Date(value).toISOString() : null;
   };
   return {
-    ...dataFe,
+    ...rest,
     charterCapital: dataFe.charterCapital
       ? unformatMoneyInput(dataFe.charterCapital)
       : null,
     revenue2021: dataFe.revenue2021
       ? unformatMoneyInput(dataFe.revenue2021)
       : null,
-    foundedDate: hanldeTime(dataFe.foundedDate),
+    foundedDate: handleTime(dataFe.foundedDate),
     contacts: (dataFe.contacts ?? [])
       .filter((contact) => contact && (contact.fullName || contact.email))
       .map((contact) => {
         return {
           ...contact,
-          birthday: hanldeTime(contact.birthday),
+          birthday: handleTime(contact.birthday),
           gender: handleGender(contact.gender),
         };
       }),
@@ -37,7 +38,7 @@ export const mapFormToApi = (dataFe: EnterpriseFormValues) => {
       dataFe.leader && (dataFe.leader.fullName || dataFe.leader.email)
         ? {
             ...dataFe.leader,
-            birthday: hanldeTime(dataFe.leader.birthday),
+            birthday: handleTime(dataFe.leader.birthday),
             gender: handleGender(dataFe.leader.gender),
           }
         : null,

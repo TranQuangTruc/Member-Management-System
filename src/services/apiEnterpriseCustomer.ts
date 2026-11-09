@@ -1,6 +1,7 @@
 import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
+import { toast } from "../utils/toast";
 
 //addEnterpriseCustomer
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
@@ -22,6 +23,10 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     );
   }
   data = await res.json();
+  if (data.loginCode)
+    toast.success(
+      `Đã thêm khách hàng doanh nghiệp ${data.loginCode} ${data.nameVi}`
+    );
   // console.log("3", mapApiToForm(data));
   return mapApiToForm(data);
 };
@@ -54,11 +59,13 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
+  const result = await res.json();
+  if (!res.ok || result.msg !== "Updated") {
     throw new Error("Cập nhật thất bại");
   }
+  toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
   // console.log(await res.json());
-  return await res.json();
+  return result;
 };
 
 //getListEnterprise   -   fixed
@@ -98,7 +105,8 @@ export const getListEnterprise = async ({
   if (!res.ok) {
     throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
   }
-  return await res.json();
+  const data = await res.json();
+  return data.map(mapApiToForm);
 };
 
 //getCountEnterprise
@@ -147,6 +155,7 @@ export const deleteEnterpriseCustomer = async (loginCode: string) => {
     },
   });
   if (!res.ok) {
+    toast.error("Xóa khách hàng doanh nghiệp thất bại");
     throw new Error("Xóa khách hàng doanh nghiệp thất bại");
   }
   return await res.json();
