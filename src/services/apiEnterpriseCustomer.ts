@@ -59,12 +59,11 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
+  const result = await res.json();
+  if (!res.ok || result.msg !== "Updated") {
     throw new Error("Cập nhật thất bại");
   }
-  const result = await res.json();
-  if (result.msg === "Updated")
-    toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
+  toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
   // console.log(await res.json());
   return result;
 };
@@ -156,6 +155,7 @@ export const deleteEnterpriseCustomer = async (loginCode: string) => {
     },
   });
   if (!res.ok) {
+    toast.error("Xóa khách hàng doanh nghiệp thất bại");
     throw new Error("Xóa khách hàng doanh nghiệp thất bại");
   }
   return await res.json();

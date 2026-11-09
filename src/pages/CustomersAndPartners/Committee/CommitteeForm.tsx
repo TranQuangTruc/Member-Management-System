@@ -210,7 +210,6 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
       }
     } catch (err) {
       console.log(err);
-      alert(`Thao tác thất bại: ${err}`);
     } finally {
       setLoading(false);
     }

@@ -263,7 +263,6 @@ const IndividualCustomer = () => {
       await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
     } catch (err: any) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
-      alert(`Xóa thất bại: ${err?.message || err}`);
     } finally {
       setDeleteCode(null);
     }

@@ -16,7 +16,8 @@ export const addIndividualCustomer = async (customer: IndividualFormValues) => {
     },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
+  const result = await res.text();
+  if (!res.ok || result !== "Added") {
     const errorText = await res.json().catch(() => res.statusText);
     console.log(errorText);
     throw new Error(
@@ -25,9 +26,7 @@ export const addIndividualCustomer = async (customer: IndividualFormValues) => {
   }
   // data = await res.json();
   // return mapApiToFormIndividual(data);
-  const result = await res.text();
-  if (result === "Added")
-    toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
+  toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
   return result;
 };
 
@@ -56,12 +55,11 @@ export const putIndividualCustomer = async (customer: IndividualFormValues) => {
     },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
+  const result = await res.json();
+  if (!res.ok || result.msg !== "Updated") {
     throw new Error("Cập nhật thất bại");
   }
-  const result = await res.json();
-  if (result.msg === "Updated")
-    toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
+  toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
   return result;
 };
 
@@ -147,6 +145,7 @@ export const deleteIndividualCustomer = async (loginCode: string) => {
     },
   });
   if (!res.ok) {
+    toast.error("Xóa khách hàng cá nhân thất bại");
     throw new Error("Xóa khách hàng cá nhân thất bại");
   }
   return await res.json();

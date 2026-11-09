@@ -268,7 +268,6 @@ const EnterpriseCustomer = () => {
       await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
     } catch (err: any) {
       console.error("Lỗi xóa doanh nghiệp:", err);
-      alert(`Xóa thất bại: ${err?.message || err}`);
     } finally {
       setDeleteCode(null);
     }

@@ -37,12 +37,8 @@ const CommitteeEdit = () => {
   ) => {
     const updateData = await updateCommittee(values, avatarFile);
     if (!updateData) return;
-    navigate(`/customers/committee-members/${updateData.loginCode}`, {
-      replace: true,
-      state: {
-        committee: updateData,
-      },
-    });
+    //
+    navigate(-1);
   };
   if (!committee) return <CustomerNotFound />;
   return (
