@@ -72,8 +72,9 @@ const SponsorForm = ({ onClose, onSubmit }: Pick<SponsorModalProps, "onClose" | 
     if (!input) return;
     try {
       if (typeof input.showPicker === "function") input.showPicker();
-      else { input.focus(); input.click(); }
-    } catch { input.focus(); }
+    } catch {
+      // Trình duyệt không hỗ trợ showPicker vẫn xử lý thao tác chạm trực tiếp trên input.
+    }
   };
 
   const handleSubmit = () => {
@@ -118,11 +119,10 @@ const SponsorForm = ({ onClose, onSubmit }: Pick<SponsorModalProps, "onClose" | 
             <label className={styles.label} htmlFor={`${id}-date-button`}>Ngày tài trợ <span className={styles.required}>*</span></label>
             <div>
               <div className={`${styles.dateControl} ${errors.date ? styles.invalid : ""}`}>
-                <button id={`${id}-date-button`} type="button" className={styles.dateButton} aria-label={date ? `Ngày tài trợ: ${date.split("-").reverse().join("/")}` : "Chọn ngày tài trợ"}
-                  aria-haspopup="dialog" aria-describedby={errors.date ? `${id}-date-error` : undefined} onClick={openCalendar}>
+                <span className={styles.dateButton} aria-hidden="true">
                   <span className={!date ? styles.placeholder : ""}>{date ? date.split("-").reverse().join("/") : "Chọn ngày tài trợ"}</span><img src={calendarIcon} alt="" />
-                </button>
-                <input ref={dateRef} type="date" className={styles.dateNative} value={date} tabIndex={-1} aria-hidden="true" aria-invalid={Boolean(errors.date)} onChange={(event) => { setDate(event.target.value); clearError("date"); }} />
+                </span>
+                <input id={`${id}-date-button`} ref={dateRef} type="date" className={styles.dateNative} value={date} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? `${id}-date-error` : undefined} onClick={openCalendar} onChange={(event) => { setDate(event.target.value); clearError("date"); }} />
               </div>
               {errors.date && <p id={`${id}-date-error`} role="alert" className={styles.error}>{errors.date}</p>}
             </div>
@@ -203,6 +203,7 @@ const SponsorDetail = ({ record, onClose }: { record: SponsorListRecord; onClose
 
 const SponsorModal = ({ open, record, onClose, onSubmit }: SponsorModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -211,6 +212,7 @@ const SponsorModal = ({ open, record, onClose, onSubmit }: SponsorModalProps) =>
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
+    titleRef.current?.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
@@ -232,7 +234,7 @@ const SponsorModal = ({ open, record, onClose, onSubmit }: SponsorModalProps) =>
         const rect = event.currentTarget.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
       }}>
-      <h2 id={titleId} className={`h1 ${styles.title}`}>{record ? "Chi tiết tài trợ" : "Thêm tài trợ"}</h2>
+      <h2 ref={titleRef} id={titleId} tabIndex={-1} autoFocus className={`h1 ${styles.title}`}>{record ? "Chi tiết tài trợ" : "Thêm tài trợ"}</h2>
       {record ? <SponsorDetail record={record} onClose={onClose} /> : <SponsorForm onClose={onClose} onSubmit={onSubmit} />}
     </dialog>,
     document.body,
