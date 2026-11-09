@@ -261,8 +261,6 @@ function AdminAccount() {
           </div>
 
           <div className={styles.searchWrapper}>
-            <label className={styles.searchLabel}>Từ khóa</label>
-
             <div className={styles.searchField}>
               <input
                 type="text"
