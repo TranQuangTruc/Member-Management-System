@@ -5,13 +5,13 @@ import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
-import ListToolbar from "../../../features/Customers/ListToolBar/ListToolBar";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../../utils/search";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
+import searchIcon from "../../../assets/icons/fi_search.svg";
 
 import styles from "./CategoryList.module.css";
 
@@ -124,7 +124,7 @@ function CategoryList({
     {
       key: "index",
       title: "STT",
-      width: "7%",
+      width: "12%",
       align: "center",
       render: (_value, item) =>
         filteredItems.findIndex((entry) => entry.id === item.id) + 1,
@@ -133,25 +133,25 @@ function CategoryList({
       key: "code",
       title: codeTitle,
       dataIndex: "code",
-      width: "25%",
+      width: "14%",
       align: "center",
     },
     {
       key: "name",
       title: nameTitle,
       dataIndex: "name",
-      width: "30%",
+      width: "26%",
     },
     {
       key: "description",
       title: "Mô tả",
       dataIndex: "description",
-      width: "23%",
+      width: "30%",
     },
     {
       key: "actions",
       title: "Hành động",
-      width: "15%",
+      width: "18%",
       align: "center",
       render: (_value, item) => (
         <div className={styles.actions}>
@@ -182,15 +182,23 @@ function CategoryList({
   return (
     <>
       <div className={`frame ${styles["list-frame"]}`}>
-        <ListToolbar
-          keyword={keyword}
-          onKeywordChange={handleSearch}
-          searchLabel="Tìm kiếm"
-          searchPosition="left"
-          searchPlaceholder={searchPlaceholder}
-        >
-          <></>
-        </ListToolbar>
+        <div className={styles["toolbar-area"]}>
+          <div className={styles["search-wrapper"]}>
+            <label className={styles["search-label"]}>Tìm kiếm</label>
+
+            <div className={styles["search-field"]}>
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => handleSearch(e.target.        value)}
+                placeholder={searchPlaceholder}
+                className={styles["search-input"]}
+              />
+
+              <img src={searchIcon} alt="" className={styles["search-icon"]} />
+            </div>
+          </div>
+        </div>
 
         <Table<CategoryItem>
           columns={columns}

@@ -29,6 +29,63 @@
   border-radius: var(--r-04);
 }
 
+.toolbarArea {
+  display: flex;
+  width: 100%;
+  margin: var(--sp-22) 0 var(--sp-16);
+}
+
+.searchWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  width: calc(350px * var(--s));
+}
+
+.searchLabel {
+  color: var(--color-orange-600, #bf5805);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(44px * var(--s));
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+  background: var(--color-white);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  color: var(--color-gray-700);
+}
+
+.searchInput::placeholder {
+  color: var(--color-gray-200);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  font-style: italic;
+}
+
+.searchIcon {
+  width: calc(20px * var(--s));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
 @media screen and (min-width: 768px) and (max-width: 1199px) {
   .table table {
     table-layout: auto;
@@ -45,19 +102,7 @@
 }
 
 @media screen and (max-width: 767px) {
-  .toolbarArea :global([class*="ListToolBar_toolbar"]) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .toolbarArea :global([class*="ListToolBar_searchWrapper"]) {
-    order: -1;
-    flex: 0 0 auto;
+  .searchWrapper {
     width: 100%;
-    margin-left: 0;
-  }
-
-  .toolbarArea :global([class*="ListToolBar_filters"]) {
-    flex-wrap: wrap;
   }
 }

@@ -5,7 +5,7 @@
   column-gap: calc(80px * var(--s));
   width: 100%;
   min-width: 0;
-  padding: calc(24px * var(--s)) calc(38px * var(--s));
+  padding: calc(24px * var(--s)) 0;
   box-sizing: border-box;
 }
 
@@ -275,8 +275,12 @@
 }
 
 @media (max-width: 767px) {
+  .form {
+    margin-top: var(--sp-24);
+  }
+  
   .formGrid {
-    padding: var(--sp-12);
+    padding: var(--sp-12) 0;
   }
 
   .avatarRow {

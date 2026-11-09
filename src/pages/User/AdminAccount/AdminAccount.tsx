@@ -10,7 +10,6 @@ import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Filter from "../../../components/Filter/Filter";
 import Status from "../../../components/Status/Status";
-import ListToolbar from "../../../features/Customers/ListToolBar/ListToolBar";
 
 import { searchItems } from "../../../utils/search";
 
@@ -18,6 +17,7 @@ import styles from "./AdminAccount.module.css";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
+import searchIcon from "../../../assets/icons/fi_search.svg";
 
 const PAGE_SIZE = 6;
 
@@ -242,17 +242,13 @@ function AdminAccount() {
     <>
       <div className="frame">
         <div className={styles.toolbarArea}>
-          <ListToolbar
-            keyword={keyword}
-            onKeywordChange={handleSearch}
-            searchLabel="Từ khóa"
-            searchPosition="right"
-          >
+          <div className={styles.filters}>
             <Filter
               label="Trạng thái hoạt động"
               filters={STATUS_OPTIONS}
               value={statusFilter}
               onChange={handleStatusChange}
+              className={styles.filterItem}
             />
 
             <Filter
@@ -260,8 +256,25 @@ function AdminAccount() {
               filters={roleOptions}
               value={roleFilter}
               onChange={handleRoleChange}
+              className={styles.filterItem}
             />
-          </ListToolbar>
+          </div>
+
+          <div className={styles.searchWrapper}>
+            <label className={styles.searchLabel}>Từ khóa</label>
+
+            <div className={styles.searchField}>
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => handleSearch(e.target.        value)}
+                placeholder="Từ khóa"
+                className={styles.searchInput}
+              />
+
+              <img src={searchIcon} alt="" className={styles.searchIcon} />
+            </div>
+          </div>
         </div>
 
         <Table<AdminAccountRow>

@@ -1,3 +1,4 @@
+
 .actions {
   display: flex;
   align-items: center;
@@ -41,6 +42,81 @@
   border-radius: var(--r-04);
 }
 
+.toolbarArea {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-16);
+  width: 100%;
+  margin: var(--sp-22) 0 var(--sp-16);
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-16);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Filter giu width mac dinh tren desktop */
+.filterItem {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.searchWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-08);
+  flex: 0 0 calc(350px * var(--s));
+}
+
+.searchLabel {
+  color: var(--color-orange-600, #bf5805);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(44px * var(--s));
+  box-sizing: border-box;
+  padding: var(--sp-10) var(--sp-16) var(--sp-10) var(--sp-12);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+  background: var(--color-white);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  color: var(--color-gray-700);
+}
+
+.searchInput::placeholder {
+  color: var(--color-gray-200);
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  font-weight: var(--fw-500);
+  font-style: italic;
+}
+
+.searchIcon {
+  width: calc(20px * var(--s));
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
 @media screen and (min-width: 768px) and (max-width: 1199px) {
   .table table {
     table-layout: auto;
@@ -56,34 +132,35 @@
   }
 }
 
+/* Responsive tren dien thoai */
 @media screen and (max-width: 767px) {
-  .toolbarArea :global([class*="ListToolBar_toolbar"]) {
+  .toolbarArea {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .toolbarArea :global([class*="ListToolBar_searchWrapper"]) {
+  .searchWrapper {
     order: -1;
-    flex: 0 0 auto;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .toolbarArea :global([class*="ListToolBar_filters"]) {
-    flex-wrap: wrap;
-  }
-
-  .toolbarArea :global([class*="Filter_filter-wrapper"]) {
-    flex: 1 1 calc(178px * var(--s));
-    min-width: 0;
-  }
-
-  .toolbarArea :global([class*="Filter_filter-select-wrapper"]) {
+    flex: none;
     width: 100%;
   }
-}
 
-@media screen and (max-width: 767px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .filterItem {
+    flex: none;
+    width: 100%;
+  }
+
+  /* Mo rong select ben trong Filter */
+  .filterItem > div {
+    width: 100%;
+  }
+
   .table :global([class*="Table_cardValue"]) {
     min-width: 0;
   }
@@ -97,9 +174,7 @@
     white-space: normal;
     text-align: left;
   }
-}
 
-@media screen and (max-width: 767px) {
   .actions {
     justify-content: flex-end;
   }

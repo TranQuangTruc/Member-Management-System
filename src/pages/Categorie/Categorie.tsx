@@ -452,16 +452,24 @@ const Categorie = () => {
     targetCustomers, setTargetCustomers,
   };
   const activeTab = categorieTabs.find((tab) => tab.path === location.pathname.replace(/\/+$/, ""));
-  if (!activeTab) {
-    return <Outlet context={outletContext} />;
-  }
   const title =
-    activeTab?.title ??
-    `Danh sách ${(activeTab?.label ?? categorieTabs[0].label).toLocaleLowerCase("vi-VN")}`;
+  activeTab?.path === "/settings/categories"
+    ? "Danh mục ngành"
+    : activeTab?.label ?? "";
   return (
-    <div className={`content ${styles.page}`}>
-      <h1 className="h1">{title}</h1>
-      <div className={styles.tabs}><TabNavigation tabs={categorieTabs} /></div>
+    <div className={activeTab ? `content ${styles.page}` : undefined}>
+      <div hidden={!activeTab}>
+        {activeTab && (
+          <>
+            <h1 className="h1">{title}</h1>
+
+            <div className={styles.tabs}>
+              <TabNavigation tabs={categorieTabs} />
+            </div>
+          </>
+        )}
+      </div>
+
       <Outlet context={outletContext} />
     </div>
   );
