@@ -2,6 +2,7 @@ import { WILDCARD } from "../types/api";
 import { CommitteeMemberFormState } from "../types/typesComittee";
 import {
   appendFormData,
+  getStatusNumber,
   mapApiToFormCommittee,
   mapFormToApiCommittee,
 } from "../utils/mapper/mapperCommittee";
@@ -69,13 +70,6 @@ export const updateCommittee = async (
   return mapApiToFormCommittee(data);
 };
 
-export const getStatusNumber = (statusLabel?: number | string): number => {
-  if (typeof statusLabel === "number") return statusLabel;
-  if (statusLabel === "Đang hoạt động") return 1;
-  if (statusLabel === "Ngưng hoạt động") return 2;
-  return 0;
-};
-
 export interface getListCommitteeProps {
   status?: number | string;
   searchText?: string;
@@ -83,7 +77,6 @@ export interface getListCommitteeProps {
   pageSize?: number;
   signal?: AbortSignal;
 }
-
 export const getListCommittee = async ({
   status = 0,
   searchText,
@@ -116,7 +109,6 @@ export interface getCountCommitteeProps {
   searchText?: string;
   signal?: AbortSignal;
 }
-
 export const getCountCommittee = async ({
   status = 0,
   searchText,
