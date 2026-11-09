@@ -17,6 +17,7 @@ import PartnerForm, {
 import { validatePartner } from "../../../utils/validate/validatePartner";
 import { validateCommonField } from "../../../utils/validate/validateCommon";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
+import { toast } from "../../../utils/toast";
 
 import styles from "./PartnerCreate.module.css";
 
@@ -196,6 +197,7 @@ const PartnerCreate = () => {
       category: category as "vn" | "intl",
       isActive: true,
     });
+    toast.success(`Đã thêm đối tác ${partnerCode} - ${partnerName}`);
 
     navigate(LIST_PATH);
   };

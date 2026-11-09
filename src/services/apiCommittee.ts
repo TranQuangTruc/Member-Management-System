@@ -64,9 +64,14 @@ export const updateCommittee = async (
     body: formData,
   });
   if (!res.ok) {
+    toast.error(
+      `${committeeUpdate.loginCode} - ${committeeUpdate.fullName}`,
+      "Cập nhập thất bại"
+    );
     throw new Error("Cập nhập khách hàng thất bại");
   }
   const data = await res.json();
+  toast.success(`${data.loginCode} - ${data.fullName}`, "Đã cập nhập");
   return mapApiToFormCommittee(data);
 };
 

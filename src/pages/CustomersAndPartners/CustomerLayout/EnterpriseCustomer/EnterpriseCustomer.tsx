@@ -16,6 +16,7 @@ import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
+import { toast } from "../../../../utils/toast";
 import {
   addressOptions,
   fieldOptions,
@@ -259,6 +260,7 @@ const EnterpriseCustomer = () => {
     if (!deleteCode) return;
     try {
       await deleteEnterpriseCustomer(deleteCode);
+      toast.success(`Đã xóa khách hàng doanh nghiệp ${deleteCode} thành công!`);
       //lùi trang nếu vừa xóa dòng duy nhất còn lại của trang hiện tại (từ trang 2 trở đi)
       const isLastItemOnPage = enterprises.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
@@ -268,6 +270,7 @@ const EnterpriseCustomer = () => {
       await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
     } catch (err: any) {
       console.error("Lỗi xóa doanh nghiệp:", err);
+      toast.error(`Xóa khách hàng doanh nghiệp thất bại: ${err?.message || err}`);
     } finally {
       setDeleteCode(null);
     }
@@ -278,7 +281,7 @@ const EnterpriseCustomer = () => {
     try {
       const total = await getCount();
       if (!total) {
-        alert("Không có dữ liệu để xuất!");
+        toast.warning("Không có dữ liệu để xuất!");
         return;
       }
       const allData = await getList(
@@ -289,7 +292,7 @@ const EnterpriseCustomer = () => {
         true
       );
       if (!allData || allData.length === 0) {
-        alert("Không có dữ liệu để xuất!");
+        toast.warning("Không có dữ liệu để xuất!");
         return;
       }
       // 2. Chuyển đổi dữ liệu sang định dạng bảng tiếng Việt
@@ -315,9 +318,10 @@ const EnterpriseCustomer = () => {
       ];
       // 3. Tải file về
       downloadCsv(`danh-sach-doanh-nghiep-${date}.csv`, csvData);
+      toast.success("Xuất file CSV thành công!");
     } catch (err: any) {
       console.error("Lỗi xuất file CSV:", err);
-      alert(`Xuất file thất bại: ${err?.message || err}`);
+      toast.error(`Xuất file thất bại: ${err?.message || err}`);
     }
   }, [getCount, getList]);
   const handleExportCsvRef = useRef(handleExportCsv);
@@ -327,90 +331,9 @@ const EnterpriseCustomer = () => {
 
   // importCsv
   const importCsv = useCallback(
-    async (file: File) => {
-      alert("Tính tăng tạm thời tắt");
-      //   try {
-      //     const [, ...dataRows] = parseCsv(await file.text()); // bỏ dòng tiêu đề
-      //     if (dataRows.length === 0) {
-      //       alert("File CSV không có dữ liệu!");
-      //       return;
-      //     }
-      //     //Set để lọc các dòng bị trùng mã trong cùng 1 file CSV
-      //     const seenCodesInCsv = new Set<string>();
-      //     const validList: EnterpriseFormValues[] = [];
-      //     let invalidCount = 0;
-      //     for (const cols of dataRows) {
-      //       const [
-      //         ,
-      //         code = "",
-      //         name = "",
-      //         fieldLabel = "",
-      //         markets = "",
-      //         targets = "",
-      //         status = "",
-      //       ] = cols.map((c) => c.trim());
-      //       // 1. Kiểm tra bắt buộc phải có Mã và Tên
-      //       if (!code || !name) {
-      //         invalidCount++;
-      //         continue;
-      //       }
-      //       // 2. Chặn trùng mã ngay trong chính file CSV
-      //       if (seenCodesInCsv.has(code)) {
-      //         invalidCount++;
-      //         continue;
-      //       }
-      //       seenCodesInCsv.add(code);
-      //       // 3. Chuyển đổi nhãn tiếng Việt sang mã tiếng Anh để lưu vào DB
-      //       validList.push({
-      //         ...emptyEnterprise(),
-      //         loginCode: code,
-      //         nameVi: name,
-      //         headOffice: "Chưa cập nhật",
-      //         phone: "0000000000",
-      //         email: `${code.toLowerCase()}@example.com`,
-      //         password: "Password123!",
-      //         field: valueOf(fieldOptions, fieldLabel) || fieldLabel,
-      //         markets: valuesOf(marketOptions, markets),
-      //         targetCustomers: valuesOf(targetCustomerOptions, targets),
-      //         isActive: status !== statusText(false),
-      //       });
-      //     }
-      //     if (validList.length === 0) {
-      //       alert(
-      //         "Không có dòng hợp lệ để nhập (file thiếu Mã/Tên hoặc toàn bộ bị trùng mã)!"
-      //       );
-      //       return;
-      //     }
-      //     // 4. Gửi lần lượt từng bản ghi lên Backend
-      //     let successCount = 0;
-      //     let failCount = 0;
-      //     for (const item of validList) {
-      //       try {
-      //         await addEnterpriseCustomer(item);
-      //         successCount++;
-      //       } catch (err) {
-      //         console.error(`Lỗi khi nhập khách hàng ${item.loginCode}:`, err);
-      //         failCount++;
-      //       }
-      //     }
-      //     // 5. Cập nhật lại giao diện về trang 1 và đếm lại tổng số lượng
-      //     setPage(1);
-      //     await Promise.all([getList({ pageNumber: 1 }), getCount()]);
-      //     // 6. Báo cáo kết quả chi tiết cho người dùng
-      //     let message = `Kết quả nhập CSV:\n- Nhập thành công: ${successCount}/${dataRows.length} dòng.`;
-      //     if (failCount > 0) {
-      //       message += `\n- Thất bại (có thể do mã đã tồn tại trong hệ thống): ${failCount} dòng.`;
-      //     }
-      //     if (invalidCount > 0) {
-      //       message += `\n- Bỏ qua do thiếu dữ liệu hoặc trùng mã trong file: ${invalidCount} dòng.`;
-      //     }
-      //     alert(message);
-      //   } catch (err: any) {
-      //     console.error("Lỗi khi đọc file CSV:", err);
-      //     alert(`Đọc file CSV thất bại: ${err?.message || err}`);
-      //   }
+    async (_file: File) => {
+      toast.info("Tính năng tạm thời tắt");
     },
-    // [getList, getCount]
     []
   );
 

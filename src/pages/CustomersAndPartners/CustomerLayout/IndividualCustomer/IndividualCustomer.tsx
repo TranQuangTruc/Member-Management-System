@@ -38,6 +38,7 @@ import {
 import { IndividualFormValues } from "../../../../types/typesCustomer";
 import debounce from "lodash/debounce";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
+import { toast } from "../../../../utils/toast";
 
 const PAGE_SIZE = 6;
 
@@ -254,6 +255,7 @@ const IndividualCustomer = () => {
     if (!deleteCode) return;
     try {
       await deleteIndividualCustomer(deleteCode);
+      toast.success(`Đã xóa khách hàng cá nhân ${deleteCode} thành công!`);
       //lùi trang nếu vừa xóa dòng duy nhất còn lại của trang hiện tại (từ trang 2 trở đi)
       const isLastItemOnPage = individuals.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
@@ -263,6 +265,7 @@ const IndividualCustomer = () => {
       await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
     } catch (err: any) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
+      toast.error(`Xóa khách hàng cá nhân thất bại: ${err?.message || err}`);
     } finally {
       setDeleteCode(null);
     }
@@ -273,7 +276,7 @@ const IndividualCustomer = () => {
     try {
       const total = await getCount();
       if (!total) {
-        alert("Không có dữ liệu để xuất!");
+        toast.warning("Không có dữ liệu để xuất!");
         return;
       }
       const allData = await getList(
@@ -284,7 +287,7 @@ const IndividualCustomer = () => {
         true
       );
       if (!allData || allData.length === 0) {
-        alert("Không có dữ liệu để xuất!");
+        toast.warning("Không có dữ liệu để xuất!");
         return;
       }
       // 2. Chuyển đổi dữ liệu sang định dạng bảng tiếng Việt
@@ -312,9 +315,10 @@ const IndividualCustomer = () => {
       ];
       // 3. Tải file về
       downloadCsv(`danh-sach-ca-nhan-${date}.csv`, csvData);
+      toast.success("Xuất file CSV thành công!");
     } catch (err: any) {
       console.error("Lỗi xuất file CSV:", err);
-      alert(`Xuất file thất bại: ${err?.message || err}`);
+      toast.error(`Xuất file thất bại: ${err?.message || err}`);
     }
   }, [getCount, getList]);
   const handleExportCsvRef = useRef(handleExportCsv);
@@ -325,7 +329,7 @@ const IndividualCustomer = () => {
   // importCsv
   const importCsv = useCallback(
     async (_file: File) => {
-      alert("Tính năng tạm thời tắt");
+      toast.info("Tính năng tạm thời tắt");
     },
     []
   );
