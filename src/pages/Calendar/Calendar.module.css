@@ -138,3 +138,9 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 479px) {
+  .calendar__filters > * {
+    flex: 1 1 0;
+  }
+}

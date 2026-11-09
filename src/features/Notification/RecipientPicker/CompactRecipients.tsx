@@ -5,6 +5,8 @@ import type { TableColumn } from "../../../components/Table/Table";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Input from "../../../components/Input/Input";
 import type { Attendee, ExtraEmail } from "../../../types/typesMeeting";
+import { getExtraEmailError } from "../../../utils/validate/validateCalendar";
+import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 
 type CompactRecipientsProps = {
   attendees: Attendee[]; // Danh sách đang hiển thị (sau lọc)
@@ -100,7 +102,11 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
                 className={styles.full}
                 placeholder="Nhập email"
                 value={e.value}
-                error={i === 0 ? emailError : undefined}
+                error={
+                  emailError
+                    ? getExtraEmailError(e, isValidNotificationEmail)
+                    : undefined
+                }
                 // Gõ email thì tự tick chọn
                 onChange={(value) =>
                   update(i, { value, checked: value.trim() !== "" })
