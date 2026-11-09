@@ -6,9 +6,15 @@ import "./styles/variables.css";
 import "./styles/common.css";
 import { router } from "./routers/main";
 import { RouterProvider } from "react-router-dom";
+import ToastContainer from "./components/ToastContainer/ToastContainer";
 
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      <ToastContainer />
+    </>
+  );
 }
 
 export default App;

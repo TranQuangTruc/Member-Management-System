@@ -9,12 +9,13 @@ const EnterpriseCreate = () => {
   const handleCreate = async (values: EnterpriseFormValues) => {
     const newCustomer = await addEnterpriseCustomer(values);
     if (!newCustomer) return;
-    navigate(`/customers/enterprise/${newCustomer.loginCode}`, {
-      replace: true,
-      state: {
-        customer: newCustomer,
-      },
-    });
+    // navigate(`/customers/enterprise/${newCustomer.loginCode}`, {
+    //   replace: true,
+    //   state: {
+    //     customer: newCustomer,
+    //   },
+    // });
+    navigate("/customers/enterprise", { replace: true });
   };
   return <EnterpriseForm mode="create" onSubmit={handleCreate} />;
 };

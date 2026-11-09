@@ -16,7 +16,7 @@ const IndividualCreate = () => {
     //     customer: newCustomer,
     //   },
     // });
-    navigate(-1)
+    navigate("/customers/individual", { replace: true });
   };
   return <IndividualForm mode="create" onSubmit={handleCreate} />;
 };

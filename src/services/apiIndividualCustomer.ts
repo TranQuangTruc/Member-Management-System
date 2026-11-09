@@ -4,6 +4,7 @@ import {
   mapApiToFormIndividual,
   mapFormToApiIndividual,
 } from "../utils/mapper/mapperIndividual";
+import { toast } from "../utils/toast";
 
 //addIndividualCustomer
 export const addIndividualCustomer = async (customer: IndividualFormValues) => {
@@ -24,7 +25,10 @@ export const addIndividualCustomer = async (customer: IndividualFormValues) => {
   }
   // data = await res.json();
   // return mapApiToFormIndividual(data);
-  return res;
+  const result = await res.text();
+  if (result === "Added")
+    toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
+  return result;
 };
 
 //getIndividualCustomer
@@ -55,7 +59,10 @@ export const putIndividualCustomer = async (customer: IndividualFormValues) => {
   if (!res.ok) {
     throw new Error("Cập nhật thất bại");
   }
-  return await res.json();
+  const result = await res.json();
+  if (result.msg === "Updated")
+    toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
+  return result;
 };
 
 //getListIndividual
