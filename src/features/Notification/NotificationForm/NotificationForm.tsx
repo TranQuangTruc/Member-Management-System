@@ -7,9 +7,9 @@ import RichTextEditor from "../RichTextEditor/RichTextEditor";
 import RecipientPicker from "../RecipientPicker/RecipientPicker";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
-  CHANNEL_OPTIONS,
-  SEND_MODE_OPTIONS,
-} from "../../../data/constantsNotification";
+  channelOptions,
+  sendModeOptions,
+} from "../../../constants/notification";
 import {
   applySendMode,
   createEmptyNotificationForm,
@@ -166,7 +166,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
             label="Hình thức"
             name="channel"
             className={styles.radio}
-            options={CHANNEL_OPTIONS}
+            options={channelOptions}
             value={values.channel}
             onChange={(v) => setField("channel", v as NotificationChannel)}
           />
@@ -176,7 +176,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
               label="Thời gian gửi"
               name="sendMode"
               className={styles.radio}
-              options={SEND_MODE_OPTIONS}
+              options={sendModeOptions}
               value={values.sendMode}
               onChange={(v) =>
                 setValues((prev) => applySendMode(prev, v as SendMode))

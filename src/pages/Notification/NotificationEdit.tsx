@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import styles from "./NotificationPage.module.css";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
-import { NOTIFICATION_ROUTES } from "../../data/constantsNotification";
+import { notificationRoutes } from "../../constants/notification";
 import { getAttendees } from "../../services/meetingService";
 import {
   getNotificationById,
@@ -38,12 +38,12 @@ const NotificationEdit: React.FC = () => {
 
   // Đã gửi rồi thì không cho sửa: chuyển sang trang chi tiết
   if (item.status === "sent") {
-    return <Navigate to={NOTIFICATION_ROUTES.detail(item.id)} replace />;
+    return <Navigate to={notificationRoutes.detail(item.id)} replace />;
   }
 
   const handleSubmit = async (values: NotificationFormValues) => {
     await updateNotification(id, values);
-    navigate(NOTIFICATION_ROUTES.list);
+    navigate(notificationRoutes.list);
   };
 
   return (
@@ -53,7 +53,7 @@ const NotificationEdit: React.FC = () => {
         attendees={attendees}
         initialValues={formFromNotification(item)}
         onSubmit={handleSubmit}
-        onCancel={() => navigate(NOTIFICATION_ROUTES.list)}
+        onCancel={() => navigate(notificationRoutes.list)}
       />
     </div>
   );

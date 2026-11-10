@@ -1,5 +1,5 @@
 import { WILDCARD } from "../types/api";
-import { CommitteeMemberFormState } from "../types/typesComittee";
+import { CommitteeMemberFormState } from "../types/typesCommittee";
 import {
   appendFormData,
   getStatusNumber,

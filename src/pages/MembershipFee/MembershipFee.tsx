@@ -8,7 +8,7 @@ import {
 import { useOutletContext } from "react-router-dom";
 import DateRangePicker from "../../components/DateRangePicker/DateRangePicker";
 import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
-import Filter from "../../components/Filter/Filter";
+import Filter, { FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
@@ -31,29 +31,48 @@ import type {
 } from "../../types/typesMembershipFee";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { searchItems } from "../../utils/search";
+import { useTableParams } from "../../hooks/useTableParams";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
 
-const pageSize = 6;
-const statusOptions = [
-  "Tất cả",
-  membershipFeeStatusLabels.pending,
-  membershipFeeStatusLabels.completed,
+const MEMBERSHIP_FEE_PAGE_SIZE = 6;
+const statusOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
+  { label: membershipFeeStatusLabels.pending, value: "pending" },
+  { label: membershipFeeStatusLabels.completed, value: "completed" },
 ];
 
 type ListRow =
   | { kind: "fee"; fee: MembershipFeeRecord }
   | { kind: "total"; amount: number };
 
+// Màn hình quản lý thu hội phí thành viên.
 const MembershipFee = () => {
   const { setActions } = useOutletContext<MainContext>();
-  const [dateRange, setDateRange] = useState<DateRangeValue>({
-    startDate: "",
-    endDate: "",
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      status: "",
+      startDate: "",
+      endDate: "",
+    },
   });
-  const [status, setStatus] = useState(statusOptions[0]);
-  const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
+
+  const dateRange: DateRangeValue = useMemo(
+    () => ({
+      startDate: filters.startDate,
+      endDate: filters.endDate,
+    }),
+    [filters.startDate, filters.endDate],
+  );
+
   const snapshot = useSyncExternalStore(
     subscribeMembershipFees,
     getMembershipFeeSnapshot,
@@ -77,7 +96,7 @@ const MembershipFee = () => {
   const [notice, setNotice] = useState("");
 
   const filteredRecords = useMemo(() => {
-    const searched = searchItems(records, keyword, (record) => [
+    const searched = searchItems(records, search, (record) => [
       record.customerName,
       record.year,
       record.amount,
@@ -86,12 +105,11 @@ const MembershipFee = () => {
     ]);
     return searched.filter(
       (record) =>
-        (status === statusOptions[0] ||
-          membershipFeeStatusLabels[record.status] === status) &&
+        (!filters.status || record.status === filters.status) &&
         (!dateRange.startDate || record.recordedDate >= dateRange.startDate) &&
         (!dateRange.endDate || record.recordedDate <= dateRange.endDate),
     );
-  }, [records, keyword, status, dateRange]);
+  }, [records, search, filters.status, dateRange]);
 
   const handleAddMembershipFee = (payment: MembershipFeePayment) => {
     addMembershipFeePayment(payment);
@@ -105,13 +123,16 @@ const MembershipFee = () => {
   );
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
+    Math.max(1, Math.ceil(filteredRecords.length / MEMBERSHIP_FEE_PAGE_SIZE)),
   );
   const tableRows: ListRow[] =
     filteredRecords.length > 0
       ? [
           ...filteredRecords
-            .slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .slice(
+              (currentPage - 1) * MEMBERSHIP_FEE_PAGE_SIZE,
+              currentPage * MEMBERSHIP_FEE_PAGE_SIZE,
+            )
             .map((fee): ListRow => ({ kind: "fee", fee })),
           { kind: "total", amount: total },
         ]
@@ -146,7 +167,9 @@ const MembershipFee = () => {
       width: "5%",
       align: "center",
       render: (_, row, index) =>
-        row.kind === "fee" ? (currentPage - 1) * pageSize + index + 1 : "",
+        row.kind === "fee"
+          ? (currentPage - 1) * MEMBERSHIP_FEE_PAGE_SIZE + index + 1
+          : "",
     },
     {
       key: "name",
@@ -209,7 +232,10 @@ const MembershipFee = () => {
   ];
 
   return (
-    <section className={`content ${styles.page}`} aria-labelledby="membership-fee-title">
+    <section
+      className={`content ${styles.page}`}
+      aria-labelledby="membership-fee-title"
+    >
       <h1 id="membership-fee-title" className="h1">
         Quản lý hội phí
       </h1>
@@ -218,30 +244,24 @@ const MembershipFee = () => {
           <DateRangePicker
             label="Thời gian"
             value={dateRange}
-            onChange={(value) => {
-              setDateRange(value);
-              setPage(1);
+            onChange={(val) => {
+              setFilter("startDate", val.startDate);
+              setFilter("endDate", val.endDate);
             }}
           />
           <Filter
             label="Trạng thái"
-            filters={statusOptions}
-            value={status}
+            options={statusOptions}
+            value={filters.status}
             className={styles.statusFilter}
-            onChange={(value) => {
-              setStatus(value);
-              setPage(1);
-            }}
+            onChange={(val) => setFilter("status", val)}
           />
         </div>
         <Search
-          value={keyword}
+          value={searchInput}
           placeholder="Từ khóa"
           className={styles.search}
-          onChange={(value) => {
-            setKeyword(value);
-            setPage(1);
-          }}
+          onChange={setSearchInput}
         />
       </div>
       {notice && (
@@ -260,7 +280,7 @@ const MembershipFee = () => {
         total={filteredRecords.length}
         currentPage={currentPage}
         onChange={setPage}
-        pageSize={pageSize}
+        pageSize={MEMBERSHIP_FEE_PAGE_SIZE}
         className={styles.pagination}
       />
       <AddMembershipFeeModal

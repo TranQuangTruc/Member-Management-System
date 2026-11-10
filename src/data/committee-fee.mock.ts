@@ -31,7 +31,7 @@ export type MemberSummary = {
 };
 
 export const YEAR_OPTIONS: SelectOption[] = [
-  { label: "Tất cả", value: "all" },
+  { label: "Tất cả", value: "" },
   ...[2022, 2021, 2020, 2019, 2018, 2017].map((year) => ({ label: String(year), value: String(year) })),
 ];
 

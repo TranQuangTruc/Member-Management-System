@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
-import { CALENDAR_ROUTES } from "../../data/constantsMeeting";
+import { calendarRoutes } from "../../constants/meeting";
 import { createMeeting, getAttendees } from "../../services/meetingService";
 import type {
   Attendee,
@@ -26,7 +26,7 @@ const CalendarCreate: React.FC<CalendarCreateProps> = ({ type }) => {
   // Lưu xong quay về trang lịch của loại tương ứng
   const handleSubmit = async (values: MeetingFormValues) => {
     await createMeeting(values, type);
-    navigate(CALENDAR_ROUTES[type].list);
+    navigate(calendarRoutes[type].list);
   };
 
   return (
@@ -37,7 +37,7 @@ const CalendarCreate: React.FC<CalendarCreateProps> = ({ type }) => {
           kind={type}
           attendees={attendees}
           onSubmit={handleSubmit}
-          onCancel={() => navigate(CALENDAR_ROUTES[type].list)}
+          onCancel={() => navigate(calendarRoutes[type].list)}
         />
       </div>
     </div>

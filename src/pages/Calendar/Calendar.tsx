@@ -7,12 +7,12 @@ import CalendarGrid from "../../features/Calendar/CalendarGrid/CalendarGrid";
 import DayEventPanel from "../../features/Calendar/DayEventPanel/DayEventPanel";
 import MeetingDetailModal from "../../features/Calendar/MeetingDetailModal/MeetingDetailModal";
 import {
-  CALENDAR_ROUTES,
-  EVENT_KIND_TEXT,
-  EVENT_TYPE_LABEL,
-  EVENT_TYPE_STATUS,
-  MONTH_OPTIONS,
-} from "../../data/constantsMeeting";
+  calendarRoutes,
+  eventKindText,
+  eventTypeLabel,
+  eventTypeStatus,
+  monthOptions,
+} from "../../constants/meeting";
 import { getAttendees, getMeetings } from "../../services/meetingService";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
@@ -25,11 +25,9 @@ type CalendarProps = {
 };
 
 const ALL_TYPES: EventType[] = ["meeting", "event"];
-// Filter nhận mảng chuỗi: tháng "01".."12", năm "2021"...
-const MONTH_FILTERS = MONTH_OPTIONS.map((o) => o.label);
-const YEAR_FILTERS = getYearOptions().map((o) => o.label);
+const yearOptions = getYearOptions();
 
-/** Trang Lịch: lịch tháng + panel theo ngày + modal chi tiết (dùng chung cho 3 route) */
+// Trang Lịch: lịch tháng + panel theo ngày + modal chi tiết (dùng chung cho 3 route).
 const Calendar: React.FC<CalendarProps> = ({ type }) => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
@@ -63,8 +61,8 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
     setActions(
       types.map((t) => ({
         type: "add" as const,
-        text: EVENT_KIND_TEXT[t].add,
-        onClick: () => navigate(CALENDAR_ROUTES[t].create),
+        text: eventKindText[t].add,
+        onClick: () => navigate(calendarRoutes[t].create),
       })),
     );
     return () => setActions([]);
@@ -91,13 +89,13 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
         <div className={styles["calendar__filters"]}>
           <Filter
             label="Tháng"
-            filters={MONTH_FILTERS}
+            options={monthOptions}
             value={month}
             onChange={setMonth}
           />
           <Filter
             label="Năm"
-            filters={YEAR_FILTERS}
+            options={yearOptions}
             value={year}
             onChange={setYear}
           />
@@ -137,8 +135,8 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
             <DotLabel
               key={t}
               size="sm"
-              text={EVENT_TYPE_LABEL[t]}
-              status={EVENT_TYPE_STATUS[t]}
+              text={eventTypeLabel[t]}
+              status={eventTypeStatus[t]}
               className={styles["calendar__legend-label--dark"]}
             />
           ))}
@@ -150,7 +148,7 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
         meeting={detail}
         attendees={attendees}
         onClose={() => setDetailId(null)}
-        onEdit={(m) => navigate(CALENDAR_ROUTES[m.type].edit(m.id))}
+        onEdit={(m) => navigate(calendarRoutes[m.type].edit(m.id))}
       />
     </div>
   );

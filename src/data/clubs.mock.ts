@@ -1,10 +1,15 @@
-import { emptyContact, emptyEnterprise } from "./customers.mock";
 import {
   fieldOptions,
   industryOptions,
   marketOptions,
   targetCustomerOptions,
-} from "./options.mock";
+} from "../constants/options";
+import {
+  emptyClub,
+  emptyBoard,
+  emptyClubCustomer,
+  emptyContact,
+} from "../constants/initialValues";
 import type {
   BoardRecord,
   BoardValues,
@@ -17,56 +22,7 @@ import type {
   PartnerKind,
 } from "../types/typesClub";
 
-// Mỗi form mới nhận dữ liệu độc lập; không ghi vào store CustomersAndPartners.
-export const emptyClub = (): ClubValues => ({
-  code: "",
-  nameVi: "",
-  nameEn: "",
-  shortName: "",
-  address: "",
-  taxCode: "",
-  phone: "",
-  email: "",
-  website: "",
-  fanpage: "",
-  foundedDate: "",
-  decision: "",
-  industry: "",
-  field: "",
-  market: "",
-  contacts: [emptyContact()],
-  isActive: true,
-});
-
-// Giá trị rỗng của ban điều hành chỉ thuộc câu lạc bộ đang mở.
-export const emptyBoard = (): BoardValues => ({
-  code: "",
-  fullName: "",
-  gender: "",
-  birthday: "",
-  phone: "",
-  unit: "",
-  position: "",
-  clubTitle: "",
-  terms: "",
-});
-
-// Tái sử dụng kiểu dữ liệu và bộ khởi tạo doanh nghiệp, bổ sung trường riêng của Club.
-export const emptyClubCustomer = (clubId: string): ClubCustomerValues => ({
-  ...emptyEnterprise(),
-  fullName: "",
-  position: "",
-  birthday: "",
-  gender: "",
-  unit: "",
-  category: "",
-  customerType: "unit",
-  emailRegion: "",
-  organisationType: "",
-  organisationId: "",
-  hasClub: "yes",
-  clubs: [clubId],
-});
+export { emptyClub, emptyBoard, emptyClubCustomer };
 
 const names = [
   "Hội PloegerNoelani",

@@ -13,15 +13,15 @@ import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.sv
 import defaultAvatar from "../../../assets/images/noAvatar.jpg";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
+import { emptyCommitteeMemberForm } from "../../../constants/initialValues";
 import {
-  emptyCommitteeMemberForm,
   committeeMemberActivityOptions as activityOptions,
   committeeMemberAttendanceOptions as attendanceOptions,
   committeeMemberTermOptions as termOptions,
-} from "../../../data/committee.mock";
+} from "../../../constants/options";
 import styles from "./CommitteeForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
-import { CommitteeMemberFormState } from "../../../types/typesComittee";
+import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import { genderOptions } from "../../../types/typesCustomer";
 import {
   TODAY,
@@ -221,7 +221,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         text={readOnly ? "Đóng" : "Huỷ"}
         primary={false}
         hover
-        onClick={() => navigate("/customers")}
+        onClick={() => navigate(-1)}
       />
       {!readOnly && (
         <Button

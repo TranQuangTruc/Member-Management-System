@@ -5,7 +5,7 @@ import BG from "../../assets/icons/BG.svg";
 import ActionButton, {
   ActionType,
 } from "../../components/ActionButton/ActionButton";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "../../components/Header/Header";
 
 export type PageAction = {
@@ -27,6 +27,7 @@ const MainScreen = () => {
   const setActions = useCallback((nextActions: PageAction[]) => {
     setActionsState(nextActions);
   }, []);
+  const outletContext = useMemo<MainContext>(() => ({ setActions }), [setActions]);
   const user = useLoaderData();
 
   // Tự động đóng sidebar khi chuyển trang
@@ -70,7 +71,7 @@ const MainScreen = () => {
         </div>
         <div className={styles["main-body"]}>
           <main className={styles["main-content"]}>
-            <Outlet context={{ setActions }} />
+            <Outlet context={outletContext} />
           </main>
           {actions.length > 0 && (
             <aside className={styles["global-action-bar"]}>

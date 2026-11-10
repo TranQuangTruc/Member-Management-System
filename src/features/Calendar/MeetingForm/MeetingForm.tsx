@@ -7,7 +7,7 @@ import AttendeeFilter from "./AttendeeFilter";
 import EmailList from "./EmailList";
 import TimeField from "./TimeField";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
-import { EMPTY_FILTERS, EVENT_KIND_TEXT } from "../../../data/constantsMeeting";
+import { emptyFilters, eventKindText } from "../../../constants/meeting";
 import {
   createEmptyForm,
   filterAttendees,
@@ -58,13 +58,13 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   onCancelMeeting,
 }) => {
   const isEdit = mode === "edit";
-  const text = EVENT_KIND_TEXT[kind];
+  const text = eventKindText[kind];
 
   const [values, setValues] = useState<MeetingFormValues>(
     initialValues ?? createEmptyForm(),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [filters, setFilters] = useState<AttendeeFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<AttendeeFilters>(emptyFilters);
   const [keyword, setKeyword] = useState("");
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần

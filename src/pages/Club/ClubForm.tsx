@@ -8,7 +8,7 @@ import {
   getClubSnapshot,
   subscribeClubs,
 } from "../../data/clubs.mock";
-import { industryOptions, fieldOptions, marketOptions } from "../../data/options.mock";
+import { industryOptions, fieldOptions, marketOptions } from "../../constants/options";
 import type { ClubMode, ClubValues } from "../../types/typesClub";
 import type { Errors } from "../../types/typesCustomer";
 import { updateClubErrors, validateClub } from "../../utils/club";

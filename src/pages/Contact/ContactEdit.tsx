@@ -48,7 +48,7 @@ const contactFields = [
 const ContactEdit = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const context = useOutletContext<MainContext>();
+  const { setActions } = useOutletContext<MainContext>();
 
   const savedInfo = location.state?.contactInfo as
     | Partial<ContactInfo>
@@ -65,10 +65,10 @@ const ContactEdit = () => {
 
   // An action ben phai khi dang chinh sua.
   useEffect(() => {
-    context.setActions([]);
+    setActions([]);
 
-    return () => context.setActions([]);
-  }, [context.setActions]);
+    return () => setActions([]);
+  }, [setActions]);
 
   /**
    * Cap nhat gia tri va validate truong thong tin lien he.

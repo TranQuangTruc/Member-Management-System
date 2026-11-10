@@ -1,6 +1,17 @@
 import type { StatusType } from "../components/Status/Status";
-import defaultAvatar from "../assets/images/committee-member-avatar.png";
-import { CommitteeMemberFormState } from "../types/typesComittee";
+import { emptyCommitteeMemberForm } from "../constants/initialValues";
+import {
+  committeeMemberActivityOptions,
+  committeeMemberAttendanceOptions,
+  committeeMemberTermOptions,
+} from "../constants/options";
+
+export {
+  emptyCommitteeMemberForm,
+  committeeMemberActivityOptions,
+  committeeMemberAttendanceOptions,
+  committeeMemberTermOptions,
+};
 
 export type MemberStatus = "active" | "inactive";
 
@@ -14,12 +25,6 @@ export type MemberRecord = {
   status: MemberStatus;
 };
 
-export const memberStatusOptions = [
-  "Tất cả",
-  "Đang hoạt động",
-  "Ngưng hoạt động",
-];
-
 export const memberStatusMap: Record<
   Exclude<MemberStatus, never>,
   { label: string; type: StatusType }
@@ -28,7 +33,8 @@ export const memberStatusMap: Record<
   inactive: { label: "Ngưng hoạt động", type: "error" },
 };
 
-const figmaMembers: MemberRecord[] = [
+// Dữ liệu Ban Chấp Hành mẫu cho các module giả lập lịch sử đóng phí và tài trợ.
+export const memberRecords: MemberRecord[] = [
   {
     id: "1",
     loginCode: "BCH22",
@@ -84,161 +90,3 @@ const figmaMembers: MemberRecord[] = [
     status: "active",
   },
 ];
-
-/* API chưa có: dùng số lượng mẫu vừa đủ để kiểm tra phân trang. */
-export const memberRecords: MemberRecord[] = Array.from(
-  { length: 55 },
-  (_, index) => {
-    const source = figmaMembers[index % figmaMembers.length];
-    const pageIndex = Math.floor(index / figmaMembers.length);
-
-    if (index < figmaMembers.length) return source;
-
-    return {
-      ...source,
-      id: `${source.id}-${pageIndex + 1}`,
-      code: `BCH${String(index + 1).padStart(2, "0")}`,
-    };
-  },
-);
-
-// Nhiệm kỳ mẫu để kiểm tra chọn nhiều và cuộn dropdown khi chưa có API.
-export const committeeMemberTermOptions = Array.from(
-  { length: 12 },
-  (_, index) => ({ label: `NK ${index + 1}`, value: `NK ${index + 1}` }),
-);
-
-
-
-export const committeeMemberAttendanceOptions = [
-  { label: "Có", value: "yes" },
-  { label: "Không", value: "no" },
-];
-
-export const committeeMemberActivityOptions = [
-  { label: "Đang hoạt động", value: "active" },
-  { label: "Ngưng hoạt động", value: "inactive" },
-];
-
-export const emptyCommitteeMemberForm: CommitteeMemberFormState = {
-  loginCode: "",
-  cardCode: "",
-  fullName: "",
-  dateOfBirth: "",
-  gender: "",
-  phone: "",
-  email: "",
-  password: "",
-  organisationName: "",
-  organisationRole: "",
-  position: "",
-  terms: [],
-  attendanceRight: "",
-  activityStatus: "",
-  avatar: "",
-};
-
-type MemberDetails = Pick<CommitteeMemberFormState,
-  "cardCode" | "dateOfBirth" | "gender" | "phone" | "organisationRole" |
-  "terms" | "attendanceRight" | "avatar"
->;
-
-const memberDetails: Record<string, MemberDetails> = {
-  "1": {
-    cardCode: "1234567890",
-    dateOfBirth: "20/10/1995",
-    gender: "female",
-    phone: "098662630",
-    organisationRole: "Chủ tịch",
-    terms: ["NK 1", "NK 2"],
-    attendanceRight: "no",
-    avatar: defaultAvatar,
-  },
-  "2": {
-    cardCode: "9876543210",
-    dateOfBirth: "05/03/1988",
-    gender: "male",
-    phone: "0903123456",
-    organisationRole: "Phó chủ tịch",
-    terms: ["NK 1"],
-    attendanceRight: "yes",
-    avatar: "",
-  },
-};
-
-/* Chỉ lưu những trường không có trong danh sách để tránh hai bản tên/email. */
-const toDetails = (values: CommitteeMemberFormState): MemberDetails => ({
-  cardCode: values.cardCode,
-  dateOfBirth: values.dateOfBirth,
-  gender: values.gender,
-  phone: values.phone,
-  organisationRole: values.organisationRole,
-  terms: [...values.terms],
-  attendanceRight: values.attendanceRight,
-  avatar: values.avatar,
-});
-
-/* Lấy form từ cùng bản ghi đang hiển thị trên danh sách. */
-export const getCommitteeMember = (id?: string): CommitteeMemberFormState | undefined => {
-  const record = memberRecords.find((item) => item.id === id);
-  if (!record) return undefined;
-
-  const details = memberDetails[record.id];
-  return {
-    ...emptyCommitteeMemberForm,
-    ...details,
-    loginCode: record.loginCode,
-    fullName: record.name,
-    email: record.email,
-    organisationName: record.organisation,
-    position: record.position,
-    activityStatus: record.status,
-    terms: [...(details?.terms ?? ["NK 1"])],
-  };
-};
-
-/* Thêm hội viên vào danh sách và lưu các trường chi tiết không có ở bảng. */
-export const addCommitteeMember = (values: CommitteeMemberFormState): string => {
-  const id = `created-${Date.now()}-${memberRecords.length}`;
-  memberRecords.push({
-    id,
-    loginCode: values.loginCode,
-    name: values.fullName,
-    email: values.email,
-    organisation: values.organisationName,
-    position: values.position,
-    status: values.activityStatus === "inactive" ? "inactive" : "active",
-  });
-  memberDetails[id] = toDetails(values);
-  return id;
-};
-
-/* Cập nhật các trường chung và chi tiết của cùng một ID. */
-export const updateCommitteeMember = (id: string, values: CommitteeMemberFormState): boolean => {
-  const index = memberRecords.findIndex((item) => item.id === id);
-  if (index < 0) return false;
-
-  memberRecords[index] = {
-    id,
-    loginCode: values.loginCode,
-    name: values.fullName,
-    email: values.email,
-    organisation: values.organisationName,
-    position: values.position,
-    status: values.activityStatus === "inactive" ? "inactive" : "active",
-  };
-  memberDetails[id] = toDetails(values);
-  return true;
-};
-
-/* Thay danh sách khi người dùng nhập CSV; chi tiết chỉ tồn tại cho ID còn lại. */
-export const replaceCommitteeMembers = (records: MemberRecord[]): void => {
-  memberRecords.splice(0, memberRecords.length, ...records);
-};
-
-/* Xóa các ID đang lọc khỏi cùng nguồn dữ liệu mà các trang chi tiết dùng. */
-export const removeCommitteeMembers = (ids: Set<string>): void => {
-  for (let index = memberRecords.length - 1; index >= 0; index -= 1) {
-    if (ids.has(memberRecords[index].id)) memberRecords.splice(index, 1);
-  }
-};

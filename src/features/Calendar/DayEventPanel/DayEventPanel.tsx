@@ -3,10 +3,10 @@ import styles from "./DayEventPanel.module.css";
 import DotLabel from "../../DotLabel/DotLabel";
 import { getMeetingStatus } from "../../../utils/meeting";
 import {
-  MEETING_STATUS_LABEL,
-  MEETING_STATUS_TYPE,
-  EVENT_TYPE_LABEL,
-} from "../../../data/constantsMeeting";
+  meetingStatusLabel,
+  meetingStatusType,
+  eventTypeLabel,
+} from "../../../constants/meeting";
 import type { CalendarEvent } from "../../../types/typesMeeting";
 
 type DayEventPanelProps = {
@@ -55,7 +55,7 @@ const DayEventPanel: React.FC<DayEventPanelProps> = ({
               {showType ? (
                 <>
                   <span className={styles.item__title}>
-                    {EVENT_TYPE_LABEL[ev.type]}
+                    {eventTypeLabel[ev.type]}
                   </span>
                   <span className={styles.item__name}>{ev.title}</span>
                 </>
@@ -64,8 +64,8 @@ const DayEventPanel: React.FC<DayEventPanelProps> = ({
                   <span className={styles.item__title}>{ev.title}</span>
                   <DotLabel
                     size="sm"
-                    text={MEETING_STATUS_LABEL[status]}
-                    status={MEETING_STATUS_TYPE[status]}
+                    text={meetingStatusLabel[status]}
+                    status={meetingStatusType[status]}
                   />
                 </>
               )}

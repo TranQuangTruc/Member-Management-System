@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
-import Filter from "../../components/Filter/Filter";
+import Filter, { type FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Input from "../../components/Input/Input";
@@ -12,6 +12,7 @@ import Button from "../../components/Button/Button";
 import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
+import { useTableParams } from "../../hooks/useTableParams";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import plusCircle from "../../assets/icons/plus-circle.svg";
@@ -83,7 +84,7 @@ const initialFields: FieldRecord[] = [
   { id: "field-3", code: "BCH34", name: "Phân phối", description: "Có thể thuộc nhiều ngành", industryIds: ["industry-1"] },
   { id: "field-4", code: "BCH27", name: "Xây dựng công trình", description: "Có thể thuộc nhiều ngành", industryIds: ["industry-1"] },
 ];
-const pageSize = 10;
+const CATEGORY_PAGE_SIZE = 10;
 const industryPath = "/settings/categories";
 const fieldPath = `${industryPath}/fields`;
 export const simpleCategoryConfig = {
@@ -125,18 +126,23 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const { label, path, codeTitle, nameTitle, deleteMessage } = simpleCategoryConfig[kind];
   const listLabel = categorieTabs.find((tab) => tab.path === path)?.label.toLocaleLowerCase("vi-VN") ?? label;
   const navigate = useNavigate();
-  const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+  } = useTableParams();
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     setActions([{ type: "add", text: `Thêm ${listLabel}`, onClick: () => navigate(`${path}/new`) }]);
     return () => setActions([]);
   }, [setActions, navigate, listLabel, path]);
-  const filteredRecords = searchItems(records, keyword, (record) => [record.code, record.name]);
-  const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / pageSize)));
+  const filteredRecords = searchItems(records, search, (record) => [record.code, record.name]);
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)));
   const columns: TableColumn<Industry>[] = [
-    { key: "index", title: "STT", width: "12%", align: "center", render: (_, __, index) => (currentPage - 1) * pageSize + index + 1 },
+    { key: "index", title: "STT", width: "12%", align: "center", render: (_, __, index) => (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1 },
     { key: "code", title: codeTitle, dataIndex: "code", width: "14%", align: "center" },
     { key: "name", title: nameTitle, dataIndex: "name", width: "26%" },
     { key: "description", title: "Mô tả", dataIndex: "description", width: "30%" },
@@ -159,10 +165,10 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
     <div className={styles.list}>
       <div className={styles.searchGroup}>
         <span className={styles.searchLabel}>Tìm kiếm</span>
-        <Search className={styles.search} value={keyword} placeholder={`Tìm bằng mã/tên ${listLabel}`} onChange={(text) => { setKeyword(text); setPage(1); }} />
+        <Search className={styles.search} value={searchInput} placeholder={`Tìm bằng mã/tên ${listLabel}`} onChange={setSearchInput} />
       </div>
-      <Table columns={columns} data={filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey="id" />
-      <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} className={styles.pagination} />
+      <Table columns={columns} data={filteredRecords.slice((currentPage - 1) * CATEGORY_PAGE_SIZE, currentPage * CATEGORY_PAGE_SIZE)} rowKey="id" />
+      <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={CATEGORY_PAGE_SIZE} onChange={setPage} className={styles.pagination} />
       {createPortal(
         <ConfirmModal open={selectedDeleteId !== null} message={deleteMessage}
           onCancel={() => setSelectedDeleteId(null)}
@@ -176,18 +182,32 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   );
 };
 
+// Danh sách lĩnh vực thuộc ngành.
 export const FieldList = () => {
   const { records, fields, setFields, setActions } = useOutletContext<IndustryContext>();
   const navigate = useNavigate();
-  const [keyword, setKeyword] = useState("");
-  const [industry, setIndustry] = useState("Tất cả");
-  const [page, setPage] = useState(1);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      industry: "",
+    },
+  });
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const industryNames = new Map(records.map((record) => [record.id, record.name]));
-  const filters = ["Tất cả", ...Array.from(new Set(records.map((record) => record.name)))];
-  const filteredRecords = searchItems(fields, keyword, (field) => [field.code, field.name])
-    .filter((field) => industry === "Tất cả" || field.industryIds.some((id) => industryNames.get(id) === industry));
-  const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / pageSize)));
+  const industryOptions: FilterOption[] = [
+    { label: "Tất cả", value: "" },
+    ...records.map((record) => ({ label: record.name, value: record.id })),
+  ];
+  const filteredRecords = searchItems(fields, search, (field) => [field.code, field.name])
+    .filter((field) => !filters.industry || field.industryIds.includes(filters.industry));
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)));
 
   useEffect(() => {
     setActions([{ type: "add", text: "Thêm lĩnh vực", onClick: () => navigate(`${fieldPath}/new`) }]);
@@ -195,7 +215,7 @@ export const FieldList = () => {
   }, [setActions, navigate]);
 
   const columns: TableColumn<FieldRecord>[] = [
-    { key: "index", title: "STT", width: "7%", align: "center", render: (_, __, index) => (currentPage - 1) * pageSize + index + 1 },
+    { key: "index", title: "STT", width: "7%", align: "center", render: (_, __, index) => (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1 },
     { key: "code", title: "Mã lĩnh vực", dataIndex: "code", width: "13%" },
     { key: "name", title: "Tên lĩnh vực", dataIndex: "name", width: "21%" },
     { key: "description", title: "Mô tả", dataIndex: "description", width: "21%" },
@@ -221,11 +241,11 @@ export const FieldList = () => {
   return (
     <div className={styles.list}>
       <div className={styles.fieldToolbar}>
-        <Filter label="Ngành" filters={filters} value={industry} onChange={(value) => { setIndustry(value); setPage(1); }} />
-        <Search className={styles.search} value={keyword} placeholder="Tìm bằng mã/tên lĩnh vực" onChange={(text) => { setKeyword(text); setPage(1); }} />
+        <Filter label="Ngành" options={industryOptions} value={filters.industry} onChange={(value) => setFilter("industry", value)} />
+        <Search className={styles.search} value={searchInput} placeholder="Tìm bằng mã/tên lĩnh vực" onChange={setSearchInput} />
       </div>
-      <Table columns={columns} data={filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize)} rowKey="id" />
-      <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} className={styles.pagination} />
+      <Table columns={columns} data={filteredRecords.slice((currentPage - 1) * CATEGORY_PAGE_SIZE, currentPage * CATEGORY_PAGE_SIZE)} rowKey="id" />
+      <Pagination total={filteredRecords.length} currentPage={currentPage} pageSize={CATEGORY_PAGE_SIZE} onChange={setPage} className={styles.pagination} />
       {createPortal(
         <ConfirmModal open={selectedDeleteId !== null} message="Bạn chắc chắn muốn xóa lĩnh vực này?"
           onCancel={() => setSelectedDeleteId(null)}

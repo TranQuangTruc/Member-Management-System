@@ -36,6 +36,8 @@ export interface TableProps<T> {
    *   riêng biệt, lọc bỏ các trường rỗng và làm nổi bật số liệu tổng.
    */
   hasTotalRow?: boolean;
+  loading?: boolean;
+  emptyText?: string;
 }
 
 function getRowKey<T>(record: T, rowKey: TableProps<T>["rowKey"]): Key {
@@ -52,6 +54,8 @@ function Table<T>({
   mobileMode = "card",
   renderMobileCard,
   hasTotalRow = false,
+  loading = false,
+  emptyText = "Không có dữ liệu phù hợp",
 }: TableProps<T>) {
   const clickable = Boolean(onRowClick);
 
@@ -151,7 +155,7 @@ function Table<T>({
             {data.length === 0 ? (
               <tr>
                 <td className={styles.empty} colSpan={columns.length}>
-                  Không có dữ liệu
+                  {loading ? "Đang tải dữ liệu..." : emptyText}
                 </td>
               </tr>
             ) : (
@@ -198,7 +202,9 @@ function Table<T>({
       {mobileMode === "card" && (
         <div className={styles.mobileCardList}>
           {data.length === 0 ? (
-            <div className={styles.emptyCard}>Không có dữ liệu</div>
+            <div className={styles.emptyCard}>
+              {loading ? "Đang tải dữ liệu..." : emptyText}
+            </div>
           ) : (
             <>
               {/* Render danh sách thẻ thông thường */}
@@ -376,6 +382,12 @@ function Table<T>({
                 })()}
             </>
           )}
+        </div>
+      )}
+
+      {loading && data.length > 0 && (
+        <div className={styles.loadingOverlay} aria-label="Đang tải dữ liệu">
+          <div className={styles.spinner} />
         </div>
       )}
     </div>

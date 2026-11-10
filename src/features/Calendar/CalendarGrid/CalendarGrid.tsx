@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import styles from "./CalendarGrid.module.css";
 import DayCell from "./DayCell";
-import { WEEKDAYS, WEEKDAYS_SHORT } from "../../../data/constantsMeeting";
+import { weekdays, weekdaysShort } from "../../../constants/meeting";
 import { getMonthMatrix, isSameDay, toDateKey } from "../../../utils/date";
 import type { CalendarEvent } from "../../../types/typesMeeting";
 
@@ -50,10 +50,10 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   return (
     <div className={styles.grid}>
       <div className={styles.grid__head}>
-        {WEEKDAYS.map((w, index) => (
+        {weekdays.map((w, index) => (
           <div key={w} className={styles.grid__weekday}>
             <span className={styles.weekday__full}>{w}</span>
-            <span className={styles.weekday__short}>{WEEKDAYS_SHORT[index]}</span>
+            <span className={styles.weekday__short}>{weekdaysShort[index]}</span>
           </div>
         ))}
       </div>
