@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -70,7 +71,7 @@ const statusText = (isActive: boolean) =>
 
 // handleToCommitteeRow: Ánh xạ danh sách form sang dữ liệu hiển thị trên bảng
 const handleToCommitteeRow = (
-  committees: CommitteeMemberFormState[]
+  committees: CommitteeMemberFormState[],
 ): CommitteeRow[] => {
   return committees.map((item) => ({
     loginCode: item.loginCode,
@@ -108,9 +109,9 @@ const Member = () => {
         500,
         {
           maxWait: 3000,
-        }
+        },
       ),
-    []
+    [],
   );
 
   // handleSearch
@@ -148,7 +149,7 @@ const Member = () => {
         searchText = keyword,
         signal,
       }: getListCommitteeProps = {},
-      skipSet?: boolean
+      skipSet?: boolean,
     ) => {
       try {
         const list = await getListCommittee({
@@ -166,7 +167,7 @@ const Member = () => {
         console.error("Lỗi lấy danh sách ban chấp hành:", err);
       }
     },
-    [page, status, keyword]
+    [page, status, keyword],
   );
 
   useEffect(() => {
@@ -197,7 +198,7 @@ const Member = () => {
         console.error("Lỗi lấy số lượng ban chấp hành:", err);
       }
     },
-    [keyword, status]
+    [keyword, status],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -227,7 +228,7 @@ const Member = () => {
           pageNumber: 1,
           pageSize: totalCount,
         },
-        true
+        true,
       );
       if (!allData || allData.length === 0) {
         toast.warning("Không có dữ liệu để xuất!");
@@ -269,12 +270,9 @@ const Member = () => {
   }, [handleExportCsv]);
 
   // importCsv
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -304,7 +302,7 @@ const Member = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -312,33 +310,37 @@ const Member = () => {
       key: "code",
       title: "Mã",
       dataIndex: "loginCode",
-      width: "calc(124px * var(--s))",
+      width: "8%",
       align: "center",
     },
     {
       key: "name",
       title: "Họ và tên",
       dataIndex: "name",
+      width: "14%",
     },
     {
       key: "email",
       title: "Email",
       dataIndex: "email",
+      width: "17%",
     },
     {
       key: "organisation",
       title: "Tên đơn vị",
       dataIndex: "organisation",
+      width: "14%",
     },
     {
       key: "position",
       title: "Chức vụ",
       dataIndex: "position",
+      width: "10%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -349,7 +351,7 @@ const Member = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(158px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -362,7 +364,7 @@ const Member = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar560}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={handleSearch}
@@ -375,11 +377,7 @@ const Member = () => {
             onChange={onFilter(setStatus)}
           />
         </ListToolbar>
-        <Table<CommitteeRow>
-          columns={columns}
-          data={rows}
-          rowKey="loginCode"
-        />
+        <Table<CommitteeRow> columns={columns} data={rows} rowKey="loginCode" />
       </div>
       <div>
         <Pagination

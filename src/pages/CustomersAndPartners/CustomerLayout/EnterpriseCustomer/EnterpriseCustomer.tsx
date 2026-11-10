@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -92,7 +93,7 @@ const statusText = (isActive: boolean) =>
 
 // handleToEnterpriseRow
 const handleToEnterpriseRow = (
-  enterprises: EnterpriseFormValues[]
+  enterprises: EnterpriseFormValues[],
 ): EnterpriseRow[] => {
   return enterprises.map((item) => ({
     loginCode: item.loginCode,
@@ -139,9 +140,9 @@ const EnterpriseCustomer = () => {
         500,
         {
           maxWait: 3000,
-        }
+        },
       ),
-    []
+    [],
   );
   //handleSearch
   const handleSearch = (value: string) => {
@@ -179,7 +180,7 @@ const EnterpriseCustomer = () => {
         searchText = keyword,
         signal,
       }: getListEnterpriseProps = {},
-      skipSet?: boolean
+      skipSet?: boolean,
     ) => {
       try {
         const list = await getListEnterprise({
@@ -201,7 +202,7 @@ const EnterpriseCustomer = () => {
         console.error("Lỗi lấy danh sách doanh nghiệp:", err);
       }
     },
-    [page, field, market, target, address, keyword]
+    [page, field, market, target, address, keyword],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -238,7 +239,7 @@ const EnterpriseCustomer = () => {
         console.log(err);
       }
     },
-    [keyword, field, market, target, address]
+    [keyword, field, market, target, address],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -270,7 +271,9 @@ const EnterpriseCustomer = () => {
       await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
     } catch (err: any) {
       console.error("Lỗi xóa doanh nghiệp:", err);
-      toast.error(`Xóa khách hàng doanh nghiệp thất bại: ${err?.message || err}`);
+      toast.error(
+        `Xóa khách hàng doanh nghiệp thất bại: ${err?.message || err}`,
+      );
     } finally {
       setDeleteCode(null);
     }
@@ -289,7 +292,7 @@ const EnterpriseCustomer = () => {
           pageNumber: 1,
           pageSize: total,
         },
-        true
+        true,
       );
       if (!allData || allData.length === 0) {
         toast.warning("Không có dữ liệu để xuất!");
@@ -330,12 +333,9 @@ const EnterpriseCustomer = () => {
   }, [handleExportCsv]);
 
   // importCsv
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   //1.0 giữ dữ liệu mới nhất mà không làm trigger lại useEffect của setActions
   const rowsRef = useRef(rows);
@@ -369,7 +369,7 @@ const EnterpriseCustomer = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -377,33 +377,37 @@ const EnterpriseCustomer = () => {
       key: "code",
       title: "Mã Khách hàng",
       dataIndex: "loginCode",
-      width: "calc(140px * var(--s))",
+      width: "13%",
       align: "center",
     },
     {
       key: "name",
       title: "Tên Khách hàng",
       dataIndex: "nameVi",
+      width: "14%",
     },
     {
       key: "field",
       title: "Lĩnh vực",
       dataIndex: "field",
+      width: "9%",
     },
     {
       key: "markets",
       title: "Thị trường",
       dataIndex: "markets",
+      width: "11%",
     },
     {
       key: "targets",
       title: "Khách hàng mục tiêu",
       dataIndex: "targetCustomers",
+      width: "18%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -414,7 +418,7 @@ const EnterpriseCustomer = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(175px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -432,7 +436,7 @@ const EnterpriseCustomer = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={handleSearch}
@@ -467,6 +471,7 @@ const EnterpriseCustomer = () => {
           columns={columns}
           data={rows}
           rowKey="loginCode"
+          className={styles.enterpriseTable}
         />
       </div>
 

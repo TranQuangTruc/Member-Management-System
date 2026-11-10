@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -46,11 +47,7 @@ const PARTNER_TYPE_OPTIONS = [
   "Đối tác doanh nghiệp",
 ];
 
-const PARTNER_CATEGORY_OPTIONS = [
-  "Tất cả",
-  "Việt Nam",
-  "Quốc tế",
-];
+const PARTNER_CATEGORY_OPTIONS = ["Tất cả", "Việt Nam", "Quốc tế"];
 
 // Tạo danh sách mục menu hành động
 const getMenuItems = (loginCode: string): ActionMenuOption[] => [
@@ -127,9 +124,9 @@ const Partner = () => {
         500,
         {
           maxWait: 3000,
-        }
+        },
       ),
-    []
+    [],
   );
 
   // handleSearch
@@ -165,7 +162,7 @@ const Partner = () => {
         searchText = keyword,
         signal,
       }: getListPartnerProps = {},
-      skipSet?: boolean
+      skipSet?: boolean,
     ) => {
       try {
         const list = await getListPartner({
@@ -184,7 +181,7 @@ const Partner = () => {
         console.error("Lỗi lấy danh sách đối tác:", err);
       }
     },
-    [page, typeFilter, categoryFilter, keyword]
+    [page, typeFilter, categoryFilter, keyword],
   );
 
   useEffect(() => {
@@ -217,7 +214,7 @@ const Partner = () => {
         console.error("Lỗi đếm số lượng đối tác:", err);
       }
     },
-    [typeFilter, categoryFilter, keyword]
+    [typeFilter, categoryFilter, keyword],
   );
 
   useEffect(() => {
@@ -261,7 +258,7 @@ const Partner = () => {
           pageNumber: 1,
           pageSize: totalCount,
         },
-        true
+        true,
       );
       if (!allData || allData.length === 0) {
         toast.warning("Không có dữ liệu để xuất!");
@@ -334,7 +331,7 @@ const Partner = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -342,30 +339,31 @@ const Partner = () => {
       key: "code",
       title: "Mã đối tác",
       dataIndex: "loginCode",
-      width: "calc(140px * var(--s))",
+      width: "12%",
       align: "center",
     },
     {
       key: "name",
       title: "Tên đối tác",
       dataIndex: "name",
+      width: "25%",
     },
     {
       key: "partnerType",
       title: "Loại đối tác",
       dataIndex: "partnerType",
-      width: "calc(200px * var(--s))",
+      width: "18%",
     },
     {
       key: "category",
       title: "Phân loại",
       dataIndex: "category",
-      width: "calc(160px * var(--s))",
+      width: "10%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -376,7 +374,7 @@ const Partner = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(175px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -394,7 +392,7 @@ const Partner = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={handleSearch}
@@ -413,11 +411,7 @@ const Partner = () => {
             onChange={onFilter(setCategoryFilter)}
           />
         </ListToolbar>
-        <Table<PartnerRow>
-          columns={columns}
-          data={rows}
-          rowKey="loginCode"
-        />
+        <Table<PartnerRow> columns={columns} data={rows} rowKey="loginCode" />
       </div>
 
       <div>

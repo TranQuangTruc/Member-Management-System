@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -91,7 +92,7 @@ const statusText = (isActive: boolean) =>
 
 // handleToIndividualRow
 const handleToIndividualRow = (
-  individuals: IndividualFormValues[]
+  individuals: IndividualFormValues[],
 ): IndividualRow[] => {
   return individuals.map((item) => ({
     loginCode: item.loginCode,
@@ -136,9 +137,9 @@ const IndividualCustomer = () => {
         500,
         {
           maxWait: 3000,
-        }
+        },
       ),
-    []
+    [],
   );
   //handleSearch
   const handleSearch = (value: string) => {
@@ -175,7 +176,7 @@ const IndividualCustomer = () => {
         searchText = keyword,
         signal,
       }: getListIndividualProps = {},
-      skipSet?: boolean
+      skipSet?: boolean,
     ) => {
       try {
         const list = await getListIndividual({
@@ -185,7 +186,8 @@ const IndividualCustomer = () => {
             valueOf(industryOptions, selectedIndustry) || selectedIndustry,
           field: valueOf(fieldOptions, selectedField) || selectedField,
           boardTitle:
-            valueOf(boardTitleOptions, selectedBoardTitle) || selectedBoardTitle,
+            valueOf(boardTitleOptions, selectedBoardTitle) ||
+            selectedBoardTitle,
           searchText: searchText,
           signal,
         });
@@ -197,7 +199,7 @@ const IndividualCustomer = () => {
         console.error("Lỗi lấy danh sách cá nhân:", err);
       }
     },
-    [page, industry, field, boardTitle, keyword]
+    [page, industry, field, boardTitle, keyword],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -222,7 +224,8 @@ const IndividualCustomer = () => {
             valueOf(industryOptions, selectedIndustry) || selectedIndustry,
           field: valueOf(fieldOptions, selectedField) || selectedField,
           boardTitle:
-            valueOf(boardTitleOptions, selectedBoardTitle) || selectedBoardTitle,
+            valueOf(boardTitleOptions, selectedBoardTitle) ||
+            selectedBoardTitle,
           searchText: searchText,
           signal,
         });
@@ -233,7 +236,7 @@ const IndividualCustomer = () => {
         console.log(err);
       }
     },
-    [keyword, industry, field, boardTitle]
+    [keyword, industry, field, boardTitle],
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -284,7 +287,7 @@ const IndividualCustomer = () => {
           pageNumber: 1,
           pageSize: total,
         },
-        true
+        true,
       );
       if (!allData || allData.length === 0) {
         toast.warning("Không có dữ liệu để xuất!");
@@ -327,12 +330,9 @@ const IndividualCustomer = () => {
   }, [handleExportCsv]);
 
   // importCsv
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   //1.0 giữ dữ liệu mới nhất mà không làm trigger lại useEffect của setActions
   const rowsRef = useRef(rows);
@@ -366,7 +366,7 @@ const IndividualCustomer = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -374,38 +374,43 @@ const IndividualCustomer = () => {
       key: "code",
       title: "Mã Khách hàng",
       dataIndex: "loginCode",
-      width: "calc(140px * var(--s))",
+      width: "14%",
       align: "center",
     },
     {
       key: "name",
       title: "Họ và tên",
       dataIndex: "name",
+      width: "11%",
     },
     {
       key: "position",
       title: "Chức vụ",
       dataIndex: "position",
+      width: "9%",
     },
     {
       key: "unit",
       title: "Đơn vị",
       dataIndex: "unit",
+      width: "8%",
     },
     {
       key: "field",
       title: "Lĩnh vực",
       dataIndex: "field",
+      width: "9%",
     },
     {
       key: "boardTitle",
       title: "Chức danh BCH",
       dataIndex: "boardTitle",
+      width: "14%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -416,7 +421,7 @@ const IndividualCustomer = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(175px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -434,7 +439,7 @@ const IndividualCustomer = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={handleSearch}

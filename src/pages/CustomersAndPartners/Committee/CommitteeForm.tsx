@@ -20,6 +20,7 @@ import {
   committeeMemberTermOptions as termOptions,
 } from "../../../data/committee.mock";
 import styles from "./CommitteeForm.module.css";
+import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
 import { CommitteeMemberFormState } from "../../../types/typesComittee";
 import { genderOptions } from "../../../types/typesCustomer";
@@ -46,7 +47,7 @@ type FormProps = {
   initialValues?: FormState;
   onSubmit?: (
     value: CommitteeMemberFormState,
-    avatarFile: File | null
+    avatarFile: File | null,
   ) => Promise<void>;
 };
 
@@ -75,12 +76,12 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
   const readOnly = mode === "view";
   const editing = mode === "edit";
   const [form, setForm] = useState<FormState>(
-    () => initialValues ?? emptyCommitteeMemberForm
+    () => initialValues ?? emptyCommitteeMemberForm,
   );
   const [errors, setErrors] = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(
-    () => initialValues?.avatar ?? ""
+    () => initialValues?.avatar ?? "",
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef("");
@@ -178,7 +179,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
     key: TextKey,
     label: string,
     { required, placeholder, value, max }: FieldOptions = {},
-    type: string = "text"
+    type: string = "text",
   ) => (
     <Input
       label={label}
@@ -256,7 +257,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
               placeholder: "dd/mm/yyyy",
               max: `${TODAY}`,
             },
-            "date"
+            "date",
           )}
           {readOnly ? (
             renderInput("gender", "Giới tính", {
@@ -283,7 +284,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
               required: true,
               placeholder: "Nhập số điện thoại",
             },
-            "tel"
+            "tel",
           )}
           {renderInput("email", "Email", {
             required: true,
@@ -396,7 +397,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                 required: true,
                 placeholder:
                   mode === "create" ? "Nhập chức danh" : "Nhập chức vụ",
-              }
+              },
             )}
 
             {readOnly ? (
@@ -499,6 +500,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   return (
     <form
+      className={formStyles.mobileLabelTop}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       onSubmit={(event) => {

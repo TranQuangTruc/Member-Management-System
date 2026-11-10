@@ -234,6 +234,13 @@
   }
 }
 
+/* Tablet trở xuống: không chừa khoảng trống bên phải */
+@media (max-width: 1199px) {
+  .container {
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 1024px) {
   .formGrid {
     grid-template-columns: minmax(0, 1fr);
@@ -257,7 +264,6 @@
 
 @media (max-width: 600px) {
   .container {
-    margin-right: var(--sp-12);
     padding: var(--sp-12);
     border-radius: var(--r-08);
   }
