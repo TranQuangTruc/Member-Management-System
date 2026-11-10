@@ -3,7 +3,7 @@ import styles from "./NotificationRecipientTable.module.css";
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Status from "../../../components/Status/Status";
-import { CONFIRM_LABEL, CONFIRM_TYPE } from "../../../data/constantsMeeting";
+import { confirmLabel, confirmType } from "../../../constants/meeting";
 import type { Attendee } from "../../../types/typesMeeting";
 
 type NotificationRecipientTableProps = {
@@ -30,8 +30,8 @@ const NotificationRecipientTable: React.FC<NotificationRecipientTableProps> = ({
         render: (_v, record) =>
           record.confirm ? (
             <Status
-              text={CONFIRM_LABEL[record.confirm]}
-              status={CONFIRM_TYPE[record.confirm]}
+              text={confirmLabel[record.confirm]}
+              status={confirmType[record.confirm]}
             />
           ) : null,
       },

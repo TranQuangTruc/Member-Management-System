@@ -99,7 +99,10 @@ const CommitteeList = () => {
         {
           key: "term",
           label: "Nhiệm kỳ",
-          options: ["Tất cả", ...terms],
+          options: [
+            { label: "Tất cả", value: "" },
+            ...terms.map((term) => ({ label: term, value: term })),
+          ],
           matches: (record, value) =>
             record.terms
               .split(",")

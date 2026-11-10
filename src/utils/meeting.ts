@@ -4,9 +4,9 @@ import { buildDateTime, splitDateTime, toDateKey } from "./date";
 import { validateExtraEmails } from "./validate/validateCalendar";
 import {
   DEFAULT_DURATION_MS,
-  EVENT_KIND_TEXT,
-  FILTER_FIELDS,
-} from "../data/constantsMeeting";
+  eventKindText,
+  filterFields,
+} from "../constants/meeting";
 import type {
   CalendarEvent,
   EventType,
@@ -47,7 +47,7 @@ export const filterAttendees = (
   keyword: string,
 ): Attendee[] => {
   const byFilter = items.filter((a) =>
-    FILTER_FIELDS.every(({ key }) => !filters[key] || a[key] === filters[key]),
+    filterFields.every(({ key }) => !filters[key] || a[key] === filters[key]),
   );
   return keyword.trim()
     ? searchItems(byFilter, keyword, (a) => [a.code, a.name, a.email])
@@ -128,7 +128,7 @@ export const validateMeetingForm = (
 ): Record<string, string> => {
   const errors: Record<string, string> = {};
   if (!v.host.trim())
-    errors.host = `Vui lòng nhập ${EVENT_KIND_TEXT[kind].host.toLowerCase()}`;
+    errors.host = `Vui lòng nhập ${eventKindText[kind].host.toLowerCase()}`;
   if (!v.title.trim()) errors.title = "Vui lòng nhập tiêu đề";
   if (!v.location.trim()) errors.location = "Vui lòng nhập địa điểm";
   if (!v.startDate || v.startHour === "" || v.startMinute === "") {

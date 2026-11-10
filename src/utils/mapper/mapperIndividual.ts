@@ -1,6 +1,25 @@
 import { IndividualFormValues, Gender } from "../../types/typesCustomer";
 import { formatDateForInput } from "../formatCustomer";
 
+export type IndividualBackendDto = {
+  loginCode?: string | null;
+  cardCode?: string | null;
+  fullName?: string | null;
+  position?: string | null;
+  birthday?: string | null;
+  gender?: number | string | null;
+  phone?: string | null;
+  email?: string | null;
+  unit?: string | null;
+  industry?: string | null;
+  field?: string | null;
+  isBoard?: boolean | string | null;
+  boardTitle?: string | null;
+  boardTerm?: string | null;
+  isActive?: boolean | null;
+};
+
+// Chuyển dữ liệu form khách hàng cá nhân sang payload gửi API.
 export const mapFormToApiIndividual = (dataFe: IndividualFormValues) => {
   const handleGender = (gender?: Gender | null): string | null => {
     if (gender === "male" || gender === "female") return gender;
@@ -30,8 +49,9 @@ export const mapFormToApiIndividual = (dataFe: IndividualFormValues) => {
   };
 };
 
-export const mapApiToFormIndividual = (dataBe: any): IndividualFormValues => {
-  const handleGender = (gender: any): Gender => {
+// Chuyển dữ liệu phản hồi API cá nhân sang dữ liệu form.
+export const mapApiToFormIndividual = (dataBe: IndividualBackendDto): IndividualFormValues => {
+  const handleGender = (gender?: number | string | null): Gender => {
     if (gender === 0 || gender === "0" || gender === "male") return "male";
     if (gender === 1 || gender === "1" || gender === "female") return "female";
     return "";

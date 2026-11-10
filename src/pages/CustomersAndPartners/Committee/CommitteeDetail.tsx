@@ -1,7 +1,7 @@
 import { useLocation, useParams } from "react-router-dom";
 import CommitteeForm from "./CommitteeForm";
 import { useEffect, useState } from "react";
-import { CommitteeMemberFormState } from "../../../types/typesComittee";
+import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { getCommittee } from "../../../services/apiCommittee";
 

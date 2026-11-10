@@ -21,7 +21,7 @@ import {
 } from "../../../data/committee.mock";
 import styles from "./CommitteeForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
-import { CommitteeMemberFormState } from "../../../types/typesComittee";
+import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import { genderOptions } from "../../../types/typesCustomer";
 import {
   TODAY,

@@ -1,4 +1,4 @@
-import type { CommitteeMemberFormState } from "../../types/typesComittee";
+import type { CommitteeMemberFormState } from "../../types/typesCommittee";
 import type { FormMode, Errors } from "../../types/typesCustomer";
 import {
   EMAIL_REGEX,

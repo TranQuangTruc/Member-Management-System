@@ -1,9 +1,11 @@
+import { toDateKey } from "../date";
+
 export type Errors = Record<string, string>;
 
 export const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 export const PHONE_REGEX = /^(?:0|\+?84)(?:[35789]\d{8}|2\d{9})$/;
 export const LOGIN_CODE_REGEX = /^[a-zA-Z0-9_.-]+$/;
-export const TODAY = new Date().toISOString().split("T")[0];
+export const TODAY = toDateKey(new Date());
 
 export const isBlank = (value?: string | null): boolean =>
   !value || value.trim() === "";

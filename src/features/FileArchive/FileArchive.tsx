@@ -9,7 +9,7 @@ import { useOutletContext } from "react-router-dom";
 
 import Table, { TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
-import Filter from "../../components/Filter/Filter";
+import Filter, { FilterOption } from "../../components/Filter/Filter";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
@@ -31,18 +31,23 @@ const sampleFiles: ArchiveFile[] = [
   { id: 3, name: "Quy chế hoạt động", format: ".pdf" },
 ];
 
-const formatFilters = ["Tất cả", ".docx", ".xlsx", ".pdf"];
+const formatOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
+  { label: ".docx", value: ".docx" },
+  { label: ".xlsx", value: ".xlsx" },
+  { label: ".pdf", value: ".pdf" },
+];
 
 const FileArchive: React.FC = () => {
   const { setActions } = useOutletContext<MainContext>();
 
   const [files, setFiles] = useState<ArchiveFile[]>(sampleFiles);
   const [keyword, setKeyword] = useState("");
-  const [format, setFormat] = useState("all");
+  const [format, setFormat] = useState("");
   const [deleteFile, setDeleteFile] = useState<ArchiveFile | null>(null);
 
   const fileUrls = useRef<string[]>([]);
-  //Thu hồi URL tạm khi component bị hủy
+  // Thu hồi URL tạm khi component bị hủy.
   useEffect(() => {
     const urls = fileUrls.current;
     return () => {
@@ -52,12 +57,12 @@ const FileArchive: React.FC = () => {
     };
   }, []);
 
-  // lọc file theo định dạng
+  // Lọc file theo từ khóa và định dạng.
   const filteredFiles = useMemo(() => {
     const searchedFiles = searchItems(files, keyword, (file) => [file.name]);
 
     return searchedFiles.filter(
-      (file) => format === "all" || file.format === format,
+      (file) => !format || file.format === format,
     );
   }, [files, keyword, format]);
   //Thêm file mới
@@ -173,11 +178,9 @@ const FileArchive: React.FC = () => {
       <div className={styles["file-archive-toolbar"]}>
         <Filter
           label="Định dạng"
-          filters={formatFilters}
-          value={format === "all" ? formatFilters[0] : format}
-          onChange={(value) => {
-            setFormat(value === formatFilters[0] ? "all" : value);
-          }}
+          options={formatOptions}
+          value={format}
+          onChange={setFormat}
           className={styles["file-archive-filter"]}
         />
 

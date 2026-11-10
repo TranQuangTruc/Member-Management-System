@@ -10,7 +10,7 @@ import {
   subscribeClubs,
   updateBoard,
 } from "../../../data/clubs.mock";
-import { boardTermOptions, genderOptions } from "../../../data/options.mock";
+import { boardTermOptions, genderOptions } from "../../../constants/options";
 import type { BoardValues, ClubMode } from "../../../types/typesClub";
 import type { Errors } from "../../../types/typesCustomer";
 import { updateClubErrors, validateBoard } from "../../../utils/club";

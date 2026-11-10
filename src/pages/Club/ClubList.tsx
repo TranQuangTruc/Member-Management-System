@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
-import Filter from "../../components/Filter/Filter";
+import Filter, { type FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import ActionMenu, { type ActionMenuOption } from "../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
@@ -12,13 +12,14 @@ import { searchItems } from "../../utils/search";
 import { parseCsv } from "../../utils/parseCsvCustomer";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { clubCsvRows } from "../../utils/club";
+import { useTableParams } from "../../hooks/useTableParams";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Club.module.css";
 
-type FilterSpec<T> = {
+export type FilterSpec<T> = {
   key: string;
   label: string;
-  options: string[];
+  options: FilterOption[];
   matches: (record: T, value: string) => boolean;
 };
 type ListProps<T> = {
@@ -37,7 +38,7 @@ type ListProps<T> = {
   children?: ReactNode;
   tableClass?: string;
 };
-const pageSize = 6;
+const CLUB_PAGE_SIZE = 6;
 
 // Khung danh sách dùng chung tìm kiếm, CSV, phân trang và xác nhận xóa trong Club.
 const ClubList = <T extends { id: string }>({
@@ -60,28 +61,46 @@ const ClubList = <T extends { id: string }>({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const headingRef = useRef<HTMLElement>(null);
-  const [keyword, setKeyword] = useState("");
-  const [selected, setSelected] = useState<Record<string, string>>({});
-  const [page, setPage] = useState(1);
+
+  const defaultFilters = useMemo(() => {
+    const init: Record<string, string> = {};
+    for (const f of filters) {
+      init[f.key] = "";
+    }
+    return init;
+  }, [filters]);
+
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    filters: filterValues,
+    setFilter,
+  } = useTableParams({
+    defaultFilters,
+  });
+
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
   const [message, setMessage] = useState("");
   const [pendingImport, setPendingImport] = useState<{
     name: string;
     rows: Record<string, string>[];
   } | null>(null);
+
   const filtered = useMemo(
     () =>
-      searchItems(records, keyword, getFields).filter((record) =>
+      searchItems(records, search, getFields).filter((record) =>
         filters.every(
           (filter) =>
-            !selected[filter.key] ||
-            selected[filter.key] === "Tất cả" ||
-            filter.matches(record, selected[filter.key]),
+            !filterValues[filter.key] ||
+            filter.matches(record, filterValues[filter.key]),
         ),
       ),
-    [records, keyword, getFields, filters, selected],
+    [records, search, getFields, filters, filterValues],
   );
-  const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / CLUB_PAGE_SIZE)));
   const current = useRef({ filtered, csvHeaders, csvRow, prepareImport });
   useEffect(() => {
     const nav = headingRef.current?.querySelector("nav");
@@ -143,7 +162,7 @@ const ClubList = <T extends { id: string }>({
       title: "STT",
       width: "calc(75px * var(--s))",
       align: "center",
-      render: (_value, _record, index) => (currentPage - 1) * pageSize + index + 1,
+      render: (_value, _record, index) => (currentPage - 1) * CLUB_PAGE_SIZE + index + 1,
     },
     ...columns,
     {
@@ -212,28 +231,22 @@ const ClubList = <T extends { id: string }>({
               <Filter
                 key={filter.key}
                 label={filter.label}
-                filters={filter.options}
-                value={selected[filter.key] ?? "Tất cả"}
-                onChange={(value) => {
-                  setSelected((previous) => ({ ...previous, [filter.key]: value }));
-                  setPage(1);
-                }}
+                options={filter.options}
+                value={filterValues[filter.key] ?? ""}
+                onChange={(value) => setFilter(filter.key, value)}
               />
             ))}
           </div>
           <Search
-            value={keyword}
-            onChange={(value) => {
-              setKeyword(value);
-              setPage(1);
-            }}
+            value={searchInput}
+            onChange={setSearchInput}
             className={styles["search-control"]}
           />
         </div>
         <div className={styles["table-scroll"]}>
           <Table
             columns={tableColumns}
-            data={filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
+            data={filtered.slice((currentPage - 1) * CLUB_PAGE_SIZE, currentPage * CLUB_PAGE_SIZE)}
             rowKey="id"
             className={tableClass}
           />
@@ -243,7 +256,7 @@ const ClubList = <T extends { id: string }>({
         <Pagination
           total={filtered.length}
           currentPage={currentPage}
-          pageSize={pageSize}
+          pageSize={CLUB_PAGE_SIZE}
           onChange={setPage}
         />
       </div>

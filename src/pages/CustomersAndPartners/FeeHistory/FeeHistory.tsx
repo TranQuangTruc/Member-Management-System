@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, { useMemo, useSyncExternalStore } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
@@ -8,6 +8,7 @@ import Button from "../../../components/Button/Button";
 import Table, { type TableColumn } from "../../../components/Table/Table";
 import sponsorTotalIcon from "../../../assets/icons/sponsor-total.svg";
 import { normalizeText } from "../../../utils/search";
+import { useTableParams } from "../../../hooks/useTableParams";
 import {
   getFeeHistoryForMember,
   getMemberSummaryForMember,
@@ -185,8 +186,17 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   const navigate = useNavigate();
   const isCommittee = variant === "committee";
 
-  const [selectedYear, setSelectedYear] = useState("all");
-  const [keyword, setKeyword] = useState("");
+  const {
+    search,
+    searchInput,
+    setSearchInput,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      year: "",
+    },
+  });
 
   const feeSnapshot = useSyncExternalStore(
     subscribeMembershipFees,
@@ -208,29 +218,16 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         : YEAR_OPTIONS,
     [isCommittee, data.records]
   );
-  const activeYear = yearOptions.some((option) => option.value === selectedYear)
-    ? selectedYear
-    : "all";
-
-  // Filter hiển thị trực tiếp chuỗi nên dùng label, state vẫn giữ value.
-  const yearLabels = useMemo(
-    () => yearOptions.map((o) => o.label),
-    [yearOptions]
-  );
-  const selectedYearLabel =
-    yearOptions.find((o) => o.value === activeYear)?.label ?? yearLabels[0];
-
-  const handleYearChange = (label: string) => {
-    const option = yearOptions.find((o) => o.label === label);
-    setSelectedYear(option?.value ?? "all");
-  };
+  const activeYear = yearOptions.some((option) => option.value === filters.year)
+    ? filters.year
+    : "";
 
   const filteredRecords = useMemo<FeeRow[]>(() => {
-    const query = isCommittee ? normalizeText(keyword) : "";
+    const query = isCommittee ? normalizeText(search) : "";
 
     return data.records
       .filter((record) => {
-        const yearMatches = activeYear === "all" || record.year === activeYear;
+        const yearMatches = !activeYear || record.year === activeYear;
         const keywordMatches =
           !query ||
           searchFields.some((field) =>
@@ -244,7 +241,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         amountLabel:
           record.amount === null ? null : formatAmount(record.amount),
       }));
-  }, [data.records, keyword, activeYear, isCommittee]);
+  }, [data.records, search, activeYear, isCommittee]);
 
   // Tổng hội phí đã đóng: tính trên toàn bộ các năm, chỉ tính khoản hoàn thành.
   const totalPaid = useMemo(
@@ -309,16 +306,16 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           <Filter
             className={styles.year}
             label="Năm"
-            filters={yearLabels}
-            value={selectedYearLabel}
-            onChange={handleYearChange}
+            options={yearOptions}
+            value={activeYear}
+            onChange={(val) => setFilter("year", val)}
           />
 
           {isCommittee && (
             <Search
               className={styles.search}
-              value={keyword}
-              onChange={setKeyword}
+              value={searchInput}
+              onChange={setSearchInput}
               placeholder="Từ khóa"
             />
           )}

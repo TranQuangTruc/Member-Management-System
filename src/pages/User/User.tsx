@@ -33,6 +33,7 @@ const userTabs = [
 
 function User() {
   const context = useOutletContext<MainContext>();
+  const { setActions } = context;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -66,7 +67,7 @@ function User() {
   // Cap nhat cac action tren header theo trang hien tai.
   useEffect(() => {
     if (isAdminAccount) {
-      context.setActions([
+      setActions([
         {
           type: "add",
           text: "Thêm tài khoản",
@@ -74,9 +75,9 @@ function User() {
         },
       ]);
     } else if (isFormPage) {
-      context.setActions([]);
+      setActions([]);
     } else {
-      context.setActions([
+      setActions([
         {
           type: "add",
           text: "Thêm vai trò",
@@ -85,8 +86,8 @@ function User() {
       ]);
     }
 
-    return () => context.setActions([]);
-  }, [context.setActions, isAdminAccount, isFormPage, navigate]);
+    return () => setActions([]);
+  }, [setActions, isAdminAccount, isFormPage, navigate]);
 
   // Tra ve tieu de tuong ung voi route hien tai.
   const getTitle = () => {

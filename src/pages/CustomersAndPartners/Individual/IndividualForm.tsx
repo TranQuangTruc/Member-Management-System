@@ -7,7 +7,7 @@ import Select from "../../../components/Select/Select";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
 import { emptyIndividual } from "../../../data/customers.mock";
-import type { Option } from "../../../data/options.mock";
+import type { Option } from "../../../constants/options";
 import {
   activeOptions,
   boardTermOptions,
@@ -15,7 +15,7 @@ import {
   fieldOptions,
   industryOptions,
   yesNoOptions,
-} from "../../../data/options.mock";
+} from "../../../constants/options";
 import {
   genderOptions,
   type Errors,

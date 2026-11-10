@@ -1,6 +1,6 @@
 import type { StatusType } from "../components/Status/Status";
 import defaultAvatar from "../assets/images/committee-member-avatar.png";
-import { CommitteeMemberFormState } from "../types/typesComittee";
+import { CommitteeMemberFormState } from "../types/typesCommittee";
 
 export type MemberStatus = "active" | "inactive";
 
@@ -13,12 +13,6 @@ export type MemberRecord = {
   position: string;
   status: MemberStatus;
 };
-
-export const memberStatusOptions = [
-  "Tất cả",
-  "Đang hoạt động",
-  "Ngưng hoạt động",
-];
 
 export const memberStatusMap: Record<
   Exclude<MemberStatus, never>,

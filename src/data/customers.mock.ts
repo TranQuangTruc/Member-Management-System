@@ -10,7 +10,7 @@ import {
   boardTitleOptions,
   fieldOptions,
   industryOptions,
-} from "./options.mock";
+} from "../constants/options";
 
 /* ------------------------------------------------------------------ */
 /* Giá trị rỗng cho form Thêm mới                                      */

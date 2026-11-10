@@ -6,9 +6,9 @@ import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
 import {
-  CHANNEL_LABEL,
-  NOTIFICATION_ROUTES,
-} from "../../data/constantsNotification";
+  channelLabel,
+  notificationRoutes,
+} from "../../constants/notification";
 import { getAttendees } from "../../services/meetingService";
 import { getNotificationById } from "../../services/notificationService";
 import { formatSendTime } from "../../utils/notification";
@@ -61,7 +61,7 @@ const NotificationDetail: React.FC = () => {
           <Input
             readOnly
             className={styles.field}
-            value={CHANNEL_LABEL[item.channel]}
+            value={channelLabel[item.channel]}
             onChange={() => undefined}
           />
         </div>
@@ -96,7 +96,7 @@ const NotificationDetail: React.FC = () => {
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(NOTIFICATION_ROUTES.list)}
+          onClick={() => navigate(notificationRoutes.list)}
         />
       </div>
     </div>

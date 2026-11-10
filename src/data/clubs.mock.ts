@@ -4,7 +4,7 @@ import {
   industryOptions,
   marketOptions,
   targetCustomerOptions,
-} from "./options.mock";
+} from "../constants/options";
 import type {
   BoardRecord,
   BoardValues,

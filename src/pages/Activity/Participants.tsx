@@ -59,7 +59,15 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
         ))}
       </div>
       <div className={styles["people-content"]}>
-        <Filter label="Đối tượng" filters={audienceOptions.map((option) => option.label)} value={audienceOptions.find((option) => option.value === audience)?.label ?? "Tất cả"} onChange={(label) => { setAudience(audienceOptions.find((option) => option.label === label)?.value ?? "all"); setPage(1); }} />
+        <Filter
+          label="Đối tượng"
+          options={audienceOptions}
+          value={audience}
+          onChange={(val) => {
+            setAudience(val as Audience | "all");
+            setPage(1);
+          }}
+        />
         <div className={styles["table-scroll"]}><Table columns={columns} data={rows} rowKey="id" className={styles["people-table"]} /></div>
       </div>
       <div className={styles["page-end"]}>

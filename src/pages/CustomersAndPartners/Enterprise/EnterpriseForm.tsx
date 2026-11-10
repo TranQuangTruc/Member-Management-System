@@ -18,7 +18,7 @@ import {
   marketOptions,
   sizeOptions,
   targetCustomerOptions,
-} from "../../../data/options.mock";
+} from "../../../constants/options";
 import type {
   Contact,
   EnterpriseFormValues,
