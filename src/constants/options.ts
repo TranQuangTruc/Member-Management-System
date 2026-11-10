@@ -90,3 +90,27 @@ export const addressOptions: Option[] = [
   { label: "Hải Phòng", value: "Hải Phòng" },
 ];
 
+export const committeeMemberTermOptions: Option[] = Array.from(
+  { length: 12 },
+  (_, index) => ({ label: `NK ${index + 1}`, value: `NK ${index + 1}` }),
+);
+
+export const committeeMemberAttendanceOptions: Option[] = [
+  { label: "Có", value: "yes" },
+  { label: "Không", value: "no" },
+];
+
+export const committeeMemberActivityOptions: Option[] = [
+  { label: "Đang hoạt động", value: "active" },
+  { label: "Ngưng hoạt động", value: "inactive" },
+];
+
+export const yearOptions: Option[] = [
+  { label: "Tất cả", value: "" },
+  ...[2022, 2021, 2020, 2019, 2018, 2017].map((year) => ({
+    label: String(year),
+    value: String(year),
+  })),
+];
+
+

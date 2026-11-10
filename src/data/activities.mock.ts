@@ -1,6 +1,14 @@
-import type { ActivityGuest, ActivityRecord, ActivityValues, Audience } from "../types/typesActivity";
+import type {
+  ActivityGuest,
+  ActivityRecord,
+  ActivityValues,
+  Audience,
+} from "../types/typesActivity";
 
-export const audienceOptions: Array<{ label: string; value: Audience | "all" }> = [
+export const audienceOptions: Array<{
+  label: string;
+  value: Audience | "all";
+}> = [
   { label: "Tất cả", value: "all" },
   { label: "Ban chấp hành", value: "committee" },
   { label: "Khách hàng đơn vị", value: "unit" },
@@ -10,19 +18,37 @@ export const audienceOptions: Array<{ label: string; value: Audience | "all" }> 
   { label: "Đối tác cá nhân", value: "individual-partner" },
 ];
 
-export const audienceValues = audienceOptions.flatMap((option) => option.value === "all" ? [] : [option.value]);
+export const audienceValues = audienceOptions.flatMap((option) =>
+  option.value === "all" ? [] : [option.value]
+);
 
 const now = new Date();
 const guestNames = ["Nguyễn Thị A", "Nguyễn Đặng Cát Tường"];
-const customerNames = ["Nguyễn Việt Tiến", "Trần Ngọc Anh", "Nguyễn Vinh", "Lê Mạnh Tiến", "Phạm Lan Hương", "Nguyễn Thùy Linh"];
-const activityNames = ["Hoạt động 6", "Hoạt động 8", "Hoạt động 7", "Hoạt động 9", "Hoạt động 4", "Hoạt động 5"];
+const customerNames = [
+  "Nguyễn Việt Tiến",
+  "Trần Ngọc Anh",
+  "Nguyễn Vinh",
+  "Lê Mạnh Tiến",
+  "Phạm Lan Hương",
+  "Nguyễn Thùy Linh",
+];
+const activityNames = [
+  "Hoạt động 6",
+  "Hoạt động 8",
+  "Hoạt động 7",
+  "Hoạt động 9",
+  "Hoạt động 4",
+  "Hoạt động 5",
+];
 let nextActivity = 7;
 let nextGuest = 100;
 
 // Tạo ngày giờ địa phương cho Input datetime-local, không chuyển lệch múi giờ.
 const localDate = (date: Date): string => {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
 // Tạo mốc mẫu tương đối để danh sách có đủ ba trạng thái khi chạy giao diện.
@@ -35,11 +61,22 @@ const dateAfter = (days: number): string => {
 
 // Tạo form rỗng mới để các lần thêm không dùng chung mảng người tham dự.
 export const emptyActivity = (): ActivityValues => ({
-  name: "", startsAt: "", endsAt: "", location: "", content: "", audience: [], attachment: null, guests: [],
+  name: "",
+  startsAt: "",
+  endsAt: "",
+  location: "",
+  content: "",
+  audience: [],
+  attachment: null,
+  guests: [],
 });
 
 // Cấp ID riêng cho người ngoài hệ thống được thêm trong form Activity.
-export const createGuest = (): ActivityGuest => ({ id: `guest-${nextGuest++}`, name: "", email: "" });
+export const createGuest = (): ActivityGuest => ({
+  id: `guest-${nextGuest++}`,
+  name: "",
+  email: "",
+});
 
 // Tạo bản sao dữ liệu chỉnh sửa; không thay đổi bản ghi khi người dùng hủy form.
 const cloneValues = (values: ActivityValues): ActivityValues => ({
@@ -55,7 +92,9 @@ const cloneValues = (values: ActivityValues): ActivityValues => ({
 
 // Sao chép cả người tham gia theo đúng ID hoạt động đang được đọc.
 const cloneActivity = (record: ActivityRecord): ActivityRecord => ({
-  ...cloneValues(record), id: record.id, participants: record.participants.map((person) => ({ ...person })),
+  ...cloneValues(record),
+  id: record.id,
+  participants: record.participants.map((person) => ({ ...person })),
 });
 
 // Chỉ Activity sử dụng dữ liệu này; không ghi vào danh sách khách hàng của module khác.
@@ -73,23 +112,39 @@ const activities: ActivityRecord[] = activityNames.map((name, index) => {
     content: `Nội dung ${name.toLowerCase()}: kết nối và chia sẻ kinh nghiệm cùng khách hàng.`,
     audience: [...audienceValues],
     attachment: index === 0 || upcoming ? { name: "chuong-trinh.docx" } : null,
-    guests: index === 0 || upcoming ? guestNames.map((guest, guestIndex) => ({
-      id: `seed-${index}-${guestIndex}`, name: guest, email: guestIndex === 0 ? "doan.dang@alta.com.vn" : "duc.tran@alta.com.vn",
-    })) : [],
+    guests:
+      index === 0 || upcoming
+        ? guestNames.map((guest, guestIndex) => ({
+            id: `seed-${index}-${guestIndex}`,
+            name: guest,
+            email:
+              guestIndex === 0
+                ? "doan.dang@alta.com.vn"
+                : "duc.tran@alta.com.vn",
+          }))
+        : [],
     participants: Array.from({ length: count }, (_, personIndex) => ({
       id: `activity-${index + 1}-customer-${personIndex + 1}`,
       code: `DV${String(personIndex + 1).padStart(2, "0")}`,
-      name: `${customerNames[(personIndex + index) % customerNames.length]}${personIndex >= 6 ? ` ${personIndex + 1}` : ""}`,
+      name: `${customerNames[(personIndex + index) % customerNames.length]}${
+        personIndex >= 6 ? ` ${personIndex + 1}` : ""
+      }`,
       email: `khachhang${index + 1}.${personIndex + 1}@example.com`,
-      audience: audienceOptions[1 + personIndex % 6].value as Audience,
+      audience: audienceOptions[1 + (personIndex % 6)].value as Audience,
       attended: !upcoming && personIndex < 70,
-      joinedAt: !upcoming && personIndex < 70 ? localDate(new Date(new Date(startsAt).getTime() + personIndex * 60000)) : "",
+      joinedAt:
+        !upcoming && personIndex < 70
+          ? localDate(
+              new Date(new Date(startsAt).getTime() + personIndex * 60000)
+            )
+          : "",
     })),
   };
 });
 
 // Lấy dữ liệu mẫu trong phiên hiện tại; tải lại ứng dụng sẽ khôi phục các bản ghi ban đầu.
-export const getActivities = (): ActivityRecord[] => activities.map(cloneActivity);
+export const getActivities = (): ActivityRecord[] =>
+  activities.map(cloneActivity);
 
 // Trả về undefined khi ID không tồn tại, không lấy dữ liệu của hoạt động khác.
 export const getActivity = (id?: string): ActivityRecord | undefined => {

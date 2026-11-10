@@ -6,7 +6,7 @@ import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import { emptyIndividual } from "../../../data/customers.mock";
+import { emptyIndividual } from "../../../constants/initialValues";
 import type { Option } from "../../../constants/options";
 import {
   activeOptions,

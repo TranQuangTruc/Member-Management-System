@@ -7,7 +7,7 @@ import ContactFields from "../../features/Customers/ContactFields/ContactFields"
 import FormSection from "../../features/Customers/FormSection/FormSection";
 import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../constants/options";
-import { emptyContact } from "../../data/customers.mock";
+import { emptyContact } from "../../constants/initialValues";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import { formatPhoneInput, unformatMoneyInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";

@@ -8,7 +8,7 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import { emptyContact, emptyEnterprise } from "../../../data/customers.mock";
+import { emptyContact, emptyEnterprise } from "../../../constants/initialValues";
 import {
   activeOptions,
   certificateOptions,
