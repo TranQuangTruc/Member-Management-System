@@ -17,6 +17,7 @@ import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import useTablePagination from "../../../../hooks/useTablePagination";
 import {
   addressOptions,
   fieldOptions,
@@ -121,7 +122,7 @@ const EnterpriseCustomer = () => {
   const [address, setAddress] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage } = useTablePagination();
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const previousKeyword = useRef("");

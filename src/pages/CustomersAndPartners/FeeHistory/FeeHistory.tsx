@@ -264,7 +264,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
             <Button
               className={styles.backButton}
               text="Quay lại danh sách"
-              onClick={() => navigate(data.listPath!)}
+              onClick={() => navigate(-1)}
             />
           )}
         </div>

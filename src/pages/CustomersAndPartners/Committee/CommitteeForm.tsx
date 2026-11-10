@@ -221,7 +221,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         text={readOnly ? "Đóng" : "Huỷ"}
         primary={false}
         hover
-        onClick={() => navigate("/customers")}
+        onClick={() => navigate(-1)}
       />
       {!readOnly && (
         <Button

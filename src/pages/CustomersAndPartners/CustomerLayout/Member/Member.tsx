@@ -28,6 +28,7 @@ import { CommitteeMemberFormState } from "../../../../types/typesComittee";
 import debounce from "lodash/debounce";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import useTablePagination from "../../../../hooks/useTablePagination";
 
 const PAGE_SIZE = 6;
 
@@ -91,7 +92,7 @@ const Member = () => {
   const [status, setStatus] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage } = useTablePagination();
   const [total, setTotal] = useState<number>(0);
   const previousKeyword = useRef("");
 

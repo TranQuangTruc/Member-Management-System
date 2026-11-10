@@ -21,6 +21,7 @@ import { ALL } from "../../../../utils/optionsCustomer";
 import { date, downloadCsv } from "../../../../utils/downloadCsvCustomer";
 import debounce from "lodash/debounce";
 import { toast } from "../../../../utils/toast";
+import useTablePagination from "../../../../hooks/useTablePagination";
 import {
   getCountPartner,
   getCountPartnerProps,
@@ -109,7 +110,7 @@ const Partner = () => {
   const [categoryFilter, setCategoryFilter] = useState(ALL);
   const [keyword, setKeyword] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
+  const { page, setPage } = useTablePagination();
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const previousKeyword = useRef("");

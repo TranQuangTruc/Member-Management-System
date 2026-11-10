@@ -40,8 +40,6 @@ import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./EnterpriseForm.module.css";
 
-const LIST_PATH = "/customers/enterprise";
-
 type TextKey =
   | "loginCode"
   | "cardCode"
@@ -230,7 +228,7 @@ const EnterpriseForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(LIST_PATH)}
+          onClick={() => navigate(-1)}
         />
         <Button
           text="Chỉnh sửa"

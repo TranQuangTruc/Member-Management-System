@@ -33,8 +33,6 @@ import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./IndividualForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
 
-const LIST_PATH = "/customers/individual";
-
 type TextKey =
   | "loginCode"
   | "cardCode"
@@ -188,7 +186,7 @@ const IndividualForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(LIST_PATH)}
+          onClick={() => navigate(-1)}
         />
         <Button
           text="Chỉnh sửa"
