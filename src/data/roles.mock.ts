@@ -1,4 +1,3 @@
-
 import type { Role, PermissionGroup } from "../types/typesRole";
 
 // Tao danh sach tat ca nhom chuc nang va quyen mac dinh.
@@ -145,149 +144,145 @@ export const createPermissionGroups = (): PermissionGroup[] => [
     selectedPermissions: [],
   },
 
-  // 12.1 Hang thanh vien
+  // 12. Hang thanh vien
   {
-    id: 121,
+    id: 12,
     name: "Chức năng cài đặt - Hạng thành viên",
-    permissions: [
-      { id: "12.1.1", title: "Xem danh sách hạng thành viên" },
-    ],
+    permissions: [{ id: "12.1", title: "Xem danh sách hạng thành viên" }],
     selectedPermissions: [],
   },
 
-  // 12.2.1 Quan ly vai tro
+  // 13. Quan ly vai tro
   {
-    id: 1221,
+    id: 13,
     name: "Chức năng cài đặt - Quản lý vai trò",
     permissions: [
-      { id: "12.2.1.1", title: "Xem danh sách vai trò" },
-      { id: "12.2.1.2", title: "Xóa vai trò" },
-      { id: "12.2.1.3", title: "Cập nhật vai trò" },
-      { id: "12.2.1.4", title: "Thêm vai trò" },
+      { id: "13.1", title: "Xem danh sách vai trò" },
+      { id: "13.2", title: "Xóa vai trò" },
+      { id: "13.3", title: "Cập nhật vai trò" },
+      { id: "13.4", title: "Thêm vai trò" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.2.2 Tai khoan quan tri
+  // 14. Tai khoan quan tri
   {
-    id: 1222,
+    id: 14,
     name: "Chức năng cài đặt - Tài khoản quản trị",
     permissions: [
-      { id: "12.2.2.1", title: "Xem danh sách tài khoản quản trị" },
-      { id: "12.2.2.2", title: "Xóa tài khoản" },
-      { id: "12.2.2.3", title: "Cập nhật tài khoản" },
-      { id: "12.2.2.4", title: "Thêm tài khoản" },
+      { id: "14.1", title: "Xem danh sách tài khoản quản trị" },
+      { id: "14.2", title: "Xóa tài khoản" },
+      { id: "14.3", title: "Cập nhật tài khoản" },
+      { id: "14.4", title: "Thêm tài khoản" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.1 Nganh
+  // 15. Nganh
   {
-    id: 1231,
+    id: 15,
     name: "Chức năng cài đặt - Danh mục ngành",
     permissions: [
-      { id: "12.3.1.1", title: "Xem danh sách ngành" },
-      { id: "12.3.1.2", title: "Xóa ngành" },
-      { id: "12.3.1.3", title: "Cập nhật ngành" },
-      { id: "12.3.1.4", title: "Thêm ngành" },
+      { id: "15.1", title: "Xem danh sách ngành" },
+      { id: "15.2", title: "Xóa ngành" },
+      { id: "15.3", title: "Cập nhật ngành" },
+      { id: "15.4", title: "Thêm ngành" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.2 Linh vuc
+  // 16. Linh vuc
   {
-    id: 1232,
+    id: 16,
     name: "Chức năng cài đặt - Danh mục lĩnh vực",
     permissions: [
-      { id: "12.3.2.1", title: "Xem danh sách lĩnh vực" },
-      { id: "12.3.2.2", title: "Xóa lĩnh vực" },
-      { id: "12.3.2.3", title: "Cập nhật lĩnh vực" },
-      { id: "12.3.2.4", title: "Thêm lĩnh vực" },
+      { id: "16.1", title: "Xem danh sách lĩnh vực" },
+      { id: "16.2", title: "Xóa lĩnh vực" },
+      { id: "16.3", title: "Cập nhật lĩnh vực" },
+      { id: "16.4", title: "Thêm lĩnh vực" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.3 Thi truong
+  // 17. Thi truong
   {
-    id: 1233,
+    id: 17,
     name: "Chức năng cài đặt - Danh mục thị trường",
     permissions: [
-      { id: "12.3.3.1", title: "Xem danh sách thị trường" },
-      { id: "12.3.3.2", title: "Xóa thị trường" },
-      { id: "12.3.3.3", title: "Cập nhật thị trường" },
-      { id: "12.3.3.4", title: "Thêm thị trường" },
+      { id: "17.1", title: "Xem danh sách thị trường" },
+      { id: "17.2", title: "Xóa thị trường" },
+      { id: "17.3", title: "Cập nhật thị trường" },
+      { id: "17.4", title: "Thêm thị trường" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.4 Khach hang muc tieu
+  // 18. Khach hang muc tieu
   {
-    id: 1234,
+    id: 18,
     name: "Chức năng cài đặt - Danh mục khách hàng mục tiêu",
     permissions: [
-      { id: "12.3.4.1", title: "Xem danh sách khách hàng mục tiêu" },
-      { id: "12.3.4.2", title: "Xóa KHMT" },
-      { id: "12.3.4.3", title: "Cập nhật KHMT" },
-      { id: "12.3.4.4", title: "Thêm KHMT" },
+      { id: "18.1", title: "Xem danh sách khách hàng mục tiêu" },
+      { id: "18.2", title: "Xóa KHMT" },
+      { id: "18.3", title: "Cập nhật KHMT" },
+      { id: "18.4", title: "Thêm KHMT" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.5 Chung chi
+  // 19. Chung chi
   {
-    id: 1235,
+    id: 19,
     name: "Chức năng cài đặt - Danh mục chứng chỉ",
     permissions: [
-      { id: "12.3.5.1", title: "Xem danh sách chứng chỉ" },
-      { id: "12.3.5.2", title: "Xóa chứng chỉ" },
-      { id: "12.3.5.3", title: "Cập nhật chứng chỉ" },
-      { id: "12.3.5.4", title: "Thêm chứng chỉ" },
+      { id: "19.1", title: "Xem danh sách chứng chỉ" },
+      { id: "19.2", title: "Xóa chứng chỉ" },
+      { id: "19.3", title: "Cập nhật chứng chỉ" },
+      { id: "19.4", title: "Thêm chứng chỉ" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.6 To chuc
+  // 20. To chuc
   {
-    id: 1236,
+    id: 20,
     name: "Chức năng cài đặt - Danh mục tổ chức",
     permissions: [
-      { id: "12.3.6.1", title: "Xem danh sách tổ chức" },
-      { id: "12.3.6.2", title: "Xóa tổ chức" },
-      { id: "12.3.6.3", title: "Cập nhật tổ chức" },
-      { id: "12.3.6.4", title: "Thêm tổ chức" },
+      { id: "20.1", title: "Xem danh sách tổ chức" },
+      { id: "20.2", title: "Xóa tổ chức" },
+      { id: "20.3", title: "Cập nhật tổ chức" },
+      { id: "20.4", title: "Thêm tổ chức" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.3.7 Doanh nghiep
+  // 21. Doanh nghiep
   {
-    id: 1237,
+    id: 21,
     name: "Chức năng cài đặt - Danh mục doanh nghiệp",
     permissions: [
-      { id: "12.3.7.1", title: "Xem danh sách doanh nghiệp" },
-      { id: "12.3.7.2", title: "Xóa doanh nghiệp" },
-      { id: "12.3.7.3", title: "Cập nhật doanh nghiệp" },
-      { id: "12.3.7.4", title: "Thêm doanh nghiệp" },
+      { id: "21.1", title: "Xem danh sách doanh nghiệp" },
+      { id: "21.2", title: "Xóa doanh nghiệp" },
+      { id: "21.3", title: "Cập nhật doanh nghiệp" },
+      { id: "21.4", title: "Thêm doanh nghiệp" },
     ],
     selectedPermissions: [],
   },
 
-  // 12.4 Lien he
+  // 22. Lien he
   {
-    id: 124,
+    id: 22,
     name: "Chức năng cài đặt - Liên hệ",
     permissions: [
-      { id: "12.4.1", title: "Xem thông tin liên hệ" },
-      { id: "12.4.2", title: "Cập nhật thông tin liên hệ" },
+      { id: "22.1", title: "Xem thông tin liên hệ" },
+      { id: "22.2", title: "Cập nhật thông tin liên hệ" },
     ],
     selectedPermissions: [],
   },
 ];
 
 // Tao ban sao quyen duoc chon theo danh sach ID nhom.
-const createRolePermissions = (
-  groupIds: number[],
-): PermissionGroup[] =>
+const createRolePermissions = (groupIds: number[]): PermissionGroup[] =>
   createPermissionGroups().map((group) => ({
     ...group,
     selectedPermissions: groupIds.includes(group.id)
@@ -296,9 +291,7 @@ const createRolePermissions = (
   }));
 
 // Tao ban sao chi co quyen xem theo danh sach ID nhom.
-const createViewPermissions = (
-  groupIds: number[],
-): PermissionGroup[] =>
+const createViewPermissions = (groupIds: number[]): PermissionGroup[] =>
   createPermissionGroups().map((group) => ({
     ...group,
     selectedPermissions: groupIds.includes(group.id)
@@ -323,7 +316,7 @@ export const initialRoles: Role[] = [
     id: 2,
     code: "VT0002",
     name: "Quản lý hội viên",
-    permissionGroups: createRolePermissions([1, 121]),
+    permissionGroups: createRolePermissions([1, 12]),
   },
   {
     id: 3,
