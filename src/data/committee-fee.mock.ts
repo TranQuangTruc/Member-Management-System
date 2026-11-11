@@ -43,12 +43,14 @@ export const getFeeHistoryForMember = (
   const member = memberRecords.find(
     (record) => record.id === memberId || record.loginCode === memberId
   );
-  if (!member) return [];
+  if (!memberId) return [];
 
   return records
     .filter(
       (record) =>
-        record.customerId === member.id || record.customerId === member.loginCode
+        record.customerId === memberId ||
+        record.customerId === member?.id ||
+        record.customerId === member?.loginCode
     )
     .sort((left, right) => right.year - left.year)
     .map((record) => ({
