@@ -1,5 +1,5 @@
-
 import type { RouteObject } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 import Categorie, {
   CategoryList,
@@ -19,16 +19,49 @@ import OrganizationForm from "../pages/Categorie/Organization/OrganizationForm";
 import BusinessCategoryLayout from "../pages/Categorie/BusinessCategory/BusinessCategoryLayout";
 import BusinessCategoryPage from "../pages/Categorie/BusinessCategory/BusinessCategory";
 import BusinessCategoryForm from "../pages/Categorie/BusinessCategory/BusinessCategoryForm";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
+import { usePermission } from "../hooks/usePermission";
 
 const breadcrumbs = [
   { label: "Cài đặt", to: "/settings/categories" },
   { label: "Danh mục", to: "/settings/categories" },
 ];
 
+// Component tự động chọn tab danh mục đầu tiên mà người dùng có quyền.
+const CategoryIndex = () => {
+  const { hasPermission } = usePermission();
+  if (hasPermission("15.1")) {
+    return <CategoryList kind="industry" />;
+  }
+  if (hasPermission("16.1")) {
+    return <Navigate to="/settings/categories/fields" replace />;
+  }
+  if (hasPermission("17.1")) {
+    return <Navigate to="/settings/categories/markets" replace />;
+  }
+  if (hasPermission("18.1")) {
+    return <Navigate to="/settings/categories/target-customers" replace />;
+  }
+  if (hasPermission("19.1")) {
+    return <Navigate to="/settings/categories/certificates" replace />;
+  }
+  if (hasPermission("20.1")) {
+    return <Navigate to="/settings/categories/organizations" replace />;
+  }
+  if (hasPermission("21.1")) {
+    return <Navigate to="/settings/categories/enterprises" replace />;
+  }
+  return <Navigate to="/403" replace />;
+};
+
 export const categoryRoutes: RouteObject[] = [
   {
     path: "settings/categories",
-    element: <Categorie />,
+    element: (
+      <ProtectedRoute anyPermisions={["15.1", "16.1", "17.1", "18.1", "19.1", "20.1", "21.1"]}>
+        <Categorie />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs,
     },
@@ -36,7 +69,7 @@ export const categoryRoutes: RouteObject[] = [
       // Danh muc nganh
       {
         index: true,
-        element: <CategoryList kind="industry" />,
+        element: <CategoryIndex />,
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -47,7 +80,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "new",
-        element: <CategoryPage kind="industry" mode="create" />,
+        element: (
+          <ProtectedRoute permision="15.4">
+            <CategoryPage kind="industry" mode="create" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -59,7 +96,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: ":industryId/edit",
-        element: <CategoryPage kind="industry" mode="edit" />,
+        element: (
+          <ProtectedRoute permision="15.3">
+            <CategoryPage kind="industry" mode="edit" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -71,7 +112,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: ":industryId",
-        element: <CategoryPage kind="industry" mode="view" />,
+        element: (
+          <ProtectedRoute permision="15.1">
+            <CategoryPage kind="industry" mode="view" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -84,7 +129,11 @@ export const categoryRoutes: RouteObject[] = [
       // Danh muc linh vuc
       {
         path: "fields",
-        element: <FieldList />,
+        element: (
+          <ProtectedRoute permision="16.1">
+            <FieldList />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -95,7 +144,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "fields/new",
-        element: <FieldPage mode="create" />,
+        element: (
+          <ProtectedRoute permision="16.4">
+            <FieldPage mode="create" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -107,7 +160,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "fields/:fieldId/edit",
-        element: <FieldPage mode="edit" />,
+        element: (
+          <ProtectedRoute permision="16.3">
+            <FieldPage mode="edit" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -119,7 +176,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "fields/:fieldId",
-        element: <FieldPage mode="view" />,
+        element: (
+          <ProtectedRoute permision="16.1">
+            <FieldPage mode="view" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -132,7 +193,11 @@ export const categoryRoutes: RouteObject[] = [
       // Danh muc thi truong va khach hang muc tieu
       {
         path: "markets/new",
-        element: <CategoryPage kind="market" mode="create" />,
+        element: (
+          <ProtectedRoute permision="17.4">
+            <CategoryPage kind="market" mode="create" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -144,7 +209,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "markets/:marketId/edit",
-        element: <CategoryPage kind="market" mode="edit" />,
+        element: (
+          <ProtectedRoute permision="17.3">
+            <CategoryPage kind="market" mode="edit" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -156,7 +225,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "markets/:marketId",
-        element: <CategoryPage kind="market" mode="view" />,
+        element: (
+          <ProtectedRoute permision="17.1">
+            <CategoryPage kind="market" mode="view" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -168,7 +241,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "markets",
-        element: <CategoryList key="market" kind="market" />,
+        element: (
+          <ProtectedRoute permision="17.1">
+            <CategoryList key="market" kind="market" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -179,7 +256,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "target-customers/new",
-        element: <CategoryPage kind="targetCustomer" mode="create" />,
+        element: (
+          <ProtectedRoute permision="18.4">
+            <CategoryPage kind="targetCustomer" mode="create" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -191,7 +272,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "target-customers/:targetCustomerId/edit",
-        element: <CategoryPage kind="targetCustomer" mode="edit" />,
+        element: (
+          <ProtectedRoute permision="18.3">
+            <CategoryPage kind="targetCustomer" mode="edit" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -203,7 +288,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "target-customers/:targetCustomerId",
-        element: <CategoryPage kind="targetCustomer" mode="view" />,
+        element: (
+          <ProtectedRoute permision="18.1">
+            <CategoryPage kind="targetCustomer" mode="view" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -215,7 +304,11 @@ export const categoryRoutes: RouteObject[] = [
       },
       {
         path: "target-customers",
-        element: <CategoryList key="targetCustomer" kind="targetCustomer" />,
+        element: (
+          <ProtectedRoute permision="18.1">
+            <CategoryList key="targetCustomer" kind="targetCustomer" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
@@ -241,11 +334,19 @@ export const categoryRoutes: RouteObject[] = [
         children: [
           {
             index: true,
-            element: <CertificatePage />,
+            element: (
+              <ProtectedRoute permision="19.1">
+                <CertificatePage />
+              </ProtectedRoute>
+            ),
           },
           {
             path: "create",
-            element: <CertificateForm mode="create" />,
+            element: (
+              <ProtectedRoute permision="19.4">
+                <CertificateForm mode="create" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -260,7 +361,11 @@ export const categoryRoutes: RouteObject[] = [
           },
           {
             path: ":certificateId/edit",
-            element: <CertificateForm mode="edit" />,
+            element: (
+              <ProtectedRoute permision="19.3">
+                <CertificateForm mode="edit" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -275,7 +380,11 @@ export const categoryRoutes: RouteObject[] = [
           },
           {
             path: ":certificateId",
-            element: <CertificateForm mode="detail" />,
+            element: (
+              <ProtectedRoute permision="19.1">
+                <CertificateForm mode="detail" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -308,11 +417,19 @@ export const categoryRoutes: RouteObject[] = [
         children: [
           {
             index: true,
-            element: <OrganizationPage />,
+            element: (
+              <ProtectedRoute permision="20.1">
+                <OrganizationPage />
+              </ProtectedRoute>
+            ),
           },
           {
             path: "create",
-            element: <OrganizationForm mode="create" />,
+            element: (
+              <ProtectedRoute permision="20.4">
+                <OrganizationForm mode="create" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -327,7 +444,11 @@ export const categoryRoutes: RouteObject[] = [
           },
           {
             path: ":organizationId/edit",
-            element: <OrganizationForm mode="edit" />,
+            element: (
+              <ProtectedRoute permision="20.3">
+                <OrganizationForm mode="edit" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -342,7 +463,11 @@ export const categoryRoutes: RouteObject[] = [
           },
           {
             path: ":organizationId",
-            element: <OrganizationForm mode="detail" />,
+            element: (
+              <ProtectedRoute permision="20.1">
+                <OrganizationForm mode="detail" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -375,11 +500,19 @@ export const categoryRoutes: RouteObject[] = [
         children: [
           {
             index: true,
-            element: <BusinessCategoryPage />,
+            element: (
+              <ProtectedRoute permision="21.1">
+                <BusinessCategoryPage />
+              </ProtectedRoute>
+            ),
           },
           {
             path: "create",
-            element: <BusinessCategoryForm mode="create" />,
+            element: (
+              <ProtectedRoute permision="21.4">
+                <BusinessCategoryForm mode="create" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -394,7 +527,11 @@ export const categoryRoutes: RouteObject[] = [
           },
           {
             path: ":businessCategoryId/edit",
-            element: <BusinessCategoryForm mode="edit" />,
+            element: (
+              <ProtectedRoute permision="21.3">
+                <BusinessCategoryForm mode="edit" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },
@@ -409,7 +546,11 @@ export const categoryRoutes: RouteObject[] = [
           },
           {
             path: ":businessCategoryId",
-            element: <BusinessCategoryForm mode="detail" />,
+            element: (
+              <ProtectedRoute permision="21.1">
+                <BusinessCategoryForm mode="detail" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Cài đặt", to: "/settings/categories" },

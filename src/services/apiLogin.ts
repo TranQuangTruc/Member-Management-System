@@ -1,4 +1,6 @@
-const loginApi = async (userEmail: string , password : string) => {
+import { LoginApiResponse } from "../types/auth";
+
+const loginApi = async (userEmail: string, password: string) => {
   const res = await fetch(`/api/Authenticate`, {
     method: "POST",
     headers: {
@@ -12,10 +14,12 @@ const loginApi = async (userEmail: string , password : string) => {
   if (!res.ok) {
     return null;
   }
-  const data = await res.json();
+  const data: LoginApiResponse = await res.json();
   // console.log(data);
-  localStorage.setItem("accessToken", data.message);
-  return data.message;
+  if (data?.token) {
+    localStorage.setItem("accessToken", data.token);
+  }
+  return data;
 };
 
 export default loginApi;

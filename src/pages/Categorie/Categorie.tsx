@@ -20,19 +20,21 @@ import minusCircle from "../../assets/icons/minus-circle.svg";
 import inputStyles from "../../components/Input/Input.module.css";
 import { createCategoryId } from "./helpers";
 import styles from "./Categorie.module.css";
+import { usePermission } from "../../hooks/usePermission";
 
 export const categorieTabs = [
-  { label: "Ngành", path: "/settings/categories" },
-  { label: "Lĩnh vực", path: "/settings/categories/fields" },
-  { label: "Thị trường", path: "/settings/categories/markets" },
+  { label: "Ngành", path: "/settings/categories", permision: "15.1" },
+  { label: "Lĩnh vực", path: "/settings/categories/fields", permision: "16.1" },
+  { label: "Thị trường", path: "/settings/categories/markets", permision: "17.1" },
   {
     label: "Khách hàng mục tiêu",
     path: "/settings/categories/target-customers",
     title: "Danh sách nhóm khách hàng mục tiêu",
+    permision: "18.1",
   },
-  { label: "Chứng chỉ", path: "/settings/categories/certificates" },
-  { label: "Tổ chức", path: "/settings/categories/organizations" },
-  { label: "Doanh nghiệp", path: "/settings/categories/enterprises" },
+  { label: "Chứng chỉ", path: "/settings/categories/certificates", permision: "19.1" },
+  { label: "Tổ chức", path: "/settings/categories/organizations", permision: "20.1" },
+  { label: "Doanh nghiệp", path: "/settings/categories/enterprises", permision: "21.1" },
 ];
 
 type Industry = {
@@ -476,6 +478,9 @@ const Categorie = () => {
   activeTab?.path === "/settings/categories"
     ? "Danh mục ngành"
     : activeTab?.label ?? "";
+  const { hasPermission } = usePermission();
+  const visibleTabs = categorieTabs.filter((tab) => hasPermission(tab.permision));
+
   return (
     <div className={activeTab ? `content ${styles.page}` : undefined}>
       <div hidden={!activeTab}>
@@ -484,7 +489,7 @@ const Categorie = () => {
             <h1 className="h1">{title}</h1>
 
             <div className={styles.tabs}>
-              <TabNavigation tabs={categorieTabs} />
+              <TabNavigation tabs={visibleTabs} />
             </div>
           </>
         )}

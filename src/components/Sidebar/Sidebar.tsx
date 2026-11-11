@@ -3,23 +3,47 @@ import { NavLink, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import Logo from "../../assets/images/Logo.svg";
 import Down from "../../assets/icons/Down.svg";
+import { usePermission } from "../../hooks/usePermission";
 
 const menuItems = [
-  { label: "Trang chủ", path: "/" },
-  { label: "Câu lạc bộ", path: "/clubs" },
-  { label: "Khách hàng & Đối tác", path: "/customers" },
-  { label: "Hoạt động", path: "/activities" },
-  { label: "Hội phí", path: "/membership-fees" },
-  { label: "Tài trợ", path: "/sponsors" },
-  { label: "Thông báo", path: "/notifications" },
-  { label: "Lịch", path: "/calendar" },
+  { label: "Trang chủ", path: "/", permision: "1.1" },
+  { label: "Câu lạc bộ", path: "/clubs", permision: "2.1" },
+  {
+    label: "Khách hàng & Đối tác",
+    path: "/customers",
+    anyPermisions: ["4.1", "5.1", "6.1"],
+  },
+  { label: "Hoạt động", path: "/activities", permision: "7.1" },
+  { label: "Hội phí", path: "/membership-fees", permision: "8.1" },
+  { label: "Tài trợ", path: "/sponsors", permision: "9.1" },
+  { label: "Thông báo", path: "/notifications", permision: "10.1" },
+  { label: "Lịch", path: "/calendar", permision: "11.1" },
 ];
-
 const settingItems = [
-  { label: "Hạng thành viên", path: "/settings/membership-levels" },
-  { label: "Quản lý người dùng", path: "/settings/users" },
-  { label: "Danh mục", path: "/settings/categories" },
-  { label: "Liên hệ", path: "/settings/contact" },
+  {
+    label: "Hạng thành viên",
+    path: "/settings/membership-levels",
+    permision: "12.1",
+  },
+  {
+    label: "Quản lý người dùng",
+    path: "/settings/users",
+    anyPermisions: ["13.1", "14.1"],
+  },
+  {
+    label: "Danh mục",
+    path: "/settings/categories",
+    anyPermisions: [
+      "15.1",
+      "16.1",
+      "17.1",
+      "18.1",
+      "19.1",
+      "20.1",
+      "21.1",
+    ],
+  },
+  { label: "Liên hệ", path: "/settings/contact", permision: "22.1" },
 ];
 
 interface SidebarProps {
@@ -31,12 +55,29 @@ interface SidebarProps {
 const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
   const location = useLocation();
   const isSettingPath = location.pathname.startsWith("/settings");
-
   // Mac dinh an menu con khi moi tai trang
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
-
   // Luu trang thai active cua menu Cai dat
   const [settingsActive, setSettingsActive] = useState<boolean>(false);
+  const { hasPermission, hasAnyPermission } = usePermission();
+
+  // Lọc menu chính được phép hiển thị
+  const visibleMenuItems = menuItems.filter((item) =>
+    item.permision
+      ? hasPermission(item.permision)
+      : item.anyPermisions
+      ? hasAnyPermission(item.anyPermisions)
+      : true
+  );
+
+  // Lọc menu con Cài đặt được phép hiển thị
+  const visibleSettingItems = settingItems.filter((item) =>
+    item.permision
+      ? hasPermission(item.permision)
+      : item.anyPermisions
+      ? hasAnyPermission(item.anyPermisions)
+      : true
+  );
 
   // Dong bo trang thai menu khi chuyen trang
   useEffect(() => {
@@ -88,7 +129,7 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
       </div>
 
       <nav className={styles["sidebar-nav"]}>
-        {menuItems.map((item) => (
+        {visibleMenuItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
@@ -103,42 +144,44 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
             {item.label}
           </NavLink>
         ))}
-
-        <button
-          type="button"
-          className={`${styles["sidebar-settings"]} ${
-            settingsActive ? styles.active : ""
-          }`}
-          onClick={handleSettingsClick}
-          aria-expanded={settingsOpen}
-        >
-          <span>Cài đặt</span>
-          <img
-            src={Down}
-            className={`${styles["settings-chevron"]} ${
-              settingsOpen ? styles["chevron-open"] : ""
-            }`}
-            alt=""
-          />
-        </button>
-
-        {settingsOpen && (
-          <div className={styles["sidebar-nav"]}>
-            {settingItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={() => onClose?.()}
-                className={({ isActive }) =>
-                  `${styles["sidebar-sublink"]} ${
-                    isActive ? styles.active : ""
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
+        {visibleSettingItems.length > 0 && (
+          <>
+            <button
+              type="button"
+              className={`${styles["sidebar-settings"]} ${
+                settingsActive ? styles.active : ""
+              }`}
+              onClick={handleSettingsClick}
+              aria-expanded={settingsOpen}
+            >
+              <span>Cài đặt</span>
+              <img
+                src={Down}
+                className={`${styles["settings-chevron"]} ${
+                  settingsOpen ? styles["chevron-open"] : ""
+                }`}
+                alt=""
+              />
+            </button>
+            {settingsOpen && (
+              <div className={styles["sidebar-nav"]}>
+                {settingItems.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => onClose?.()}
+                    className={({ isActive }) =>
+                      `${styles["sidebar-sublink"]} ${
+                        isActive ? styles.active : ""
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </nav>
 

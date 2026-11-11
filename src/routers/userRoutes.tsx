@@ -1,5 +1,5 @@
-
 import type { RouteObject } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 import User from "../pages/User/User";
 import RoleManagement from "../pages/User/RoleManagement/RoleManagement";
@@ -8,11 +8,29 @@ import RoleDetail from "../pages/User/RoleManagement/RoleDetail";
 import AdminAccount from "../pages/User/AdminAccount/AdminAccount";
 import AdminForm from "../pages/User/AdminAccount/AdminForm";
 import AdminDetail from "../pages/User/AdminAccount/AdminDetail";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
+import { usePermission } from "../hooks/usePermission";
+
+// Component tự động điều hướng sang tab tài khoản nếu không có quyền xem vai trò.
+const UserIndex = () => {
+  const { hasPermission } = usePermission();
+  if (hasPermission("13.1")) {
+    return <RoleManagement />;
+  }
+  if (hasPermission("14.1")) {
+    return <Navigate to="/settings/users/accounts" replace />;
+  }
+  return <Navigate to="/403" replace />;
+};
 
 export const userRoutes: RouteObject[] = [
   {
     path: "settings/users",
-    element: <User />,
+    element: (
+      <ProtectedRoute anyPermisions={["13.1", "14.1"]}>
+        <User />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Cài đặt", to: "/settings" },
@@ -23,7 +41,7 @@ export const userRoutes: RouteObject[] = [
       // Quan ly vai tro
       {
         index: true,
-        element: <RoleManagement />,
+        element: <UserIndex />,
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -34,7 +52,11 @@ export const userRoutes: RouteObject[] = [
       },
       {
         path: "create",
-        element: <RoleForm />,
+        element: (
+          <ProtectedRoute permision="13.4">
+            <RoleForm />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -46,7 +68,11 @@ export const userRoutes: RouteObject[] = [
       },
       {
         path: "roles/:id",
-        element: <RoleDetail />,
+        element: (
+          <ProtectedRoute permision="13.1">
+            <RoleDetail />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -58,7 +84,11 @@ export const userRoutes: RouteObject[] = [
       },
       {
         path: "roles/:id/edit",
-        element: <RoleForm />,
+        element: (
+          <ProtectedRoute permision="13.3">
+            <RoleForm />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -72,7 +102,11 @@ export const userRoutes: RouteObject[] = [
       // Tai khoan quan tri
       {
         path: "accounts",
-        element: <AdminAccount />,
+        element: (
+          <ProtectedRoute permision="14.1">
+            <AdminAccount />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -86,7 +120,11 @@ export const userRoutes: RouteObject[] = [
       },
       {
         path: "accounts/create",
-        element: <AdminForm />,
+        element: (
+          <ProtectedRoute permision="14.4">
+            <AdminForm />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -101,7 +139,11 @@ export const userRoutes: RouteObject[] = [
       },
       {
         path: "accounts/:id",
-        element: <AdminDetail />,
+        element: (
+          <ProtectedRoute permision="14.1">
+            <AdminDetail />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
@@ -116,7 +158,11 @@ export const userRoutes: RouteObject[] = [
       },
       {
         path: "accounts/:id/edit",
-        element: <AdminDetail />,
+        element: (
+          <ProtectedRoute permision="14.3">
+            <AdminDetail />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },

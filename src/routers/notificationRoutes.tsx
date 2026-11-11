@@ -4,18 +4,27 @@ import Notification from "../pages/Notification/Notification";
 import NotificationCreate from "../pages/Notification/NotificationCreate";
 import NotificationDetail from "../pages/Notification/NotificationDetail";
 import NotificationEdit from "../pages/Notification/NotificationEdit";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
 export const notificationRoutes: RouteObject[] = [
   {
     path: "notifications",
-    element: <Notification />,
+    element: (
+      <ProtectedRoute permision="10.1">
+        <Notification />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [{ label: "Thông báo", to: "/notifications" }],
     },
   },
   {
     path: "notifications/create",
-    element: <NotificationCreate />,
+    element: (
+      <ProtectedRoute permision="10.4">
+        <NotificationCreate />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Thông báo", to: "/notifications" },
@@ -25,7 +34,11 @@ export const notificationRoutes: RouteObject[] = [
   },
   {
     path: "notifications/:id",
-    element: <NotificationDetail />,
+    element: (
+      <ProtectedRoute permision="10.1">
+        <NotificationDetail />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Thông báo", to: "/notifications" },
@@ -35,7 +48,11 @@ export const notificationRoutes: RouteObject[] = [
   },
   {
     path: "notifications/:id/edit",
-    element: <NotificationEdit />,
+    element: (
+      <ProtectedRoute permision="10.3">
+        <NotificationEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Thông báo", to: "/notifications" },

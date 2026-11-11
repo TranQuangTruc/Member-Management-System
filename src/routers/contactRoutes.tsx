@@ -1,13 +1,17 @@
-
 import type { RouteObject } from "react-router-dom";
 
 import Contact from "../pages/Contact/Contact";
 import ContactEdit from "../pages/Contact/ContactEdit";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
 export const contactRoutes: RouteObject[] = [
   {
     path: "settings/contact",
-    element: <Contact />,
+    element: (
+      <ProtectedRoute permision="22.1">
+        <Contact />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Cài đặt", to: "/settings" },
@@ -17,7 +21,11 @@ export const contactRoutes: RouteObject[] = [
   },
   {
     path: "settings/contact/edit",
-    element: <ContactEdit />,
+    element: (
+      <ProtectedRoute permision="22.2">
+        <ContactEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Cài đặt", to: "/settings" },

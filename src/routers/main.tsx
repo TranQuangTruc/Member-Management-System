@@ -19,6 +19,7 @@ import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
 import { contactRoutes } from "./contactRoutes";
+import Forbidden from "../pages/Forbidden/Forbidden";
 
 const requireAuth = async () => {
   // const res = await authApi();
@@ -62,6 +63,10 @@ export const router = createBrowserRouter([
             { label: "Thông tin cơ bản" },
           ],
         },
+      },
+      {
+        path: "/403",
+        element: <Forbidden />,
       },
       ...clubRoutes,
       ...customerPartnerRoutes,
