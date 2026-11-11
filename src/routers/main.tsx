@@ -22,13 +22,6 @@ import { contactRoutes } from "./contactRoutes";
 import Forbidden from "../pages/Forbidden/Forbidden";
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
-const requireAuth = async () => {
-  // const res = await authApi();
-  // if (!res) {
-  //   throw redirect("/login");
-  // }
-  return null;
-};
 const guestOnly = async () => {
   // const res = await authApi();
   // if (res) {
@@ -54,7 +47,6 @@ export const router = createBrowserRouter([
         <MainScreen />
       </ProtectedRoute>
     ),
-    loader: requireAuth,
     errorElement: <Oops />,
     children: [
       ...homeRoutes,

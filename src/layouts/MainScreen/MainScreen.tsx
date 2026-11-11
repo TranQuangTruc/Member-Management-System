@@ -1,5 +1,5 @@
 import styles from "./MainScreen.module.css";
-import { Outlet, useLoaderData, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import BG from "../../assets/icons/BG.svg";
 import ActionButton, {
@@ -7,6 +7,7 @@ import ActionButton, {
 } from "../../components/ActionButton/ActionButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Header from "../../components/Header/Header";
+import { useAuth } from "../../context/AuthContext";
 
 export type PageAction = {
   type: ActionType;
@@ -28,7 +29,7 @@ const MainScreen = () => {
     setActionsState(nextActions);
   }, []);
   const outletContext = useMemo<MainContext>(() => ({ setActions }), [setActions]);
-  const user = useLoaderData();
+  const { user } = useAuth();
 
   // Tự động đóng sidebar khi chuyển trang
   useEffect(() => {
