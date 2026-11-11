@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter, { FilterOption } from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -279,7 +280,7 @@ const Partner = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -287,28 +288,31 @@ const Partner = () => {
       key: "code",
       title: "Mã Đối tác",
       dataIndex: "loginCode",
-      width: "calc(140px * var(--s))",
+      width: "12%",
       align: "center",
     },
     {
       key: "name",
       title: "Tên đối tác",
       dataIndex: "name",
+      width: "25%",
     },
     {
       key: "partnerType",
       title: "Loại đối tác",
       dataIndex: "partnerType",
+      width: "18%",
     },
     {
       key: "category",
       title: "Phân loại",
       dataIndex: "category",
+      width: "10%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -319,7 +323,7 @@ const Partner = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(175px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -337,7 +341,7 @@ const Partner = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}

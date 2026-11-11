@@ -39,6 +39,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./EnterpriseForm.module.css";
+import formStyles from "../CustomerForm.module.css";
 
 type TextKey =
   | "loginCode"
@@ -89,7 +90,7 @@ const EnterpriseForm = ({
   const navigate = useNavigate();
   const readOnly = mode === "view";
   const [values, setValues] = useState<EnterpriseFormValues>(
-    () => initialValues ?? emptyEnterprise()
+    () => initialValues ?? emptyEnterprise(),
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
@@ -107,7 +108,7 @@ const EnterpriseForm = ({
   // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof EnterpriseFormValues>(
     key: K,
-    value: EnterpriseFormValues[K]
+    value: EnterpriseFormValues[K],
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     const error = validateEnterpriseField(key, value, mode);
@@ -136,12 +137,12 @@ const EnterpriseForm = ({
   const updateContact = (
     index: number,
     field: keyof Contact,
-    value: string
+    value: string,
   ) => {
     setValues((prev) => ({
       ...prev,
       contacts: prev.contacts.map((contact, i) =>
-        i === index ? { ...contact, [field]: value } : contact
+        i === index ? { ...contact, [field]: value } : contact,
       ),
     }));
     const error = validateContactField(field, value);
@@ -200,7 +201,7 @@ const EnterpriseForm = ({
     placeholder: string,
     required = false,
     type?: string,
-    max?: string
+    max?: string,
   ) => {
     const raw = values[key];
     const display =
@@ -261,6 +262,7 @@ const EnterpriseForm = ({
 
   return (
     <form
+      className={formStyles.mobileLabelTop}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       onSubmit={(e) => {
@@ -281,35 +283,35 @@ const EnterpriseForm = ({
                 "loginCode",
                 mode === "create" ? "Mã đăng nhập" : "Mã Khách hàng",
                 "Nhập mã Khách hàng",
-                true
+                true,
               )}
               {text("cardCode", "Mã thẻ", "Nhập mã thẻ")}
               {text(
                 "nameVi",
                 "Tên doanh nghiệp (Tiếng Việt)",
                 "Nhập tên doanh nghiệp",
-                true
+                true,
               )}
               {text(
                 "nameEn",
                 "Tên doanh nghiệp (Tiếng Anh)",
-                "Nhập tên doanh nghiệp"
+                "Nhập tên doanh nghiệp",
               )}
               {text(
                 "shortName",
                 "Tên doanh nghiệp (Tên viết tắt)",
-                "Nhập tên doanh nghiệp"
+                "Nhập tên doanh nghiệp",
               )}
               {text(
                 "headOffice",
                 "Địa chỉ trụ sở chính",
                 "Nhập địa chỉ trụ sở chính",
-                true
+                true,
               )}
               {text(
                 "transactionOffice",
                 "Địa chỉ văn phòng giao dịch",
-                "Nhập địa chỉ văn phòng giao dịch"
+                "Nhập địa chỉ văn phòng giao dịch",
               )}
               {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
               {text(
@@ -317,7 +319,7 @@ const EnterpriseForm = ({
                 "Số điện thoại",
                 "Nhập số điện thoại",
                 true,
-                "tel"
+                "tel",
               )}
               {text("website", "Website", "Nhập website")}
               {text("fanpage", "Fanpage", "Nhập fanpage")}
@@ -327,7 +329,7 @@ const EnterpriseForm = ({
                 "Nhập ngày thành lập",
                 false,
                 "date",
-                `${TODAY}`
+                `${TODAY}`,
               )}
               {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
               {text(
@@ -335,7 +337,7 @@ const EnterpriseForm = ({
                 mode === "create"
                   ? "Doanh thu trước gia nhập"
                   : "Doanh thu năm 2021",
-                "Nhập doanh thu năm 2021"
+                "Nhập doanh thu năm 2021",
               )}
               {text("email", "Email", "Nhập email", true)}
             </FormSection>
@@ -410,7 +412,7 @@ const EnterpriseForm = ({
               {text(
                 "commendation",
                 "Bằng khen, giấy khen",
-                "Nhập bằng khen, giấy khen"
+                "Nhập bằng khen, giấy khen",
               )}
             </FormSection>
 

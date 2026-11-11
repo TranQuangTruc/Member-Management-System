@@ -31,6 +31,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./IndividualForm.module.css";
+import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
 
 type TextKey =
@@ -69,7 +70,7 @@ const IndividualForm = ({
   const readOnly = mode === "view";
 
   const [values, setValues] = useState<IndividualFormValues>(
-    () => initialValues ?? emptyIndividual()
+    () => initialValues ?? emptyIndividual(),
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
@@ -77,7 +78,7 @@ const IndividualForm = ({
   // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof IndividualFormValues>(
     key: K,
-    value: IndividualFormValues[K]
+    value: IndividualFormValues[K],
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     const error = validateIndividualField(key, value, mode);
@@ -137,7 +138,7 @@ const IndividualForm = ({
     placeholder: string,
     required = false,
     type?: string,
-    max?: string
+    max?: string,
   ) => (
     <Input
       name={key}
@@ -158,7 +159,7 @@ const IndividualForm = ({
     key: "boardTitle" | "boardTerm",
     label: string,
     placeholder: string,
-    options: Option[]
+    options: Option[],
   ) => (
     <div>
       <Select
@@ -213,6 +214,7 @@ const IndividualForm = ({
 
   return (
     <form
+      className={formStyles.mobileLabelTop}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       onSubmit={(e) => {
@@ -238,7 +240,7 @@ const IndividualForm = ({
                 "Chọn ngày sinh (dd/mm/yyyy)",
                 true,
                 "date",
-                TODAY
+                TODAY,
               )}
 
               <Radio
@@ -257,7 +259,7 @@ const IndividualForm = ({
                 "Số điện thoại",
                 "Nhập số điện thoại",
                 true,
-                "tel"
+                "tel",
               )}
               {text("email", "Email", "Nhập email", true)}
               {text("unit", "Đơn vị", "Nhập đơn vị")}
@@ -301,13 +303,13 @@ const IndividualForm = ({
                     "boardTitle",
                     "Chức danh",
                     "Chọn chức danh",
-                    boardTitleOptions
+                    boardTitleOptions,
                   )}
                   {boardSelect(
                     "boardTerm",
                     "Nhiệm kỳ",
                     "Chọn nhiệm kỳ",
-                    boardTermOptions
+                    boardTermOptions,
                   )}
                 </>
               )}

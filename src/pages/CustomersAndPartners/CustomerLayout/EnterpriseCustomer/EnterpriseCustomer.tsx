@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -302,7 +303,7 @@ const EnterpriseCustomer = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -310,33 +311,37 @@ const EnterpriseCustomer = () => {
       key: "code",
       title: "Mã Khách hàng",
       dataIndex: "loginCode",
-      width: "calc(140px * var(--s))",
+      width: "13%",
       align: "center",
     },
     {
       key: "nameVi",
       title: "Tên khách hàng",
       dataIndex: "nameVi",
+      width: "14%",
     },
     {
       key: "field",
       title: "Lĩnh vực",
       dataIndex: "field",
+      width: "9%",
     },
     {
       key: "markets",
       title: "Thị trường",
       dataIndex: "markets",
+      width: "11%",
     },
     {
       key: "targetCustomers",
       title: "Khách hàng mục tiêu",
       dataIndex: "targetCustomers",
+      width: "18%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -347,7 +352,7 @@ const EnterpriseCustomer = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(175px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -365,7 +370,7 @@ const EnterpriseCustomer = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
@@ -401,6 +406,7 @@ const EnterpriseCustomer = () => {
           data={rows}
           rowKey="loginCode"
           loading={loading}
+          className={styles.enterpriseTable}
         />
       </div>
 

@@ -10,6 +10,7 @@ import Pagination from "../../../../components/Pagination/Pagination";
 import Filter, { FilterOption } from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
+import styles from "../CustomerList.module.css";
 import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
@@ -249,7 +250,7 @@ const Member = () => {
     {
       key: "index",
       title: "STT",
-      width: "calc(58px * var(--s))",
+      width: "6%",
       align: "center",
       render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
     },
@@ -257,33 +258,37 @@ const Member = () => {
       key: "code",
       title: "Mã",
       dataIndex: "loginCode",
-      width: "calc(140px * var(--s))",
+      width: "8%",
       align: "center",
     },
     {
       key: "name",
       title: "Họ và tên",
       dataIndex: "name",
+      width: "14%",
     },
     {
       key: "email",
       title: "Email",
       dataIndex: "email",
+      width: "17%",
     },
     {
       key: "organisation",
       title: "Tên đơn vị",
       dataIndex: "organisation",
+      width: "14%",
     },
     {
       key: "position",
       title: "Chức vụ",
       dataIndex: "position",
+      width: "10%",
     },
     {
       key: "status",
       title: "Tình trạng hoạt động",
-      width: "calc(185px * var(--s))",
+      width: "18%",
       render: (_value, record) => (
         <Status
           status={record.isActive ? "success" : "error"}
@@ -294,7 +299,7 @@ const Member = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(158px * var(--s))",
+      width: "11%",
       align: "center",
       render: (_value, record) => (
         <ActionMenu
@@ -307,7 +312,7 @@ const Member = () => {
 
   return (
     <>
-      <div className="frame">
+      <div className={`frame ${styles.list} ${styles.toolbar560}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}

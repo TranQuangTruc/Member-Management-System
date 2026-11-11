@@ -11,6 +11,7 @@ import IndustrySection, {
 } from "../../../features/PartnerCreate/IndustrySection";
 
 import styles from "./PartnerCreate.module.css";
+import formStyles from "../CustomerForm.module.css";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
 
@@ -104,20 +105,20 @@ type PartnerFormProps = {
   additionalContacts: ContactInfo[];
   onValueChange: <K extends keyof FormValues>(
     key: K,
-    value: FormValues[K]
+    value: FormValues[K],
   ) => void;
   onPersonalInfoChange: (
     field: keyof PersonalInfoValues,
-    value: string
+    value: string,
   ) => void;
   onIndustryInfoChange: (
     field: keyof IndustryInfoValues,
-    value: string | string[]
+    value: string | string[],
   ) => void;
   onAdditionalContactChange: (
     index: number,
     field: keyof ContactInfo,
-    value: string
+    value: string,
   ) => void;
   onAddContact: () => void;
 };
@@ -158,6 +159,7 @@ const PartnerForm = ({
 
   return (
     <form
+      className={formStyles.mobileLabelTop}
       noValidate
       onKeyDown={createFormKeyDown({ validateField: onValidateField })}
     >
@@ -280,7 +282,7 @@ const PartnerForm = ({
                   value={displayValue(values.branchAddress)}
                   onChange={(value) => onValueChange("branchAddress", value)}
                   placeholder={displayPlaceholder(
-                    "Nhập địa chỉ văn phòng giao dịch"
+                    "Nhập địa chỉ văn phòng giao dịch",
                   )}
                   readOnly={readOnly}
                 />
@@ -485,7 +487,7 @@ const PartnerForm = ({
                           onAdditionalContactChange(
                             index,
                             "phone",
-                            formatPhoneInput(value)
+                            formatPhoneInput(value),
                           )
                         }
                         placeholder={displayPlaceholder("Nhập số điện thoại")}
@@ -511,7 +513,11 @@ const PartnerForm = ({
                             onAdditionalContactChange(index, "gender", value)
                           }
                           readOnly={readOnly}
-                          error={readOnly ? undefined : errors[`additionalContacts.${index}.gender`]}
+                          error={
+                            readOnly
+                              ? undefined
+                              : errors[`additionalContacts.${index}.gender`]
+                          }
                         />
                       </div>
                       <Input
