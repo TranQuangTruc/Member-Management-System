@@ -194,7 +194,7 @@
 }
 
 @media screen and (min-width: 1200px) {
-  .profile-screen .breadcrumb {
+  .profile-screen .sidebar {
     display: none;
   }
 }

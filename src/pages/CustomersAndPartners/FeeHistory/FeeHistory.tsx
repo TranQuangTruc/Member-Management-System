@@ -1,4 +1,4 @@
-import React, { useMemo, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
@@ -11,7 +11,6 @@ import { normalizeText } from "../../../utils/search";
 import { useTableParams } from "../../../hooks/useTableParams";
 import {
   getFeeHistoryForMember,
-  getMemberSummaryForMember,
   YEAR_OPTIONS,
   type FeeRecord,
 } from "../../../data/committee-fee.mock";
@@ -29,9 +28,21 @@ import {
 } from "../../../data/membership-fee.mock";
 import type { MembershipFeeRecord } from "../../../types/typesMembershipFee";
 
+import { getCommittee } from "../../../services/apiCommittee";
+
 type FeeRow = FeeRecord & { amountLabel: string | null };
 
-type MemberSummary = NonNullable<ReturnType<typeof getMemberSummaryForMember>>;
+type MemberSummary = {
+  name: string;
+  email: string;
+  activityStatus: { label: string; type: "success" | "error" };
+};
+
+type MemberRequest = {
+  id?: string;
+  status: "loading" | "ready" | "notFound" | "error";
+  member?: MemberSummary;
+};
 
 type FeeHistoryProps = {
   variant: "committee" | "enterprise" | "individual" | "partner";
@@ -145,11 +156,12 @@ const columns: TableColumn<FeeRow>[] = [
 const resolveFeeData = (
   variant: FeeHistoryProps["variant"],
   loginCode?: string,
-  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot()
+  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
+  apiMember?: MemberSummary
 ): FeeData => {
   switch (variant) {
     case "committee": {
-      const member = getMemberSummaryForMember(loginCode, feeRecords);
+      const member = apiMember;
       return {
         found: Boolean(member),
         member: member ?? undefined,
@@ -198,13 +210,57 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     },
   });
 
+  const [memberRequest, setMemberRequest] = useState<MemberRequest>({ status: "loading" });
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    if (!isCommittee) return;
+    let active = true;
+    setMemberRequest({ id, status: "loading" });
+
+    const loadMember = async () => {
+      if (!id) {
+        setMemberRequest({ id, status: "notFound" });
+        return;
+      }
+      try {
+        const member = await getCommittee(id);
+        if (!active) return;
+        if (!member.loginCode) {
+          setMemberRequest({ id, status: "notFound" });
+          return;
+        }
+        setMemberRequest({
+          id,
+          status: "ready",
+          member: {
+            name: member.fullName,
+            email: member.email,
+            activityStatus: {
+              label: member.activityStatus === "active" ? "Đang hoạt động" : "Ngưng hoạt động",
+              type: member.activityStatus === "active" ? "success" : "error",
+            },
+          },
+        });
+      } catch {
+        if (active) setMemberRequest({ id, status: "error" });
+      }
+    };
+
+    void loadMember();
+    return () => { active = false; };
+  }, [id, isCommittee, retry]);
+
+  const apiMember = memberRequest.id === id ? memberRequest.member : undefined;
+
+
   const feeSnapshot = useSyncExternalStore(
     subscribeMembershipFees,
     getMembershipFeeSnapshot
   );
   const data = useMemo(
-    () => resolveFeeData(variant, id, feeSnapshot),
-    [variant, id, feeSnapshot]
+    () => resolveFeeData(variant, id, feeSnapshot, apiMember),
+    [variant, id, feeSnapshot, apiMember]
   );
   const yearOptions = useMemo(
     () =>
@@ -252,39 +308,51 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     [data.records]
   );
 
-  if (!data.found) {
+  const memberLoading = isCommittee &&
+    (memberRequest.id !== id || memberRequest.status === "loading");
+  const memberFailed = isCommittee && memberRequest.id === id && memberRequest.status === "error";
+
+  if (memberLoading || memberFailed || !data.found) {
     return (
-      <div className={styles.notFound}>
-        <div className={styles.notFoundCard}>
-          <p className={styles.notFoundText}>{data.notFoundText}</p>
-          {data.listPath && (
-            <Button
-              className={styles.backButton}
-              text="Quay lại danh sách"
-              onClick={() => navigate(-1)}
-            />
+      <div className={styles.page}>
+        <section className={styles.card} aria-busy={memberLoading}>
+          <h1 className="h1">Lịch sử đóng hội phí</h1>
+          <p className={styles.empty} role={memberFailed ? "alert" : "status"}>
+            {memberLoading ? "Đang tải thông tin hội viên…" : memberFailed
+              ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
+              : data.notFoundText}
+          </p>
+          {!memberLoading && (
+            <div className={styles.actions}>
+              <Button
+                text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
+                onClick={() => memberFailed ? setRetry((value) => value + 1) : navigate(data.listPath ?? "/customers")}
+              />
+            </div>
           )}
-        </div>
+        </section>
       </div>
     );
   }
 
   return (
     <div className={styles.page}>
-      <div className={styles.container}>
+      <section className={styles.card}>
+        <h1 className="h1">Lịch sử đóng hội phí</h1>
         {data.member ? (
-          <section className={styles.memberCard}>
-            <div className={styles.memberInfo}>
-              <div className={styles.memberMain}>
-                <span className={styles.code}>{data.member.code}</span>
-                <span className={styles.name}>{data.member.name}</span>
-                <span className={styles.role}>{data.member.role}</span>
-              </div>
-              <div className={styles.memberStatus}>
-                <Status
-                  text={data.member.activityStatus.label}
-                  status={data.member.activityStatus.type}
-                />
+          <section className={styles.member} aria-label="Thông tin hội viên">
+            <div className={styles.memberRow}>
+              <span>Tên thành viên</span>
+              <strong title={data.member.name}>{data.member.name || "-"}</strong>
+            </div>
+            <div className={styles.memberRow}>
+              <span>Email</span>
+              <strong title={data.member.email}>{data.member.email || "-"}</strong>
+            </div>
+            <div className={`${styles.memberRow} ${styles.memberRowStatus}`}>
+              <span>Tình trạng hoạt động</span>
+              <div className={styles.memberStatusValue}>
+                <Status text={data.member.activityStatus.label} status={data.member.activityStatus.type} />
               </div>
             </div>
             <div className={styles.memberRow}>
@@ -327,7 +395,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           data={filteredRecords}
           rowKey="id"
         />
-      </div>
+      </section>
     </div>
   );
 };
