@@ -8,7 +8,7 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import { emptyContact, emptyEnterprise } from "../../../data/customers.mock";
+import { emptyContact, emptyEnterprise } from "../../../constants/initialValues";
 import {
   activeOptions,
   certificateOptions,
@@ -18,7 +18,7 @@ import {
   marketOptions,
   sizeOptions,
   targetCustomerOptions,
-} from "../../../data/options.mock";
+} from "../../../constants/options";
 import type {
   Contact,
   EnterpriseFormValues,
@@ -40,8 +40,6 @@ import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./EnterpriseForm.module.css";
 import formStyles from "../CustomerForm.module.css";
-
-const LIST_PATH = "/customers/enterprise";
 
 type TextKey =
   | "loginCode"
@@ -231,7 +229,7 @@ const EnterpriseForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(LIST_PATH)}
+          onClick={() => navigate(-1)}
         />
         <Button
           text="Chỉnh sửa"

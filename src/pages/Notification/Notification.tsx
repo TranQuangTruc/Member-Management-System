@@ -11,15 +11,15 @@ import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import useTableParams from "../../hooks/useTableParams";
 import {
-  ALL_CHANNELS,
-  CHANNEL_FILTERS,
-  CHANNEL_LABEL,
+  channelFilterOptions,
+  channelLabel,
   NOTIFICATION_PAGE_SIZE,
-  NOTIFICATION_ROUTES,
-  NOTIFICATION_STATUS_LABEL,
-  NOTIFICATION_STATUS_TYPE,
-} from "../../data/constantsNotification";
+  notificationRoutes,
+  notificationStatusLabel,
+  notificationStatusType,
+} from "../../constants/notification";
 import {
   deleteNotification,
   getNotifications,
@@ -33,49 +33,67 @@ import infoIcon from "../../assets/icons/fi_info.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
-/** Trang Danh sách thông báo: lọc theo hình thức + thời gian gửi + từ khóa, phân trang, sửa / xem / xóa */
+// Trang Danh sách thông báo: lọc theo hình thức + thời gian gửi + từ khóa, phân trang, sửa / xem / xóa.
 const Notification: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
 
   const [items, setItems] = useState<NotificationItem[]>([]);
-  const [channel, setChannel] = useState(ALL_CHANNELS);
-  const [dateRange, setDateRange] = useState<DateRangeValue>({
-    startDate: "",
-    endDate: "",
-  });
-  const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      channel: "",
+      startDate: "",
+      endDate: "",
+    },
+  });
+
+  const dateRange: DateRangeValue = useMemo(
+    () => ({
+      startDate: filters.startDate,
+      endDate: filters.endDate,
+    }),
+    [filters.startDate, filters.endDate]
+  );
+
   const loadItems = useCallback(() => getNotifications().then(setItems), []);
 
   useEffect(() => {
     loadItems();
   }, [loadItems]);
 
-  // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang
+  // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang.
   useEffect(() => {
     setActions([
       {
         type: "add",
         text: "Thêm thông báo",
-        onClick: () => navigate(NOTIFICATION_ROUTES.create),
+        onClick: () => navigate(notificationRoutes.create),
       },
     ]);
     return () => setActions([]);
   }, [navigate, setActions]);
 
-  // Lọc: hình thức + khoảng thời gian gửi + từ khóa (tiêu đề / người tạo)
+  // Lọc: hình thức + khoảng thời gian gửi + từ khóa (tiêu đề / người tạo).
   const filtered = useMemo(
     () =>
-      searchItems(items, keyword, (n) => [n.title, n.creator]).filter(
+      searchItems(items, search, (n) => [n.title, n.creator]).filter(
         (n) =>
-          (channel === ALL_CHANNELS || CHANNEL_LABEL[n.channel] === channel) &&
-          (!dateRange.startDate ||
-            toDateKey(n.sendAt) >= dateRange.startDate) &&
-          (!dateRange.endDate || toDateKey(n.sendAt) <= dateRange.endDate),
+          (!filters.channel || n.channel === filters.channel) &&
+          (!filters.startDate ||
+            toDateKey(n.sendAt) >= filters.startDate) &&
+          (!filters.endDate || toDateKey(n.sendAt) <= filters.endDate),
       ),
-    [items, keyword, channel, dateRange],
+    [items, search, filters.channel, filters.startDate, filters.endDate],
   );
 
   const currentPage = Math.min(
@@ -108,7 +126,7 @@ const Notification: React.FC = () => {
       key: "channel",
       title: "Hình thức",
       width: "9%",
-      render: (_v, n) => CHANNEL_LABEL[n.channel],
+      render: (_v, n) => channelLabel[n.channel],
     },
     {
       key: "sendAt",
@@ -136,8 +154,8 @@ const Notification: React.FC = () => {
       width: "13%",
       render: (_v, n) => (
         <Status
-          text={NOTIFICATION_STATUS_LABEL[n.status]}
-          status={NOTIFICATION_STATUS_TYPE[n.status]}
+          text={notificationStatusLabel[n.status]}
+          status={notificationStatusType[n.status]}
         />
       ),
     },
@@ -154,7 +172,7 @@ const Notification: React.FC = () => {
               type="button"
               className={styles.iconButton}
               aria-label={`Chỉnh sửa thông báo ${n.title}`}
-              onClick={() => navigate(NOTIFICATION_ROUTES.edit(n.id))}
+              onClick={() => navigate(notificationRoutes.edit(n.id))}
             >
               <img src={editIcon} alt="" />
             </button>
@@ -163,7 +181,7 @@ const Notification: React.FC = () => {
               type="button"
               className={styles.iconButton}
               aria-label={`Chi tiết thông báo ${n.title}`}
-              onClick={() => navigate(NOTIFICATION_ROUTES.detail(n.id))}
+              onClick={() => navigate(notificationRoutes.detail(n.id))}
             >
               <img src={infoIcon} alt="" />
             </button>
@@ -192,29 +210,23 @@ const Notification: React.FC = () => {
           <div className={styles.filters}>
             <Filter
               label="Hình thức"
-              filters={CHANNEL_FILTERS}
-              value={channel}
-              onChange={(value) => {
-                setChannel(value);
-                setPage(1);
-              }}
+              options={channelFilterOptions}
+              value={filters.channel}
+              onChange={(value) => setFilter("channel", value)}
             />
             <DateRangePicker
               label="Thời gian gửi"
               value={dateRange}
               onChange={(value) => {
-                setDateRange(value);
-                setPage(1);
+                setFilter("startDate", value.startDate);
+                setFilter("endDate", value.endDate);
               }}
             />
           </div>
           <Search
-            value={keyword}
+            value={searchInput}
             placeholder="Từ khóa"
-            onChange={(value) => {
-              setKeyword(value);
-              setPage(1);
-            }}
+            onChange={setSearchInput}
           />
         </div>
         <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />

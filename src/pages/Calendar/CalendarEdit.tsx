@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
-import { CALENDAR_ROUTES, EVENT_KIND_TEXT } from "../../data/constantsMeeting";
+import { calendarRoutes, eventKindText } from "../../constants/meeting";
 import {
   cancelMeeting,
   getAttendees,
@@ -39,7 +39,7 @@ const CalendarEdit: React.FC = () => {
   if (loading) return null;
   if (!item) return <p>Không tìm thấy lịch</p>;
 
-  const listRoute = CALENDAR_ROUTES[item.type].list;
+  const listRoute = calendarRoutes[item.type].list;
 
   if (getMeetingStatus(item.start, item.end) === "ongoing") {
     return <Navigate to={listRoute} replace />;
@@ -74,7 +74,7 @@ const CalendarEdit: React.FC = () => {
       <ConfirmModal
         open={confirmOpen}
         type="danger"
-        message={EVENT_KIND_TEXT[item.type].cancelConfirm}
+        message={eventKindText[item.type].cancelConfirm}
         onConfirm={handleCancelMeeting}
         onCancel={() => setConfirmOpen(false)}
       />

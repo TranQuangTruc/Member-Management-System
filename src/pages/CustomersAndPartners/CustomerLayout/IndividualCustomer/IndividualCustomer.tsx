@@ -20,26 +20,18 @@ import {
   boardTitleOptions,
   fieldOptions,
   industryOptions,
-} from "../../../../data/options.mock";
-import { asString } from "../../../../utils/formatCustomer";
-import {
-  ALL,
-  filterList,
-  labelOf,
-  valueOf,
-} from "../../../../utils/optionsCustomer";
-import { date, downloadCsv } from "../../../../utils/downloadCsvCustomer";
+} from "../../../../constants/options";
+import { labelOf, withAllOption } from "../../../../utils/optionsCustomer";
+import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
   deleteIndividualCustomer,
   getCountIndividual,
-  getCountIndividualProps,
   getListIndividual,
-  getListIndividualProps,
 } from "../../../../services/apiIndividualCustomer";
 import { IndividualFormValues } from "../../../../types/typesCustomer";
-import debounce from "lodash/debounce";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import useTableParams from "../../../../hooks/useTableParams";
 
 const PAGE_SIZE = 6;
 
@@ -53,11 +45,11 @@ type IndividualRow = {
   isActive: boolean;
 };
 
-const industryFilterOptions = filterList(industryOptions);
-const fieldFilterOptions = filterList(fieldOptions);
-const boardTitleFilterOptions = filterList(boardTitleOptions);
+const industryFilterOptions = withAllOption(industryOptions);
+const fieldFilterOptions = withAllOption(fieldOptions);
+const boardTitleFilterOptions = withAllOption(boardTitleOptions);
 
-// Tạo danh sách mục menu hành động
+// Tạo danh sách mục menu hành động cho khách hàng cá nhân.
 const getMenuItems = (loginCode: string): ActionMenuOption[] => [
   {
     key: "detail",
@@ -90,9 +82,9 @@ const getMenuItems = (loginCode: string): ActionMenuOption[] => [
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// handleToIndividualRow
+// Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng.
 const handleToIndividualRow = (
-  individuals: IndividualFormValues[],
+  individuals: IndividualFormValues[]
 ): IndividualRow[] => {
   return individuals.map((item) => ({
     loginCode: item.loginCode,
@@ -113,237 +105,178 @@ const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [individuals, setIndividuals] = useState<IndividualFormValues[]>([]);
-
-  const [industry, setIndustry] = useState(ALL);
-  const [field, setField] = useState(ALL);
-  const [boardTitle, setBoardTitle] = useState(ALL);
-  const [keyword, setKeyword] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const previousKeyword = useRef("");
+  const [loading, setLoading] = useState(false);
 
-  //debouncedSearch
-  const debouncedSearch = useMemo(
-    () =>
-      debounce(
-        (value: string) => {
-          if (value === previousKeyword.current) return;
-          previousKeyword.current = value;
-          setKeyword(value);
-          setPage(1);
-        },
-        500,
-        {
-          maxWait: 3000,
-        },
-      ),
-    [],
-  );
-  //handleSearch
-  const handleSearch = (value: string) => {
-    setSearchInput(value);
-    debouncedSearch(value.trim());
-  };
-  //handleSearchKeyDown
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      debouncedSearch.flush();
-    }
-  };
-  //Cleanup debounce
-  useEffect(() => {
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, [debouncedSearch]);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      industry: "",
+      field: "",
+      boardTitle: "",
+    },
+  });
 
   const rows = useMemo<IndividualRow[]>(() => {
     return handleToIndividualRow(individuals);
   }, [individuals]);
 
-  // Tải danh sách khách hàng cá nhân từ API
-  const getList = useCallback(
-    async (
-      {
-        pageNumber = page,
-        pageSize = PAGE_SIZE,
-        industry: selectedIndustry = industry,
-        field: selectedField = field,
-        boardTitle: selectedBoardTitle = boardTitle,
-        searchText = keyword,
-        signal,
-      }: getListIndividualProps = {},
-      skipSet?: boolean,
-    ) => {
+  // Tải danh sách trang hiện tại của khách hàng cá nhân từ API.
+  const fetchList = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
       try {
         const list = await getListIndividual({
-          pageNumber: pageNumber,
-          pageSize: pageSize,
-          industry:
-            valueOf(industryOptions, selectedIndustry) || selectedIndustry,
-          field: valueOf(fieldOptions, selectedField) || selectedField,
-          boardTitle:
-            valueOf(boardTitleOptions, selectedBoardTitle) ||
-            selectedBoardTitle,
-          searchText: searchText,
+          pageNumber: page,
+          pageSize: PAGE_SIZE,
+          industry: filters.industry,
+          field: filters.field,
+          boardTitle: filters.boardTitle,
+          searchText: search,
           signal,
         });
-        if (skipSet) return list;
         setIndividuals(list);
-        return;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         console.error("Lỗi lấy danh sách cá nhân:", err);
+        toast.error("Không thể tải danh sách cá nhân. Vui lòng thử lại!");
+      } finally {
+        setLoading(false);
       }
     },
-    [page, industry, field, boardTitle, keyword],
+    [page, filters.industry, filters.field, filters.boardTitle, search]
   );
-  useEffect(() => {
-    const controller = new AbortController();
-    getList({ signal: controller.signal });
-    return () => {
-      controller.abort();
-    };
-  }, [getList]);
 
-  // getCount
-  const getCount = useCallback(
-    async ({
-      industry: selectedIndustry = industry,
-      field: selectedField = field,
-      boardTitle: selectedBoardTitle = boardTitle,
-      searchText = keyword,
-      signal,
-    }: getCountIndividualProps = {}) => {
+  // Tải tổng số lượng khách hàng cá nhân theo bộ lọc từ API.
+  const fetchCount = useCallback(
+    async (signal?: AbortSignal) => {
       try {
         const count = await getCountIndividual({
-          industry:
-            valueOf(industryOptions, selectedIndustry) || selectedIndustry,
-          field: valueOf(fieldOptions, selectedField) || selectedField,
-          boardTitle:
-            valueOf(boardTitleOptions, selectedBoardTitle) ||
-            selectedBoardTitle,
-          searchText: searchText,
+          industry: filters.industry,
+          field: filters.field,
+          boardTitle: filters.boardTitle,
+          searchText: search,
           signal,
         });
         setTotal(count);
-        return count;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
-        console.log(err);
+        console.error("Lỗi lấy số lượng cá nhân:", err);
       }
     },
-    [keyword, industry, field, boardTitle],
+    [filters.industry, filters.field, filters.boardTitle, search]
   );
+
   useEffect(() => {
     const controller = new AbortController();
-    getCount({ signal: controller.signal });
+    fetchList(controller.signal);
     return () => {
       controller.abort();
     };
-  }, [getCount]);
+  }, [fetchList]);
 
-  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
-  const onFilter =
-    (setter: (value: string) => void) => (value: string | string[]) => {
-      setter(asString(value));
-      setPage(1);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCount(controller.signal);
+    return () => {
+      controller.abort();
     };
+  }, [fetchCount]);
 
-  // Xóa khách hàng cá nhân
+  // Xóa khách hàng cá nhân theo mã.
   const handleConfirmDelete = async () => {
     if (!deleteCode) return;
     try {
       await deleteIndividualCustomer(deleteCode);
       toast.success(`Đã xóa khách hàng cá nhân ${deleteCode} thành công!`);
-      //lùi trang nếu vừa xóa dòng duy nhất còn lại của trang hiện tại (từ trang 2 trở đi)
       const isLastItemOnPage = individuals.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
         setPage(targetPage);
       }
-      await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
-    } catch (err: any) {
+      await Promise.all([fetchList(), fetchCount()]);
+    } catch (err) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
-      toast.error(`Xóa khách hàng cá nhân thất bại: ${err?.message || err}`);
+      toast.error(`Xóa khách hàng cá nhân thất bại: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setDeleteCode(null);
     }
   };
 
-  //handleExportCsv
+  // Xuất toàn bộ dữ liệu khách hàng cá nhân theo bộ lọc ra file CSV.
   const handleExportCsv = useCallback(async () => {
-    try {
-      const total = await getCount();
-      if (!total) {
-        toast.warning("Không có dữ liệu để xuất!");
-        return;
-      }
-      const allData = await getList(
-        {
+    await exportTableCsv<IndividualFormValues>({
+      filename: `danh-sach-ca-nhan-${date}.csv`,
+      headers: [
+        "STT",
+        "Mã Khách hàng",
+        "Họ và tên",
+        "Chức vụ",
+        "Đơn vị",
+        "Lĩnh vực",
+        "Chức danh BCH",
+        "Tình trạng hoạt động",
+      ],
+      fetchData: async () => {
+        const totalCount = await getCountIndividual({
+          industry: filters.industry,
+          field: filters.field,
+          boardTitle: filters.boardTitle,
+          searchText: search,
+        });
+        if (!totalCount) return [];
+        return getListIndividual({
           pageNumber: 1,
-          pageSize: total,
-        },
-        true,
-      );
-      if (!allData || allData.length === 0) {
-        toast.warning("Không có dữ liệu để xuất!");
-        return;
-      }
-      // 2. Chuyển đổi dữ liệu sang định dạng bảng tiếng Việt
-      const csvData = [
-        [
-          "STT",
-          "Mã Khách hàng",
-          "Họ và tên",
-          "Chức vụ",
-          "Đơn vị",
-          "Lĩnh vực",
-          "Chức danh BCH",
-          "Tình trạng hoạt động",
-        ],
-        ...handleToIndividualRow(allData).map((item, index) => [
+          pageSize: totalCount,
+          industry: filters.industry,
+          field: filters.field,
+          boardTitle: filters.boardTitle,
+          searchText: search,
+        });
+      },
+      mapRow: (item, index) => {
+        const row = handleToIndividualRow([item])[0];
+        return [
           String(index + 1),
-          item.loginCode || "",
-          item.name || "",
-          item.position || "",
-          item.unit || "",
-          item.field || "",
-          item.boardTitle || "",
-          statusText(item.isActive),
-        ]),
-      ];
-      // 3. Tải file về
-      downloadCsv(`danh-sach-ca-nhan-${date}.csv`, csvData);
-      toast.success("Xuất file CSV thành công!");
-    } catch (err: any) {
-      console.error("Lỗi xuất file CSV:", err);
-      toast.error(`Xuất file thất bại: ${err?.message || err}`);
-    }
-  }, [getCount, getList]);
+          row?.loginCode || "",
+          row?.name || "",
+          row?.position || "",
+          row?.unit || "",
+          row?.field || "",
+          row?.boardTitle || "",
+          statusText(row?.isActive),
+        ];
+      },
+    });
+  }, [filters, search]);
+
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
     handleExportCsvRef.current = handleExportCsv;
   }, [handleExportCsv]);
 
-  // importCsv
-  const importCsv = useCallback(async (_file: File) => {
-    toast.info("Tính năng tạm thời tắt");
-  }, []);
+  // Nhập dữ liệu khách hàng từ file CSV.
+  const importCsv = useCallback(
+    async (_file: File) => {
+      toast.info("Tính năng tạm thời tắt");
+    },
+    []
+  );
 
-  //1.0 giữ dữ liệu mới nhất mà không làm trigger lại useEffect của setActions
-  const rowsRef = useRef(rows);
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
     importCsvRef.current = importCsv;
   }, [importCsv]);
-  //1.1 chỉ chạy 1 lần khi vào trang
+
   useEffect(() => {
     setActions([
       {
@@ -442,32 +375,33 @@ const IndividualCustomer = () => {
       <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
-          onKeywordChange={handleSearch}
-          onKeyDown={handleSearchKeyDown}
+          onKeywordChange={setSearchInput}
+          onKeyDown={(e) => e.key === "Enter" && flushSearch()}
         >
           <Filter
             label="Ngành nghề"
-            filters={industryFilterOptions}
-            value={industry}
-            onChange={onFilter(setIndustry)}
+            options={industryFilterOptions}
+            value={filters.industry}
+            onChange={(val) => setFilter("industry", val)}
           />
           <Filter
             label="Lĩnh vực"
-            filters={fieldFilterOptions}
-            value={field}
-            onChange={onFilter(setField)}
+            options={fieldFilterOptions}
+            value={filters.field}
+            onChange={(val) => setFilter("field", val)}
           />
           <Filter
             label="Chức danh BCH"
-            filters={boardTitleFilterOptions}
-            value={boardTitle}
-            onChange={onFilter(setBoardTitle)}
+            options={boardTitleFilterOptions}
+            value={filters.boardTitle}
+            onChange={(val) => setFilter("boardTitle", val)}
           />
         </ListToolbar>
         <Table<IndividualRow>
           columns={columns}
           data={rows}
           rowKey="loginCode"
+          loading={loading}
         />
       </div>
 

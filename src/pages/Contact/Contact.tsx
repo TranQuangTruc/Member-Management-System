@@ -43,7 +43,7 @@ const contactFields = [
 const Contact = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const context = useOutletContext<MainContext>();
+  const { setActions } = useOutletContext<MainContext>();
 
   const [contactData, setContactData] =
     useState<ContactInfo>(() => {
@@ -78,7 +78,7 @@ const Contact = () => {
 
   // Hien thi action chinh sua tren thanh ben phai.
   useEffect(() => {
-    context.setActions([
+    setActions([
       {
         type: "edit",
         text: "Chỉnh sửa",
@@ -89,8 +89,8 @@ const Contact = () => {
       },
     ]);
 
-    return () => context.setActions([]);
-  }, [context.setActions, navigate, contactData]);
+    return () => setActions([]);
+  }, [setActions, navigate, contactData]);
 
   // Ngan form chi doc gui du lieu khi nhan Enter.
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {

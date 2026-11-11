@@ -1,6 +1,7 @@
 export const WILDCARD = "___@_@___";
 
+// Chuyển giá trị lọc rỗng thành chuỗi wildcard cho API.
 export const toWildcard = (val?: string) => {
   const value = val?.trim();
-  return !value || value === "Tất cả" ? WILDCARD : value;
+  return !value ? WILDCARD : value;
 };

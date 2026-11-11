@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getCommittee, updateCommittee } from "../../../services/apiCommittee";
 import CommitteeForm from "./CommitteeForm";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
-import { CommitteeMemberFormState } from "../../../types/typesComittee";
+import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 
 // Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.
 const CommitteeEdit = () => {

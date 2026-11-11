@@ -5,10 +5,10 @@ import Button from "../../../components/Button/Button";
 import DotLabel from "../../DotLabel/DotLabel";
 import AttendeeTable from "../AttendeeTable/AttendeeTable";
 import {
-  EVENT_KIND_TEXT,
-  MEETING_STATUS_LABEL,
-  MEETING_STATUS_TYPE,
-} from "../../../data/constantsMeeting";
+  eventKindText,
+  meetingStatusLabel,
+  meetingStatusType,
+} from "../../../constants/meeting";
 import { formatDateTime } from "../../../utils/date";
 import { getMeetingStatus } from "../../../utils/meeting";
 import type { Attendee, Meeting } from "../../../types/typesMeeting";
@@ -53,7 +53,7 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
 
   if (!meeting) return null;
 
-  const text = EVENT_KIND_TEXT[meeting.type];
+  const text = eventKindText[meeting.type];
 
   const status = getMeetingStatus(meeting.start, meeting.end);
   const canEdit = status !== "ongoing"; // Đang diễn ra thì không cho sửa
@@ -89,8 +89,8 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
           </InfoRow>
           <InfoRow label="Trạng thái">
             <DotLabel
-              text={MEETING_STATUS_LABEL[status]}
-              status={MEETING_STATUS_TYPE[status]}
+              text={meetingStatusLabel[status]}
+              status={meetingStatusType[status]}
             />
           </InfoRow>
         </div>

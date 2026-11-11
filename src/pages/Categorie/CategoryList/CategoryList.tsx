@@ -5,13 +5,13 @@ import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
+import Search from "../../../components/Search/Search";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../../utils/search";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
-import searchIcon from "../../../assets/icons/fi_search.svg";
 
 import styles from "./CategoryList.module.css";
 
@@ -186,17 +186,11 @@ function CategoryList({
           <div className={styles["search-wrapper"]}>
             <label className={styles["search-label"]}>Tìm kiếm</label>
 
-            <div className={styles["search-field"]}>
-              <input
-                type="text"
-                value={keyword}
-                onChange={(e) => handleSearch(e.target.        value)}
-                placeholder={searchPlaceholder}
-                className={styles["search-input"]}
-              />
-
-              <img src={searchIcon} alt="" className={styles["search-icon"]} />
-            </div>
+            <Search
+              value={keyword}
+              onChange={handleSearch}
+              placeholder={searchPlaceholder}
+            />
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import CommitteeForm from "./CommitteeForm";
-import { CommitteeMemberFormState } from "../../../types/typesComittee";
+import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import { addCommittee } from "../../../services/apiCommittee";
 
 // Trang thêm mới dùng form Ban chấp hành ở chế độ create.

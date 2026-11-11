@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import Pagination from "../../../../components/Pagination/Pagination";
-import Filter from "../../../../components/Filter/Filter";
+import Filter, { FilterOption } from "../../../../components/Filter/Filter";
 import Status from "../../../../components/Status/Status";
 import Table from "../../../../components/Table/Table";
 import styles from "../CustomerList.module.css";
@@ -15,20 +15,15 @@ import type { TableColumn } from "../../../../components/Table/Table";
 import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar";
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { memberStatusOptions } from "../../../../data/committee.mock";
-import { asString } from "../../../../utils/formatCustomer";
-import { ALL } from "../../../../utils/optionsCustomer";
-import { date, downloadCsv } from "../../../../utils/downloadCsvCustomer";
+import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
   getCountCommittee,
-  getCountCommitteeProps,
   getListCommittee,
-  getListCommitteeProps,
 } from "../../../../services/apiCommittee";
-import { CommitteeMemberFormState } from "../../../../types/typesComittee";
-import debounce from "lodash/debounce";
+import { CommitteeMemberFormState } from "../../../../types/typesCommittee";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import useTableParams from "../../../../hooks/useTableParams";
 
 const PAGE_SIZE = 6;
 
@@ -41,7 +36,13 @@ type CommitteeRow = {
   isActive: boolean;
 };
 
-// Tạo danh sách mục menu hành động
+const statusFilterOptions: FilterOption[] = [
+  { label: "Tất cả", value: "" },
+  { label: "Đang hoạt động", value: "active" },
+  { label: "Ngưng hoạt động", value: "inactive" },
+];
+
+// Tạo danh sách mục menu hành động cho thành viên Ban Chấp Hành.
 const getMenuItems = (loginCode: string): ActionMenuOption[] => [
   {
     key: "detail",
@@ -65,13 +66,13 @@ const getMenuItems = (loginCode: string): ActionMenuOption[] => [
   },
 ];
 
-// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị
+// Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// handleToCommitteeRow: Ánh xạ danh sách form sang dữ liệu hiển thị trên bảng
+// Ánh xạ danh sách form sang dữ liệu hiển thị trên bảng.
 const handleToCommitteeRow = (
-  committees: CommitteeMemberFormState[],
+  committees: CommitteeMemberFormState[]
 ): CommitteeRow[] => {
   return committees.map((item) => ({
     loginCode: item.loginCode,
@@ -83,203 +84,150 @@ const handleToCommitteeRow = (
   }));
 };
 
-// Trang danh sách thành viên Ban Chấp Hành: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động
+// Trang danh sách thành viên Ban Chấp Hành: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
 const Member = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [committees, setCommittees] = useState<CommitteeMemberFormState[]>([]);
-
-  const [status, setStatus] = useState(ALL);
-  const [keyword, setKeyword] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
   const [total, setTotal] = useState<number>(0);
-  const previousKeyword = useRef("");
+  const [loading, setLoading] = useState(false);
 
-  // debouncedSearch
-  const debouncedSearch = useMemo(
-    () =>
-      debounce(
-        (value: string) => {
-          if (value === previousKeyword.current) return;
-          previousKeyword.current = value;
-          setKeyword(value);
-          setPage(1);
-        },
-        500,
-        {
-          maxWait: 3000,
-        },
-      ),
-    [],
-  );
-
-  // handleSearch
-  const handleSearch = (value: string) => {
-    setSearchInput(value);
-    debouncedSearch(value.trim());
-  };
-
-  // handleSearchKeyDown
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      debouncedSearch.flush();
-    }
-  };
-
-  // Cleanup debounce
-  useEffect(() => {
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, [debouncedSearch]);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      status: "",
+    },
+  });
 
   const rows = useMemo<CommitteeRow[]>(() => {
     return handleToCommitteeRow(committees);
   }, [committees]);
 
-  // Tải danh sách Ban Chấp Hành từ API
-  const getList = useCallback(
-    async (
-      {
-        pageNumber = page,
-        pageSize = PAGE_SIZE,
-        status: selectedStatus = status,
-        searchText = keyword,
-        signal,
-      }: getListCommitteeProps = {},
-      skipSet?: boolean,
-    ) => {
+  // Tải danh sách trang hiện tại của Ban Chấp Hành từ API.
+  const fetchList = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
       try {
         const list = await getListCommittee({
-          pageNumber,
-          pageSize,
-          status: selectedStatus,
-          searchText,
+          pageNumber: page,
+          pageSize: PAGE_SIZE,
+          status: filters.status,
+          searchText: search,
           signal,
         });
-        if (skipSet) return list;
         setCommittees(list);
-        return list;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         console.error("Lỗi lấy danh sách ban chấp hành:", err);
+        toast.error("Không thể tải danh sách ban chấp hành. Vui lòng thử lại!");
+      } finally {
+        setLoading(false);
       }
     },
-    [page, status, keyword],
+    [page, filters.status, search]
   );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getList({ signal: controller.signal });
-    return () => {
-      controller.abort();
-    };
-  }, [getList]);
-
-  // getCount: Đếm tổng số lượng cho phân trang
-  const getCount = useCallback(
-    async ({
-      status: selectedStatus = status,
-      searchText = keyword,
-      signal,
-    }: getCountCommitteeProps = {}) => {
+  // Tải tổng số lượng Ban Chấp Hành theo bộ lọc từ API.
+  const fetchCount = useCallback(
+    async (signal?: AbortSignal) => {
       try {
         const count = await getCountCommittee({
-          status: selectedStatus,
-          searchText,
+          status: filters.status,
+          searchText: search,
           signal,
         });
         setTotal(count);
-        return count;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         console.error("Lỗi lấy số lượng ban chấp hành:", err);
       }
     },
-    [keyword, status],
+    [filters.status, search]
   );
+
   useEffect(() => {
     const controller = new AbortController();
-    getCount({ signal: controller.signal });
+    fetchList(controller.signal);
     return () => {
       controller.abort();
     };
-  }, [getCount]);
+  }, [fetchList]);
 
-  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1
-  const onFilter =
-    (setter: (value: string) => void) => (value: string | string[]) => {
-      setter(asString(value));
-      setPage(1);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCount(controller.signal);
+    return () => {
+      controller.abort();
     };
+  }, [fetchCount]);
 
-  // handleExportCsv: Xuất danh sách CSV toàn bộ dữ liệu
+  // Xuất file CSV danh sách Ban Chấp Hành.
   const handleExportCsv = useCallback(async () => {
-    try {
-      const totalCount = await getCount();
-      if (!totalCount) {
-        toast.warning("Không có dữ liệu để xuất!");
-        return;
-      }
-      const allData = await getList(
-        {
+    await exportTableCsv<CommitteeMemberFormState>({
+      filename: `danh-sach-bch-${date}.csv`,
+      headers: [
+        "STT",
+        "Mã",
+        "Họ và tên",
+        "Email",
+        "Tên đơn vị",
+        "Chức vụ",
+        "Tình trạng hoạt động",
+      ],
+      fetchData: async () => {
+        const totalCount = await getCountCommittee({
+          status: filters.status,
+          searchText: search,
+        });
+        if (!totalCount) return [];
+        return getListCommittee({
           pageNumber: 1,
           pageSize: totalCount,
-        },
-        true,
-      );
-      if (!allData || allData.length === 0) {
-        toast.warning("Không có dữ liệu để xuất!");
-        return;
-      }
-      // Chuyển đổi dữ liệu sang định dạng bảng tiếng Việt
-      const csvData = [
-        [
-          "STT",
-          "Mã",
-          "Họ và tên",
-          "Email",
-          "Tên đơn vị",
-          "Chức vụ",
-          "Tình trạng hoạt động",
-        ],
-        ...handleToCommitteeRow(allData).map((item, index) => [
+          status: filters.status,
+          searchText: search,
+        });
+      },
+      mapRow: (item, index) => {
+        const row = handleToCommitteeRow([item])[0];
+        return [
           String(index + 1),
-          item.loginCode || "",
-          item.name || "",
-          item.email || "",
-          item.organisation || "",
-          item.position || "",
-          statusText(item.isActive),
-        ]),
-      ];
-      // Tải file về
-      downloadCsv(`danh-sach-ban-chap-hanh-${date}.csv`, csvData);
-      toast.success("Xuất file CSV thành công!");
-    } catch (err: any) {
-      console.error("Lỗi xuất file CSV:", err);
-      toast.error(`Xuất file thất bại: ${err?.message || err}`);
-    }
-  }, [getCount, getList]);
+          row?.loginCode || "",
+          row?.name || "",
+          row?.email || "",
+          row?.organisation || "",
+          row?.position || "",
+          statusText(row?.isActive),
+        ];
+      },
+    });
+  }, [filters.status, search]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
     handleExportCsvRef.current = handleExportCsv;
   }, [handleExportCsv]);
 
-  // importCsv
-  const importCsv = useCallback(async (_file: File) => {
-    toast.info("Tính năng tạm thời tắt");
-  }, []);
+  // Nhập dữ liệu từ file CSV.
+  const importCsv = useCallback(
+    async (_file: File) => {
+      toast.info("Tính năng tạm thời tắt");
+    },
+    []
+  );
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
     importCsvRef.current = importCsv;
   }, [importCsv]);
 
-  // Gắn các nút hành động vào thanh Header/MainScreen
   useEffect(() => {
     setActions([
       {
@@ -367,17 +315,22 @@ const Member = () => {
       <div className={`frame ${styles.list} ${styles.toolbar560}`}>
         <ListToolbar
           keyword={searchInput}
-          onKeywordChange={handleSearch}
-          onKeyDown={handleSearchKeyDown}
+          onKeywordChange={setSearchInput}
+          onKeyDown={(e) => e.key === "Enter" && flushSearch()}
         >
           <Filter
             label="Tình trạng hoạt động"
-            filters={memberStatusOptions}
-            value={status}
-            onChange={onFilter(setStatus)}
+            options={statusFilterOptions}
+            value={filters.status}
+            onChange={(val) => setFilter("status", val)}
           />
         </ListToolbar>
-        <Table<CommitteeRow> columns={columns} data={rows} rowKey="loginCode" />
+        <Table<CommitteeRow>
+          columns={columns}
+          data={rows}
+          rowKey="loginCode"
+          loading={loading}
+        />
       </div>
       <div>
         <Pagination

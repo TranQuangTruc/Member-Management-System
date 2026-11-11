@@ -7,10 +7,11 @@ import {
   removeClub,
   subscribeClubs,
 } from "../../data/clubs.mock";
-import { fieldOptions, marketOptions, industryOptions } from "../../data/options.mock";
+import { fieldOptions, marketOptions, industryOptions } from "../../constants/options";
 import type { ClubRecord } from "../../types/typesClub";
 import { clubLabel, validateClub } from "../../utils/club";
 import { normalizeText } from "../../utils/search";
+import { withAllOption } from "../../utils/optionsCustomer";
 import ClubList from "./ClubList";
 import styles from "./Club.module.css";
 
@@ -109,14 +110,14 @@ const Club = () => {
         {
           key: "field",
           label: "Lĩnh vực",
-          options: ["Tất cả", ...fieldOptions.map((option) => option.label)],
-          matches: (club, value) => clubLabel(fieldOptions, club.field) === value,
+          options: withAllOption(fieldOptions),
+          matches: (club, value) => club.field === value,
         },
         {
           key: "market",
           label: "Thị trường",
-          options: ["Tất cả", ...marketOptions.map((option) => option.label)],
-          matches: (club, value) => clubLabel(marketOptions, club.market) === value,
+          options: withAllOption(marketOptions),
+          matches: (club, value) => club.market === value,
         },
       ]}
       menu={(club) => [

@@ -5,10 +5,10 @@ import type { TableColumn } from "../../../components/Table/Table";
 import Status from "../../../components/Status/Status";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import {
-  ATTENDEE_COLUMNS,
-  CONFIRM_LABEL,
-  CONFIRM_TYPE,
-} from "../../../data/constantsMeeting";
+  attendeeColumns,
+  confirmLabel,
+  confirmType,
+} from "../../../constants/meeting";
 import type { Attendee } from "../../../types/typesMeeting";
 
 type AttendeeTableProps = {
@@ -45,7 +45,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         align: "center",
         render: (_v, _r, index) => index + 1,
       },
-      ...ATTENDEE_COLUMNS.map((c) => ({
+      ...attendeeColumns.map((c) => ({
         key: c.key,
         title: c.label,
         dataIndex: c.key,
@@ -81,8 +81,8 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         render: (_v, record) =>
           record.confirm ? (
             <Status
-              text={CONFIRM_LABEL[record.confirm]}
-              status={CONFIRM_TYPE[record.confirm]}
+              text={confirmLabel[record.confirm]}
+              status={confirmType[record.confirm]}
             />
           ) : null,
       });

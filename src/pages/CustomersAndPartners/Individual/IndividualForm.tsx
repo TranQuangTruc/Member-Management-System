@@ -6,8 +6,8 @@ import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import { emptyIndividual } from "../../../data/customers.mock";
-import type { Option } from "../../../data/options.mock";
+import { emptyIndividual } from "../../../constants/initialValues";
+import type { Option } from "../../../constants/options";
 import {
   activeOptions,
   boardTermOptions,
@@ -15,7 +15,7 @@ import {
   fieldOptions,
   industryOptions,
   yesNoOptions,
-} from "../../../data/options.mock";
+} from "../../../constants/options";
 import {
   genderOptions,
   type Errors,
@@ -33,8 +33,6 @@ import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import styles from "./IndividualForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
-
-const LIST_PATH = "/customers/individual";
 
 type TextKey =
   | "loginCode"
@@ -189,7 +187,7 @@ const IndividualForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={() => navigate(LIST_PATH)}
+          onClick={() => navigate(-1)}
         />
         <Button
           text="Chỉnh sửa"

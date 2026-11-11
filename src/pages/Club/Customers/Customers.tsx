@@ -16,12 +16,13 @@ import {
   industryOptions,
   marketOptions,
   targetCustomerOptions,
-} from "../../../data/options.mock";
+} from "../../../constants/options";
 import type { ClubCustomer, CustomerKind, PartnerKind } from "../../../types/typesClub";
 import type { Gender } from "../../../types/typesCustomer";
+import { withAllOption } from "../../../utils/optionsCustomer";
 import { clubLabel, validateClubCustomer } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
-import ClubList from "../ClubList";
+import ClubList, { type FilterSpec } from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
 
@@ -190,24 +191,30 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       />
     ),
   });
-  const filters =
+  const filters: FilterSpec<ClubCustomer>[] =
     kind === "partner"
       ? [
           {
             key: "type",
             label: "Loại đối tác",
-            options: ["Tất cả", "Đối tác cá nhân", "Đối tác doanh nghiệp"],
+            options: [
+              { label: "Tất cả", value: "" },
+              { label: "Đối tác cá nhân", value: "individual" },
+              { label: "Đối tác doanh nghiệp", value: "company" },
+            ],
             matches: (record: ClubCustomer, value: string) =>
-              (record.partnerType === "company" ? "Đối tác doanh nghiệp" : "Đối tác cá nhân") ===
-              value,
+              record.partnerType === value,
           },
           {
             key: "category",
             label: "Phân loại",
-            options: ["Tất cả", "Việt Nam", "Quốc tế"],
+            options: [
+              { label: "Tất cả", value: "" },
+              { label: "Việt Nam", value: "vn" },
+              { label: "Quốc tế", value: "intl" },
+            ],
             matches: (record: ClubCustomer, value: string) =>
-              record.partnerType === "company" &&
-              (record.category === "vn" ? "Việt Nam" : "Quốc tế") === value,
+              record.partnerType === "company" && record.category === value,
           },
         ]
       : kind === "individual"
@@ -215,32 +222,32 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
             {
               key: "industry",
               label: "Ngành",
-              options: ["Tất cả", ...industryOptions.map((option) => option.label)],
+              options: withAllOption(industryOptions),
               matches: (record: ClubCustomer, value: string) =>
-                clubLabel(industryOptions, record.industry) === value,
+                record.industry === value,
             },
             {
               key: "field",
               label: "Lĩnh vực",
-              options: ["Tất cả", ...fieldOptions.map((option) => option.label)],
+              options: withAllOption(fieldOptions),
               matches: (record: ClubCustomer, value: string) =>
-                clubLabel(fieldOptions, record.field) === value,
+                record.field === value,
             },
           ]
         : [
             {
               key: "field",
               label: "Lĩnh vực",
-              options: ["Tất cả", ...fieldOptions.map((option) => option.label)],
+              options: withAllOption(fieldOptions),
               matches: (record: ClubCustomer, value: string) =>
-                clubLabel(fieldOptions, record.field) === value,
+                record.field === value,
             },
             {
               key: "market",
               label: "Thị trường",
-              options: ["Tất cả", ...marketOptions.map((option) => option.label)],
+              options: withAllOption(marketOptions),
               matches: (record: ClubCustomer, value: string) =>
-                record.markets.some((market) => clubLabel(marketOptions, market) === value),
+                record.markets.includes(value),
             },
           ];
   // Kiểm tra toàn bộ khách hàng trước khi trả callback xác nhận import.

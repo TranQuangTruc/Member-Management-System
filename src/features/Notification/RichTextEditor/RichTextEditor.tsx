@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./RichTextEditor.module.css";
-import { EDITOR_COLORS } from "../../../data/constantsNotification";
+import { editorColors } from "../../../constants/notification";
 import { hasHtmlText, sanitizeHtml } from "../../../utils/sanitizeHtml";
 import boldIcon from "../../../assets/icons/bold.svg";
 import italicIcon from "../../../assets/icons/italic.svg";
@@ -71,7 +71,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const lastEmitted = useRef<string | null>(null); // tránh reset nội dung (nhảy con trỏ) khi chính editor vừa phát ra giá trị
   const [empty, setEmpty] = useState(!hasHtmlText(value));
   const [menu, setMenu] = useState<MenuName>(null);
-  const [selectedColor, setSelectedColor] = useState(EDITOR_COLORS[0]);
+  const [selectedColor, setSelectedColor] = useState(editorColors[0]);
   const [activeCommands, setActiveCommands] = useState<Set<CommandName>>(
     new Set(),
   );
@@ -256,7 +256,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           </button>
           {menu === "color" && (
             <div className={`${styles.menu} ${styles["menu--colors"]}`}>
-              {EDITOR_COLORS.map((color) => (
+              {editorColors.map((color) => (
                 <button
                   key={color}
                   type="button"

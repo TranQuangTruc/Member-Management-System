@@ -61,7 +61,7 @@ export type FeeRecord = {
 const YEARS = ["2020", "2019", "2018", "2017"];
 
 export const YEAR_OPTIONS = [
-  { label: "Tất cả", value: "all" },
+  { label: "Tất cả", value: "" },
   ...YEARS.map((y) => ({ label: y, value: y })),
 ];
 

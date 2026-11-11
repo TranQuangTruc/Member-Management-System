@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./DayCell.module.css";
 import DotLabel from "../../DotLabel/DotLabel";
-import { EVENT_TYPE_STATUS } from "../../../data/constantsMeeting";
+import { eventTypeStatus } from "../../../constants/meeting";
 import type { CalendarEvent } from "../../../types/typesMeeting";
 
 type DayCellProps = {
@@ -54,7 +54,7 @@ const DayCell: React.FC<DayCellProps> = ({
             key={ev.id}
             size="sm"
             text={ev.title}
-            status={EVENT_TYPE_STATUS[ev.type]}
+            status={eventTypeStatus[ev.type]}
             className={darkText ? styles["cell__label--dark"] : ""}
           />
         ))}

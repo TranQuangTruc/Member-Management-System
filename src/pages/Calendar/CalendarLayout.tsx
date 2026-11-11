@@ -2,12 +2,12 @@ import { Outlet, useOutletContext } from "react-router-dom";
 import styles from "./CalendarLayout.module.css";
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import { MainContext } from "../../layouts/MainScreen/MainScreen";
-import { CALENDAR_ROUTES } from "../../data/constantsMeeting";
+import { calendarRoutes } from "../../constants/meeting";
 
 // Tab chuyển sang trang lịch họp / lịch sự kiện
 const calendarTabs = [
-  { label: "Lịch họp", path: CALENDAR_ROUTES.meeting.list },
-  { label: "Lịch sự kiện", path: CALENDAR_ROUTES.event.list },
+  { label: "Lịch họp", path: calendarRoutes.meeting.list },
+  { label: "Lịch sự kiện", path: calendarRoutes.event.list },
 ];
 
 /** Khung chung của các trang lịch (lịch tổng, lịch họp, lịch sự kiện): thẻ trắng + tab + nội dung */

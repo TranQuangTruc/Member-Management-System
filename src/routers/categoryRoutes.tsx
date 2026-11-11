@@ -25,8 +25,6 @@ const breadcrumbs = [
   { label: "Danh mục", to: "/settings/categories" },
 ];
 
-const categoryPath = "/settings/categories";
-
 export const categoryRoutes: RouteObject[] = [
   {
     path: "settings/categories",

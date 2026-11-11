@@ -305,7 +305,7 @@ const PartnerCreateDetail = () => {
             <Button
               text="Đóng"
               primary={false}
-              onClick={() => navigate(LIST_PATH)}
+              onClick={() => navigate(-1)}
             />
           </div>
         </div>
@@ -338,7 +338,7 @@ const PartnerCreateDetail = () => {
               <Button
                 text="Đóng"
                 primary={false}
-                onClick={() => navigate(LIST_PATH)}
+                onClick={() => navigate(-1)}
               />
               <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
             </>

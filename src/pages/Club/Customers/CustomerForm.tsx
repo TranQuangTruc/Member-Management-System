@@ -21,7 +21,7 @@ import {
   sizeOptions,
   targetCustomerOptions,
   yesNoOptions,
-} from "../../../data/options.mock";
+} from "../../../constants/options";
 import type {
   ClubCustomerValues,
   ClubMode,

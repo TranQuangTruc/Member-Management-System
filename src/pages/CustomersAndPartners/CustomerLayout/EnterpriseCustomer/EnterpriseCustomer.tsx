@@ -18,29 +18,21 @@ import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
 import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import useTableParams from "../../../../hooks/useTableParams";
 import {
   addressOptions,
   fieldOptions,
   marketOptions,
   targetCustomerOptions,
-} from "../../../../data/options.mock";
-import { asString } from "../../../../utils/formatCustomer";
-import {
-  ALL,
-  filterList,
-  labelOf,
-  valueOf,
-} from "../../../../utils/optionsCustomer";
-import { date, downloadCsv } from "../../../../utils/downloadCsvCustomer";
+} from "../../../../constants/options";
+import { labelOf, withAllOption } from "../../../../utils/optionsCustomer";
+import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
   deleteEnterpriseCustomer,
   getCountEnterprise,
-  getCountEnterprisePros,
   getListEnterprise,
-  getListEnterpriseProps,
 } from "../../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
-import debounce from "lodash/debounce";
 
 const PAGE_SIZE = 6;
 
@@ -53,12 +45,12 @@ type EnterpriseRow = {
   isActive: boolean;
 };
 
-const fieldFilterOptions = filterList(fieldOptions);
-const marketFilterOptions = filterList(marketOptions);
-const targetFilterOptions = filterList(targetCustomerOptions);
-const addressFilterOptions = filterList(addressOptions);
+const fieldFilterOptions = withAllOption(fieldOptions);
+const marketFilterOptions = withAllOption(marketOptions);
+const targetFilterOptions = withAllOption(targetCustomerOptions);
+const addressFilterOptions = withAllOption(addressOptions);
 
-// Tạo danh sách mục menu hành động
+// Tạo danh sách mục menu hành động cho khách hàng doanh nghiệp.
 const getMenuItems = (loginCode: string): ActionMenuOption[] => [
   {
     key: "detail",
@@ -91,9 +83,9 @@ const getMenuItems = (loginCode: string): ActionMenuOption[] => [
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// handleToEnterpriseRow
+// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng.
 const handleToEnterpriseRow = (
-  enterprises: EnterpriseFormValues[],
+  enterprises: EnterpriseFormValues[]
 ): EnterpriseRow[] => {
   return enterprises.map((item) => ({
     loginCode: item.loginCode,
@@ -114,239 +106,181 @@ const EnterpriseCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [enterprises, setEnterprises] = useState<EnterpriseFormValues[]>([]);
-  // const [loading, setLoading] = useState(false);
-
-  const [field, setField] = useState(ALL);
-  const [market, setMarket] = useState(ALL);
-  const [target, setTarget] = useState(ALL);
-  const [address, setAddress] = useState(ALL);
-  const [keyword, setKeyword] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [page, setPage] = useState(1);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const previousKeyword = useRef("");
+  const [loading, setLoading] = useState(false);
 
-  //debouncedSearch
-  const debouncedSearch = useMemo(
-    () =>
-      debounce(
-        (value: string) => {
-          if (value === previousKeyword.current) return;
-          previousKeyword.current = value;
-          setKeyword(value);
-          setPage(1);
-        },
-        500,
-        {
-          maxWait: 3000,
-        },
-      ),
-    [],
-  );
-  //handleSearch
-  const handleSearch = (value: string) => {
-    setSearchInput(value);
-    debouncedSearch(value.trim());
-  };
-  //handleSearchKeyDown
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      debouncedSearch.flush();
-    }
-  };
-  //Cleanup debounce
-  useEffect(() => {
-    return () => {
-      debouncedSearch.cancel();
-    };
-  }, [debouncedSearch]);
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
+    setFilter,
+  } = useTableParams({
+    defaultFilters: {
+      field: "",
+      market: "",
+      target: "",
+      address: "",
+    },
+  });
 
   const rows = useMemo<EnterpriseRow[]>(() => {
     return handleToEnterpriseRow(enterprises);
   }, [enterprises]);
 
-  // Tải danh sách khách hàng doanh nghiệp từ API
-  const getList = useCallback(
-    async (
-      {
-        pageNumber = page,
-        pageSize = PAGE_SIZE,
-        field: selectedField = field,
-        market: selectedMarket = market,
-        targetCustomer = target,
-        address: selectedAddress = address,
-        searchText = keyword,
-        signal,
-      }: getListEnterpriseProps = {},
-      skipSet?: boolean,
-    ) => {
+  // Tải danh sách trang hiện tại của khách hàng doanh nghiệp từ API.
+  const fetchList = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
       try {
         const list = await getListEnterprise({
-          pageNumber: pageNumber,
-          pageSize: pageSize,
-          field: valueOf(fieldOptions, selectedField) || selectedField,
-          market: valueOf(marketOptions, selectedMarket) || selectedMarket,
-          targetCustomer:
-            valueOf(targetCustomerOptions, targetCustomer) || targetCustomer,
-          address: valueOf(addressOptions, selectedAddress) || selectedAddress,
-          searchText: searchText,
+          pageNumber: page,
+          pageSize: PAGE_SIZE,
+          field: filters.field,
+          market: filters.market,
+          targetCustomer: filters.target,
+          address: filters.address,
+          searchText: search,
           signal,
         });
-        if (skipSet) return list;
         setEnterprises(list);
-        return;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         console.error("Lỗi lấy danh sách doanh nghiệp:", err);
+        toast.error("Không thể tải danh sách doanh nghiệp. Vui lòng thử lại!");
+      } finally {
+        setLoading(false);
       }
     },
-    [page, field, market, target, address, keyword],
+    [page, filters.field, filters.market, filters.target, filters.address, search]
   );
-  useEffect(() => {
-    const controller = new AbortController();
-    getList({ signal: controller.signal });
-    return () => {
-      controller.abort();
-    };
-  }, [getList]);
 
-  // getCount
-  const getCount = useCallback(
-    async ({
-      field: selectedField = field,
-      market: selectedMarket = market,
-      targetCustomer = target,
-      address: selectedAddress = address,
-      searchText = keyword,
-      signal,
-    }: getCountEnterprisePros = {}) => {
+  // Tải tổng số lượng khách hàng doanh nghiệp theo bộ lọc từ API.
+  const fetchCount = useCallback(
+    async (signal?: AbortSignal) => {
       try {
         const count = await getCountEnterprise({
-          field: valueOf(fieldOptions, selectedField) || selectedField,
-          market: valueOf(marketOptions, selectedMarket) || selectedMarket,
-          targetCustomer:
-            valueOf(targetCustomerOptions, targetCustomer) || targetCustomer,
-          address: valueOf(addressOptions, selectedAddress) || selectedAddress,
-          searchText: searchText,
+          field: filters.field,
+          market: filters.market,
+          targetCustomer: filters.target,
+          address: filters.address,
+          searchText: search,
           signal,
         });
         setTotal(count);
-        return count;
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
-        console.log(err);
+        console.error("Lỗi lấy số lượng doanh nghiệp:", err);
       }
     },
-    [keyword, field, market, target, address],
+    [filters.field, filters.market, filters.target, filters.address, search]
   );
+
   useEffect(() => {
     const controller = new AbortController();
-    getCount({ signal: controller.signal });
+    fetchList(controller.signal);
     return () => {
       controller.abort();
     };
-  }, [getCount]);
+  }, [fetchList]);
 
-  // Tạo hàm xử lý đổi bộ lọc: cập nhật giá trị lọc và quay về trang 1.
-  const onFilter =
-    (setter: (value: string) => void) => (value: string | string[]) => {
-      setter(asString(value));
-      setPage(1);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchCount(controller.signal);
+    return () => {
+      controller.abort();
     };
+  }, [fetchCount]);
 
-  // Xóa khách hàng doanh nghiệp
+  // Xóa khách hàng doanh nghiệp theo mã.
   const handleConfirmDelete = async () => {
     if (!deleteCode) return;
     try {
       await deleteEnterpriseCustomer(deleteCode);
       toast.success(`Đã xóa khách hàng doanh nghiệp ${deleteCode} thành công!`);
-      //lùi trang nếu vừa xóa dòng duy nhất còn lại của trang hiện tại (từ trang 2 trở đi)
       const isLastItemOnPage = enterprises.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
         setPage(targetPage);
       }
-      await Promise.all([getList({ pageNumber: targetPage }), getCount()]);
-    } catch (err: any) {
-      console.error("Lỗi xóa doanh nghiệp:", err);
-      toast.error(
-        `Xóa khách hàng doanh nghiệp thất bại: ${err?.message || err}`,
-      );
+      await Promise.all([fetchList(), fetchCount()]);
+    } catch (err) {
+      console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
+      toast.error(`Xóa khách hàng doanh nghiệp thất bại: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setDeleteCode(null);
     }
   };
 
-  //handleExportCsv
+  // Xuất toàn bộ dữ liệu khách hàng doanh nghiệp theo bộ lọc ra file CSV.
   const handleExportCsv = useCallback(async () => {
-    try {
-      const total = await getCount();
-      if (!total) {
-        toast.warning("Không có dữ liệu để xuất!");
-        return;
-      }
-      const allData = await getList(
-        {
+    await exportTableCsv<EnterpriseFormValues>({
+      filename: `danh-sach-doanh-nghiep-${date}.csv`,
+      headers: [
+        "STT",
+        "Mã Khách hàng",
+        "Tên khách hàng",
+        "Lĩnh vực",
+        "Thị trường",
+        "Khách hàng mục tiêu",
+        "Tình trạng hoạt động",
+      ],
+      fetchData: async () => {
+        const totalCount = await getCountEnterprise({
+          field: filters.field,
+          market: filters.market,
+          targetCustomer: filters.target,
+          address: filters.address,
+          searchText: search,
+        });
+        if (!totalCount) return [];
+        return getListEnterprise({
           pageNumber: 1,
-          pageSize: total,
-        },
-        true,
-      );
-      if (!allData || allData.length === 0) {
-        toast.warning("Không có dữ liệu để xuất!");
-        return;
-      }
-      // 2. Chuyển đổi dữ liệu sang định dạng bảng tiếng Việt
-      const csvData = [
-        [
-          "STT",
-          "Mã Khách hàng",
-          "Tên Khách hàng",
-          "Lĩnh vực",
-          "Thị trường",
-          "Khách hàng mục tiêu",
-          "Tình trạng hoạt động",
-        ],
-        ...handleToEnterpriseRow(allData).map((item, index) => [
+          pageSize: totalCount,
+          field: filters.field,
+          market: filters.market,
+          targetCustomer: filters.target,
+          address: filters.address,
+          searchText: search,
+        });
+      },
+      mapRow: (item, index) => {
+        const row = handleToEnterpriseRow([item])[0];
+        return [
           String(index + 1),
-          item.loginCode || "",
-          item.nameVi || "",
-          item.field,
-          item.markets,
-          item.targetCustomers,
-          statusText(item.isActive),
-        ]),
-      ];
-      // 3. Tải file về
-      downloadCsv(`danh-sach-doanh-nghiep-${date}.csv`, csvData);
-      toast.success("Xuất file CSV thành công!");
-    } catch (err: any) {
-      console.error("Lỗi xuất file CSV:", err);
-      toast.error(`Xuất file thất bại: ${err?.message || err}`);
-    }
-  }, [getCount, getList]);
+          row?.loginCode || "",
+          row?.nameVi || "",
+          row?.field || "",
+          row?.markets || "",
+          row?.targetCustomers || "",
+          statusText(row?.isActive),
+        ];
+      },
+    });
+  }, [filters, search]);
+
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
     handleExportCsvRef.current = handleExportCsv;
   }, [handleExportCsv]);
 
-  // importCsv
-  const importCsv = useCallback(async (_file: File) => {
-    toast.info("Tính năng tạm thời tắt");
-  }, []);
+  // Nhập dữ liệu khách hàng từ file CSV.
+  const importCsv = useCallback(
+    async (_file: File) => {
+      toast.info("Tính năng tạm thời tắt");
+    },
+    []
+  );
 
-  //1.0 giữ dữ liệu mới nhất mà không làm trigger lại useEffect của setActions
-  const rowsRef = useRef(rows);
-  useEffect(() => {
-    rowsRef.current = rows;
-  }, [rows]);
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
     importCsvRef.current = importCsv;
   }, [importCsv]);
-  //1.1 chỉ chạy 1 lần khi vào trang
+
   useEffect(() => {
     setActions([
       {
@@ -381,8 +315,8 @@ const EnterpriseCustomer = () => {
       align: "center",
     },
     {
-      key: "name",
-      title: "Tên Khách hàng",
+      key: "nameVi",
+      title: "Tên khách hàng",
       dataIndex: "nameVi",
       width: "14%",
     },
@@ -399,7 +333,7 @@ const EnterpriseCustomer = () => {
       width: "11%",
     },
     {
-      key: "targets",
+      key: "targetCustomers",
       title: "Khách hàng mục tiêu",
       dataIndex: "targetCustomers",
       width: "18%",
@@ -439,38 +373,39 @@ const EnterpriseCustomer = () => {
       <div className={`frame ${styles.list} ${styles.toolbar767}`}>
         <ListToolbar
           keyword={searchInput}
-          onKeywordChange={handleSearch}
-          onKeyDown={handleSearchKeyDown}
+          onKeywordChange={setSearchInput}
+          onKeyDown={(e) => e.key === "Enter" && flushSearch()}
         >
           <Filter
             label="Lĩnh vực"
-            filters={fieldFilterOptions}
-            value={field}
-            onChange={onFilter(setField)}
+            options={fieldFilterOptions}
+            value={filters.field}
+            onChange={(val) => setFilter("field", val)}
           />
           <Filter
             label="Thị trường"
-            filters={marketFilterOptions}
-            value={market}
-            onChange={onFilter(setMarket)}
+            options={marketFilterOptions}
+            value={filters.market}
+            onChange={(val) => setFilter("market", val)}
           />
           <Filter
             label="Khách hàng mục tiêu"
-            filters={targetFilterOptions}
-            value={target}
-            onChange={onFilter(setTarget)}
+            options={targetFilterOptions}
+            value={filters.target}
+            onChange={(val) => setFilter("target", val)}
           />
           <Filter
             label="Địa chỉ"
-            filters={addressFilterOptions}
-            value={address}
-            onChange={onFilter(setAddress)}
+            options={addressFilterOptions}
+            value={filters.address}
+            onChange={(val) => setFilter("address", val)}
           />
         </ListToolbar>
         <Table<EnterpriseRow>
           columns={columns}
           data={rows}
           rowKey="loginCode"
+          loading={loading}
           className={styles.enterpriseTable}
         />
       </div>

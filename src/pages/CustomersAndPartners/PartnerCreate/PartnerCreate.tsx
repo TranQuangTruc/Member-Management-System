@@ -228,7 +228,7 @@ const PartnerCreate = () => {
           <Button
             text="Hủy"
             primary={false}
-            onClick={() => navigate(LIST_PATH)}
+            onClick={() => navigate(-1)}
           />
           <Button text="Thêm" onClick={handleSave} />
         </div>

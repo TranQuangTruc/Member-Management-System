@@ -1,6 +1,25 @@
-import { CommitteeMemberFormState } from "../../types/typesComittee";
+import { CommitteeMemberFormState } from "../../types/typesCommittee";
 import { formatDateForInput } from "../formatCustomer";
 
+export type CommitteeBackendDto = {
+  loginCode?: string | null;
+  cardCode?: string | null;
+  fullName?: string | null;
+  dateOfBirth?: string | null;
+  gender?: boolean | number | string | null;
+  phone?: string | null;
+  email?: string | null;
+  organisationName?: string | null;
+  organisationRole?: string | null;
+  leaderPosition?: string | null;
+  position?: string | null;
+  incumbency?: string | null;
+  period?: string | null;
+  operationStatus?: boolean | null;
+  avatarUrl?: string | null;
+};
+
+// Chuyển dữ liệu form ban chấp hành sang payload gửi API.
 export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
   const handleGender = (gender?: string | null): boolean | null => {
     if (gender === "male") return true;
@@ -37,10 +56,11 @@ export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
   };
 };
 
+// Chuyển dữ liệu phản hồi API ban chấp hành sang dữ liệu form.
 export const mapApiToFormCommittee = (
-  dataBe: any
+  dataBe: CommitteeBackendDto
 ): CommitteeMemberFormState => {
-  const handleGender = (gender: any): string => {
+  const handleGender = (gender?: boolean | number | string | null): string => {
     if (gender === true || gender === 0 || gender === "male") return "male";
     if (gender === false || gender === 1 || gender === "female")
       return "female";
@@ -76,10 +96,11 @@ export const mapApiToFormCommittee = (
   };
 };
 
-export const getStatusNumber = (statusLabel?: number | string): number => {
-  if (typeof statusLabel === "number") return statusLabel;
-  if (statusLabel === "Đang hoạt động") return 1;
-  if (statusLabel === "Ngưng hoạt động") return 2;
+// Chuyển đổi trạng thái hoạt động sang mã số gửi API (1: hoạt động, 2: ngưng, 0: tất cả).
+export const getStatusNumber = (status?: number | string): number => {
+  if (typeof status === "number") return status;
+  if (status === "active" || status === "1") return 1;
+  if (status === "inactive" || status === "2") return 2;
   return 0;
 };
 

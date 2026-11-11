@@ -8,55 +8,51 @@ import type {
   Option,
 } from "../types/typesMeeting";
 
-/** Trạng thái lịch họp -> nhãn + màu (dùng cho DotLabel) */
-export const MEETING_STATUS_LABEL: Record<MeetingStatus, string> = {
+export const meetingStatusLabel: Record<MeetingStatus, string> = {
   ongoing: "Đang diễn ra",
   upcoming: "Chưa diễn ra",
   ended: "Đã kết thúc",
 };
-export const MEETING_STATUS_TYPE: Record<MeetingStatus, StatusType> = {
+
+export const meetingStatusType: Record<MeetingStatus, StatusType> = {
   ongoing: "success",
   upcoming: "warning",
   ended: "error",
 };
 
-/** Xác nhận tham gia -> nhãn + màu (dùng cho Status) */
-export const CONFIRM_LABEL: Record<AttendeeConfirm, string> = {
+export const confirmLabel: Record<AttendeeConfirm, string> = {
   joined: "Tham gia",
   pending: "Chưa xác nhận",
   declined: "Không tham gia",
 };
-export const CONFIRM_TYPE: Record<AttendeeConfirm, StatusType> = {
+
+export const confirmType: Record<AttendeeConfirm, StatusType> = {
   joined: "success",
   pending: "warning",
   declined: "error",
 };
 
-/** Loại sự kiện trên lịch -> nhãn + màu chấm */
-export const EVENT_TYPE_LABEL: Record<EventType, string> = {
+export const eventTypeLabel: Record<EventType, string> = {
   meeting: "Lịch họp",
   event: "Lịch sự kiện",
 };
-export const EVENT_TYPE_STATUS: Record<EventType, StatusType> = {
+
+export const eventTypeStatus: Record<EventType, StatusType> = {
   meeting: "success",
   event: "warning",
 };
 
-/** Tiêu đề các thứ trong tuần (bắt đầu từ Thứ 2) */
-export const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
-export const WEEKDAYS_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+export const weekdays = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+export const weekdaysShort = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
-/** Tháng 01 - 12 cho Select */
-export const MONTH_OPTIONS: Option[] = Array.from({ length: 12 }, (_, i) => {
+export const monthOptions: Option[] = Array.from({ length: 12 }, (_, i) => {
   const m = String(i + 1).padStart(2, "0");
-  return { value: String(i + 1), label: m };
+  return { value: m, label: m };
 });
 
-/** Thời lượng mặc định khi lịch họp chưa có giờ kết thúc (1 giờ) */
 export const DEFAULT_DURATION_MS = 60 * 60 * 1000;
 
-/** Các Select lọc người tham dự */
-export const FILTER_FIELDS: { key: FilterKey; label: string }[] = [
+export const filterFields: { key: FilterKey; label: string }[] = [
   { key: "memberType", label: "Loại thành viên" },
   { key: "field", label: "Lĩnh vực" },
   { key: "market", label: "Thị trường" },
@@ -64,7 +60,7 @@ export const FILTER_FIELDS: { key: FilterKey; label: string }[] = [
   { key: "scale", label: "Quy mô doanh nghiệp" },
 ];
 
-export const EMPTY_FILTERS: AttendeeFilters = {
+export const emptyFilters: AttendeeFilters = {
   memberType: "",
   field: "",
   market: "",
@@ -72,8 +68,7 @@ export const EMPTY_FILTERS: AttendeeFilters = {
   scale: "",
 };
 
-/** Các cột của bảng người tham dự */
-export const ATTENDEE_COLUMNS: { key: "code" | "name" | "email" | FilterKey; label: string }[] = [
+export const attendeeColumns: { key: "code" | "name" | "email" | FilterKey; label: string }[] = [
   { key: "code", label: "Mã Khách hàng" },
   { key: "name", label: "Tên Khách hàng" },
   { key: "email", label: "Email" },
@@ -84,17 +79,16 @@ export const ATTENDEE_COLUMNS: { key: "code" | "name" | "email" | FilterKey; lab
   { key: "scale", label: "Quy mô" },
 ];
 
-/** Chữ hiển thị theo loại: lịch họp / lịch sự kiện (form, modal, nút thêm...) */
-export const EVENT_KIND_TEXT: Record<
+export const eventKindText: Record<
   EventType,
   {
-    host: string; // Nhãn người chủ trì / tổ chức
-    content: string; // Nhãn nội dung
-    add: string; // Nút nổi "Thêm ..."
+    host: string;
+    content: string;
+    add: string;
     createTitle: string;
     editTitle: string;
     detailTitle: string;
-    cancelConfirm: string; // Câu hỏi khi bấm "Hủy lịch"
+    cancelConfirm: string;
   }
 > = {
   meeting: {
@@ -117,9 +111,8 @@ export const EVENT_KIND_TEXT: Record<
   },
 };
 
-/** Đường dẫn các trang Lịch (khai báo 1 chỗ để đổi dễ) */
-export const CALENDAR_ROUTES = {
-  all: "/calendar", // Lịch tổng: cả lịch họp + lịch sự kiện
+export const calendarRoutes = {
+  all: "/calendar",
   meeting: {
     list: "/calendar/meetings",
     create: "/calendar/meetings/create",
@@ -131,3 +124,4 @@ export const CALENDAR_ROUTES = {
     edit: (id: string) => `/calendar/events/${id}/edit`,
   },
 };
+
