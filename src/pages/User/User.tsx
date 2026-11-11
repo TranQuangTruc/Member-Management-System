@@ -8,7 +8,8 @@ import {
 
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import styles from "./User.module.css";
-import { MainContext } from "../../layouts/MainScreen/MainScreen";
+import { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import { usePermission } from "../../hooks/usePermission";
 
 import { initialRoles } from "../../data/roles.mock";
 import type { Role } from "../../types/typesRole";
@@ -27,8 +28,8 @@ const USER_PATH = "/settings/users";
 const ACCOUNT_PATH = `${USER_PATH}/accounts`;
 
 const userTabs = [
-  { label: "Quản lý vai trò", path: USER_PATH },
-  { label: "Tài khoản quản trị", path: ACCOUNT_PATH },
+  { label: "Quản lý vai trò", path: USER_PATH, permision: "13.1" },
+  { label: "Tài khoản quản trị", path: ACCOUNT_PATH, permision: "14.1" },
 ];
 
 function User() {
@@ -36,6 +37,7 @@ function User() {
   const { setActions } = context;
   const location = useLocation();
   const navigate = useNavigate();
+  const { hasPermission } = usePermission();
 
   const [roles, setRoles] = useState<Role[]>(() => [...initialRoles]);
   const [accounts, setAccounts] = useState<AdminAccount[]>(() => [
@@ -66,28 +68,26 @@ function User() {
 
   // Cap nhat cac action tren header theo trang hien tai.
   useEffect(() => {
+    const actions: PageAction[] = [];
     if (isAdminAccount) {
-      setActions([
-        {
+      if (hasPermission("14.4")) {
+        actions.push({
           type: "add",
           text: "Thêm tài khoản",
           onClick: () => navigate(`${ACCOUNT_PATH}/create`),
-        },
-      ]);
-    } else if (isFormPage) {
-      setActions([]);
-    } else {
-      setActions([
-        {
-          type: "add",
-          text: "Thêm vai trò",
-          onClick: () => navigate(`${USER_PATH}/create`),
-        },
-      ]);
+        });
+      }
+    } else if (!isFormPage && hasPermission("13.4")) {
+      actions.push({
+        type: "add",
+        text: "Thêm vai trò",
+        onClick: () => navigate(`${USER_PATH}/create`),
+      });
     }
+    setActions(actions);
 
     return () => setActions([]);
-  }, [setActions, isAdminAccount, isFormPage, navigate]);
+  }, [setActions, isAdminAccount, isFormPage, navigate, hasPermission]);
 
   // Tra ve tieu de tuong ung voi route hien tai.
   const getTitle = () => {
@@ -111,13 +111,15 @@ function User() {
     setAccounts,
   };
 
+  const visibleTabs = userTabs.filter((tab) => hasPermission(tab.permision));
+
   return (
     <div className="content">
       <h1 className="h1">{getTitle()}</h1>
 
       {!isFormPage && (
         <div className={styles.tabs}>
-          <TabNavigation tabs={userTabs} />
+          <TabNavigation tabs={visibleTabs} />
         </div>
       )}
 

@@ -16,7 +16,7 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
+import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import {
@@ -33,6 +33,7 @@ import {
   getListEnterprise,
 } from "../../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
+import { usePermission } from "../../../../hooks/usePermission";
 
 const PAGE_SIZE = 6;
 
@@ -49,35 +50,6 @@ const fieldFilterOptions = withAllOption(fieldOptions);
 const marketFilterOptions = withAllOption(marketOptions);
 const targetFilterOptions = withAllOption(targetCustomerOptions);
 const addressFilterOptions = withAllOption(addressOptions);
-
-// Tạo danh sách mục menu hành động cho khách hàng doanh nghiệp.
-const getMenuItems = (loginCode: string): ActionMenuOption[] => [
-  {
-    key: "detail",
-    label: "Chi tiết",
-    path: `/customers/enterprise/${loginCode}`,
-  },
-  {
-    key: "edit",
-    label: "Chỉnh sửa",
-    path: `/customers/enterprise/${loginCode}/edit`,
-  },
-  {
-    key: "sponsor-history",
-    label: "Lịch sử tài trợ",
-    path: `/customers/enterprise/${loginCode}/sponsor-history`,
-  },
-  {
-    key: "fee-history",
-    label: "Lịch sử đóng hội phí",
-    path: `/customers/enterprise/${loginCode}/fee-history`,
-  },
-  {
-    key: "delete",
-    label: "Xóa",
-    danger: true,
-  },
-];
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
@@ -109,6 +81,45 @@ const EnterpriseCustomer = () => {
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = usePermission();
+
+  // Tạo danh sách mục menu hành động cho khách hàng doanh nghiệp.
+  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+    const items: ActionMenuOption[] = [
+      {
+        key: "detail",
+        label: "Chi tiết",
+        path: `/customers/enterprise/${loginCode}`,
+      },
+    ];
+    if (hasPermission("4.3")) {
+      items.push({
+        key: "edit",
+        label: "Chỉnh sửa",
+        path: `/customers/enterprise/${loginCode}/edit`,
+      });
+    }
+    items.push(
+      {
+        key: "sponsor-history",
+        label: "Lịch sử tài trợ",
+        path: `/customers/enterprise/${loginCode}/sponsor-history`,
+      },
+      {
+        key: "fee-history",
+        label: "Lịch sử đóng hội phí",
+        path: `/customers/enterprise/${loginCode}/fee-history`,
+      }
+    );
+    if (hasPermission("4.2")) {
+      items.push({
+        key: "delete",
+        label: "Xóa",
+        danger: true,
+      });
+    }
+    return items;
+  };
 
   const {
     page,
@@ -282,22 +293,33 @@ const EnterpriseCustomer = () => {
   }, [importCsv]);
 
   useEffect(() => {
-    setActions([
-      {
-        type: "add",
-        onClick: () => navigate("/customers/enterprise/new"),
-      },
-      {
-        type: "upload",
-        onFileSelect: (file) => importCsvRef.current(file),
-      },
-      {
+    const actions: PageAction[] = [];
+
+    // Quyền 4.4: Thêm mới và Nhập file CSV (Import)
+    if (hasPermission("4.4")) {
+      actions.push(
+        {
+          type: "add",
+          onClick: () => navigate("/customers/enterprise/new"),
+        },
+        {
+          type: "upload",
+          onFileSelect: (file) => importCsvRef.current(file),
+        }
+      );
+    }
+
+    // Quyền 4.1: Xem danh sách và Xuất file CSV (Export)
+    if (hasPermission("4.1")) {
+      actions.push({
         type: "export",
         onClick: () => handleExportCsvRef.current(),
-      },
-    ]);
+      });
+    }
+
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate]);
+  }, [setActions, navigate, hasPermission]);
 
   const columns: TableColumn<EnterpriseRow>[] = [
     {

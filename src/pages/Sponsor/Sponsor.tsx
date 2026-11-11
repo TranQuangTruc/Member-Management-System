@@ -15,7 +15,8 @@ import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import SponsorModal from "../../features/Sponsor/SponsorModal";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import { usePermission } from "../../hooks/usePermission";
 import {
   addSponsorRecord,
   getSponsorList,
@@ -41,6 +42,7 @@ type SponsorRow =
 
 const Sponsor = () => {
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
   //doc dữ liẹu bảng
   const snapshot = useSyncExternalStore(subscribeSponsors, getSponsorSnapshot);
   //useMemo ghi nhớ kết quả giữa các lần render khi snapshot không đổi.
@@ -121,12 +123,16 @@ const Sponsor = () => {
   }, [filteredRecords, total]);
 
   useEffect(() => {
-    setActions([
-      { type: "add", text: "Thêm mới", onClick: () => setIsAddOpen(true) },
-      { type: "export", text: "Xuất file (.csv)", onClick: handleExport },
-    ]);
+    const actions: PageAction[] = [];
+    if (hasPermission("9.3")) {
+      actions.push({ type: "add", text: "Thêm mới", onClick: () => setIsAddOpen(true) });
+    }
+    if (hasPermission("9.1")) {
+      actions.push({ type: "export", text: "Xuất file (.csv)", onClick: handleExport });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, handleExport]);
+  }, [setActions, handleExport, hasPermission]);
 
   const handleAdd = (input: SponsorInput) => {
     addSponsorRecord(input);
@@ -204,22 +210,26 @@ const Sponsor = () => {
       render: (_, row) =>
         row.kind === "sponsor" ? (
           <div className={styles.rowActions}>
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={`Chi tiết tài trợ của ${row.record.customerName}`}
-              onClick={() => setSelectedInfoId(row.record.id)}
-            >
-              <img src={infoIcon} alt="" />
-            </button>
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={`Xóa tài trợ của ${row.record.customerName}`}
-              onClick={() => setSelectedDeleteId(row.record.id)}
-            >
-              <img src={deleteIcon} alt="" />
-            </button>
+            {hasPermission("9.1") && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={`Chi tiết tài trợ của ${row.record.customerName}`}
+                onClick={() => setSelectedInfoId(row.record.id)}
+              >
+                <img src={infoIcon} alt="" />
+              </button>
+            )}
+            {hasPermission("9.2") && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={`Xóa tài trợ của ${row.record.customerName}`}
+                onClick={() => setSelectedDeleteId(row.record.id)}
+              >
+                <img src={deleteIcon} alt="" />
+              </button>
+            )}
           </div>
         ) : (
           ""

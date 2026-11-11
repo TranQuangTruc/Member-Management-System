@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router-dom";
 import Activity from "../pages/Activity/Activity";
 import ActivityPage from "../pages/Activity/ActivityPage";
 import Participants from "../pages/Activity/Participants";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
 export const activityRoutes: RouteObject[] = [
   {
@@ -10,12 +11,20 @@ export const activityRoutes: RouteObject[] = [
     children: [
       {
         index: true,
-        element: <Activity />,
+        element: (
+          <ProtectedRoute permision="7.1">
+            <Activity />
+          </ProtectedRoute>
+        ),
         handle: { breadcrumbs: [{ label: "Hoạt động" }] },
       },
       {
         path: "new",
-        element: <ActivityPage mode="create" />,
+        element: (
+          <ProtectedRoute permision="7.4">
+            <ActivityPage mode="create" />
+          </ProtectedRoute>
+        ),
         handle: {
           breadcrumbs: [
             { label: "Hoạt động", to: "/activities" },
@@ -28,7 +37,11 @@ export const activityRoutes: RouteObject[] = [
         children: [
           {
             index: true,
-            element: <ActivityPage mode="view" />,
+            element: (
+              <ProtectedRoute permision="7.1">
+                <ActivityPage mode="view" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Hoạt động", to: "/activities" },
@@ -38,7 +51,11 @@ export const activityRoutes: RouteObject[] = [
           },
           {
             path: "edit",
-            element: <ActivityPage mode="edit" />,
+            element: (
+              <ProtectedRoute permision="7.3">
+                <ActivityPage mode="edit" />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Hoạt động", to: "/activities" },
@@ -48,7 +65,11 @@ export const activityRoutes: RouteObject[] = [
           },
           {
             path: "participants",
-            element: <Participants />,
+            element: (
+              <ProtectedRoute permision="7.1">
+                <Participants />
+              </ProtectedRoute>
+            ),
             handle: {
               breadcrumbs: [
                 { label: "Hoạt động", to: "/activities" },

@@ -1,11 +1,16 @@
 import type { RouteObject } from "react-router-dom";
 import MembershipLevel from "../pages/MembershipLevel/MembershipLevel";
 import LevelPage from "../pages/MembershipLevel/LevelPage";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
 export const levelRoutes: RouteObject[] = [
   {
     path: "settings/membership-levels",
-    element: <MembershipLevel />,
+    element: (
+      <ProtectedRoute permision="12.1">
+        <MembershipLevel />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Cài đặt", to: "/settings/membership-levels" },
@@ -15,7 +20,11 @@ export const levelRoutes: RouteObject[] = [
   },
   {
     path: "settings/membership-levels/:id",
-    element: <LevelPage mode="view" />,
+    element: (
+      <ProtectedRoute permision="12.1">
+        <LevelPage mode="view" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Cài đặt", to: "/settings/membership-levels" },
@@ -26,7 +35,11 @@ export const levelRoutes: RouteObject[] = [
   },
   {
     path: "settings/membership-levels/:id/edit",
-    element: <LevelPage mode="edit" />,
+    element: (
+      <ProtectedRoute permision="12.2">
+        <LevelPage mode="edit" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Cài đặt", to: "/settings/membership-levels" },

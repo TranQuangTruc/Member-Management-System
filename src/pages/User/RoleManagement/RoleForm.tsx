@@ -11,13 +11,10 @@ import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { systemPermissionGroups } from "../../../constants/permissions";
+import { usePermission } from "../../../hooks/usePermission";
 
-import { createPermissionGroups } from "../../../data/roles.mock";
-
-import type {
-  Role,
-  PermissionGroup,
-} from "../../../types/typesRole";
+import type { Role } from "../../../types/typesRole";
 import type { UserPageContext } from "../User";
 
 import styles from "./RoleForm.module.css";
@@ -25,7 +22,7 @@ import styles from "./RoleForm.module.css";
 type RoleValues = {
   code: string;
   name: string;
-  permissionGroups: PermissionGroup[];
+  permissionIds: string[];
 };
 
 type RoleErrors = {
@@ -33,38 +30,25 @@ type RoleErrors = {
   name: string;
 };
 
-// Sao chep nhom quyen de tranh sua truc tiep state.
-const clonePermissionGroups = (
-  groups: PermissionGroup[],
-): PermissionGroup[] =>
-  groups.map((group) => ({
-    ...group,
-    permissions: group.permissions.map((permission) => ({
-      ...permission,
-    })),
-    selectedPermissions: group.selectedPermissions.map((permission) => ({
-      ...permission,
-    })),
-  }));
-
 // Tao du lieu form tu vai tro hien tai.
 const getRoleValues = (role: Role): RoleValues => ({
   code: role.code,
   name: role.name,
-  permissionGroups: clonePermissionGroups(role.permissionGroups),
+  permissionIds: [...role.permissionIds],
 });
 
 // Tao gia tri mac dinh cho form them moi.
 const getEmptyValues = (): RoleValues => ({
   code: "",
   name: "",
-  permissionGroups: clonePermissionGroups(createPermissionGroups()),
+  permissionIds: [],
 });
 
 function RoleForm() {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
+  const { hasPermission } = usePermission();
 
   const { roles, setRoles } = useOutletContext<UserPageContext>();
 
@@ -120,26 +104,21 @@ function RoleForm() {
   const handleToggleAll = (groupId: number, checked: boolean) => {
     if (readOnly) return;
 
+    const group = systemPermissionGroups.find((item) => item.id === groupId);
+    if (!group) return;
+
+    const groupPermissionIds = group.permissions.map((p) => p.id);
+
     setValues((current) => ({
       ...current,
-      permissionGroups: current.permissionGroups.map((group) =>
-        group.id === groupId
-          ? {
-              ...group,
-              selectedPermissions: checked
-                ? group.permissions.map((permission) => ({
-                    ...permission,
-                  }))
-                : [],
-            }
-          : group,
-      ),
+      permissionIds: checked
+        ? Array.from(new Set([...current.permissionIds, ...groupPermissionIds]))
+        : current.permissionIds.filter((permId) => !groupPermissionIds.includes(permId)),
     }));
   };
 
-  // Cap nhat mot quyen cu the trong nhom theo permission ID.
+  // Cap nhat mot quyen cu the theo permission ID.
   const handleTogglePermission = (
-    groupId: number,
     permissionId: string,
     checked: boolean,
   ) => {
@@ -147,30 +126,9 @@ function RoleForm() {
 
     setValues((current) => ({
       ...current,
-      permissionGroups: current.permissionGroups.map((group) => {
-        if (group.id !== groupId) return group;
-
-        const permission = group.permissions.find(
-          (item) => item.id === permissionId,
-        );
-
-        if (!permission) return group;
-
-        const selectedPermissions = checked
-          ? group.selectedPermissions.some(
-              (item) => item.id === permissionId,
-            )
-            ? group.selectedPermissions
-            : [...group.selectedPermissions, { ...permission }]
-          : group.selectedPermissions.filter(
-              (item) => item.id !== permissionId,
-            );
-
-        return {
-          ...group,
-          selectedPermissions,
-        };
-      }),
+      permissionIds: checked
+        ? [...current.permissionIds, permissionId]
+        : current.permissionIds.filter((permId) => permId !== permissionId),
     }));
   };
 
@@ -230,16 +188,12 @@ function RoleForm() {
   const handleSubmit = () => {
     if (readOnly || !validate()) return;
 
-    const savedPermissionGroups = clonePermissionGroups(
-      values.permissionGroups,
-    );
-
     if (isDetailPage && role && id) {
       const updatedRole: Role = {
         ...role,
         code: values.code.trim(),
         name: values.name.trim(),
-        permissionGroups: savedPermissionGroups,
+        permissionIds: values.permissionIds,
       };
 
       setRoles((currentRoles) =>
@@ -251,7 +205,7 @@ function RoleForm() {
       setValues({
         code: values.code.trim(),
         name: values.name.trim(),
-        permissionGroups: savedPermissionGroups,
+        permissionIds: values.permissionIds,
       });
 
       setErrors({ code: "", name: "" });
@@ -264,7 +218,7 @@ function RoleForm() {
       id: Math.max(0, ...roles.map((item) => item.id)) + 1,
       code: values.code.trim(),
       name: values.name.trim(),
-      permissionGroups: savedPermissionGroups,
+      permissionIds: values.permissionIds,
     };
 
     setRoles((currentRoles) => [...currentRoles, newRole]);
@@ -369,8 +323,11 @@ function RoleForm() {
 
             <div className={styles.permissionBox}>
               <div className={styles.permissionList}>
-                {values.permissionGroups.map((group) => {
-                  const selectedCount = group.selectedPermissions.length;
+                {systemPermissionGroups.map((group) => {
+                  const groupPermissionIds = group.permissions.map((p) => p.id);
+                  const selectedCount = groupPermissionIds.filter((id) =>
+                    values.permissionIds.includes(id),
+                  ).length;
 
                   const isAllSelected =
                     group.permissions.length > 0 &&
@@ -414,13 +371,12 @@ function RoleForm() {
                               key={permission.id}
                               id={`permission-${permission.id}`}
                               label={permission.title}
-                              checked={group.selectedPermissions.some(
-                                (item) => item.id === permission.id,
+                              checked={values.permissionIds.includes(
+                                permission.id,
                               )}
                               disabled={readOnly}
                               onChange={(event) =>
                                 handleTogglePermission(
-                                  group.id,
                                   permission.id,
                                   event.target.checked,
                                 )
@@ -449,12 +405,14 @@ function RoleForm() {
                 onClick={() => navigate("/settings/users")}
               />
 
-              <Button
-                text="Chỉnh sửa"
-                primary
-                hover
-                onClick={handleEdit}
-              />
+              {hasPermission("13.3") && (
+                <Button
+                  text="Chỉnh sửa"
+                  primary
+                  hover
+                  onClick={handleEdit}
+                />
+              )}
             </>
           ) : (
             <>

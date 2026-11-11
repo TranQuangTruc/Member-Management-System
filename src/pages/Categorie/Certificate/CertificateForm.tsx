@@ -15,6 +15,7 @@ import {
   checkCategoryRequired,
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
+import { usePermission } from "../../../hooks/usePermission";
 
 type CertificateFormProps = {
   mode: "create" | "detail" | "edit";
@@ -32,6 +33,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
   const navigate = useNavigate();
   const { certificateId } = useParams();
   const certificateContext = useContext(CertificateContext);
+  const { hasPermission } = usePermission();
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
@@ -255,6 +257,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
       onEdit={() =>
         navigate(`${CERTIFICATE_PATH}/${certificateId}/edit`)
       }
+      canEdit={hasPermission("19.3")}
       onKeyDown={handleKeyDown}
     />
   );

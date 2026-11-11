@@ -7,8 +7,9 @@ import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { audienceOptions, getActivity } from "../../data/activities.mock";
 import type { ActivityParticipant, ActivityRecord, Audience } from "../../types/typesActivity";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
+import { usePermission } from "../../hooks/usePermission";
 import ActivityNotice from "./ActivityNotice";
 import { pageItems, pageNumber, participantStatus, participantTime, participationCounts } from "./helpers";
 import styles from "./Activity.module.css";
@@ -20,6 +21,7 @@ const pageSize = 6;
 const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
   const [audience, setAudience] = useState<Audience | "all">("all");
   const [page, setPage] = useState(1);
   const filtered = useMemo(() => activity.participants.filter((person) => audience === "all" || person.audience === audience), [activity.participants, audience]);
@@ -31,12 +33,27 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
 
   // Xuất toàn bộ dòng đang lọc, gồm STT và đúng dữ liệu của hoạt động hiện tại.
   useEffect(() => {
-    setActions([{ type: "export", onClick: () => downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
-      ["STT", "Mã Khách hàng", "Tên Khách hàng", "Email", "Trạng thái tham gia", "Thời gian tham gia"],
-      ...filtered.map((person, index) => [String(index + 1), person.code, person.name, person.email, participantStatus(activity, person).label, participantTime(activity, person)]),
-    ]) }]);
+    const actions: PageAction[] = [];
+    if (hasPermission("7.1")) {
+      actions.push({
+        type: "export",
+        onClick: () =>
+          downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
+            ["STT", "Mã Khách hàng", "Tên Khách hàng", "Email", "Trạng thái tham gia", "Thời gian tham gia"],
+            ...filtered.map((person, index) => [
+              String(index + 1),
+              person.code,
+              person.name,
+              person.email,
+              participantStatus(activity, person).label,
+              participantTime(activity, person),
+            ]),
+          ]),
+      });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [activity, filtered, setActions]);
+  }, [activity, filtered, setActions, hasPermission]);
 
   const columns: TableColumn<ParticipantRow>[] = [
     { key: "stt", title: "STT", width: "calc(64px * var(--s))", align: "center", render: (_value, _person, index) => (currentPage - 1) * pageSize + index + 1 },

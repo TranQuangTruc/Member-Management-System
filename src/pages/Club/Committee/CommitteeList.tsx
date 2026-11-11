@@ -11,6 +11,7 @@ import {
 import type { BoardRecord } from "../../../types/typesClub";
 import { validateBoard } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
+import { usePermission } from "../../../hooks/usePermission";
 import ClubList from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
@@ -29,6 +30,7 @@ const headers = [
 // Ban điều hành được lọc theo Club; form và danh sách cùng một store.
 const CommitteeList = () => {
   const { clubId = "" } = useParams();
+  const { hasPermission } = usePermission();
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
   if (!getClub(clubId)) return <ClubNotice />;
   const records = snapshot.boards.filter((record) => record.clubId === clubId);
@@ -112,10 +114,16 @@ const CommitteeList = () => {
       ]}
       menu={(record) => [
         { key: "detail", label: "Chi tiết", path: `/clubs/${clubId}/committee/${record.id}` },
-        { key: "edit", label: "Chỉnh sửa", path: `/clubs/${clubId}/committee/${record.id}/edit` },
-        { key: "delete", label: "Xóa", danger: true },
+        ...(hasPermission("2.3")
+          ? [
+              { key: "edit", label: "Chỉnh sửa", path: `/clubs/${clubId}/committee/${record.id}/edit` },
+              { key: "delete", label: "Xóa", danger: true },
+            ]
+          : []),
       ]}
       addPath={`/clubs/${clubId}/committee/new`}
+      canCreate={hasPermission("2.3")}
+      canExport={hasPermission("2.1")}
       deleteMessage="Bạn có muốn xóa ban điều hành này?"
       onDelete={(record) => removeBoard(clubId, record.id)}
       csvHeaders={headers}

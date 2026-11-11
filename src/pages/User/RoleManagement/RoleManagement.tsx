@@ -10,6 +10,7 @@ import Search from "../../../components/Search/Search";
 
 import { searchItems } from "../../../utils/search";
 import type { Role } from "../../../types/typesRole";
+import { usePermission } from "../../../hooks/usePermission";
 
 import styles from "./RoleManagement.module.css";
 
@@ -21,6 +22,7 @@ const PAGE_SIZE = 6;
 function RoleManagement() {
   const navigate = useNavigate();
   const { roles, setRoles } = useOutletContext<UserPageContext>();
+  const { hasPermission } = usePermission();
 
   const [keyword, setKeyword] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -108,25 +110,29 @@ function RoleManagement() {
       align: "center",
       render: (_value, role) => (
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles["icon-button"]}
-            aria-label={`Xem vai trò ${role.name}`}
-            title="Chi tiết"
-            onClick={() => navigate(`/settings/users/roles/${role.id}`)}
-          >
-            <img src={infoIcon} alt="" />
-          </button>
+          {hasPermission("13.1") && (
+            <button
+              type="button"
+              className={styles["icon-button"]}
+              aria-label={`Xem vai trò ${role.name}`}
+              title="Chi tiết"
+              onClick={() => navigate(`/settings/users/roles/${role.id}`)}
+            >
+              <img src={infoIcon} alt="" />
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={styles["icon-button"]}
-            aria-label={`Xóa vai trò ${role.name}`}
-            title="Xóa"
-            onClick={() => handleDeleteClick(role)}
-          >
-            <img src={deleteIcon} alt="" />
-          </button>
+          {hasPermission("13.2") && (
+            <button
+              type="button"
+              className={styles["icon-button"]}
+              aria-label={`Xóa vai trò ${role.name}`}
+              title="Xóa"
+              onClick={() => handleDeleteClick(role)}
+            >
+              <img src={deleteIcon} alt="" />
+            </button>
+          )}
         </div>
       ),
     },

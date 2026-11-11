@@ -12,6 +12,7 @@ import type { ClubRecord } from "../../types/typesClub";
 import { clubLabel, validateClub } from "../../utils/club";
 import { normalizeText } from "../../utils/search";
 import { withAllOption } from "../../utils/optionsCustomer";
+import { usePermission } from "../../hooks/usePermission";
 import ClubList from "./ClubList";
 import styles from "./Club.module.css";
 
@@ -56,6 +57,7 @@ const prepareImport = (rows: Record<string, string>[]) => {
 // Danh sách theo frame 1:9389, cùng nguồn dữ liệu với các form Club.
 const Club = () => {
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
+  const { hasPermission } = usePermission();
   // Đếm một lần để bảng và tìm kiếm dùng cùng số thành viên của từng Club.
   const memberCounts = new Map<string, number>();
   for (const customer of snapshot.customers) {
@@ -128,9 +130,13 @@ const Club = () => {
           label: "Danh sách khách hàng",
           path: `/clubs/${club.id}/customers/enterprise`,
         },
-        { key: "delete", label: "Xóa", danger: true },
+        ...(hasPermission("2.2")
+          ? [{ key: "delete", label: "Xóa", danger: true }]
+          : []),
       ]}
       addPath="/clubs/new"
+      canCreate={hasPermission("2.5")}
+      canExport={hasPermission("2.1")}
       deleteMessage="Bạn có muốn xóa câu lạc bộ này?"
       onDelete={(club) => removeClub(club.id)}
       csvHeaders={csvHeaders}

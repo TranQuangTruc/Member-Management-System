@@ -7,13 +7,14 @@ import "./styles/common.css";
 import { router } from "./routers/main";
 import { RouterProvider } from "react-router-dom";
 import ToastContainer from "./components/ToastContainer/ToastContainer";
+import { AuthProvider } from "./context/AuthContext";
 
 function App() {
   return (
-    <>
+    <AuthProvider>
       <RouterProvider router={router} />
       <ToastContainer />
-    </>
+    </AuthProvider>
   );
 }
 

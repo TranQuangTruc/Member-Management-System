@@ -22,6 +22,7 @@ import type { Gender } from "../../../types/typesCustomer";
 import { withAllOption } from "../../../utils/optionsCustomer";
 import { clubLabel, validateClubCustomer } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
+import { usePermission } from "../../../hooks/usePermission";
 import ClubList, { type FilterSpec } from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
@@ -99,6 +100,7 @@ const csvRow = (record: ClubCustomer): string[] => [
 // Ba tab dùng chung danh sách nhưng giữ dữ liệu và thao tác trong đúng Club hiện tại.
 const Customers = ({ kind }: { kind: CustomerKind }) => {
   const { clubId = "" } = useParams();
+  const { hasPermission } = usePermission();
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
   if (!getClub(clubId)) return <ClubNotice />;
   const records = snapshot.customers.filter(
@@ -340,12 +342,16 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       filters={filters}
       menu={(record) => [
         { key: "detail", label: "Chi tiết", path: `${base}/${kind}/${record.id}` },
-        ...(kind === "partner" || kind === "individual"
+        ...((kind === "partner" || kind === "individual") && hasPermission("2.4")
           ? [{ key: "edit", label: "Chỉnh sửa", path: `${base}/${kind}/${record.id}/edit` }]
           : []),
-        { key: "delete", label: "Xóa", danger: true },
+        ...(hasPermission("2.4")
+          ? [{ key: "delete", label: "Xóa", danger: true }]
+          : []),
       ]}
       addPath={`${base}/${kind}/new`}
+      canCreate={hasPermission("2.4")}
+      canExport={hasPermission("2.1")}
       onDelete={(record) => removeClubCustomer(clubId, kind, record.id)}
       deleteMessage={
         kind === "partner" ? "Bạn có muốn xóa đối tác này?" : "Bạn có muốn xóa Khách hàng này?"

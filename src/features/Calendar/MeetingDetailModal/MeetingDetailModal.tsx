@@ -12,6 +12,7 @@ import {
 import { formatDateTime } from "../../../utils/date";
 import { getMeetingStatus } from "../../../utils/meeting";
 import type { Attendee, Meeting } from "../../../types/typesMeeting";
+import { usePermission } from "../../../hooks/usePermission";
 
 type MeetingDetailModalProps = {
   open: boolean;
@@ -40,6 +41,7 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
   onClose,
   onEdit,
 }) => {
+  const { hasPermission } = usePermission();
   // Người tham dự của cuộc họp kèm trạng thái xác nhận
   const list = useMemo(() => {
     if (!meeting) return [];
@@ -56,7 +58,7 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
   const text = eventKindText[meeting.type];
 
   const status = getMeetingStatus(meeting.start, meeting.end);
-  const canEdit = status !== "ongoing"; // Đang diễn ra thì không cho sửa
+  const canEdit = status !== "ongoing" && hasPermission("11.3");
 
   return (
     <Modal

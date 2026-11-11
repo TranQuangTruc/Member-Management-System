@@ -2,10 +2,12 @@
 import { useContext } from "react";
 import { OrganizationContext } from "./OrganizationLayout";
 import CategoryList from "../CategoryList/CategoryList";
+import { usePermission } from "../../../hooks/usePermission";
 
 // Hien thi danh sach va thao tac quan ly to chuc
 function Organization() {
   const organizationContext = useContext(OrganizationContext);
+  const { hasPermission } = usePermission();
 
   if (!organizationContext) {
     throw new Error(
@@ -26,6 +28,9 @@ function Organization() {
       codeTitle="Mã tổ chức"
       nameTitle="Tên tổ chức"
       pageSize={4}
+      canCreate={hasPermission("20.4")}
+      canView={hasPermission("20.1")}
+      canDelete={hasPermission("20.2")}
     />
   );
 }

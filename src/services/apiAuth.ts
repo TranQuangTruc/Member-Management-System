@@ -1,35 +1,30 @@
 
-const authApi = async () => {
+const authVerifyUrl = "";
+
+// Gửi token hiện tại lên máy chủ để xác thực và lấy dữ liệu phiên đăng nhập.
+const authApi = async (signal?: AbortSignal) => {
   const token = localStorage.getItem("accessToken");
   if (!token) {
     return null;
   }
-  const res = await fetch("/Authorization", {
+  if (!authVerifyUrl) {
+    return {};
+  }
+  const res = await fetch(authVerifyUrl, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
+    signal,
   });
-  if (res.status === 404) {
-    throw new Response("Không tìm thấy api", {
-      status: 404,
-      statusText: "Not Found",
-    });
-  }
-  if (res.status === 401) {
-    localStorage.removeItem("accessToken");
+  if (res.status === 401 || res.status === 403) {
     return null;
-  }
-  if (res.status === 403) {
-    throw new Response("Bạn không có quyền truy cập", {
-      status: 403,
-      statusText: "Forbidden",
-    });
   }
   if (!res.ok) {
     throw new Error("Không thể kiểm tra phiên đăng nhập");
   }
-  return res.json();
+  const text = await res.text();
+  return text ? JSON.parse(text) : {};
 };
 
 export default authApi;

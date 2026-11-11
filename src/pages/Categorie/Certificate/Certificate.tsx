@@ -2,9 +2,11 @@ import { useContext } from "react";
 
 import { CertificateContext } from "./CertificateLayout";
 import CategoryList from "../CategoryList/CategoryList";
+import { usePermission } from "../../../hooks/usePermission";
 
 function CertificateManagement() {
   const certificateContext = useContext(CertificateContext);
+  const { hasPermission } = usePermission();
 
   if (!certificateContext) {
     throw new Error("CertificateContext chua duoc khoi tao");
@@ -23,6 +25,9 @@ function CertificateManagement() {
       codeTitle="Mã chứng chỉ"
       nameTitle="Tên chứng chỉ"
       pageSize={4}
+      canCreate={hasPermission("19.4")}
+      canView={hasPermission("19.1")}
+      canDelete={hasPermission("19.2")}
     />
   );
 }

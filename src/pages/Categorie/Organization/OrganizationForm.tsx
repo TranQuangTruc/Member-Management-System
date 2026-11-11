@@ -15,6 +15,7 @@ import {
   checkCategoryRequired,
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
+import { usePermission } from "../../../hooks/usePermission";
 
 const ORGANIZATION_PATH = "/settings/categories/organizations";
 
@@ -33,6 +34,7 @@ function OrganizationForm({
   const navigate = useNavigate();
   const { organizationId } = useParams();
   const organizationContext = useContext(OrganizationContext);
+  const { hasPermission } = usePermission();
 
   if (!organizationContext) {
     throw new Error(
@@ -273,6 +275,7 @@ function OrganizationForm({
       onSubmit={handleSubmit}
       onCancel={handleCancel}
       onEdit={handleEdit}
+      canEdit={hasPermission("20.3")}
       onKeyDown={handleKeyDown}
     />
   );

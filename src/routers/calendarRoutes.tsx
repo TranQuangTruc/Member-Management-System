@@ -3,11 +3,16 @@ import Calendar from "../pages/Calendar/Calendar";
 import CalendarCreate from "../pages/Calendar/CalendarCreate";
 import CalendarEdit from "../pages/Calendar/CalendarEdit";
 import CalendarLayout from "../pages/Calendar/CalendarLayout";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
 export const calendarRoutes: RouteObject[] = [
   {
     path: "calendar",
-    element: <CalendarLayout />,
+    element: (
+      <ProtectedRoute permision="11.1">
+        <CalendarLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -41,7 +46,11 @@ export const calendarRoutes: RouteObject[] = [
 
   {
     path: "calendar/meetings/create",
-    element: <CalendarCreate type="meeting" />,
+    element: (
+      <ProtectedRoute permision="11.4">
+        <CalendarCreate type="meeting" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Lịch", to: "/calendar" },
@@ -52,7 +61,11 @@ export const calendarRoutes: RouteObject[] = [
   },
   {
     path: "calendar/meetings/:id/edit",
-    element: <CalendarEdit />,
+    element: (
+      <ProtectedRoute permision="11.3">
+        <CalendarEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Lịch", to: "/calendar" },
@@ -63,7 +76,11 @@ export const calendarRoutes: RouteObject[] = [
   },
   {
     path: "calendar/events/create",
-    element: <CalendarCreate type="event" />,
+    element: (
+      <ProtectedRoute permision="11.4">
+        <CalendarCreate type="event" />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Lịch", to: "/calendar" },
@@ -74,7 +91,11 @@ export const calendarRoutes: RouteObject[] = [
   },
   {
     path: "calendar/events/:id/edit",
-    element: <CalendarEdit />,
+    element: (
+      <ProtectedRoute permision="11.3">
+        <CalendarEdit />
+      </ProtectedRoute>
+    ),
     handle: {
       breadcrumbs: [
         { label: "Lịch", to: "/calendar" },

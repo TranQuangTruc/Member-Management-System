@@ -33,6 +33,7 @@ import Radio from "../../../components/Radio/Radio";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
 import AdminPassword from "./AdminPassword";
+import { usePermission } from "../../../hooks/usePermission";
 
 import styles from "./AdminForm.module.css";
 
@@ -83,6 +84,7 @@ function getInitialValues(account: AdminAccountModel): FormValues {
 
 function AdminForm() {
   const navigate = useNavigate();
+  const { hasPermission } = usePermission();
   const location = useLocation();
   const { id } = useParams();
 
@@ -772,7 +774,9 @@ function AdminForm() {
               hover
               onClick={() => navigate(ACCOUNT_PATH)}
             />
-            <Button text="Chỉnh sửa" hover onClick={handleEdit} />
+            {hasPermission("14.3") && (
+              <Button text="Chỉnh sửa" hover onClick={handleEdit} />
+            )}
           </>
         )}
       </div>

@@ -30,6 +30,7 @@ import {
 } from "../../../utils/validate/validateCustomer";
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { usePermission } from "../../../hooks/usePermission";
 import styles from "./IndividualForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
@@ -67,6 +68,7 @@ const IndividualForm = ({
   onSubmit,
 }: IndividualFormProps) => {
   const navigate = useNavigate();
+  const { hasPermission } = usePermission();
   const readOnly = mode === "view";
 
   const [values, setValues] = useState<IndividualFormValues>(
@@ -189,16 +191,18 @@ const IndividualForm = ({
           primary={false}
           onClick={() => navigate(-1)}
         />
-        <Button
-          text="Chỉnh sửa"
-          loading={loading}
-          onClick={() =>
-            values.loginCode &&
-            navigate(`/customers/individual/${values.loginCode}/edit`, {
-              state: { customer: values },
-            })
-          }
-        />
+        {hasPermission("5.3") && (
+          <Button
+            text="Chỉnh sửa"
+            loading={loading}
+            onClick={() =>
+              values.loginCode &&
+              navigate(`/customers/individual/${values.loginCode}/edit`, {
+                state: { customer: values },
+              })
+            }
+          />
+        )}
       </>
     ) : (
       <>
