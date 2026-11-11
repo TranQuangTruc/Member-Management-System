@@ -16,10 +16,11 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
+import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
+import { usePermission } from "../../../../hooks/usePermission";
 import {
   getCountPartner,
   getListPartner,
@@ -49,35 +50,6 @@ const partnerCategoryOptions: FilterOption[] = [
   { label: "Quốc tế", value: "intl" },
 ];
 
-// Tạo danh sách mục menu hành động cho đối tác.
-const getMenuItems = (loginCode: string): ActionMenuOption[] => [
-  {
-    key: "detail",
-    label: "Chi tiết",
-    path: `/customers/partners/${loginCode}/detail`,
-  },
-  {
-    key: "edit",
-    label: "Chỉnh sửa",
-    path: `/customers/partners/${loginCode}/edit`,
-  },
-  {
-    key: "sponsor-history",
-    label: "Lịch sử tài trợ",
-    path: `/customers/partners/${loginCode}/sponsor-history`,
-  },
-  {
-    key: "fee-history",
-    label: "Lịch sử đóng hội phí",
-    path: `/customers/partners/${loginCode}/fee-history`,
-  },
-  {
-    key: "delete",
-    label: "Xóa",
-    danger: true,
-  },
-];
-
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
@@ -105,6 +77,45 @@ const Partner = () => {
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = usePermission();
+
+  // Tạo danh sách mục menu hành động cho đối tác.
+  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+    const items: ActionMenuOption[] = [
+      {
+        key: "detail",
+        label: "Chi tiết",
+        path: `/customers/partners/${loginCode}/detail`,
+      },
+    ];
+    if (hasPermission("6.3")) {
+      items.push({
+        key: "edit",
+        label: "Chỉnh sửa",
+        path: `/customers/partners/${loginCode}/edit`,
+      });
+    }
+    items.push(
+      {
+        key: "sponsor-history",
+        label: "Lịch sử tài trợ",
+        path: `/customers/partners/${loginCode}/sponsor-history`,
+      },
+      {
+        key: "fee-history",
+        label: "Lịch sử đóng hội phí",
+        path: `/customers/partners/${loginCode}/fee-history`,
+      }
+    );
+    if (hasPermission("6.2")) {
+      items.push({
+        key: "delete",
+        label: "Xóa",
+        danger: true,
+      });
+    }
+    return items;
+  };
 
   const {
     page,
@@ -259,22 +270,33 @@ const Partner = () => {
   }, [importCsv]);
 
   useEffect(() => {
-    setActions([
-      {
-        type: "add",
-        onClick: () => navigate("/customers/partners/create"),
-      },
-      {
-        type: "upload",
-        onFileSelect: (file) => importCsvRef.current(file),
-      },
-      {
+    const actions: PageAction[] = [];
+
+    // Quyền 6.4: Thêm mới và Nhập file CSV (Import)
+    if (hasPermission("6.4")) {
+      actions.push(
+        {
+          type: "add",
+          onClick: () => navigate("/customers/partners/create"),
+        },
+        {
+          type: "upload",
+          onFileSelect: (file) => importCsvRef.current(file),
+        }
+      );
+    }
+
+    // Quyền 6.1: Xem danh sách và Xuất file CSV (Export)
+    if (hasPermission("6.1")) {
+      actions.push({
         type: "export",
         onClick: () => handleExportCsvRef.current(),
-      },
-    ]);
+      });
+    }
+
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate]);
+  }, [setActions, navigate, hasPermission]);
 
   const columns: TableColumn<PartnerRow>[] = [
     {

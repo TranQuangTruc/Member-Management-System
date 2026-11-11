@@ -29,9 +29,10 @@ import {
   getListIndividual,
 } from "../../../../services/apiIndividualCustomer";
 import { IndividualFormValues } from "../../../../types/typesCustomer";
-import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
+import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
+import { usePermission } from "../../../../hooks/usePermission";
 
 const PAGE_SIZE = 6;
 
@@ -48,35 +49,6 @@ type IndividualRow = {
 const industryFilterOptions = withAllOption(industryOptions);
 const fieldFilterOptions = withAllOption(fieldOptions);
 const boardTitleFilterOptions = withAllOption(boardTitleOptions);
-
-// Tạo danh sách mục menu hành động cho khách hàng cá nhân.
-const getMenuItems = (loginCode: string): ActionMenuOption[] => [
-  {
-    key: "detail",
-    label: "Chi tiết",
-    path: `/customers/individual/${loginCode}`,
-  },
-  {
-    key: "edit",
-    label: "Chỉnh sửa",
-    path: `/customers/individual/${loginCode}/edit`,
-  },
-  {
-    key: "sponsor-history",
-    label: "Lịch sử tài trợ",
-    path: `/customers/individual/${loginCode}/sponsor-history`,
-  },
-  {
-    key: "fee-history",
-    label: "Lịch sử đóng hội phí",
-    path: `/customers/individual/${loginCode}/fee-history`,
-  },
-  {
-    key: "delete",
-    label: "Xóa",
-    danger: true,
-  },
-];
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
@@ -108,6 +80,45 @@ const IndividualCustomer = () => {
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = usePermission();
+
+  // Tạo danh sách mục menu hành động cho khách hàng cá nhân.
+  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+    const items: ActionMenuOption[] = [
+      {
+        key: "detail",
+        label: "Chi tiết",
+        path: `/customers/individual/${loginCode}`,
+      },
+    ];
+    if (hasPermission("5.3")) {
+      items.push({
+        key: "edit",
+        label: "Chỉnh sửa",
+        path: `/customers/individual/${loginCode}/edit`,
+      });
+    }
+    items.push(
+      {
+        key: "sponsor-history",
+        label: "Lịch sử tài trợ",
+        path: `/customers/individual/${loginCode}/sponsor-history`,
+      },
+      {
+        key: "fee-history",
+        label: "Lịch sử đóng hội phí",
+        path: `/customers/individual/${loginCode}/fee-history`,
+      }
+    );
+    if (hasPermission("5.2")) {
+      items.push({
+        key: "delete",
+        label: "Xóa",
+        danger: true,
+      });
+    }
+    return items;
+  };
 
   const {
     page,
@@ -278,22 +289,33 @@ const IndividualCustomer = () => {
   }, [importCsv]);
 
   useEffect(() => {
-    setActions([
-      {
-        type: "add",
-        onClick: () => navigate("/customers/individual/new"),
-      },
-      {
-        type: "upload",
-        onFileSelect: (file) => importCsvRef.current(file),
-      },
-      {
+    const actions: PageAction[] = [];
+
+    // Quyền 5.4: Thêm mới và Nhập file CSV (Import)
+    if (hasPermission("5.4")) {
+      actions.push(
+        {
+          type: "add",
+          onClick: () => navigate("/customers/individual/new"),
+        },
+        {
+          type: "upload",
+          onFileSelect: (file) => importCsvRef.current(file),
+        }
+      );
+    }
+
+    // Quyền 5.1: Xem danh sách và Xuất file CSV (Export)
+    if (hasPermission("5.1")) {
+      actions.push({
         type: "export",
         onClick: () => handleExportCsvRef.current(),
-      },
-    ]);
+      });
+    }
+
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate]);
+  }, [setActions, navigate, hasPermission]);
 
   const columns: TableColumn<IndividualRow>[] = [
     {

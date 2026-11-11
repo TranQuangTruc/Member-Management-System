@@ -21,9 +21,10 @@ import {
   getListCommittee,
 } from "../../../../services/apiCommittee";
 import { CommitteeMemberFormState } from "../../../../types/typesCommittee";
-import { MainContext } from "../../../../layouts/MainScreen/MainScreen";
+import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
+import { usePermission } from "../../../../hooks/usePermission";
 
 const PAGE_SIZE = 6;
 
@@ -40,30 +41,6 @@ const statusFilterOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
   { label: "Đang hoạt động", value: "active" },
   { label: "Ngưng hoạt động", value: "inactive" },
-];
-
-// Tạo danh sách mục menu hành động cho thành viên Ban Chấp Hành.
-const getMenuItems = (loginCode: string): ActionMenuOption[] => [
-  {
-    key: "detail",
-    label: "Chi tiết",
-    path: `/customers/committee-members/${loginCode}`,
-  },
-  {
-    key: "edit",
-    label: "Chỉnh sửa",
-    path: `/customers/committee-members/${loginCode}/edit`,
-  },
-  {
-    key: "sponsor-history",
-    label: "Lịch sử tài trợ",
-    path: `/customers/committee-members/${loginCode}/sponsor-history`,
-  },
-  {
-    key: "fee-history",
-    label: "Lịch sử đóng hội phí",
-    path: `/customers/committee-members/${loginCode}/fee-history`,
-  },
 ];
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
@@ -91,6 +68,7 @@ const Member = () => {
   const [committees, setCommittees] = useState<CommitteeMemberFormState[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(false);
+  const { hasPermission } = usePermission();
 
   const {
     page,
@@ -110,6 +88,38 @@ const Member = () => {
   const rows = useMemo<CommitteeRow[]>(() => {
     return handleToCommitteeRow(committees);
   }, [committees]);
+
+  // Tạo danh sách mục menu hành động cho thành viên Ban Chấp Hành.
+  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+    const items: ActionMenuOption[] = [
+      {
+        key: "detail",
+        label: "Chi tiết",
+        path: `/customers/committee-members/${loginCode}`,
+      },
+    ];
+    // Chỉ hiện nút Chỉnh sửa nếu có quyền 3.3
+    if (hasPermission("3.3")) {
+      items.push({
+        key: "edit",
+        label: "Chỉnh sửa",
+        path: `/customers/committee-members/${loginCode}/edit`,
+      });
+    }
+    items.push(
+      {
+        key: "sponsor-history",
+        label: "Lịch sử tài trợ",
+        path: `/customers/committee-members/${loginCode}/sponsor-history`,
+      },
+      {
+        key: "fee-history",
+        label: "Lịch sử đóng hội phí",
+        path: `/customers/committee-members/${loginCode}/fee-history`,
+      }
+    );
+    return items;
+  };
 
   // Tải danh sách trang hiện tại của Ban Chấp Hành từ API.
   const fetchList = useCallback(
@@ -216,12 +226,9 @@ const Member = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -229,22 +236,33 @@ const Member = () => {
   }, [importCsv]);
 
   useEffect(() => {
-    setActions([
-      {
-        type: "add",
-        onClick: () => navigate("/customers/committee-members/create"),
-      },
-      {
-        type: "upload",
-        onFileSelect: (file) => importCsvRef.current(file),
-      },
-      {
+    const actions: PageAction[] = [];
+
+    // Quyền 3.4: Thêm mới và Nhập file CSV (Import)
+    if (hasPermission("3.4")) {
+      actions.push(
+        {
+          type: "add",
+          onClick: () => navigate("/customers/committee-members/create"),
+        },
+        {
+          type: "upload",
+          onFileSelect: (file) => importCsvRef.current(file),
+        }
+      );
+    }
+
+    // Quyền 3.1: Xem danh sách và Xuất file CSV (Export)
+    if (hasPermission("3.1")) {
+      actions.push({
         type: "export",
         onClick: () => handleExportCsvRef.current(),
-      },
-    ]);
+      });
+    }
+
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate]);
+  }, [setActions, navigate, hasPermission]);
 
   const columns: TableColumn<CommitteeRow>[] = [
     {
