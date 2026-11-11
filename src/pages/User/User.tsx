@@ -8,7 +8,7 @@ import {
 
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import styles from "./User.module.css";
-import { MainContext } from "../../layouts/MainScreen/MainScreen";
+import { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { usePermission } from "../../hooks/usePermission";
 
 import { initialRoles } from "../../data/roles.mock";
@@ -68,28 +68,26 @@ function User() {
 
   // Cap nhat cac action tren header theo trang hien tai.
   useEffect(() => {
+    const actions: PageAction[] = [];
     if (isAdminAccount) {
-      setActions([
-        {
+      if (hasPermission("14.4")) {
+        actions.push({
           type: "add",
           text: "Thêm tài khoản",
           onClick: () => navigate(`${ACCOUNT_PATH}/create`),
-        },
-      ]);
-    } else if (isFormPage) {
-      setActions([]);
-    } else {
-      setActions([
-        {
-          type: "add",
-          text: "Thêm vai trò",
-          onClick: () => navigate(`${USER_PATH}/create`),
-        },
-      ]);
+        });
+      }
+    } else if (!isFormPage && hasPermission("13.4")) {
+      actions.push({
+        type: "add",
+        text: "Thêm vai trò",
+        onClick: () => navigate(`${USER_PATH}/create`),
+      });
     }
+    setActions(actions);
 
     return () => setActions([]);
-  }, [setActions, isAdminAccount, isFormPage, navigate]);
+  }, [setActions, isAdminAccount, isFormPage, navigate, hasPermission]);
 
   // Tra ve tieu de tuong ung voi route hien tai.
   const getTitle = () => {

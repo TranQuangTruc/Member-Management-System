@@ -36,7 +36,7 @@ export const levelRoutes: RouteObject[] = [
   {
     path: "settings/membership-levels/:id/edit",
     element: (
-      <ProtectedRoute permision="12.1">
+      <ProtectedRoute permision="12.2">
         <LevelPage mode="edit" />
       </ProtectedRoute>
     ),

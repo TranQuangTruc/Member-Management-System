@@ -10,7 +10,7 @@ import Input from "../../components/Input/Input";
 import Select from "../../components/Select/Select";
 import Button from "../../components/Button/Button";
 import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { useTableParams } from "../../hooks/useTableParams";
 import infoIcon from "../../assets/icons/fi_info.svg";
@@ -93,14 +93,17 @@ export const simpleCategoryConfig = {
   industry: {
     label: "ngành", path: industryPath, param: "industryId",
     codeTitle: "Mã ngành", nameTitle: "Tên ngành", deleteMessage: "Bạn chắc chắn muốn xóa ngành này?",
+    permissions: { view: "15.1", delete: "15.2", edit: "15.3", create: "15.4" },
   },
   market: {
     label: "thị trường", path: `${industryPath}/markets`, param: "marketId",
     codeTitle: "Mã thị trường", nameTitle: "Tên thị trường", deleteMessage: "Bạn chắc chắn muốn xóa thị trường này?",
+    permissions: { view: "17.1", delete: "17.2", edit: "17.3", create: "17.4" },
   },
   targetCustomer: {
     label: "nhóm khách hàng mục tiêu", path: `${industryPath}/target-customers`, param: "targetCustomerId",
     codeTitle: "Mã nhóm KHMT", nameTitle: "Tên nhóm KHMT", deleteMessage: "Bạn chắc chắn muốn xóa khách hàng mục tiêu này?",
+    permissions: { view: "18.1", delete: "18.2", edit: "18.3", create: "18.4" },
   },
 };
 
@@ -125,7 +128,8 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const context = useOutletContext<IndustryContext>();
   const { setActions } = context;
   const { records, setRecords } = getCategoryData(context, kind);
-  const { label, path, codeTitle, nameTitle, deleteMessage } = simpleCategoryConfig[kind];
+  const { label, path, codeTitle, nameTitle, deleteMessage, permissions } = simpleCategoryConfig[kind];
+  const { hasPermission } = usePermission();
   const listLabel = categorieTabs.find((tab) => tab.path === path)?.label.toLocaleLowerCase("vi-VN") ?? label;
   const navigate = useNavigate();
   const {
@@ -138,9 +142,13 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
-    setActions([{ type: "add", text: `Thêm ${listLabel}`, onClick: () => navigate(`${path}/new`) }]);
+    const actions: PageAction[] = [];
+    if (hasPermission(permissions.create)) {
+      actions.push({ type: "add", text: `Thêm ${listLabel}`, onClick: () => navigate(`${path}/new`) });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, listLabel, path]);
+  }, [setActions, navigate, listLabel, path, hasPermission, permissions.create]);
   const filteredRecords = searchItems(records, search, (record) => [record.code, record.name]);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)));
   const columns: TableColumn<Industry>[] = [
@@ -152,12 +160,16 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       key: "actions", title: "Hành động", width: "18%", align: "center",
       render: (_, record) => (
         <div className={styles.rowActions}>
-          <button type="button" className={styles.iconButton} aria-label={`Chi tiết ${label} ${record.name}`} onClick={() => navigate(`${path}/${encodeURIComponent(record.id)}`)}>
-            <img src={infoIcon} alt="" />
-          </button>
-          <button type="button" className={styles.iconButton} aria-label={`Xóa ${label} ${record.name}`} onClick={() => setSelectedDeleteId(record.id)}>
-            <img src={deleteIcon} alt="" />
-          </button>
+          {hasPermission(permissions.view) && (
+            <button type="button" className={styles.iconButton} aria-label={`Chi tiết ${label} ${record.name}`} onClick={() => navigate(`${path}/${encodeURIComponent(record.id)}`)}>
+              <img src={infoIcon} alt="" />
+            </button>
+          )}
+          {hasPermission(permissions.delete) && (
+            <button type="button" className={styles.iconButton} aria-label={`Xóa ${label} ${record.name}`} onClick={() => setSelectedDeleteId(record.id)}>
+              <img src={deleteIcon} alt="" />
+            </button>
+          )}
         </div>
       ),
     },
@@ -187,6 +199,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
 // Danh sách lĩnh vực thuộc ngành.
 export const FieldList = () => {
   const { records, fields, setFields, setActions } = useOutletContext<IndustryContext>();
+  const { hasPermission } = usePermission();
   const navigate = useNavigate();
   const {
     page,
@@ -212,9 +225,13 @@ export const FieldList = () => {
   const currentPage = Math.min(page, Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)));
 
   useEffect(() => {
-    setActions([{ type: "add", text: "Thêm lĩnh vực", onClick: () => navigate(`${fieldPath}/new`) }]);
+    const actions: PageAction[] = [];
+    if (hasPermission("16.4")) {
+      actions.push({ type: "add", text: "Thêm lĩnh vực", onClick: () => navigate(`${fieldPath}/new`) });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate]);
+  }, [setActions, navigate, hasPermission]);
 
   const columns: TableColumn<FieldRecord>[] = [
     { key: "index", title: "STT", width: "7%", align: "center", render: (_, __, index) => (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1 },
@@ -229,12 +246,16 @@ export const FieldList = () => {
       key: "actions", title: "Hành động", width: "14%", align: "center",
       render: (_, field) => (
         <div className={styles.rowActions}>
-          <button type="button" className={styles.iconButton} aria-label={`Chi tiết lĩnh vực ${field.name}`} onClick={() => navigate(`${fieldPath}/${encodeURIComponent(field.id)}`)}>
-            <img src={infoIcon} alt="" />
-          </button>
-          <button type="button" className={styles.iconButton} aria-label={`Xóa lĩnh vực ${field.name}`} onClick={() => setSelectedDeleteId(field.id)}>
-            <img src={deleteIcon} alt="" />
-          </button>
+          {hasPermission("16.1") && (
+            <button type="button" className={styles.iconButton} aria-label={`Chi tiết lĩnh vực ${field.name}`} onClick={() => navigate(`${fieldPath}/${encodeURIComponent(field.id)}`)}>
+              <img src={infoIcon} alt="" />
+            </button>
+          )}
+          {hasPermission("16.2") && (
+            <button type="button" className={styles.iconButton} aria-label={`Xóa lĩnh vực ${field.name}`} onClick={() => setSelectedDeleteId(field.id)}>
+              <img src={deleteIcon} alt="" />
+            </button>
+          )}
         </div>
       ),
     },
@@ -265,6 +286,7 @@ const createSubgroup = (): FieldSubgroup => ({ id: createCategoryId(), name: "",
 
 const FieldForm = ({ mode, record }: { mode: CategoryFormMode; record?: FieldRecord }) => {
   const { records, fields, setFields } = useOutletContext<IndustryContext>();
+  const { hasPermission } = usePermission();
   const navigate = useNavigate();
   const id = useId();
   const readOnly = mode === "view";
@@ -367,7 +389,9 @@ const FieldForm = ({ mode, record }: { mode: CategoryFormMode; record?: FieldRec
       </section>
       <div className={styles.formActions}>
         <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={() => navigate(mode === "edit" ? detailPath : fieldPath)} />
-        <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? () => navigate(`${detailPath}/edit`) : undefined} />
+        {(!readOnly || hasPermission("16.3")) && (
+          <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? () => navigate(`${detailPath}/edit`) : undefined} />
+        )}
       </div>
     </form>
   );
@@ -384,7 +408,8 @@ export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
 const CategoryForm = ({ mode, record, kind }: { mode: CategoryFormMode; record?: Industry; kind: SimpleCategoryKind }) => {
   const context = useOutletContext<IndustryContext>();
   const { records, setRecords } = getCategoryData(context, kind);
-  const { label, path, nameTitle, codeTitle } = simpleCategoryConfig[kind];
+  const { label, path, nameTitle, codeTitle, permissions } = simpleCategoryConfig[kind];
+  const { hasPermission } = usePermission();
   const navigate = useNavigate();
   const id = useId();
   const readOnly = mode === "view";
@@ -433,7 +458,9 @@ const CategoryForm = ({ mode, record, kind }: { mode: CategoryFormMode; record?:
       </div>
       <div className={styles.formActions}>
         <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={() => navigate(mode === "edit" ? detailPath : path)} />
-        <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? () => navigate(`${detailPath}/edit`) : undefined} />
+        {(!readOnly || hasPermission(permissions.edit)) && (
+          <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? () => navigate(`${detailPath}/edit`) : undefined} />
+        )}
       </div>
     </form>
   );

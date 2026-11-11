@@ -7,7 +7,7 @@ import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Search from "../../../components/Search/Search";
 
-import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../../utils/search";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";
@@ -32,6 +32,9 @@ type CategoryListProps = {
   codeTitle: string;
   nameTitle: string;
   pageSize?: number;
+  canCreate?: boolean;
+  canView?: boolean;
+  canDelete?: boolean;
 };
 
 function CategoryList({
@@ -44,6 +47,9 @@ function CategoryList({
   codeTitle,
   nameTitle,
   pageSize = 4,
+  canCreate = true,
+  canView = true,
+  canDelete = true,
 }: CategoryListProps) {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
@@ -55,18 +61,20 @@ function CategoryList({
 
   // Dang ky nut them moi theo tung danh muc
   useEffect(() => {
-    setActions([
-      {
+    const actions: PageAction[] = [];
+    if (canCreate) {
+      actions.push({
         type: "add",
         text: `Thêm ${itemName}`,
         onClick: () => navigate(addPath),
-      },
-    ]);
+      });
+    }
+    setActions(actions);
 
     return () => {
       setActions([]);
     };
-  }, [setActions, navigate, addPath, itemName]);
+  }, [setActions, navigate, addPath, itemName, canCreate]);
 
   // Tim kiem theo ma, ten va mo ta
   const filteredItems = useMemo(
@@ -155,25 +163,29 @@ function CategoryList({
       align: "center",
       render: (_value, item) => (
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles["icon-button"]}
-            aria-label={`Xem ${itemName} ${item.name}`}
-            title="Chi tiết"
-            onClick={() => navigate(detailPath(item.id))}
-          >
-            <img src={infoIcon} alt="" />
-          </button>
+          {canView && (
+            <button
+              type="button"
+              className={styles["icon-button"]}
+              aria-label={`Xem ${itemName} ${item.name}`}
+              title="Chi tiết"
+              onClick={() => navigate(detailPath(item.id))}
+            >
+              <img src={infoIcon} alt="" />
+            </button>
+          )}
 
-          <button
-            type="button"
-            className={styles["icon-button"]}
-            aria-label={`Xóa ${itemName} ${item.name}`}
-            title="Xóa"
-            onClick={() => handleDeleteClick(item)}
-          >
-            <img src={deleteIcon} alt="" />
-          </button>
+          {canDelete && (
+            <button
+              type="button"
+              className={styles["icon-button"]}
+              aria-label={`Xóa ${itemName} ${item.name}`}
+              title="Xóa"
+              onClick={() => handleDeleteClick(item)}
+            >
+              <img src={deleteIcon} alt="" />
+            </button>
+          )}
         </div>
       ),
     },

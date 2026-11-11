@@ -28,6 +28,7 @@ import PartnerForm, {
 import { validatePartner } from "../../../utils/validate/validatePartner";
 import { validateCommonField } from "../../../utils/validate/validateCommon";
 import { formatPhoneInput } from "../../../utils/formatCustomer";
+import { usePermission } from "../../../hooks/usePermission";
 
 import styles from "./PartnerCreate.module.css";
 
@@ -85,6 +86,7 @@ const PartnerCreateDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams<{ id: string }>();
+  const { hasPermission } = usePermission();
 
   const isEditRoute = location.pathname.endsWith("/edit");
 
@@ -340,7 +342,9 @@ const PartnerCreateDetail = () => {
                 primary={false}
                 onClick={() => navigate(-1)}
               />
-              <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
+              {hasPermission("6.3") && (
+                <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
+              )}
             </>
           ) : (
             <>

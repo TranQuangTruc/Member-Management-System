@@ -27,8 +27,9 @@ import {
 import { toDateKey } from "../../utils/date";
 import { formatSendTime, getRecipientCount } from "../../utils/notification";
 import { searchItems } from "../../utils/search";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import type { NotificationItem } from "../../types/typesNotification";
+import { usePermission } from "../../hooks/usePermission";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -37,6 +38,7 @@ import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 const Notification: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
 
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -73,15 +75,17 @@ const Notification: React.FC = () => {
 
   // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang.
   useEffect(() => {
-    setActions([
-      {
+    const actions: PageAction[] = [];
+    if (hasPermission("10.4")) {
+      actions.push({
         type: "add",
         text: "Thêm thông báo",
         onClick: () => navigate(notificationRoutes.create),
-      },
-    ]);
+      });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [navigate, setActions]);
+  }, [navigate, setActions, hasPermission]);
 
   // Lọc: hình thức + khoảng thời gian gửi + từ khóa (tiêu đề / người tạo).
   const filtered = useMemo(
@@ -168,32 +172,38 @@ const Notification: React.FC = () => {
         <div className={styles.rowActions}>
           {/* Chưa gửi: sửa được; đã gửi: chỉ xem chi tiết */}
           {n.status === "unsent" ? (
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={`Chỉnh sửa thông báo ${n.title}`}
-              onClick={() => navigate(notificationRoutes.edit(n.id))}
-            >
-              <img src={editIcon} alt="" />
-            </button>
+            hasPermission("10.3") && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={`Chỉnh sửa thông báo ${n.title}`}
+                onClick={() => navigate(notificationRoutes.edit(n.id))}
+              >
+                <img src={editIcon} alt="" />
+              </button>
+            )
           ) : (
+            hasPermission("10.1") && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={`Chi tiết thông báo ${n.title}`}
+                onClick={() => navigate(notificationRoutes.detail(n.id))}
+              >
+                <img src={infoIcon} alt="" />
+              </button>
+            )
+          )}
+          {hasPermission("10.2") && (
             <button
               type="button"
               className={styles.iconButton}
-              aria-label={`Chi tiết thông báo ${n.title}`}
-              onClick={() => navigate(notificationRoutes.detail(n.id))}
+              aria-label={`Xóa thông báo ${n.title}`}
+              onClick={() => setDeleteId(n.id)}
             >
-              <img src={infoIcon} alt="" />
+              <img src={deleteIcon} alt="" />
             </button>
           )}
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={`Xóa thông báo ${n.title}`}
-            onClick={() => setDeleteId(n.id)}
-          >
-            <img src={deleteIcon} alt="" />
-          </button>
         </div>
       ),
     },

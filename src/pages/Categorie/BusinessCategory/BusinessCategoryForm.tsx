@@ -16,6 +16,7 @@ import {
   checkCategoryRequired,
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
+import { usePermission } from "../../../hooks/usePermission";
 
 type BusinessCategoryFormProps = {
   mode: "create" | "detail" | "edit";
@@ -34,6 +35,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
   const navigate = useNavigate();
   const { businessCategoryId } = useParams();
   const categoryContext = useContext(BusinessCategoryContext);
+  const { hasPermission } = usePermission();
 
   if (!categoryContext) {
     throw new Error(
@@ -275,6 +277,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       onSubmit={handleSubmit}
       onCancel={handleCancel}
       onEdit={handleEdit}
+      canEdit={hasPermission("21.3")}
       onKeyDown={handleKeyDown}
     />
   );

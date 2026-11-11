@@ -12,6 +12,7 @@ import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import Status from "../../../components/Status/Status";
 import Search from "../../../components/Search/Search";
 import useTableParams from "../../../hooks/useTableParams";
+import { usePermission } from "../../../hooks/usePermission";
 
 import { searchItems } from "../../../utils/search";
 
@@ -36,6 +37,7 @@ type AdminAccountRow = AdminAccountModel & {
 // Component quan ly danh sach tai khoan quan tri.
 function AdminAccount() {
   const navigate = useNavigate();
+  const { hasPermission } = usePermission();
 
   const { roles, accounts, setAccounts } = useOutletContext<UserPageContext>();
 
@@ -214,17 +216,19 @@ function AdminAccount() {
       align: "center",
       render: (_value, account) => (
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={`Xem tài khoản ${account.username}`}
-            title="Chi tiết"
-            onClick={() => navigate(`/settings/users/accounts/${account.id}`)}
-          >
-            <img src={infoIcon} alt="" />
-          </button>
+          {hasPermission("14.1") && (
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={`Xem tài khoản ${account.username}`}
+              title="Chi tiết"
+              onClick={() => navigate(`/settings/users/accounts/${account.id}`)}
+            >
+              <img src={infoIcon} alt="" />
+            </button>
+          )}
 
-          {account.isActive ? (
+          {account.isActive || !hasPermission("14.2") ? (
             <span className={styles.iconPlaceholder} aria-hidden="true" />
           ) : (
             <button

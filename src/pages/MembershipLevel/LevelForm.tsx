@@ -5,6 +5,7 @@ import type { LevelValues } from "../../types/typesLevel";
 import { formatMoneyInput, unformatMoneyInput } from "../../utils/formatCustomer";
 import { checkRequired, type Errors } from "../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
+import { usePermission } from "../../hooks/usePermission";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./LevelForm.module.css";
 
@@ -20,6 +21,7 @@ type FormErrors = Partial<Record<"name" | "monthlyFee" | "minimumContribution", 
 
 // Dùng chung các trường và bố cục cho chế độ chi tiết và chỉnh sửa.
 const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormProps) => {
+  const { hasPermission } = usePermission();
   const readOnly = mode === "view";
   const fieldId = useId();
   const [values, setValues] = useState(() => ({
@@ -123,7 +125,9 @@ const LevelForm = ({ mode, initialValues, onSave, onClose, onEdit }: LevelFormPr
       </div>
       <div className={styles.footer}>
         <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={onClose} />
-        <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? onEdit : undefined} />
+        {(!readOnly || hasPermission("12.2")) && (
+          <Button text={readOnly ? "Chỉnh sửa" : "Lưu"} type={readOnly ? "button" : "submit"} onClick={readOnly ? onEdit : undefined} />
+        )}
       </div>
     </form>
   );

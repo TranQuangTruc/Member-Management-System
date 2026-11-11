@@ -12,6 +12,7 @@ import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
+import { usePermission } from "../../../hooks/usePermission";
 
 import type { Role } from "../../../types/typesRole";
 import type { UserPageContext } from "../User";
@@ -47,6 +48,7 @@ function RoleForm() {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
+  const { hasPermission } = usePermission();
 
   const { roles, setRoles } = useOutletContext<UserPageContext>();
 
@@ -403,12 +405,14 @@ function RoleForm() {
                 onClick={() => navigate("/settings/users")}
               />
 
-              <Button
-                text="Chỉnh sửa"
-                primary
-                hover
-                onClick={handleEdit}
-              />
+              {hasPermission("13.3") && (
+                <Button
+                  text="Chỉnh sửa"
+                  primary
+                  hover
+                  onClick={handleEdit}
+                />
+              )}
             </>
           ) : (
             <>

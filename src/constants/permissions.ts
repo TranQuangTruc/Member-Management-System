@@ -137,7 +137,10 @@ export const systemPermissionGroups: PermissionGroup[] = [
   {
     id: 12,
     name: "Chức năng cài đặt - Hạng thành viên",
-    permissions: [{ id: "12.1", title: "Xem danh sách hạng thành viên" }],
+    permissions: [
+      { id: "12.1", title: "Xem danh sách hạng thành viên" },
+      { id: "12.2", title: "Cập nhật hạng thành viên" },
+    ],
   },
 
   // 13. Quan ly vai tro

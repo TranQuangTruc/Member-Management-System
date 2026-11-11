@@ -27,6 +27,7 @@ type CategoryFormProps = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
   onEdit?: () => void;
+  canEdit?: boolean;
   onKeyDown: (event: KeyboardEvent<HTMLFormElement>) => void;
 };
 
@@ -41,6 +42,7 @@ function CategoryForm({
   onSubmit,
   onCancel,
   onEdit,
+  canEdit = true,
   onKeyDown,
 }: CategoryFormProps) {
   const isReadOnly = mode === "detail";
@@ -110,10 +112,12 @@ function CategoryForm({
           />
 
           {mode === "detail" ? (
-            <Button
-              text="Chỉnh sửa"
-              onClick={onEdit}
-            />
+            canEdit && (
+              <Button
+                text="Chỉnh sửa"
+                onClick={onEdit}
+              />
+            )
           ) : (
             <Button
               text="Lưu"

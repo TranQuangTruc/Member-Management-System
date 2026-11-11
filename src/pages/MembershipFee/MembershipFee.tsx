@@ -16,7 +16,8 @@ import AddMembershipFeeModal from "../../features/MembershipFee/AddMembershipFee
 import MembershipFeeDetailModal from "../../features/MembershipFee/MembershipFeeDetailModal";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import { usePermission } from "../../hooks/usePermission";
 import {
   formatMembershipFeeAmount,
   membershipFeeStatusLabels,
@@ -49,6 +50,7 @@ type ListRow =
 // Màn hình quản lý thu hội phí thành viên.
 const MembershipFee = () => {
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
   const {
     page,
     setPage,
@@ -153,12 +155,16 @@ const MembershipFee = () => {
   }, [filteredRecords, total]);
 
   useEffect(() => {
-    setActions([
-      { type: "add", text: "Thêm mới", onClick: () => setIsAddOpen(true) },
-      { type: "export", text: "Xuất file (.csv)", onClick: handleExport },
-    ]);
+    const actions: PageAction[] = [];
+    if (hasPermission("8.2")) {
+      actions.push({ type: "add", text: "Thêm mới", onClick: () => setIsAddOpen(true) });
+    }
+    if (hasPermission("8.1")) {
+      actions.push({ type: "export", text: "Xuất file (.csv)", onClick: handleExport });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [setActions, handleExport]);
+  }, [setActions, handleExport, hasPermission]);
 
   const columns: TableColumn<ListRow>[] = [
     {
@@ -216,7 +222,7 @@ const MembershipFee = () => {
       width: "20%",
       align: "center",
       render: (_, row) =>
-        row.kind === "fee" ? (
+        row.kind === "fee" && hasPermission("8.1") ? (
           <button
             type="button"
             className={styles.infoButton}

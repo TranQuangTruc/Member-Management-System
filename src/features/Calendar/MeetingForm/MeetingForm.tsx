@@ -7,6 +7,7 @@ import AttendeeFilter from "./AttendeeFilter";
 import EmailList from "./EmailList";
 import TimeField from "./TimeField";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { usePermission } from "../../../hooks/usePermission";
 import { emptyFilters, eventKindText } from "../../../constants/meeting";
 import {
   createEmptyForm,
@@ -57,6 +58,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   onCancel,
   onCancelMeeting,
 }) => {
+  const { hasPermission } = usePermission();
   const isEdit = mode === "edit";
   const text = eventKindText[kind];
 
@@ -343,7 +345,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             error={errors.endDate}
             onChange={handleChange}
           />
-          {isEdit && (
+          {isEdit && hasPermission("11.2") && (
             <div className={styles["form__cancel-meeting"]}>
               <Button
                 text="Hủy lịch"

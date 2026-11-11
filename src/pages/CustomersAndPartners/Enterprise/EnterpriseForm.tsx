@@ -38,6 +38,7 @@ import {
 } from "../../../utils/validate/validateCustomer";
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { usePermission } from "../../../hooks/usePermission";
 import styles from "./EnterpriseForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 
@@ -88,6 +89,7 @@ const EnterpriseForm = ({
   onSubmit,
 }: EnterpriseFormProps) => {
   const navigate = useNavigate();
+  const { hasPermission } = usePermission();
   const readOnly = mode === "view";
   const [values, setValues] = useState<EnterpriseFormValues>(
     () => initialValues ?? emptyEnterprise(),
@@ -231,16 +233,18 @@ const EnterpriseForm = ({
           primary={false}
           onClick={() => navigate(-1)}
         />
-        <Button
-          text="Chỉnh sửa"
-          loading={loading}
-          onClick={() =>
-            values.loginCode &&
-            navigate(`/customers/enterprise/${values.loginCode}/edit`, {
-              state: { customer: values },
-            })
-          }
-        />
+        {hasPermission("4.3") && (
+          <Button
+            text="Chỉnh sửa"
+            loading={loading}
+            onClick={() =>
+              values.loginCode &&
+              navigate(`/customers/enterprise/${values.loginCode}/edit`, {
+                state: { customer: values },
+              })
+            }
+          />
+        )}
       </>
     ) : (
       <>

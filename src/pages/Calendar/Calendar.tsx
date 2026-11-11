@@ -18,7 +18,8 @@ import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
 import { meetingToEvent } from "../../utils/meeting";
 import type { Attendee, EventType, Meeting } from "../../types/typesMeeting";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import { usePermission } from "../../hooks/usePermission";
 
 type CalendarProps = {
   type?: EventType; // meeting: chỉ lịch họp, event: chỉ lịch sự kiện, bỏ trống: hiện cả hai
@@ -31,6 +32,7 @@ const yearOptions = getYearOptions();
 const Calendar: React.FC<CalendarProps> = ({ type }) => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
   const today = new Date();
 
   const [month, setMonth] = useState(
@@ -57,16 +59,16 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
 
   // Đăng ký nút "Thêm" ở cột nút bên phải của layout, gỡ khi rời trang
   useEffect(() => {
-    const types = type ? [type] : ALL_TYPES;
-    setActions(
-      types.map((t) => ({
-        type: "add" as const,
-        text: eventKindText[t].add,
-        onClick: () => navigate(calendarRoutes[t].create),
-      })),
-    );
+    const actions: PageAction[] = hasPermission("11.4")
+      ? (type ? [type] : ALL_TYPES).map((t) => ({
+          type: "add" as const,
+          text: eventKindText[t].add,
+          onClick: () => navigate(calendarRoutes[t].create),
+        }))
+      : [];
+    setActions(actions);
     return () => setActions([]);
-  }, [type, navigate, setActions]);
+  }, [type, navigate, setActions, hasPermission]);
 
   const calendarEvents = useMemo(() => items.map(meetingToEvent), [items]);
 

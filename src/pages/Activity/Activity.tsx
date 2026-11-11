@@ -14,8 +14,9 @@ import {
   removeActivity,
 } from "../../data/activities.mock";
 import type { ActivityRecord } from "../../types/typesActivity";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
+import { usePermission } from "../../hooks/usePermission";
 import {
   formatDateTime,
   getStatus,
@@ -42,6 +43,7 @@ const statusTypes = {
 const Activity = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
   const [records, setRecords] = useState(getActivities);
   const [keyword, setKeyword] = useState("");
   const [period, setPeriod] = useState<DateRangeValue>({
@@ -76,15 +78,17 @@ const Activity = () => {
 
   // Đăng ký nút Thêm hoạt động trên thanh hành động sẵn có của MainScreen.
   useEffect(() => {
-    setActions([
-      {
+    const actions: PageAction[] = [];
+    if (hasPermission("7.4")) {
+      actions.push({
         type: "add",
         text: "Thêm hoạt động",
         onClick: () => navigate("/activities/new"),
-      },
-    ]);
+      });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [navigate, setActions]);
+  }, [navigate, setActions, hasPermission]);
 
   // Xác nhận lại trạng thái trước khi xóa để không xóa hoạt động đã bắt đầu.
   const confirmDelete = () => {
@@ -145,33 +149,39 @@ const Activity = () => {
       align: "center",
       render: (_value, activity) => (
         <div className={styles["row-actions"]}>
-          <Link
-            to={`/activities/${activity.id}`}
-            className={styles["info-link"]}
-            aria-label={`Chi tiết ${activity.name}`}
-            title="Chi tiết"
-          >
-            <img src={infoIcon} alt="" />
-          </Link>
+          {hasPermission("7.1") && (
+            <Link
+              to={`/activities/${activity.id}`}
+              className={styles["info-link"]}
+              aria-label={`Chi tiết ${activity.name}`}
+              title="Chi tiết"
+            >
+              <img src={infoIcon} alt="" />
+            </Link>
+          )}
           {getStatus(activity) === "upcoming" && (
             <>
-              <Link
-                to={`/activities/${activity.id}/edit`}
-                className={styles["info-link"]}
-                aria-label={`Cập nhật ${activity.name}`}
-                title="Cập nhật"
-              >
-                <img src={editIcon} alt="" />
-              </Link>
-              <button
-                type="button"
-                className={styles["info-link"]}
-                onClick={() => setPendingDelete(activity)}
-                aria-label={`Xóa ${activity.name}`}
-                title="Xóa"
-              >
-                <img src={deleteIcon} alt="" />
-              </button>
+              {hasPermission("7.3") && (
+                <Link
+                  to={`/activities/${activity.id}/edit`}
+                  className={styles["info-link"]}
+                  aria-label={`Cập nhật ${activity.name}`}
+                  title="Cập nhật"
+                >
+                  <img src={editIcon} alt="" />
+                </Link>
+              )}
+              {hasPermission("7.2") && (
+                <button
+                  type="button"
+                  className={styles["info-link"]}
+                  onClick={() => setPendingDelete(activity)}
+                  aria-label={`Xóa ${activity.name}`}
+                  title="Xóa"
+                >
+                  <img src={deleteIcon} alt="" />
+                </button>
+              )}
             </>
           )}
         </div>

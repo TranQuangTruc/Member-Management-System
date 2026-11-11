@@ -2,10 +2,12 @@
 import { useContext } from "react";
 import CategoryList from "../CategoryList/CategoryList";
 import { BusinessCategoryContext } from "./BusinessCategoryLayout";
+import { usePermission } from "../../../hooks/usePermission";
 
 // Hien thi danh sach danh muc doanh nghiep
 function BusinessCategory() {
   const categoryContext = useContext(BusinessCategoryContext);
+  const { hasPermission } = usePermission();
 
   if (!categoryContext) {
     throw new Error(
@@ -26,6 +28,9 @@ function BusinessCategory() {
       codeTitle="Mã doanh nghiệp"
       nameTitle="Tên doanh nghiệp"
       pageSize={4}
+      canCreate={hasPermission("21.4")}
+      canView={hasPermission("21.1")}
+      canDelete={hasPermission("21.2")}
     />
   );
 }

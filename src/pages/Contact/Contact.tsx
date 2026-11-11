@@ -6,8 +6,9 @@ import {
 } from "react-router-dom";
 
 import Input from "../../components/Input/Input";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
+import { usePermission } from "../../hooks/usePermission";
 
 import styles from "./Contact.module.css";
 
@@ -44,6 +45,7 @@ const Contact = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setActions } = useOutletContext<MainContext>();
+  const { hasPermission } = usePermission();
 
   const [contactData, setContactData] =
     useState<ContactInfo>(() => {
@@ -78,19 +80,21 @@ const Contact = () => {
 
   // Hien thi action chinh sua tren thanh ben phai.
   useEffect(() => {
-    setActions([
-      {
+    const actions: PageAction[] = [];
+    if (hasPermission("22.2")) {
+      actions.push({
         type: "edit",
         text: "Chỉnh sửa",
         onClick: () =>
           navigate("/settings/contact/edit", {
             state: { contactInfo: contactData },
           }),
-      },
-    ]);
+      });
+    }
+    setActions(actions);
 
     return () => setActions([]);
-  }, [setActions, navigate, contactData]);
+  }, [setActions, navigate, contactData, hasPermission]);
 
   // Ngan form chi doc gui du lieu khi nhan Enter.
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {

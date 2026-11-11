@@ -7,7 +7,7 @@ import Pagination from "../../components/Pagination/Pagination";
 import ActionMenu, { type ActionMenuOption } from "../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Button from "../../components/Button/Button";
-import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { parseCsv } from "../../utils/parseCsvCustomer";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
@@ -35,6 +35,8 @@ type ListProps<T> = {
   csvHeaders: string[];
   csvRow: (record: T) => string[];
   prepareImport: (rows: Record<string, string>[]) => () => void;
+  canCreate?: boolean;
+  canExport?: boolean;
   children?: ReactNode;
   tableClass?: string;
 };
@@ -54,6 +56,8 @@ const ClubList = <T extends { id: string }>({
   csvHeaders,
   csvRow,
   prepareImport,
+  canCreate = true,
+  canExport = true,
   children,
   tableClass = "",
 }: ListProps<T>) => {
@@ -140,10 +144,15 @@ const ClubList = <T extends { id: string }>({
         setMessage(error instanceof Error ? error.message : "Không thể đọc file CSV.");
       }
     };
-    setActions([
-      { type: "add", onClick: () => navigate(addPath) },
-      { type: "upload", onFileSelect: upload },
-      {
+    const actions: PageAction[] = [];
+    if (canCreate) {
+      actions.push(
+        { type: "add", onClick: () => navigate(addPath) },
+        { type: "upload", onFileSelect: upload },
+      );
+    }
+    if (canExport) {
+      actions.push({
         type: "export",
         onClick: () => {
           const data = current.current;
@@ -152,10 +161,11 @@ const ClubList = <T extends { id: string }>({
             ...data.filtered.map((record, index) => [String(index + 1), ...data.csvRow(record)]),
           ]);
         },
-      },
-    ]);
+      });
+    }
+    setActions(actions);
     return () => setActions([]);
-  }, [addPath, navigate, setActions]);
+  }, [addPath, navigate, setActions, canCreate, canExport]);
   const tableColumns: TableColumn<T>[] = [
     {
       key: "stt",
