@@ -29,7 +29,10 @@ const breadcrumbs = [
 
 // Component tự động chọn tab danh mục đầu tiên mà người dùng có quyền.
 const CategoryIndex = () => {
-  const { hasPermission } = usePermission();
+  const { hasPermission, isLoading } = usePermission();
+  if (isLoading) {
+    return null;
+  }
   if (hasPermission("15.1")) {
     return <CategoryList kind="industry" />;
   }

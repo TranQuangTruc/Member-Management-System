@@ -13,7 +13,10 @@ import { usePermission } from "../hooks/usePermission";
 
 // Component tự động điều hướng sang tab tài khoản nếu không có quyền xem vai trò.
 const UserIndex = () => {
-  const { hasPermission } = usePermission();
+  const { hasPermission, isLoading } = usePermission();
+  if (isLoading) {
+    return null;
+  }
   if (hasPermission("13.1")) {
     return <RoleManagement />;
   }

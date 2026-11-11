@@ -1,8 +1,8 @@
 import { useAuth } from "../context/AuthContext";
 
-//Cung cấp các hàm kiểm tra quyền theo mảng permisions.
+// Cung cấp các hàm kiểm tra quyền theo mảng permisions.
 export const usePermission = () => {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const permisions = user?.permisions || [];
 
   // Kiểm tra người dùng có một quyền cụ thể hay không.
@@ -25,5 +25,6 @@ export const usePermission = () => {
     hasAnyPermission,
     hasAllPermissions,
     permisions,
+    isLoading,
   };
 };

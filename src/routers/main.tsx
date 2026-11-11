@@ -20,6 +20,7 @@ import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
 import { contactRoutes } from "./contactRoutes";
 import Forbidden from "../pages/Forbidden/Forbidden";
+import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
 const requireAuth = async () => {
   // const res = await authApi();
@@ -48,7 +49,11 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <MainScreen />,
+    element: (
+      <ProtectedRoute>
+        <MainScreen />
+      </ProtectedRoute>
+    ),
     loader: requireAuth,
     errorElement: <Oops />,
     children: [

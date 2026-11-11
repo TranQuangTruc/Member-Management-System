@@ -26,7 +26,10 @@ import { usePermission } from "../hooks/usePermission";
 
 // Component tự động chọn tab đầu tiên mà người dùng có quyền truy cập.
 const CustomerIndex = () => {
-  const { hasPermission } = usePermission();
+  const { hasPermission, isLoading } = usePermission();
+  if (isLoading) {
+    return null;
+  }
   if (hasPermission("3.1")) {
     return <Member />;
   }
@@ -45,7 +48,11 @@ const CustomerIndex = () => {
 export const customerPartnerRoutes: RouteObject[] = [
   {
     path: "customers",
-    element: <CustomerLayout />,
+    element: (
+      <ProtectedRoute anyPermisions={["3.1", "4.1", "5.1", "6.1"]}>
+        <CustomerLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
