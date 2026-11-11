@@ -141,7 +141,7 @@ const Activity = () => {
     {
       key: "actions",
       title: "Hành động",
-      width: "calc(120px * var(--s))",
+      width: "calc(176px * var(--s))",
       align: "center",
       render: (_value, activity) => (
         <div className={styles["row-actions"]}>
