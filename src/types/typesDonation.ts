@@ -21,3 +21,16 @@ export type SponsorHistoryRecord = {
   programCode?: string;
   attachments?: File[];
 };
+
+// Các trường ghi của Sponsor theo Swagger; không dùng dữ liệu form/mock làm DTO API.
+export type SponsorPayload = {
+  id?: number;
+  memberCode?: string | null;
+  quantity?: number;
+  unitPrice?: number;
+  sponsorContent?: string | null;
+  member?: {
+    loginCode?: string | null;
+    memberType: string;
+  };
+};
