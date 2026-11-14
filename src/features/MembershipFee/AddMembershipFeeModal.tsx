@@ -1,83 +1,180 @@
-import { useId, useRef, useState } from "react";
+
+import { useEffect, useId, useRef, useState } from "react";
 import Button from "../../components/Button/Button";
 import Checkbox from "../../components/Checkbox/Checkbox";
 import Input from "../../components/Input/Input";
 import Select from "../../components/Select/Select";
-import plusIcon from "../../assets/icons/plus-circle.svg";
 import calendarIcon from "../../assets/icons/Calendar.svg";
-import {
-  annualMembershipFee,
-  calculateMembershipFeeTotal,
-  formatMembershipFeeAmount,
-  getAdvanceStartYear,
-  getMembershipFeeCustomers,
-  getMembershipFeeYears,
-  isMembershipFeeDateValid,
-} from "../../data/membership-fee.mock";
-import type { MembershipFeePayment, MembershipFeeRecord } from "../../types/typesMembershipFee";
+import type {
+  PaymentRequest,
+  PaymentSummary,
+  UnpaidFeeYear,
+} from "../../types/typesMembershipFee";
+import { getUnpaidFeeYears } from "../../services/apiPayment";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
 type AddMembershipFeeModalProps = {
   open: boolean;
-  records: MembershipFeeRecord[];
+  records: PaymentSummary[];
   onClose: () => void;
-  onSubmit: (payment: MembershipFeePayment) => void;
+  onSubmit: (payment: PaymentRequest) => Promise<void>;
 };
 
-type FormErrors = Partial<Record<"customer" | "date" | "fees" | "years", string>>;
+type FormErrors = Partial<
+  Record<"customer" | "date" | "fees", string>
+>;
 
-const AddMembershipFeeForm = ({ records, onClose, onSubmit }: Omit<AddMembershipFeeModalProps, "open">) => {
+// Định dạng số tiền hội phí.
+const formatAmount = (amount: number) =>
+  new Intl.NumberFormat("vi-VN").format(amount);
+
+// Form thêm thanh toán hội phí.
+const AddMembershipFeeForm = ({
+  records,
+  onClose,
+  onSubmit,
+}: Omit<AddMembershipFeeModalProps, "open">) => {
   const id = useId();
-  const fileRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
-  const [customerId, setCustomerId] = useState("");
+
+  const [loginCode, setLoginCode] = useState("");
   const [paidDate, setPaidDate] = useState("");
   const [content, setContent] = useState("");
-  const [debtRecordIds, setDebtRecordIds] = useState<string[]>([]);
-  const [payInAdvance, setPayInAdvance] = useState(false);
-  const [yearsText, setYearsText] = useState("1");
-  const [attachments, setAttachments] = useState<File[]>([]);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+
+  const [unpaidYears, setUnpaidYears] = useState<UnpaidFeeYear[]>([]);
+  const [isLoadingYears, setIsLoadingYears] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState("");
-  const customers = getMembershipFeeCustomers();
-  const customer = customers.find((item) => item.id === customerId);
-  const debts = getMembershipFeeYears(records, customerId).filter((fee) => fee.status === "pending");
-  const allDebtIds = debts.flatMap((fee) => fee.pendingRecordIds);
-  const advanceYears = payInAdvance ? Number(yearsText) : 0;
-  const startYear = getAdvanceStartYear(records, customerId, paidDate);
-  const validYears = !payInAdvance || (
-    yearsText.trim() !== "" && Number.isInteger(advanceYears) && advanceYears > 0 && startYear + advanceYears <= 10000
-  );
-  const total = calculateMembershipFeeTotal(records, customerId, debtRecordIds, validYears ? advanceYears : 0);
+  const [yearError, setYearError] = useState("");
 
+  const customer = records.find(
+    (item) => item.loginCode === loginCode,
+  );
+
+  const selectedFee = unpaidYears.find(
+    (fee) => fee.year === selectedYear,
+  );
+
+  const total = selectedFee?.amountMoney ?? 0;
+
+  // Lấy các năm chưa đóng phí khi chọn thành viên.
+  useEffect(() => {
+    let isActive = true;
+
+    const fetchYears = async () => {
+      if (!loginCode) {
+        setUnpaidYears([]);
+        setSelectedYear(null);
+        setYearError("");
+        return;
+      }
+
+      try {
+        setIsLoadingYears(true);
+        setYearError("");
+        setUnpaidYears([]);
+        setSelectedYear(null);
+
+        const data = await getUnpaidFeeYears(loginCode);
+
+        if (isActive) {
+          setUnpaidYears(data);
+        }
+      } catch (error) {
+        if (isActive) {
+          setYearError(
+            error instanceof Error
+              ? error.message
+              : "Không thể tải danh sách năm chưa đóng phí.",
+          );
+        }
+      } finally {
+        if (isActive) {
+          setIsLoadingYears(false);
+        }
+      }
+    };
+
+    fetchYears();
+
+    return () => {
+      isActive = false;
+    };
+  }, [loginCode]);
+
+  // Xóa lỗi khi người dùng thay đổi thông tin.
   const clearError = (key: keyof FormErrors) => {
-    setErrors((previous) => ({ ...previous, [key]: undefined }));
+    setErrors((previous) => ({
+      ...previous,
+      [key]: undefined,
+    }));
     setSubmitError("");
   };
 
+  // Mở bộ chọn ngày.
   const openDatePicker = () => {
     const input = dateRef.current;
+
     if (!input) return;
+
     try {
-      if (typeof input.showPicker === "function") input.showPicker();
+      if (typeof input.showPicker === "function") {
+        input.showPicker();
+      }
     } catch {
-      // Trình duyệt không hỗ trợ showPicker vẫn xử lý thao tác chạm trực tiếp trên input.
+      // Trình duyệt không hỗ trợ showPicker vẫn cho phép chọn ngày trực tiếp.
     }
   };
 
-  const handleSubmit = () => {
+  // Kiểm tra và gửi thông tin thanh toán.
+  const handleSubmit = async () => {
     const nextErrors: FormErrors = {};
-    if (!customer) nextErrors.customer = "Vui lòng chọn khách hàng.";
-    if (!isMembershipFeeDateValid(paidDate)) nextErrors.date = "Vui lòng chọn ngày đóng hợp lệ.";
-    if (!validYears) nextErrors.years = "Nhập số năm nguyên dương, không vượt quá năm 9999.";
-    if (customer && total <= 0) nextErrors.fees = "Vui lòng chọn khoản hội phí cần đóng.";
+
+    if (!customer) {
+      nextErrors.customer = "Vui lòng chọn thành viên.";
+    }
+
+    if (
+      !paidDate ||
+      Number.isNaN(new Date(`${paidDate}T00:00:00`).getTime())
+    ) {
+      nextErrors.date = "Vui lòng chọn ngày đóng hợp lệ.";
+    }
+
+    if (!selectedFee || total <= 0) {
+      nextErrors.fees = "Vui lòng chọn năm hội phí cần đóng.";
+    }
+
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    setSubmitError("");
+
+    if (Object.keys(nextErrors).length > 0 || !customer || !selectedFee) {
+      return;
+    }
+
+    const payment: PaymentRequest = {
+      year: selectedFee.year,
+      loginCode: customer.loginCode,
+      paymentAmount: selectedFee.amountMoney,
+      paymentDate: new Date(`${paidDate}T00:00:00`).toISOString(),
+      paymentNote: content.trim(),
+    };
+
     try {
-      onSubmit({ customerId, paidDate, content: content.trim(), debtRecordIds, advanceYears, attachments });
+      setIsSubmitting(true);
+      await onSubmit(payment);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : "Không thể thêm hội phí. Vui lòng thử lại.");
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Không thể thêm hội phí. Vui lòng thử lại.",
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -87,7 +184,19 @@ const AddMembershipFeeForm = ({ records, onClose, onSubmit }: Omit<AddMembership
       title="Thêm hội phí"
       variant="add"
       onClose={onClose}
-      footer={<><Button text="Hủy" primary={false} onClick={onClose} /><Button text="Thêm" onClick={handleSubmit} /></>}
+      footer={
+        <>
+          <Button
+            text="Hủy"
+            primary={false}
+            onClick={onClose}
+          />
+          <Button
+            text={isSubmitting ? "Đang thêm..." : "Thêm"}
+            onClick={handleSubmit}
+          />
+        </>
+      }
     >
       <div className={styles.formGrid}>
         <div className={styles.column}>
@@ -95,95 +204,146 @@ const AddMembershipFeeForm = ({ records, onClose, onSubmit }: Omit<AddMembership
             <Select
               label="Tên Khách hàng"
               required
-              value={customerId}
-              options={customers.map((item) => ({ value: item.id, label: `${item.name} (${item.code})` }))}
+              value={loginCode}
+              options={records.map((item) => ({
+                value: item.loginCode,
+                label: `${item.fullName} (${item.loginCode})`,
+              }))}
               placeholder="Chọn tên Khách hàng"
               className={styles.customerSelect}
               onChange={(value) => {
-                setCustomerId(Array.isArray(value) ? value[0] ?? "" : value);
-                setDebtRecordIds([]);
-                setPayInAdvance(false);
-                setYearsText("1");
+                setLoginCode(
+                  Array.isArray(value) ? value[0] ?? "" : value,
+                );
                 setErrors({});
                 setSubmitError("");
               }}
             />
-            {errors.customer && <span role="alert" className={styles.error}>{errors.customer}</span>}
+            {errors.customer && (
+              <span role="alert" className={styles.error}>
+                {errors.customer}
+              </span>
+            )}
           </div>
-          <Input label="Mã Khách hàng" value={customer?.code ?? "Tự động [Mã Khách hàng]"} className={!customer ? styles.automaticEmpty : ""} onChange={() => {}} readOnly position="top" />
-          <Input label="Email" value={customer?.email ?? "Tự động"} className={!customer ? styles.automaticEmpty : ""} onChange={() => {}} readOnly position="top" />
+
+          <Input
+            label="Mã Khách hàng"
+            value={customer?.loginCode ?? "Tự động [Mã Khách hàng]"}
+            className={!customer ? styles.automaticEmpty : ""}
+            onChange={() => {}}
+            readOnly
+            position="top"
+          />
+
+          <Input
+            label="Email"
+            value={customer?.email ?? "Tự động"}
+            className={!customer ? styles.automaticEmpty : ""}
+            onChange={() => {}}
+            readOnly
+            position="top"
+          />
+
           <fieldset className={styles.fees}>
             <legend className={styles.label}>Hội phí</legend>
-            <Checkbox
-              label="Tất toán nợ"
-              checked={allDebtIds.length > 0 && allDebtIds.every((recordId) => debtRecordIds.includes(recordId))}
-              disabled={!customer || allDebtIds.length === 0}
-              onChange={(event) => { setDebtRecordIds(event.target.checked ? allDebtIds : []); clearError("fees"); }}
-            />
-            <div className={styles.debtYears}>
-              {debts.map((fee) => (
+
+            {isLoadingYears && (
+              <p className={styles.muted}>
+                Đang tải danh sách năm chưa đóng...
+              </p>
+            )}
+
+            {yearError && (
+              <p role="alert" className={styles.error}>
+                {yearError}
+              </p>
+            )}
+
+            {!isLoadingYears &&
+              !yearError &&
+              unpaidYears.map((fee) => (
                 <Checkbox
                   key={fee.year}
-                  label={`Năm ${fee.year} ${formatMembershipFeeAmount(fee.pendingAmount)}đ`}
-                  checked={fee.pendingRecordIds.every((recordId) => debtRecordIds.includes(recordId))}
+                  label={`Năm ${fee.year} ${formatAmount(fee.amountMoney)}đ`}
+                  checked={selectedYear === fee.year}
                   onChange={(event) => {
-                    setDebtRecordIds((previous) => event.target.checked
-                      ? Array.from(new Set([...previous, ...fee.pendingRecordIds]))
-                      : previous.filter((recordId) => !fee.pendingRecordIds.includes(recordId)));
+                    setSelectedYear(
+                      event.target.checked ? fee.year : null,
+                    );
                     clearError("fees");
                   }}
                 />
               ))}
-              {customer && debts.length === 0 && <p className={styles.muted}>Không có hội phí chưa đóng.</p>}
-            </div>
-            <Checkbox
-              label="Đóng trước"
-              checked={payInAdvance}
-              disabled={!customer}
-              onChange={(event) => { setPayInAdvance(event.target.checked); clearError("fees"); clearError("years"); }}
-            />
-            {payInAdvance && (
-              <div className={styles.advance}>
-                <label htmlFor={`${id}-years`}>Chọn số năm:</label>
-                <input
-                  id={`${id}-years`}
-                  className={styles.yearInput}
-                  type="number"
-                  min="1"
-                  max={10000 - startYear}
-                  step="1"
-                  value={yearsText}
-                  aria-invalid={Boolean(errors.years)}
-                  aria-describedby={errors.years ? `${id}-years-error` : undefined}
-                  onChange={(event) => { setYearsText(event.target.value); clearError("years"); clearError("fees"); }}
-                />
-                <span>năm</span>
-                <span className={styles.advanceAmount}>
-                  <span>=</span>
-                  <span className={styles.moneyValue}>{formatMembershipFeeAmount(validYears ? advanceYears * annualMembershipFee : 0)}đ</span>
-                </span>
-                {errors.years && <span id={`${id}-years-error`} role="alert" className={styles.error}>{errors.years}</span>}
-              </div>
+
+            {customer &&
+              !isLoadingYears &&
+              !yearError &&
+              unpaidYears.length === 0 && (
+                <p className={styles.muted}>
+                  Thành viên không có hội phí chưa đóng.
+                </p>
+              )}
+
+            {!customer && (
+              <p className={styles.muted}>
+                Vui lòng chọn thành viên.
+              </p>
             )}
-            <p className={styles.total}>Tổng: <output className={styles.moneyValue} aria-label="Tổng tiền hội phí" aria-live="polite">{formatMembershipFeeAmount(total)}đ</output></p>
-            {errors.fees && <span role="alert" className={styles.error}>{errors.fees}</span>}
+
+            {errors.fees && (
+              <span role="alert" className={styles.error}>
+                {errors.fees}
+              </span>
+            )}
+
+            <p className={styles.total}>
+              Tổng:{" "}
+              <output
+                className={styles.moneyValue}
+                aria-label="Tổng tiền hội phí"
+                aria-live="polite"
+              >
+                {formatAmount(total)}đ
+              </output>
+            </p>
           </fieldset>
         </div>
+
         <div className={styles.column}>
           <div className={styles.dateField}>
-            <label className={styles.label} htmlFor={`${id}-date-button`}>
-              Ngày đóng <span className={styles.required} aria-hidden="true">*</span>
+            <label
+              className={styles.label}
+              htmlFor={`${id}-date-button`}
+            >
+              Ngày đóng{" "}
+              <span className={styles.required} aria-hidden="true">
+                *
+              </span>
             </label>
+
             <div className={styles.dateControl}>
               <span
-                className={`${styles.dateButton} ${errors.date ? styles.dateError : ""}`}
+                className={`${styles.dateButton} ${
+                  errors.date ? styles.dateError : ""
+                }`}
                 aria-hidden="true"
               >
-                <span className={`${styles.dateValue} ${!paidDate ? styles.datePlaceholder : ""}`}>
-                  {paidDate ? paidDate.split("-").reverse().join("/") : "Chọn ngày đóng"}
+                <span
+                  className={`${styles.dateValue} ${
+                    !paidDate ? styles.datePlaceholder : ""
+                  }`}
+                >
+                  {paidDate
+                    ? paidDate.split("-").reverse().join("/")
+                    : "Chọn ngày đóng"}
                 </span>
-                <img className={styles.dateIcon} src={calendarIcon} alt="" />
+                <img
+                  className={styles.dateIcon}
+                  src={calendarIcon}
+                  alt=""
+                />
               </span>
+
               <input
                 id={`${id}-date-button`}
                 ref={dateRef}
@@ -191,51 +351,44 @@ const AddMembershipFeeForm = ({ records, onClose, onSubmit }: Omit<AddMembership
                 value={paidDate}
                 className={styles.dateNative}
                 aria-invalid={Boolean(errors.date)}
-                aria-describedby={errors.date ? `${id}-date-error` : undefined}
                 onClick={openDatePicker}
-                onChange={(event) => { setPaidDate(event.target.value); clearError("date"); clearError("years"); }}
-              />
-            </div>
-            {errors.date && <span id={`${id}-date-error`} role="alert" className={styles.error}>{errors.date}</span>}
-          </div>
-          <Input label="Nội dung" value={content} placeholder="Nhập nội dung" position="top" onChange={setContent} />
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor={`${id}-attachment`}>Đính kèm</label>
-            <div className={styles.attachmentControl}>
-              <span className={styles.attachmentPlaceholder}>{attachments.length ? `Đã chọn ${attachments.length} tệp` : "Chọn file đính kèm"}</span>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 12.5V6a4 4 0 0 1 8 0v11a5 5 0 0 1-10 0V8m7-2v11a2 2 0 0 1-4 0V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-              <input
-                id={`${id}-attachment`}
-                ref={fileRef}
-                type="file"
-                multiple
-                className={styles.fileInput}
                 onChange={(event) => {
-                  const files = Array.from(event.target.files ?? []);
-                  setAttachments((previous) => Array.from(new Map([...previous, ...files].map((file) => [JSON.stringify([file.name, file.size, file.lastModified]), file])).values()));
-                  event.target.value = "";
+                  setPaidDate(event.target.value);
+                  clearError("date");
                 }}
               />
             </div>
-            <button type="button" className={styles.addAttachment} onClick={() => fileRef.current?.click()}><img src={plusIcon} alt="" />Thêm file đính kèm</button>
-            {attachments.length > 0 && (
-              <ul className={styles.attachmentList}>
-                {attachments.map((file, index) => (
-                  <li key={JSON.stringify([file.name, file.size, file.lastModified])}>
-                    <span title={file.name}>{file.name}</span>
-                    <button type="button" aria-label={`Bỏ tệp ${file.name}`} onClick={() => setAttachments((previous) => previous.filter((_, fileIndex) => fileIndex !== index))}>×</button>
-                  </li>
-                ))}
-              </ul>
+
+            {errors.date && (
+              <span role="alert" className={styles.error}>
+                {errors.date}
+              </span>
             )}
           </div>
+
+          <Input
+            label="Nội dung"
+            value={content}
+            placeholder="Nhập nội dung"
+            position="top"
+            onChange={setContent}
+          />
         </div>
       </div>
-      {submitError && <p role="alert" className={styles.error}>{submitError}</p>}
+
+      {submitError && (
+        <p role="alert" className={styles.error}>
+          {submitError}
+        </p>
+      )}
     </MembershipFeeDialog>
   );
 };
 
-const AddMembershipFeeModal = ({ open, ...props }: AddMembershipFeeModalProps) => open ? <AddMembershipFeeForm {...props} /> : null;
+const AddMembershipFeeModal = ({
+  open,
+  ...props
+}: AddMembershipFeeModalProps) =>
+  open ? <AddMembershipFeeForm {...props} /> : null;
 
 export default AddMembershipFeeModal;

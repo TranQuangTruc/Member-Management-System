@@ -36,3 +36,29 @@ export type MembershipFeePayment = {
   advanceYears: number;
   attachments: File[];
 };
+
+// Dữ liệu hội phí tổng hợp theo thành viên từ API.
+export type PaymentSummary = {
+  loginCode: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  haveToPay: number;
+};
+
+// Dữ liệu các năm chưa đóng phí.
+export type UnpaidFeeYear = {
+  year: number;
+  amountMoney: number;
+  userUpdate: string;
+  updatedDate: string;
+  payments: unknown[] | null;
+};
+
+export type PaymentRequest = {
+  year: number;
+  loginCode: string;
+  paymentAmount: number;
+  paymentDate: string;
+  paymentNote: string;
+};
