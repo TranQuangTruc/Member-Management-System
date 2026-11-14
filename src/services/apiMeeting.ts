@@ -76,7 +76,9 @@ export const getListMeeting = async ({
 };
 
 //addMeeting: thêm lịch họp / lịch sự kiện (meetingId = 0)
-export const addMeeting = async (meeting: MeetingDto) => {
+export const addMeeting = async (
+  meeting: MeetingDto,
+): Promise<Partial<MeetingDto> | null> => {
   const res = await fetch("/api/Meeting", {
     method: "POST",
     headers: JSON_HEADERS,
@@ -108,7 +110,7 @@ export const putMeeting = async (meetingId: number, meeting: MeetingDto) => {
 };
 
 //deleteMeeting: hủy (xóa) lịch
-export const deleteMeeting = async (meetingId: number) => {
+export const deleteMeeting = async (meetingId: number, title?: string) => {
   const res = await fetch(`/api/Meeting/${meetingId}`, {
     method: "DELETE",
     headers: JSON_HEADERS,
@@ -117,6 +119,7 @@ export const deleteMeeting = async (meetingId: number) => {
     toast.error("Hủy lịch thất bại");
     throw new Error("Hủy lịch thất bại");
   }
+  toast.success(title ? `Đã hủy ${title}` : "Đã hủy lịch");
   return res.json().catch(() => null);
 };
 

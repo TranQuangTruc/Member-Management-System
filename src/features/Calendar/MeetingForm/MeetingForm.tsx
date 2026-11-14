@@ -3,6 +3,7 @@ import styles from "./MeetingForm.module.css";
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
 import AttendeeTable from "../AttendeeTable/AttendeeTable";
+import Pagination from "../../../components/Pagination/Pagination";
 import AttendeeFilter from "./AttendeeFilter";
 import EmailList from "./EmailList";
 import TimeField from "./TimeField";
@@ -38,6 +39,8 @@ const ENTER_VALIDATE_KEY: Record<string, string> = {
   endDate: "endDate",
 };
 
+const ATTENDEE_PAGE_SIZE = 6; // số người tham dự mỗi trang
+
 type MeetingFormProps = {
   mode: FormMode; // create: Thêm mới, edit: Chỉnh sửa
   kind?: EventType; // meeting (mặc định) | event: đổi tiêu đề và nhãn
@@ -68,6 +71,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [filters, setFilters] = useState<AttendeeFilters>(emptyFilters);
   const [keyword, setKeyword] = useState("");
+  const [page, setPage] = useState(1);
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
 
@@ -77,24 +81,25 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     [attendees, filters, keyword],
   );
 
+  // Người tham dự của trang hiện tại (kẹp trang khi danh sách sau lọc ngắn lại)
+  const totalPages = Math.max(1, Math.ceil(shown.length / ATTENDEE_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * ATTENDEE_PAGE_SIZE;
+  const pageItems = useMemo(
+    () => shown.slice(startIndex, startIndex + ATTENDEE_PAGE_SIZE),
+    [shown, startIndex],
+  );
+
   // Enter trên Input: kiểm tra trường, hiện lỗi tại trường; trả về false nếu không hợp lệ
   const validateField = (name: string) => {
-    const isStart = name.startsWith("start");
     const isTimePart = name.endsWith("Hour") || name.endsWith("Minute");
 
     if (isTimePart) {
       const value = values[name as keyof MeetingFormValues] as string;
       const part = name.endsWith("Hour") ? "hour" : "minute";
-      const isOptionalEnd =
-        !isStart &&
-        values.endHour === "" &&
-        values.endMinute === "" &&
-        values.endDate === "";
-      const message = isOptionalEnd
-        ? undefined
-        : !value
-          ? `Vui lòng nhập ${part === "hour" ? "giờ" : "phút"}`
-          : validateMeetingTimePart(part, value);
+      const message = !value
+        ? `Vui lòng nhập ${part === "hour" ? "giờ" : "phút"}`
+        : validateMeetingTimePart(part, value);
 
       setErrors((prev) => {
         const next = { ...prev };
@@ -106,21 +111,14 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     }
 
     if (name === "startDate" || name === "endDate") {
-      const isEndEmpty =
-        name === "endDate" &&
-        values.endDate === "" &&
-        values.endHour === "" &&
-        values.endMinute === "";
       const hasIncompleteEnd =
         name === "endDate" &&
         (values.endDate === "" ||
           values.endHour === "" ||
           values.endMinute === "");
-      const message = isEndEmpty
-        ? undefined
-        : hasIncompleteEnd
-          ? "Vui lòng nhập đầy đủ thời gian kết thúc"
-          : validateMeetingForm(values, mode, kind)[name];
+      const message = hasIncompleteEnd
+        ? "Vui lòng nhập đầy đủ thời gian kết thúc"
+        : validateMeetingForm(values, mode, kind)[name];
 
       setErrors((prev) => {
         const next = { ...prev };
@@ -186,7 +184,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
       name.endsWith("Hour") || name.endsWith("Minute")
         ? validateMeetingTimePart(
             name.endsWith("Hour") ? "hour" : "minute",
-            value
+            value,
           )
         : undefined;
 
@@ -214,8 +212,15 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     });
   };
 
-  const handleFilter = (key: FilterKey, value: string) =>
+  const handleFilter = (key: FilterKey, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+    setPage(1);
+  };
+
+  const handleKeyword = (value: string) => {
+    setKeyword(value);
+    setPage(1);
+  };
 
   // Chọn / bỏ chọn 1 người tham dự
   const toggleAttendee = (id: string) =>
@@ -226,9 +231,9 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
         : [...prev.attendeeIds, id],
     }));
 
-  // Chọn / bỏ chọn tất cả những người đang hiển thị (sau lọc)
+  // Chọn / bỏ chọn tất cả những người ở trang đang xem (sau lọc)
   const toggleAll = (checked: boolean) => {
-    const ids = shown.map((a) => a.id);
+    const ids = pageItems.map((a) => a.id);
     setValues((prev) => ({
       ...prev,
       attendeeIds: checked
@@ -364,11 +369,20 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
           filters={filters}
           keyword={keyword}
           onFilterChange={handleFilter}
-          onKeywordChange={setKeyword}
+          onKeywordChange={handleKeyword}
         />
         <AttendeeTable
           mode="select"
-          attendees={shown}
+          attendees={pageItems}
+          startIndex={startIndex}
+          pagination={
+            <Pagination
+              total={shown.length}
+              currentPage={currentPage}
+              pageSize={ATTENDEE_PAGE_SIZE}
+              onChange={setPage}
+            />
+          }
           selectedIds={values.attendeeIds}
           onToggle={toggleAttendee}
           onToggleAll={toggleAll}

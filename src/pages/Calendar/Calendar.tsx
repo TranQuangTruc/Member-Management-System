@@ -13,13 +13,21 @@ import {
   eventTypeStatus,
   monthOptions,
 } from "../../constants/meeting";
-import { getAttendees, getMeetings } from "../../services/meetingService";
+import {
+  cacheMeeting,
+  getAttendees,
+  getMeetings,
+} from "../../services/calendarService";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
 import { meetingToEvent } from "../../utils/meeting";
 import type { Attendee, EventType, Meeting } from "../../types/typesMeeting";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { usePermission } from "../../hooks/usePermission";
+import { toast } from "../../utils/toast";
 
 type CalendarProps = {
   type?: EventType; // meeting: chỉ lịch họp, event: chỉ lịch sự kiện, bỏ trống: hiện cả hai
@@ -47,15 +55,35 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
 
   const visibleTypes = type ? [type] : ALL_TYPES;
 
-  // Tải dữ liệu (mock) khi vào trang hoặc khi đổi tab
+  // Đổi tab: bỏ ngày / lịch đang chọn
   useEffect(() => {
     setSelectedDate(null);
     setDetailId(null);
-    Promise.all([getMeetings(type), getAttendees()]).then(([list, a]) => {
-      setItems(list);
-      setAttendees(a);
-    });
   }, [type]);
+
+  // Tải danh sách người tham dự một lần (dùng cho modal chi tiết)
+  useEffect(() => {
+    const controller = new AbortController();
+    getAttendees(controller.signal)
+      .then(setAttendees)
+      .catch((err) => {
+        if (err.name !== "AbortError") toast.error(err.message);
+      });
+    return () => controller.abort();
+  }, []);
+
+  // Tải lịch từ API mỗi khi đổi tab, tháng hoặc năm
+  useEffect(() => {
+    const controller = new AbortController();
+    getMeetings(Number(month), Number(year), type, controller.signal)
+      .then(setItems)
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setItems([]);
+        toast.error(err.message);
+      });
+    return () => controller.abort();
+  }, [type, month, year]);
 
   // Đăng ký nút "Thêm" ở cột nút bên phải của layout, gỡ khi rời trang
   useEffect(() => {
@@ -150,7 +178,10 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
         meeting={detail}
         attendees={attendees}
         onClose={() => setDetailId(null)}
-        onEdit={(m) => navigate(calendarRoutes[m.type].edit(m.id))}
+        onEdit={(m) => {
+          cacheMeeting(m); // trang Edit đọc lại từ đây
+          navigate(calendarRoutes[m.type].edit(m.id));
+        }}
       />
     </div>
   );

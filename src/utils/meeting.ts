@@ -144,16 +144,15 @@ export const validateMeetingForm = (
     }
   }
 
-  const hasEndInput = v.endDate && v.endHour !== "" && v.endMinute !== "";
-  if (hasEndInput) {
-    if (!isValidTime(v.endHour, v.endMinute)) {
-      errors.endDate = "Giờ (0-23) hoặc phút (0-59) không hợp lệ";
-    } else if (!errors.startDate) {
-      const start = buildDateTime(v.startDate, v.startHour, v.startMinute);
-      const end = buildDateTime(v.endDate, v.endHour, v.endMinute);
-      if (end <= start)
-        errors.endDate = "Thời gian kết thúc phải sau thời gian bắt đầu";
-    }
+  if (!v.endDate || v.endHour === "" || v.endMinute === "") {
+    errors.endDate = "Vui lòng nhập thời gian kết thúc";
+  } else if (!isValidTime(v.endHour, v.endMinute)) {
+    errors.endDate = "Giờ (0-23) hoặc phút (0-59) không hợp lệ";
+  } else if (!errors.startDate) {
+    const start = buildDateTime(v.startDate, v.startHour, v.startMinute);
+    const end = buildDateTime(v.endDate, v.endHour, v.endMinute);
+    if (end <= start)
+      errors.endDate = "Thời gian kết thúc phải sau thời gian bắt đầu";
   }
   const extraEmailError = validateExtraEmails(v.extraEmails);
   if (extraEmailError) errors.extraEmails = extraEmailError;

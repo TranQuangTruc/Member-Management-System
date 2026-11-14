@@ -9,8 +9,9 @@ import {
   getAttendees,
   getMeetingById,
   updateMeeting,
-} from "../../services/meetingService";
+} from "../../services/calendarService";
 import { formFromMeeting, getMeetingStatus } from "../../utils/meeting";
+import { toast } from "../../utils/toast";
 import type {
   Attendee,
   Meeting,
@@ -29,11 +30,22 @@ const CalendarEdit: React.FC = () => {
 
   // Tải lịch + danh sách khách hàng
   useEffect(() => {
-    Promise.all([getMeetingById(id), getAttendees()]).then(([m, a]) => {
-      setItem(m);
-      setAttendees(a);
-      setLoading(false);
-    });
+    const controller = new AbortController();
+    setLoading(true);
+    Promise.all([getMeetingById(id), getAttendees(controller.signal)])
+      .then(([m, a]) => {
+        setItem(m);
+        setAttendees(a);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setItem(null);
+        toast.error(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [id]);
 
   if (loading) return null;
@@ -46,13 +58,22 @@ const CalendarEdit: React.FC = () => {
   }
 
   const handleSubmit = async (values: MeetingFormValues) => {
-    await updateMeeting(id, values);
+    try {
+      await updateMeeting(id, values, item);
+    } catch {
+      return; // apiMeeting đã hiện toast lỗi
+    }
     navigate(listRoute);
   };
 
   // Hủy lịch: xác nhận rồi xóa
   const handleCancelMeeting = async () => {
-    await cancelMeeting(id);
+    try {
+      await cancelMeeting(id, item.title);
+    } catch {
+      setConfirmOpen(false); // apiMeeting đã hiện toast lỗi
+      return;
+    }
     setConfirmOpen(false);
     navigate(listRoute);
   };

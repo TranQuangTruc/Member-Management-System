@@ -19,6 +19,8 @@ type AttendeeTableProps = {
   onToggleAll?: (checked: boolean) => void; // mode select: chọn tất cả
   extraEmails?: string[]; // mode view: email ngoài danh sách (hàng "Khác")
   extra?: React.ReactNode; // mode select: vùng nhập email ("Khác") đặt dưới bảng
+  startIndex?: number; // Số thứ tự của dòng đầu (khi phân trang: (trang - 1) * số dòng mỗi trang)
+  pagination?: React.ReactNode; // Phân trang đặt ngay dưới bảng
 };
 
 /** Bảng người tham dự: dùng lại Table chung, thêm cột checkbox / xác nhận theo mode */
@@ -30,6 +32,8 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
   onToggleAll,
   extraEmails = [],
   extra,
+  startIndex = 0,
+  pagination,
 }) => {
   const isSelect = mode === "select";
   const allChecked =
@@ -43,7 +47,7 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
         title: "STT",
         width: 60,
         align: "center",
-        render: (_v, _r, index) => index + 1,
+        render: (_v, _r, index) => startIndex + index + 1,
       },
       ...attendeeColumns.map((c) => ({
         key: c.key,
@@ -88,11 +92,21 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
       });
     }
     return cols;
-  }, [isSelect, allChecked, someChecked, selectedIds, onToggle, onToggleAll]);
+  }, [
+    isSelect,
+    allChecked,
+    someChecked,
+    selectedIds,
+    onToggle,
+    onToggleAll,
+    startIndex,
+  ]);
 
   return (
     <div className={styles.attendee}>
       <Table<Attendee> columns={columns} data={attendees} rowKey="id" />
+
+      {pagination}
 
       {/* Mode view: hàng "Khác" hiển thị email ngoài danh sách */}
       {!isSelect && extraEmails.length > 0 && (
