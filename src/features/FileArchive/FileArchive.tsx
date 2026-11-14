@@ -11,79 +11,131 @@ import Table, { TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { usePermission } from "../../hooks/usePermission";
+import {
+  getListDocument,
+  addDocument,
+  deleteDocument,
+  downloadDocument,
+} from "../../services/apiDocument";
+import { toast } from "../../utils/toast";
 import downloadIcon from "../../assets/icons/fi_download.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
 import styles from "./FileArchive.module.css";
 
 type ArchiveFile = {
-  id: number;
   name: string;
   format: string;
-  url?: string;
 };
 
-const sampleFiles: ArchiveFile[] = [
-  { id: 1, name: "Hồ sơ đăng ký", format: ".docx" },
-  { id: 2, name: "Quy chế Khách hàng", format: ".docx" },
-  { id: 3, name: "Quy chế hoạt động", format: ".pdf" },
-];
+const getFullFileName = (file: ArchiveFile) =>
+  file.name.toLowerCase().endsWith(file.format.toLowerCase())
+    ? file.name
+    : `${file.name}${file.format}`;
 
 const formatOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
   { label: ".docx", value: ".docx" },
   { label: ".xlsx", value: ".xlsx" },
   { label: ".pdf", value: ".pdf" },
+  { label: ".txt", value: ".txt" },
 ];
 
 const FileArchive: React.FC = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
 
-  const [files, setFiles] = useState<ArchiveFile[]>(sampleFiles);
+  const [files, setFiles] = useState<ArchiveFile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [format, setFormat] = useState("");
   const [deleteFile, setDeleteFile] = useState<ArchiveFile | null>(null);
 
-  const fileUrls = useRef<string[]>([]);
-  // Thu hồi URL tạm khi component bị hủy.
-  useEffect(() => {
-    const urls = fileUrls.current;
-    return () => {
-      urls.forEach((url) => {
-        URL.revokeObjectURL(url);
-      });
-    };
+  const pendingMutation = useRef(false);
+  const listRequest = useRef<AbortController | null>(null);
+
+  const loadFiles = useCallback(async () => {
+    listRequest.current?.abort();
+    const controller = new AbortController();
+    listRequest.current = controller;
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await getListDocument({ signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setFiles(
+        data.map((item) => ({
+          name: item.fileName,
+          format: item.fileExtension
+            ? `.${item.fileExtension.replace(/^\.+/, "").toLowerCase()}`
+            : "",
+        })),
+      );
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Không thể tải danh sách tài liệu.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadFiles();
+    return () => listRequest.current?.abort();
+  }, [loadFiles]);
 
   // Lọc file theo từ khóa và định dạng.
   const filteredFiles = useMemo(() => {
     const searchedFiles = searchItems(files, keyword, (file) => [file.name]);
 
-    return searchedFiles.filter(
-      (file) => !format || file.format === format,
-    );
+    return searchedFiles.filter((file) => !format || file.format === format);
   }, [files, keyword, format]);
-  //Thêm file mới
-  const handleAddFile = useCallback((file: File) => {
-    const dotIndex = file.name.lastIndexOf(".");
-    const hasExtension = dotIndex > 0;
-
-    const url = URL.createObjectURL(file);
-    fileUrls.current.push(url);
-
-    const newFile: ArchiveFile = {
-      id: Date.now() + Math.random(),
-      name: hasExtension ? file.name.slice(0, dotIndex) : file.name,
-      format: hasExtension ? file.name.slice(dotIndex).toLowerCase() : "",
-      url,
-    };
-
-    setFiles((prev) => [...prev, newFile]);
-  }, []);
+  const handleAddFile = useCallback(
+    async (file: File) => {
+      if (pendingMutation.current) return;
+      const dotIndex = file.name.lastIndexOf(".");
+      const hasExtension = dotIndex > 0;
+      pendingMutation.current = true;
+      setBusy(true);
+      try {
+        const result = await addDocument({
+          fileName: hasExtension ? file.name.slice(0, dotIndex) : file.name,
+          fileUpload: file,
+          fileExtension: hasExtension
+            ? file.name.slice(dotIndex).toLowerCase()
+            : "",
+        });
+        // BE trả HTTP 200 cả khi upload lỗi; kiểm tra nội dung phản hồi.
+        if (result.trim() !== "Uploaded") {
+          throw new Error(result || "Không thể thêm tài liệu.");
+        }
+        toast.success("Đã thêm tài liệu.");
+        await loadFiles();
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Không thể thêm tài liệu.",
+        );
+      } finally {
+        pendingMutation.current = false;
+        setBusy(false);
+      }
+    },
+    [loadFiles],
+  );
 
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -100,31 +152,44 @@ const FileArchive: React.FC = () => {
       setActions([]);
     };
   }, [setActions, handleAddFile, hasPermission]);
-  // Tải file đã chọn
-  const handleDownload = (file: ArchiveFile) => {
-    if (!file.url) {
-      alert("File mẫu chưa có đường dẫn tải xuống.");
-      return;
+  const handleDownload = async (file: ArchiveFile) => {
+    try {
+      const fullName = getFullFileName(file);
+      const blob = await downloadDocument(fullName);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fullName;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Không thể tải tài liệu.",
+      );
     }
-
-    const link = document.createElement("a");
-    link.href = file.url;
-    link.download = `${file.name}${file.format}`;
-    link.click();
   };
-  // xóa file
-  const handleConfirmDelete = () => {
-    if (!deleteFile) return;
-
-    setFiles((prev) => prev.filter((file) => file.id !== deleteFile.id));
-
-    if (deleteFile.url) {
-      URL.revokeObjectURL(deleteFile.url);
-      const urlIndex = fileUrls.current.indexOf(deleteFile.url);
-      if (urlIndex >= 0) fileUrls.current.splice(urlIndex, 1);
+  const handleConfirmDelete = async () => {
+    if (!deleteFile || pendingMutation.current) return;
+    pendingMutation.current = true;
+    setBusy(true);
+    try {
+      await deleteDocument(getFullFileName(deleteFile));
+      setDeleteFile(null);
+      toast.success("Đã xóa tài liệu.");
+      await loadFiles();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Không thể xóa tài liệu.",
+      );
+    } finally {
+      pendingMutation.current = false;
+      setBusy(false);
     }
-
-    setDeleteFile(null);
   };
 
   const columns: TableColumn<ArchiveFile>[] = [
@@ -169,6 +234,7 @@ const FileArchive: React.FC = () => {
             <button
               type="button"
               className={styles["file-archive-delete"]}
+              disabled={busy}
               title="Xóa"
               aria-label={`Xóa ${record.name}`}
               onClick={() => setDeleteFile(record)}
@@ -200,14 +266,22 @@ const FileArchive: React.FC = () => {
         />
       </div>
 
-      <Table<ArchiveFile> columns={columns} data={filteredFiles} rowKey="id" />
+      <Table<ArchiveFile>
+        columns={columns}
+        data={filteredFiles}
+        rowKey={getFullFileName}
+        loading={loading || busy}
+        emptyText={error || "Không có dữ liệu phù hợp"}
+      />
 
       <ConfirmModal
         open={deleteFile !== null}
         message="Bạn có muốn xóa file lưu trữ này?"
         type="warning"
         onConfirm={handleConfirmDelete}
-        onCancel={() => setDeleteFile(null)}
+        onCancel={() => {
+          if (!pendingMutation.current) setDeleteFile(null);
+        }}
       />
     </div>
   );
