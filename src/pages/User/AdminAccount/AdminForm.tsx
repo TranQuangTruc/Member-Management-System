@@ -3,13 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import {
   useLocation,
   useNavigate,
-  useOutletContext,
   useParams,
 } from "react-router-dom";
 import type { ChangeEvent } from "react";
 
-import type { UserPageContext } from "../User";
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
+import type { Role } from "../../../types/typesRole";
+import { initialAdminAccounts } from "../../../data/adminAccount.mock";
+import { initialRoles } from "../../../data/roles.mock";
+import { getRole } from "../../../services/apiRole";
 
 import { formatPhoneInput } from "../../../utils/formatCustomer";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
@@ -88,8 +90,16 @@ function AdminForm() {
   const location = useLocation();
   const { id } = useParams();
 
-  const { roles, accounts, setAccounts } =
-    useOutletContext<UserPageContext>();
+  const [accounts, setAccounts] = useState<AdminAccountModel[]>(() => [
+    ...initialAdminAccounts,
+  ]);
+  const [roles, setRoles] = useState<Role[]>(() => [...initialRoles]);
+
+  useEffect(() => {
+    getRole()
+      .then(setRoles)
+      .catch((err) => console.error("Lỗi lấy danh sách vai trò:", err));
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 

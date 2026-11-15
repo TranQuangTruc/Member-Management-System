@@ -1,8 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import type { UserPageContext } from "../User";
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
+import type { Role } from "../../../types/typesRole";
+import { initialAdminAccounts } from "../../../data/adminAccount.mock";
+import { initialRoles } from "../../../data/roles.mock";
+import { getRole } from "../../../services/apiRole";
 
 import Table from "../../../components/Table/Table";
 import type { TableColumn } from "../../../components/Table/Table";
@@ -39,7 +42,16 @@ function AdminAccount() {
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
 
-  const { roles, accounts, setAccounts } = useOutletContext<UserPageContext>();
+  const [accounts, setAccounts] = useState<AdminAccountModel[]>(() => [
+    ...initialAdminAccounts,
+  ]);
+  const [roles, setRoles] = useState<Role[]>(() => [...initialRoles]);
+
+  useEffect(() => {
+    getRole()
+      .then(setRoles)
+      .catch((err) => console.error("Lỗi lấy danh sách vai trò:", err));
+  }, []);
 
   const {
     page,

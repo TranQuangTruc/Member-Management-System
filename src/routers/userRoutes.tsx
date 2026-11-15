@@ -65,7 +65,7 @@ export const userRoutes: RouteObject[] = [
         path: "create",
         element: (
           <ProtectedRoute permision="13.4">
-            <RoleForm />
+            <RoleForm mode="create" />
           </ProtectedRoute>
         ),
         handle: {
@@ -101,7 +101,7 @@ export const userRoutes: RouteObject[] = [
         path: "roles/:id/edit",
         element: (
           <ProtectedRoute permision="13.3">
-            <RoleForm />
+            <RoleForm mode="edit" />
           </ProtectedRoute>
         ),
         handle: {

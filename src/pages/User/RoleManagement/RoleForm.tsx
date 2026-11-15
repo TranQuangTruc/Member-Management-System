@@ -1,10 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-  useOutletContext,
-  useParams,
-} from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import type { KeyboardEvent } from "react";
 
 import Input from "../../../components/Input/Input";
@@ -13,11 +8,18 @@ import Button from "../../../components/Button/Button";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
 import { usePermission } from "../../../hooks/usePermission";
+import { toast } from "../../../utils/toast";
+import { getRoleById, postRole, putRole } from "../../../services/apiRole";
 
 import type { Role } from "../../../types/typesRole";
-import type { UserPageContext } from "../User";
 
 import styles from "./RoleForm.module.css";
+
+export type FormMode = "create" | "view" | "edit";
+
+type RoleFormProps = {
+  mode?: FormMode;
+};
 
 type RoleValues = {
   code: string;
@@ -32,9 +34,9 @@ type RoleErrors = {
 
 // Tao du lieu form tu vai tro hien tai.
 const getRoleValues = (role: Role): RoleValues => ({
-  code: role.code,
-  name: role.name,
-  permissionIds: [...role.permissionIds],
+  code: role.code ?? "",
+  name: role.name ?? "",
+  permissionIds: role.permissionIds ?? (role as any).permisions ?? [],
 });
 
 // Tao gia tri mac dinh cho form them moi.
@@ -44,44 +46,59 @@ const getEmptyValues = (): RoleValues => ({
   permissionIds: [],
 });
 
-function RoleForm() {
+// Component bieu mau them moi, xem chi tiet va chinh sua vai tro.
+function RoleForm({ mode = "create" }: RoleFormProps) {
   const navigate = useNavigate();
-  const location = useLocation();
   const { id } = useParams();
   const { hasPermission } = usePermission();
 
-  const { roles, setRoles } = useOutletContext<UserPageContext>();
-
-  const isDetailPage = id !== undefined;
-  const isEditing = location.pathname.endsWith("/edit");
-  const readOnly = isDetailPage && !isEditing;
+  const isCreate = mode === "create";
+  const isView = mode === "view";
+  const isEdit = mode === "edit";
   const roleId = Number(id);
 
-  // Tim vai tro theo ID tren URL.
-  const role = useMemo(
-    () =>
-      isDetailPage
-        ? roles.find((item) => item.id === roleId)
-        : undefined,
-    [roles, roleId, isDetailPage],
-  );
-
+  const [role, setRole] = useState<Role | null>(null);
+  const [loading, setLoading] = useState(!isCreate);
+  const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<RoleValues>(getEmptyValues);
   const [errors, setErrors] = useState<RoleErrors>({
     code: "",
     name: "",
   });
 
-  // Dong bo form khi mo vai tro khac hoac vao trang them moi.
+  // Tai thong tin chi tiet vai tro tu API khi xem hoac chinh sua.
   useEffect(() => {
-    if (role) {
-      setValues(getRoleValues(role));
-    } else if (!isDetailPage) {
+    if (isCreate) {
+      setRole(null);
       setValues(getEmptyValues());
+      setLoading(false);
+      return;
     }
 
-    setErrors({ code: "", name: "" });
-  }, [role, isDetailPage]);
+    if (!id) return;
+
+    let isMounted = true;
+    setLoading(true);
+
+    getRoleById(id)
+      .then((data) => {
+        if (!isMounted) return;
+        setRole(data);
+        setValues(getRoleValues(data));
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        console.error("Lỗi lấy thông tin vai trò:", err);
+        toast.error("Không thể tải thông tin vai trò");
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id, isCreate]);
 
   // Cap nhat thong tin co ban cua vai tro.
   const updateField = (field: "code" | "name", value: string) => {
@@ -102,7 +119,7 @@ function RoleForm() {
 
   // Chon hoac bo chon toan bo quyen trong mot nhom.
   const handleToggleAll = (groupId: number, checked: boolean) => {
-    if (readOnly) return;
+    if (isView) return;
 
     const group = systemPermissionGroups.find((item) => item.id === groupId);
     if (!group) return;
@@ -113,16 +130,15 @@ function RoleForm() {
       ...current,
       permissionIds: checked
         ? Array.from(new Set([...current.permissionIds, ...groupPermissionIds]))
-        : current.permissionIds.filter((permId) => !groupPermissionIds.includes(permId)),
+        : current.permissionIds.filter(
+          (permId) => !groupPermissionIds.includes(permId)
+        ),
     }));
   };
 
   // Cap nhat mot quyen cu the theo permission ID.
-  const handleTogglePermission = (
-    permissionId: string,
-    checked: boolean,
-  ) => {
-    if (readOnly) return;
+  const handleTogglePermission = (permissionId: string, checked: boolean) => {
+    if (isView) return;
 
     setValues((current) => ({
       ...current,
@@ -132,7 +148,7 @@ function RoleForm() {
     }));
   };
 
-  // Chuyen sang trang chinh sua va xoa loi cu.
+  // Chuyen sang trang chinh sua vai tro.
   const handleEdit = () => {
     if (!id) return;
 
@@ -140,12 +156,9 @@ function RoleForm() {
     navigate(`/settings/users/roles/${id}/edit`);
   };
 
-  // Huy chinh sua va khoi phuc du lieu ban dau.
+  // Huy chinh sua va quay ve trang truoc do.
   const handleCancel = () => {
-    if (isDetailPage && role && id) {
-      setValues(getRoleValues(role));
-      setErrors({ code: "", name: "" });
-
+    if (isEdit && id) {
       navigate(`/settings/users/roles/${id}`);
       return;
     }
@@ -155,9 +168,13 @@ function RoleForm() {
 
   // Kiem tra thong tin bat buoc truoc khi luu.
   const validate = () => {
+    const trimmedCode = values.code.trim();
+    const trimmedName = values.name.trim();
+
+
     const nextErrors: RoleErrors = {
-      code: values.code.trim() ? "" : "Vui lòng nhập mã vai trò",
-      name: values.name.trim() ? "" : "Vui lòng nhập tên vai trò",
+      code: trimmedCode ? "" : "Vui lòng nhập mã vai trò",
+      name: trimmedName ? "" : "Vui lòng nhập tên vai trò",
     };
 
     setErrors(nextErrors);
@@ -184,46 +201,39 @@ function RoleForm() {
     return !error;
   };
 
-  // Luu vai tro moi hoac cap nhat vai tro hien tai.
-  const handleSubmit = () => {
-    if (readOnly || !validate()) return;
+  // Luu vai tro moi hoac cap nhat vai tro hien tai qua API.
+  const handleSubmit = async () => {
+    if (isView || submitting || !validate()) return;
 
-    if (isDetailPage && role && id) {
-      const updatedRole: Role = {
-        ...role,
-        code: values.code.trim(),
-        name: values.name.trim(),
-        permissionIds: values.permissionIds,
-      };
+    try {
+      setSubmitting(true);
 
-      setRoles((currentRoles) =>
-        currentRoles.map((item) =>
-          item.id === role.id ? updatedRole : item,
-        ),
-      );
+      if (isEdit && id) {
+        await putRole(
+          roleId,
+          values.code.trim(),
+          values.name.trim(),
+          values.permissionIds
+        );
 
-      setValues({
-        code: values.code.trim(),
-        name: values.name.trim(),
-        permissionIds: values.permissionIds,
-      });
+        navigate(`/settings/users/roles/${id}`);
+        return;
+      }
 
-      setErrors({ code: "", name: "" });
+      if (isCreate) {
+        await postRole(
+          values.code.trim(),
+          values.name.trim(),
+          values.permissionIds
+        );
 
-      navigate(`/settings/users/roles/${id}`);
-      return;
+        navigate("/settings/users");
+      }
+    } catch (err) {
+      console.error("Lỗi lưu vai trò:", err);
+    } finally {
+      setSubmitting(false);
     }
-
-    const newRole: Role = {
-      id: Math.max(0, ...roles.map((item) => item.id)) + 1,
-      code: values.code.trim(),
-      name: values.name.trim(),
-      permissionIds: values.permissionIds,
-    };
-
-    setRoles((currentRoles) => [...currentRoles, newRole]);
-
-    navigate("/settings/users");
   };
 
   // Xu ly Enter va phim mui ten cho cac truong trong form.
@@ -231,38 +241,22 @@ function RoleForm() {
     validateField: (field) => validateField(field),
   });
 
-  // Dieu huong giua cac checkbox va xu ly Enter tai checkbox cuoi.
+  // Dieu huong ban phim giua cac phan tu trong form.
   const handleFormKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     handleKeyDown(event);
-
-    if (
-      event.defaultPrevented ||
-      event.key !== "Enter" ||
-      !(event.target instanceof HTMLInputElement) ||
-      event.target.type !== "checkbox"
-    ) {
-      return;
-    }
-
-    const currentGroup = event.target.closest("[data-checkbox-group]");
-    if (!currentGroup) return;
-
-    const checkboxes = Array.from(
-      currentGroup.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]:not(:disabled)',
-      ),
-    );
-
-    const lastCheckbox = checkboxes[checkboxes.length - 1];
-
-    if (event.target === lastCheckbox) {
-      event.preventDefault();
-      handleSubmit();
-    }
   };
 
-  // Hien thi thong bao khi khong tim thay vai tro.
-  if (isDetailPage && !role) {
+  // Hien thi trang thai dang tai du lieu.
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <p>Đang tải thông tin vai trò...</p>
+      </div>
+    );
+  }
+
+  // Hien thi thong bao khi khong tim thay vai tro o che do xem hoac sua.
+  if (!isCreate && !role) {
     return (
       <div className={styles.page}>
         <p>Không tìm thấy vai trò.</p>
@@ -300,9 +294,9 @@ function RoleForm() {
                 value={values.name}
                 onChange={(value) => updateField("name", value)}
                 placeholder="Nhập tên vai trò"
-                readOnly={readOnly}
+                readOnly={isView}
                 required
-                error={readOnly ? undefined : errors.name}
+                error={isView ? undefined : errors.name}
               />
 
               <Input
@@ -311,9 +305,9 @@ function RoleForm() {
                 value={values.code}
                 onChange={(value) => updateField("code", value)}
                 placeholder="Nhập mã vai trò"
-                readOnly={readOnly}
+                readOnly={isView}
                 required
-                error={readOnly ? undefined : errors.code}
+                error={isView ? undefined : errors.code}
               />
             </div>
           </section>
@@ -326,7 +320,7 @@ function RoleForm() {
                 {systemPermissionGroups.map((group) => {
                   const groupPermissionIds = group.permissions.map((p) => p.id);
                   const selectedCount = groupPermissionIds.filter((id) =>
-                    values.permissionIds.includes(id),
+                    values.permissionIds.includes(id)
                   ).length;
 
                   const isAllSelected =
@@ -337,10 +331,7 @@ function RoleForm() {
                     selectedCount > 0 && !isAllSelected;
 
                   return (
-                    <div
-                      className={styles.permissionGroup}
-                      key={group.id}
-                    >
+                    <div className={styles.permissionGroup} key={group.id}>
                       <h3 className={styles.groupTitle}>{group.name}</h3>
 
                       <div
@@ -355,12 +346,9 @@ function RoleForm() {
                             label="Chọn tất cả"
                             checked={isAllSelected}
                             indeterminate={isPartiallySelected}
-                            disabled={readOnly}
+                            disabled={isView}
                             onChange={(event) =>
-                              handleToggleAll(
-                                group.id,
-                                event.target.checked,
-                              )
+                              handleToggleAll(group.id, event.target.checked)
                             }
                           />
                         </div>
@@ -372,13 +360,13 @@ function RoleForm() {
                               id={`permission-${permission.id}`}
                               label={permission.title}
                               checked={values.permissionIds.includes(
-                                permission.id,
+                                permission.id
                               )}
-                              disabled={readOnly}
+                              disabled={isView}
                               onChange={(event) =>
                                 handleTogglePermission(
                                   permission.id,
-                                  event.target.checked,
+                                  event.target.checked
                                 )
                               }
                             />
@@ -395,55 +383,56 @@ function RoleForm() {
       </form>
 
       <div className={styles.footer}>
-        {isDetailPage ? (
-          readOnly ? (
-            <>
-              <Button
-                text="Đóng"
-                primary={false}
-                hover
-                onClick={() => navigate("/settings/users")}
-              />
+        {isView && (
+          <>
+            <Button
+              text="Đóng"
+              primary={false}
+              hover
+              onClick={() => navigate("/settings/users")}
+            />
 
-              {hasPermission("13.3") && (
-                <Button
-                  text="Chỉnh sửa"
-                  primary
-                  hover
-                  onClick={handleEdit}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              <Button
-                text="Hủy"
-                primary={false}
-                hover
-                onClick={handleCancel}
-              />
+            {hasPermission("13.3") && (
+              <Button text="Chỉnh sửa" primary hover onClick={handleEdit} />
+            )}
+          </>
+        )}
 
-              <Button
-                text="Lưu"
-                primary
-                hover
-                onClick={handleSubmit}
-              />
-            </>
-          )
-        ) : (
+        {isEdit && (
           <>
             <Button
               text="Hủy"
               primary={false}
               hover
+              disabled={submitting}
               onClick={handleCancel}
             />
 
             <Button
-              text="Thêm"
+              text={submitting ? "Đang lưu..." : "Lưu"}
               primary
               hover
+              disabled={submitting}
+              onClick={handleSubmit}
+            />
+          </>
+        )}
+
+        {isCreate && (
+          <>
+            <Button
+              text="Hủy"
+              primary={false}
+              hover
+              disabled={submitting}
+              onClick={handleCancel}
+            />
+
+            <Button
+              text={submitting ? "Đang thêm..." : "Thêm"}
+              primary
+              hover
+              disabled={submitting}
               onClick={handleSubmit}
             />
           </>

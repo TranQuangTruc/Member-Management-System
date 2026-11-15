@@ -22,22 +22,19 @@ export interface GetListAdminAccountProps {
   signal?: AbortSignal;
 }
 
-export const getListAdminAccount = async (
-  { signal }: GetListAdminAccountProps = {},
-): Promise<AdminAccountResponse[]> => {
+export const getListAdminAccount = async ({
+  signal,
+}: GetListAdminAccountProps = {}): Promise<AdminAccountResponse[]> => {
   const res = await fetch("/api/AdminAccount", {
     method: "GET",
     signal,
   });
-
   if (!res.ok) {
     throw new Error(
-      `Lấy danh sách tài khoản quản trị thất bại (${res.status}).`,
+      `Lấy danh sách tài khoản quản trị thất bại (${res.status}).`
     );
   }
-
   const data: AdminAccountResponse[] = await res.json();
-
   // Chỉ trả các trường cần dùng, loại bỏ password trong phản hồi BE.
   return data.map((account) => ({
     username: account.username,
@@ -51,31 +48,25 @@ export const getListAdminAccount = async (
 };
 
 export const addAdminAccount = async (
-  account: CreateAdminAccountPayload,
+  account: CreateAdminAccountPayload
 ): Promise<string> => {
   const formData = new FormData();
-
   formData.append("UserName", account.username);
   formData.append("Password", account.password);
   formData.append("FullName", account.fullName);
   formData.append("Phone", account.phone);
   formData.append("RoleId", String(account.roleId));
   formData.append("IsActive", String(account.isActive));
-
   if (account.avatarImage) {
     formData.append("AvatarImage", account.avatarImage);
   }
-
   const res = await fetch("/api/AdminAccount", {
     method: "POST",
     body: formData,
   });
-
   const result = await res.text();
-
   if (!res.ok) {
     throw new Error(`Không thể thêm tài khoản (${res.status}).`);
   }
-
   return result;
 };
