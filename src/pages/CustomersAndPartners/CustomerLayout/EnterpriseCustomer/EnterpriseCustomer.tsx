@@ -316,7 +316,6 @@ const EnterpriseCustomer = () => {
         onClick: () => handleExportCsvRef.current(),
       });
     }
-
     setActions(actions);
     return () => setActions([]);
   }, [setActions, navigate, hasPermission]);
