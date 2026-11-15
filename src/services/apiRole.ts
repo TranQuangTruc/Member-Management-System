@@ -1,7 +1,7 @@
 import { toast } from "../utils/toast";
 import type { Role } from "../types/typesRole";
 
-// Lay danh sach tat ca cac vai tro tu he thong.
+// Lấy danh sách tất cả các vai trò từ hệ thống.
 export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
   const res = await fetch("/api/Role", {
     method: "GET",
@@ -24,7 +24,7 @@ export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
     : [];
 };
 
-// Lay thong tin chi tiet mot vai tro theo ID.
+// Lấy thông tin chi tiết một vai trò theo ID.
 export const getRoleById = async (
   id: number | string,
   signal?: AbortSignal
@@ -57,7 +57,7 @@ export const getRoleById = async (
   throw new Error("Không tìm thấy vai trò");
 };
 
-// Tao moi mot vai tro va phan quyen.
+// Tạo mới một vai trò và phân quyền.
 export const postRole = async (
   code: string,
   name: string,
@@ -92,7 +92,7 @@ export const postRole = async (
   };
 };
 
-// Cap nhat thong tin va phan quyen cua vai tro.
+// Cập nhật thông tin và phân quyền của vai trò.
 export const putRole = async (
   id: number,
   code: string,
@@ -125,7 +125,7 @@ export const putRole = async (
   };
 };
 
-// Xoa mot vai tro khoi he thong theo ID.
+// Xóa một vai trò khỏi hệ thống theo ID.
 export const deleteRole = async (roleId: number): Promise<boolean> => {
   const res = await fetch(`/api/Role?roleId=${roleId}`, {
     method: "DELETE",
@@ -140,4 +140,3 @@ export const deleteRole = async (roleId: number): Promise<boolean> => {
   toast.success("Đã xóa vai trò thành công");
   return true;
 };
-

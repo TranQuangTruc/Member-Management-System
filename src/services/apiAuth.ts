@@ -1,3 +1,4 @@
+import { toast } from "../utils/toast";
 
 const authVerifyUrl = "";
 
@@ -28,3 +29,18 @@ const authApi = async (signal?: AbortSignal) => {
 };
 
 export default authApi;
+
+export const getProfile = async (loginCode: string) => {
+  const res = await fetch(`/api/Authenticate/profile/${loginCode}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  const data = await res.json();
+  if (!res.ok || data.memberCode === null) {
+    toast.error("Không thể lấy thông tin cá nhân");
+    throw new Error("Không thể lấy thông tin profile");
+  }
+  return data;
+};
