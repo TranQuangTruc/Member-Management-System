@@ -46,14 +46,10 @@ export const getRoleById = async (
         permissionIds: item.permissionIds ?? item.permisions ?? [],
       };
     }
-  } catch {
-    // Fallback lay danh sach neu khong co endpoint rieng theo ID
-  }
-
+  } catch (err) {}
   const list = await getRole(signal);
   const found = list.find((r) => String(r.id) === String(id));
   if (found) return found;
-
   throw new Error("Không tìm thấy vai trò");
 };
 

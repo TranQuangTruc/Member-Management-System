@@ -74,29 +74,26 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
       setLoading(false);
       return;
     }
-
     if (!id) return;
-
-    let isMounted = true;
+    const controller = new AbortController();
     setLoading(true);
-
-    getRoleById(id)
+    getRoleById(id, controller.signal)
       .then((data) => {
-        if (!isMounted) return;
         setRole(data);
         setValues(getRoleValues(data));
       })
       .catch((err) => {
-        if (!isMounted) return;
+        if (err.name === "AbortError") return; // Bỏ qua nếu unmount/chuyển trang
         console.error("Lỗi lấy thông tin vai trò:", err);
         toast.error("Không thể tải thông tin vai trò");
       })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
-
     return () => {
-      isMounted = false;
+      controller.abort(); // Hủy request ngay lập tức khi unmount
     };
   }, [id, isCreate]);
 
@@ -106,40 +103,35 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
       ...current,
       [field]: value,
     }));
-
     setErrors((current) => ({
       ...current,
       [field]: value.trim()
         ? ""
         : field === "code"
-          ? "Vui lòng nhập mã vai trò"
-          : "Vui lòng nhập tên vai trò",
+        ? "Vui lòng nhập mã vai trò"
+        : "Vui lòng nhập tên vai trò",
     }));
   };
 
   // Chon hoac bo chon toan bo quyen trong mot nhom.
   const handleToggleAll = (groupId: number, checked: boolean) => {
     if (isView) return;
-
     const group = systemPermissionGroups.find((item) => item.id === groupId);
     if (!group) return;
-
     const groupPermissionIds = group.permissions.map((p) => p.id);
-
     setValues((current) => ({
       ...current,
       permissionIds: checked
         ? Array.from(new Set([...current.permissionIds, ...groupPermissionIds]))
         : current.permissionIds.filter(
-          (permId) => !groupPermissionIds.includes(permId)
-        ),
+            (permId) => !groupPermissionIds.includes(permId)
+          ),
     }));
   };
 
   // Cap nhat mot quyen cu the theo permission ID.
   const handleTogglePermission = (permissionId: string, checked: boolean) => {
     if (isView) return;
-
     setValues((current) => ({
       ...current,
       permissionIds: checked
@@ -147,11 +139,9 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
         : current.permissionIds.filter((permId) => permId !== permissionId),
     }));
   };
-
   // Chuyen sang trang chinh sua vai tro.
   const handleEdit = () => {
     if (!id) return;
-
     setErrors({ code: "", name: "" });
     navigate(`/settings/users/roles/${id}/edit`);
   };
@@ -162,7 +152,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
       navigate(`/settings/users/roles/${id}`);
       return;
     }
-
     navigate("/settings/users");
   };
 
@@ -170,44 +159,35 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   const validate = () => {
     const trimmedCode = values.code.trim();
     const trimmedName = values.name.trim();
-
-
     const nextErrors: RoleErrors = {
       code: trimmedCode ? "" : "Vui lòng nhập mã vai trò",
       name: trimmedName ? "" : "Vui lòng nhập tên vai trò",
     };
-
     setErrors(nextErrors);
-
     return !nextErrors.code && !nextErrors.name;
   };
 
   // Kiem tra tung truong khi nhan Enter.
   const validateField = (field: string): boolean => {
     if (field !== "name" && field !== "code") return true;
-
     const value = values[field];
     const error = value.trim()
       ? ""
       : field === "name"
-        ? "Vui lòng nhập tên vai trò"
-        : "Vui lòng nhập mã vai trò";
-
+      ? "Vui lòng nhập tên vai trò"
+      : "Vui lòng nhập mã vai trò";
     setErrors((current) => ({
       ...current,
       [field]: error,
     }));
-
     return !error;
   };
 
   // Luu vai tro moi hoac cap nhat vai tro hien tai qua API.
   const handleSubmit = async () => {
     if (isView || submitting || !validate()) return;
-
     try {
       setSubmitting(true);
-
       if (isEdit && id) {
         await putRole(
           roleId,
@@ -215,18 +195,15 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
           values.name.trim(),
           values.permissionIds
         );
-
         navigate(`/settings/users/roles/${id}`);
         return;
       }
-
       if (isCreate) {
         await postRole(
           values.code.trim(),
           values.name.trim(),
           values.permissionIds
         );
-
         navigate("/settings/users");
       }
     } catch (err) {
@@ -260,7 +237,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     return (
       <div className={styles.page}>
         <p>Không tìm thấy vai trò.</p>
-
         <div className={styles.footer}>
           <Button
             text="Đóng"
@@ -286,7 +262,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
         <div className={styles.formGrid}>
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Thông tin</h2>
-
             <div className={styles.infoBox}>
               <Input
                 name="name"
@@ -298,7 +273,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                 required
                 error={isView ? undefined : errors.name}
               />
-
               <Input
                 name="code"
                 label="Mã vai trò"
@@ -311,10 +285,8 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               />
             </div>
           </section>
-
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Phân quyền</h2>
-
             <div className={styles.permissionBox}>
               <div className={styles.permissionList}>
                 {systemPermissionGroups.map((group) => {
@@ -322,18 +294,14 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                   const selectedCount = groupPermissionIds.filter((id) =>
                     values.permissionIds.includes(id)
                   ).length;
-
                   const isAllSelected =
                     group.permissions.length > 0 &&
                     selectedCount === group.permissions.length;
-
                   const isPartiallySelected =
                     selectedCount > 0 && !isAllSelected;
-
                   return (
                     <div className={styles.permissionGroup} key={group.id}>
                       <h3 className={styles.groupTitle}>{group.name}</h3>
-
                       <div
                         className={styles.permissionContent}
                         data-checkbox-group={group.id}
@@ -352,7 +320,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                             }
                           />
                         </div>
-
                         <div className={styles.permissionItems}>
                           {group.permissions.map((permission) => (
                             <Checkbox
@@ -381,7 +348,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
           </section>
         </div>
       </form>
-
       <div className={styles.footer}>
         {isView && (
           <>
@@ -391,13 +357,11 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               hover
               onClick={() => navigate("/settings/users")}
             />
-
             {hasPermission("13.3") && (
               <Button text="Chỉnh sửa" primary hover onClick={handleEdit} />
             )}
           </>
         )}
-
         {isEdit && (
           <>
             <Button
@@ -407,7 +371,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               disabled={submitting}
               onClick={handleCancel}
             />
-
             <Button
               text={submitting ? "Đang lưu..." : "Lưu"}
               primary
@@ -417,7 +380,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
             />
           </>
         )}
-
         {isCreate && (
           <>
             <Button
@@ -427,7 +389,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               disabled={submitting}
               onClick={handleCancel}
             />
-
             <Button
               text={submitting ? "Đang thêm..." : "Thêm"}
               primary
