@@ -85,27 +85,48 @@ const MembershipFee = () => {
   const [notice, setNotice] = useState("");
 
   // Lấy danh sách hội phí từ API.
-  const fetchPayments = useCallback(async () => {
+  const fetchPayments = useCallback(
+  async (signal?: AbortSignal) => {
     try {
       setIsLoading(true);
       setError("");
 
-      const data = await getPayments();
+      const data = await getPayments(signal);
+
+      if (signal?.aborted) return;
+
       setRecords(data);
     } catch (error) {
+      if (
+        signal?.aborted ||
+        (error instanceof Error && error.name === "AbortError")
+      ) {
+        return;
+      }
+
       setError(
         error instanceof Error
           ? error.message
           : "Không thể tải danh sách hội phí.",
       );
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
     }
-  }, []);
+  },
+  [],
+);
 
   useEffect(() => {
-    fetchPayments();
-  }, [fetchPayments]);
+  const controller = new AbortController();
+
+  fetchPayments(controller.signal);
+
+  return () => {
+    controller.abort();
+  };
+}, [fetchPayments]);
 
   // Lọc danh sách theo từ khóa và trạng thái.
   const filteredRecords = useMemo(() => {

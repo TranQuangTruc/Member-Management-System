@@ -63,13 +63,16 @@ const AddMembershipFeeForm = ({
 
   // Lấy các năm chưa đóng phí khi chọn thành viên.
   useEffect(() => {
-    let isActive = true;
+    const controller = new AbortController();
+    const { signal } = controller;
 
-    const fetchYears = async () => {
+    // Tải danh sách năm chưa đóng phí.
+    const fetchUnpaidYears = async () => {
       if (!loginCode) {
         setUnpaidYears([]);
         setSelectedYear(null);
         setYearError("");
+        setIsLoadingYears(false);
         return;
       }
 
@@ -79,31 +82,34 @@ const AddMembershipFeeForm = ({
         setUnpaidYears([]);
         setSelectedYear(null);
 
-        const data = await getUnpaidFeeYears(loginCode);
+        const data = await getUnpaidFeeYears  (loginCode, signal);
 
-        if (isActive) {
+        if (!signal.aborted) {
           setUnpaidYears(data);
         }
       } catch (error) {
-        if (isActive) {
-          setYearError(
-            error instanceof Error
-              ? error.message
-              : "Không thể tải danh sách năm chưa đóng phí.",
-          );
+        if (
+          signal.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          return;
         }
+
+        setYearError(
+          error instanceof Error
+            ? error.message
+            : "Không thể tải danh sách năm chưa đóng phí.",
+        );
       } finally {
-        if (isActive) {
+        if (!signal.aborted) {
           setIsLoadingYears(false);
         }
       }
     };
 
-    fetchYears();
+    fetchUnpaidYears();
 
-    return () => {
-      isActive = false;
-    };
+    return () => controller.abort();
   }, [loginCode]);
 
   // Xóa lỗi khi người dùng thay đổi thông tin.

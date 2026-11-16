@@ -6,10 +6,13 @@ import type {
 } from "../types/typesMembershipFee";
 
 // Lấy danh sách tình trạng đóng hội phí.
-export const getPayments = async (): Promise<PaymentSummary[]> => {
+export const getPayments = async (
+  signal?: AbortSignal
+): Promise<PaymentSummary[]> => {
   const res = await fetch("/api/Payment", {
     method: "GET",
     headers: { Accept: "application/json" },
+    signal,
   });
 
   if (!res.ok) {
@@ -22,12 +25,14 @@ export const getPayments = async (): Promise<PaymentSummary[]> => {
 // Lấy danh sách năm chưa đóng phí của thành viên.
 export const getUnpaidFeeYears = async (
   loginCode: string,
+  signal?: AbortSignal
 ): Promise<UnpaidFeeYear[]> => {
   const res = await fetch(
     `/api/Payment/yearnotpay/${encodeURIComponent(loginCode)}`,
     {
       method: "GET",
       headers: { Accept: "application/json" },
+      signal,
     },
   );
 
