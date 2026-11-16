@@ -3,13 +3,15 @@ import { createPortal } from "react-dom";
 import Button from "../../components/Button/Button";
 import Select from "../../components/Select/Select";
 import { asString } from "../../utils/formatCustomer";
+import { formatDate } from "../../utils/date";
 import { getProfile } from "../../services/apiAuth";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import Input from "../../components/Input/Input";
-import type { SponsorCustomer, SponsorDisplayRecord, SponsorPayload } from "../../types/typesDonation";
-import { loadSponsorCustomers, mapSponsorForm, validateSponsorForm } from "../../utils/sponsor";
+import type { SponsorCustomer, SponsorDisplayRecord, SponsorFormValues, SponsorPayload } from "../../types/typesDonation";
+import { loadSponsorCustomers } from "../../utils/sponsor";
+import { mapSponsorForm } from "../../utils/mapper/mapperSponsor";
+import { validateSponsorForm } from "../../utils/validate/validateSponsor";
 import type { Errors } from "../../utils/validate/validateCommon";
-import { checkRequired } from "../../utils/validate/validateCommon";
 import styles from "./SponsorModal.module.css";
 
 type SponsorModalProps = {
@@ -20,7 +22,7 @@ type SponsorModalProps = {
   onSubmit: (input: SponsorPayload) => Promise<void>;
 };
 
-// Giữ API hiển thị file mà các trang lịch sử hiện tại đang sử dụng.
+// Tạo liên kết tải xuống và thu hồi URL khi danh sách tệp thay đổi.
 export const SponsorAttachmentLinks = ({ files, boxed = false, className = "" }: {
   files?: File[];
   boxed?: boolean;
@@ -42,81 +44,103 @@ type SponsorFormProps = Omit<SponsorModalProps, "open" | "record"> & {
   onPendingChange: (pending: boolean) => void;
 };
 
-// Giữ form thiết kế cũ; chỉ gửi các trường backend thực sự hỗ trợ.
+const initialValues: SponsorFormValues = {
+  loginCode: "", sponsorDate: "", sponsorContent: "", programCode: "",
+  product: "", unit: "", quantity: "", unitPrice: "", attachments: [],
+};
+
+// Nhận diện tệp theo tên, kích thước và thời gian chỉnh sửa.
+const fileKey = (file: File) => JSON.stringify([file.name, file.size, file.lastModified]);
+
+// Nhập và kiểm tra thông tin tài trợ trước khi lưu.
 const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }: SponsorFormProps) => {
   const id = useId();
   const dateRef = useRef<HTMLInputElement>(null);
   const [customers, setCustomers] = useState<SponsorCustomer[]>([]);
   const [customerWarning, setCustomerWarning] = useState("");
   const [profileEmail, setProfileEmail] = useState("");
-  const [customerCode, setCustomerCode] = useState(memberCode ?? "");
-  const [date, setDate] = useState("");
-  const [product, setProduct] = useState("");
-  const [unit, setUnit] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [unitPrice, setUnitPrice] = useState("");
-  const [programCode, setProgramCode] = useState("");
-  const [attachments, setAttachments] = useState<File[]>([]);
+  const [values, setValues] = useState<SponsorFormValues>(() => ({
+    ...initialValues, loginCode: memberCode ?? "",
+  }));
   const [errors, setErrors] = useState<Errors>({});
-  const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const submitting = useRef(false);
-  const customer = customers.find((item) => item.code === customerCode);
-  const amount = Number(unitPrice) * Number(quantity);
-  const amountText = unitPrice.trim() && quantity.trim() && Number(unitPrice) > 0 && Number(quantity) > 0 && Number.isFinite(amount)
+  const formActive = useRef(false);
+  const selectedCustomer = customers.find((customer) => customer.code === values.loginCode);
+  const amount = Number(values.unitPrice) * Number(values.quantity);
+  const amountText = values.unitPrice.trim() && values.quantity.trim() && Number(values.unitPrice) > 0 && Number(values.quantity) > 0 && Number.isFinite(amount)
     ? amount.toLocaleString("vi-VN") : "Tự động";
 
   useEffect(() => {
+    formActive.current = true;
     const controller = new AbortController();
-    loadSponsorCustomers(controller.signal).then((data) => {
-      if (!controller.signal.aborted) {
+    // Tải các lựa chọn người tài trợ cho form hiện tại.
+    const fetchCustomers = async () => {
+      try {
+        const data = await loadSponsorCustomers(controller.signal);
+        if (controller.signal.aborted) return;
         setCustomers(data.customers);
         setCustomerWarning(data.warnings.join(" "));
+      } catch (requestError) {
+        if (!controller.signal.aborted) {
+          setError(requestError instanceof Error ? requestError.message : "Không thể tải người tài trợ.");
+        }
       }
-    }).catch((requestError: unknown) => {
-      if (!controller.signal.aborted) setError(requestError instanceof Error ? requestError.message : "Không thể tải người tài trợ.");
-    });
-    return () => controller.abort();
+    };
+    void fetchCustomers();
+    return () => {
+      formActive.current = false;
+      controller.abort();
+    };
   }, []);
 
   // Bổ sung email còn thiếu từ profile và bỏ kết quả của lựa chọn đã thay đổi.
   useEffect(() => {
     setProfileEmail("");
-    if (!customer || customer.email) return;
+    if (!selectedCustomer || selectedCustomer.email) return;
     let active = true;
-    getProfile(customer.code).then((profile) => {
-      if (active) setProfileEmail(typeof profile.email === "string" ? profile.email : "");
-    }).catch((requestError: unknown) => {
-      if (active) setError(requestError instanceof Error ? requestError.message : "Không thể tải email người tài trợ.");
-    });
+    const fetchEmail = async () => {
+      try {
+        const profile = await getProfile(selectedCustomer.code);
+        if (active) setProfileEmail(typeof profile.email === "string" ? profile.email : "");
+      } catch (requestError) {
+        if (active) setError(requestError instanceof Error ? requestError.message : "Không thể tải email người tài trợ.");
+      }
+    };
+    void fetchEmail();
     return () => { active = false; };
-  }, [customer]);
+  }, [selectedCustomer]);
 
-  // Xóa lỗi của trường vừa thay đổi; submit vẫn kiểm tra lại trước khi gửi.
-  const clearError = (key: string) => {
-    setErrors((previous) => {
-      const next = { ...previous };
-      delete next[key];
-      return next;
-    });
+  // Cập nhật một trường và kiểm tra lại lỗi đang hiển thị của trường đó.
+  const handleChange = <K extends keyof SponsorFormValues>(key: K, value: SponsorFormValues[K]) => {
+    if (submitting.current) return;
+    const nextValues = { ...values, [key]: value };
+    setValues(nextValues);
     setError("");
+    setErrors((previous) => {
+      if (!previous[key]) return previous;
+      const nextErrors = { ...previous };
+      const message = validateSponsorForm(nextValues)[key];
+      if (message) nextErrors[key] = message;
+      else delete nextErrors[key];
+      return nextErrors;
+    });
   };
 
-  // Giữ lỗi của nội dung và các trường số cho tới khi giá trị mới hợp lệ.
-  const handleValue = (key: "sponsorContent" | "quantity" | "unitPrice", value: string) => {
-    if (submitting.current) return;
-    if (key === "quantity") setQuantity(value);
-    else if (key === "unitPrice") setUnitPrice(value);
-    else setContent(value);
-    setError("");
-    if (!errors[key]) return;
-    const message = validateSponsorForm({ memberCode: customerCode, quantity, unitPrice, sponsorContent: content, [key]: value })[key];
-    setErrors((previous) => {
-      const next = { ...previous };
-      if (message) next[key] = message;
-      else delete next[key];
-      return next;
-    });
+  // Gộp tệp mới vào danh sách và bỏ các tệp trùng.
+  const handleFiles = (files: File[]) => {
+    setValues((previous) => ({
+      ...previous,
+      attachments: Array.from(new Map([...previous.attachments, ...files]
+        .map((file) => [fileKey(file), file])).values()),
+    }));
+  };
+
+  // Bỏ tệp tại vị trí được chọn.
+  const handleRemoveFile = (index: number) => {
+    setValues((previous) => ({
+      ...previous, attachments: previous.attachments.filter((_, fileIndex) => fileIndex !== index),
+    }));
   };
 
   // Mở lịch gốc, giữ thao tác chạm trực tiếp cho trình duyệt mobile.
@@ -125,35 +149,25 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
     try { dateRef.current?.showPicker?.(); } catch { dateRef.current?.focus(); }
   };
 
-  // Xác minh memberCode bằng profile thật trước khi POST, không dùng ID mock.
+  // Xác minh mã thành viên rồi gửi thông tin tài trợ.
   const handleSubmit = async () => {
     if (submitting.current) return;
-    const values = { memberCode: customerCode, quantity, unitPrice, sponsorContent: content };
     const nextErrors = validateSponsorForm(values);
-    // loginCode của khách hàng có thể dài hơn memberCode; kiểm tra mã thật sau khi lấy profile.
-    delete nextErrors.memberCode;
-    if (!customer) nextErrors.customer = "Vui lòng chọn người tài trợ.";
-    checkRequired(nextErrors, "product", product, "Vui lòng nhập sản phẩm tài trợ.");
-    checkRequired(nextErrors, "unit", unit, "Vui lòng nhập đơn vị.");
-    checkRequired(nextErrors, "programCode", programCode, "Vui lòng nhập mã chương trình.");
-    const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : new Date(NaN);
-    if (!Number.isFinite(parsedDate.getTime()) || Number(date.slice(0, 4)) < 1 || parsedDate.toISOString().slice(0, 10) !== date) {
-      nextErrors.date = "Vui lòng chọn ngày tài trợ hợp lệ.";
-    }
+    if (!selectedCustomer) nextErrors.loginCode = "Vui lòng chọn người tài trợ.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     submitting.current = true;
     onPendingChange(true);
     setError("");
     try {
-      const profile = await getProfile(customerCode);
-      if (typeof profile.memberCode !== "string" || !profile.memberCode.trim()) throw new Error("Chưa xác định được mã thành viên từ API.");
-      const payload = { ...values, memberCode: profile.memberCode };
-      const profileErrors = validateSponsorForm(payload);
-      if (Object.keys(profileErrors).length) { setErrors({ customer: profileErrors.memberCode }); return; }
-      await onSubmit(mapSponsorForm(payload));
+      const profile = await getProfile(values.loginCode);
+      if (!formActive.current) return;
+      const payload = mapSponsorForm(values, profile.memberCode);
+      await onSubmit(payload);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Không thể thêm tài trợ. Vui lòng thử lại.");
+      if (formActive.current) {
+        setError(submitError instanceof Error ? submitError.message : "Không thể thêm tài trợ. Vui lòng thử lại.");
+      }
     } finally {
       submitting.current = false;
       onPendingChange(false);
@@ -165,58 +179,56 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
       <div className={styles.fields}>
         <div className={styles.column}>
           <div>
-            <Select label="Người tài trợ (Tên Khách hàng)" value={customerCode} placeholder="Chọn người tài trợ" className={styles.field} readOnly={pending}
+            <Select label="Người tài trợ (Tên Khách hàng)" value={values.loginCode} placeholder="Chọn người tài trợ" className={styles.field} readOnly={pending}
               options={customers.map((customer) => ({
                 value: customer.code,
                 label: `${customer.name} (${customer.code})`,
               }))}
-              onChange={(value) => { setCustomerCode(asString(value)); clearError("customer"); }} />
-              {errors.customer && <p role="alert" className={styles.fieldError}>{errors.customer}</p>}
+              onChange={(value) => handleChange("loginCode", asString(value))} />
+              {errors.loginCode && <p role="alert" className={styles.fieldError}>{errors.loginCode}</p>}
           </div>
-          <Input label="Mã Khách hàng" required value={customer ? customer.code : "Tự động"} readOnly onChange={() => {}} className={`${styles.field} ${!customer ? styles.automatic : ""}`} />
-          <Input label="Email" required value={customer ? customer.email || profileEmail : "Tự động"} readOnly onChange={() => {}} className={`${styles.field} ${!customer ? styles.automatic : ""}`} />
+          <Input label="Mã Khách hàng" required value={selectedCustomer ? selectedCustomer.code : "Tự động"} readOnly onChange={() => {}} className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`} />
+          <Input label="Email" required value={selectedCustomer ? selectedCustomer.email || profileEmail : "Tự động"} readOnly onChange={() => {}} className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`} />
           <div className={styles.field}>
             <label className={styles.label} htmlFor={`${id}-date-button`}>Ngày tài trợ <span className={styles.required}>*</span></label>
             <div>
-              <div className={`${styles.dateControl} ${errors.date ? styles.invalid : ""}`}>
+              <div className={`${styles.dateControl} ${errors.sponsorDate ? styles.invalid : ""}`}>
                 <span className={styles.dateButton} aria-hidden="true">
-                  <span className={!date ? styles.placeholder : ""}>{date ? date.split("-").reverse().join("/") : "Chọn ngày tài trợ"}</span><img src={calendarIcon} alt="" />
+                  <span className={!values.sponsorDate ? styles.placeholder : ""}>{values.sponsorDate ? formatDate(`${values.sponsorDate}T00:00:00`) : "Chọn ngày tài trợ"}</span><img src={calendarIcon} alt="" />
                 </span>
-                <input id={`${id}-date-button`} ref={dateRef} type="date" className={styles.dateNative} value={date} disabled={pending} aria-invalid={Boolean(errors.date)} aria-describedby={errors.date ? `${id}-date-error` : undefined} onClick={openCalendar} onChange={(event) => { setDate(event.target.value); clearError("date"); }} />
+                <input id={`${id}-date-button`} ref={dateRef} type="date" className={styles.dateNative} value={values.sponsorDate} disabled={pending} aria-invalid={Boolean(errors.sponsorDate)} aria-describedby={errors.sponsorDate ? `${id}-date-error` : undefined} onClick={openCalendar} onChange={(event) => handleChange("sponsorDate", event.target.value)} />
               </div>
-              {errors.date && <p id={`${id}-date-error`} role="alert" className={styles.error}>{errors.date}</p>}
+              {errors.sponsorDate && <p id={`${id}-date-error`} role="alert" className={styles.error}>{errors.sponsorDate}</p>}
             </div>
           </div>
-          <Input label="Nội dung" placeholder="Nhập nội dung" value={content} readOnly={pending} onChange={(value) => handleValue("sponsorContent", value)} error={errors.sponsorContent} className={styles.field} />
-          <Input label="Mã chương trình" required placeholder="Nhập mã chương trình" value={programCode} readOnly={pending} onChange={(value) => { setProgramCode(value); clearError("programCode"); }} error={errors.programCode} className={styles.field} />
+          <Input label="Nội dung" placeholder="Nhập nội dung" value={values.sponsorContent} readOnly={pending} onChange={(value) => handleChange("sponsorContent", value)} error={errors.sponsorContent} className={styles.field} />
+          <Input label="Mã chương trình" required placeholder="Nhập mã chương trình" value={values.programCode} readOnly={pending} onChange={(value) => handleChange("programCode", value)} error={errors.programCode} className={styles.field} />
         </div>
         <div className={styles.column}>
-          <Input label="Sản phẩm tài trợ" required placeholder="Nhập sản phẩm tài trợ" value={product} readOnly={pending} onChange={(value) => { setProduct(value); clearError("product"); }} error={errors.product} className={styles.field} />
-          <Input label="Đơn vị" required placeholder="Nhập đơn vị" value={unit} readOnly={pending} onChange={(value) => { setUnit(value); clearError("unit"); }} error={errors.unit} className={styles.field} />
-          <Input label="Đơn giá" required type="number" placeholder="Nhập đơn giá" value={unitPrice} readOnly={pending} onChange={(value) => handleValue("unitPrice", value)} error={errors.unitPrice} className={styles.field} />
-          <Input label="Số lượng" required type="number" placeholder="Nhập số lượng" value={quantity} readOnly={pending} onChange={(value) => handleValue("quantity", value)} error={errors.quantity} className={styles.field} />
+          <Input label="Sản phẩm tài trợ" required placeholder="Nhập sản phẩm tài trợ" value={values.product} readOnly={pending} onChange={(value) => handleChange("product", value)} error={errors.product} className={styles.field} />
+          <Input label="Đơn vị" required placeholder="Nhập đơn vị" value={values.unit} readOnly={pending} onChange={(value) => handleChange("unit", value)} error={errors.unit} className={styles.field} />
+          <Input label="Đơn giá" required type="number" placeholder="Nhập đơn giá" value={values.unitPrice} readOnly={pending} onChange={(value) => handleChange("unitPrice", value)} error={errors.unitPrice} className={styles.field} />
+          <Input label="Số lượng" required type="number" placeholder="Nhập số lượng" value={values.quantity} readOnly={pending} onChange={(value) => handleChange("quantity", value)} error={errors.quantity} className={styles.field} />
           <Input label="Thành tiền" value={amountText} readOnly onChange={() => {}} className={`${styles.field} ${amountText === "Tự động" ? styles.automatic : ""}`} />
           <div className={styles.field}>
             <label className={styles.label} htmlFor={`${id}-files`}>Đính kèm</label>
             <div className={styles.fileGroup}>
               <div className={styles.fileControl}>
-                <span className={styles.placeholder}>{attachments.length ? `Đã chọn ${attachments.length} tệp` : "Chọn file đính kèm"}</span>
+                <span className={styles.placeholder}>{values.attachments.length ? `Đã chọn ${values.attachments.length} tệp` : "Chọn file đính kèm"}</span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 12.5V6a4 4 0 0 1 8 0v11a5 5 0 0 1-10 0V8m7-2v11a2 2 0 0 1-4 0V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                 <input id={`${id}-files`} type="file" multiple disabled={pending} className={styles.fileInput} onChange={(event) => {
-                  const files = Array.from(event.target.files ?? []);
-                  setAttachments((previous) => Array.from(new Map([...previous, ...files].map((file) => [JSON.stringify([file.name, file.size, file.lastModified]), file])).values()));
+                  handleFiles(Array.from(event.target.files ?? []));
                   event.target.value = "";
                 }} />
               </div>
-              {attachments.length > 0 && <ul className={styles.fileList}>{attachments.map((file, index) => (
-                <li key={JSON.stringify([file.name, file.size, file.lastModified])}><span title={file.name}>{file.name}</span><button type="button" disabled={pending} aria-label={`Bỏ tệp ${file.name}`} onClick={() => setAttachments((previous) => previous.filter((_, itemIndex) => itemIndex !== index))}>×</button></li>
+              {values.attachments.length > 0 && <ul className={styles.fileList}>{values.attachments.map((file, index) => (
+                <li key={fileKey(file)}><span title={file.name}>{file.name}</span><button type="button" disabled={pending} aria-label={`Bỏ tệp ${file.name}`} onClick={() => handleRemoveFile(index)}>×</button></li>
               ))}</ul>}
             </div>
           </div>
         </div>
       </div>
       {customerWarning && <p role="status" className={styles.apiNote}>Chưa tải đủ danh sách người tài trợ. {customerWarning}</p>}
-      <p className={styles.apiNote}>Ghi chú: Chỉ lưu người tài trợ, nội dung, số lượng và đơn giá. Ngày, sản phẩm, đơn vị, mã chương trình và tệp được giữ trên giao diện nhưng chưa được API lưu.</p>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
         <Button text="Hủy" primary={false} disabled={pending} onClick={onClose} />
@@ -226,7 +238,7 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
   );
 };
 
-// Hiển thị cùng bố cục chi tiết cũ, để trống các trường chưa có API.
+// Hiển thị thông tin chi tiết của bản ghi đã chọn.
 const SponsorDetail = ({ record, onClose }: { record: SponsorDisplayRecord; onClose: () => void }) => {
   const amount = record.quantity !== undefined && record.unitPrice !== undefined ? record.quantity * record.unitPrice : undefined;
   return <div className={styles.body}>
@@ -247,7 +259,6 @@ const SponsorDetail = ({ record, onClose }: { record: SponsorDisplayRecord; onCl
         <Input label="Đính kèm" value="" readOnly onChange={() => {}} className={styles.field} />
       </div>
     </div>
-    <p className={styles.apiNote}>Ghi chú: API chưa trả ngày tài trợ, sản phẩm, đơn vị và tệp đính kèm. Các trường này được giữ nguyên trên giao diện và chưa có dữ liệu.</p>
     <div className={styles.actions}><Button text="Đóng" primary={false} onClick={onClose} /></div>
   </div>;
 };

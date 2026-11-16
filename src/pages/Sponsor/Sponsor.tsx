@@ -13,75 +13,91 @@ import { usePermission } from "../../hooks/usePermission";
 import { useTableParams } from "../../hooks/useTableParams";
 import { addSponsor, deleteSponsor, getListSponsor } from "../../services/apiSponsor";
 import type { SponsorDisplayRecord, SponsorPayload } from "../../types/typesDonation";
-import { loadSponsorProfiles, mapSponsorList } from "../../utils/sponsor";
+import { loadSponsorProfiles } from "../../utils/sponsor";
+import { mapSponsorList } from "../../utils/mapper/mapperSponsor";
 import { searchItems } from "../../utils/search";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import styles from "./Sponsor.module.css";
 
-const pageSize = 6;
-const scopeFilters = { memberCode: "" };
+const PAGE_SIZE = 6;
+const defaultFilters = { memberCode: "" };
+type SponsorRow = SponsorDisplayRecord & { total?: boolean };
 
-// Giữ bố cục tài trợ hiện có, chỉ hiển thị dữ liệu thật đã được API trả về.
+// Hiển thị danh sách tài trợ và các thao tác theo quyền người dùng.
 const Sponsor = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
   const canRead = hasPermission("9.1");
-  const canAdd = hasPermission("9.3");
-  const canDelete = hasPermission("9.2");
-  const { page, setPage, filters, setFilter } = useTableParams({ defaultFilters: scopeFilters });
+  const canAdd = canRead && hasPermission("9.3");
+  const canDelete = canRead && hasPermission("9.2");
+  const {
+    page, setPage, search, searchInput, setSearchInput, flushSearch, filters, resetAll,
+  } = useTableParams({ defaultFilters });
   const memberCode = filters.memberCode.trim() || "All";
-  const [keyword, setKeyword] = useState("");
   const [dateRange, setDateRange] = useState<DateRangeValue>({ startDate: "", endDate: "" });
   const [records, setRecords] = useState<SponsorDisplayRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [refresh, setRefresh] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedInfoId, setSelectedInfoId] = useState<number | null>(null);
   const [selectedDeleteId, setSelectedDeleteId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
+  const pageActive = useRef(false);
   const selectedRecord = records.find((record) => record.id === selectedInfoId);
 
-  // Hủy request cũ khi đổi mã/trang để không hiển thị dữ liệu của phạm vi trước.
+  // Chỉ cập nhật trang sau thao tác ghi khi người dùng vẫn ở màn hình này.
   useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
+    pageActive.current = true;
+    return () => { pageActive.current = false; };
+  }, []);
+
+  // Đóng các thao tác đang mở nếu quyền tương ứng không còn hiệu lực.
+  useEffect(() => {
+    if (!canAdd) setIsAddOpen(false);
+    if (!canRead) setSelectedInfoId(null);
+    if (!canDelete) setSelectedDeleteId(null);
+  }, [canRead, canAdd, canDelete]);
+
+  // Tải danh sách và bỏ kết quả khi người dùng đã đổi trang hoặc phạm vi.
+  const fetchList = useCallback(async (signal: AbortSignal) => {
     setRecords([]);
     setError("");
     if (!canRead) {
       setLoading(false);
-      return () => controller.abort();
+      return;
     }
     setLoading(true);
-    getListSponsor({ memberCode, pageNumber: page, pageSize, signal: controller.signal })
-      .then(mapSponsorList)
-      .then(loadSponsorProfiles)
-      .then((data) => {
-        if (active) setRecords(data);
-      })
-      .catch((requestError: unknown) => {
-        if (active && !controller.signal.aborted) {
-          setError(requestError instanceof Error ? requestError.message : "Không thể tải danh sách tài trợ.");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [memberCode, page, refresh, canRead]);
+    try {
+      const response = await getListSponsor({ memberCode, pageNumber: page, pageSize: PAGE_SIZE, signal });
+      const sponsors = mapSponsorList(response);
+      const rows = await loadSponsorProfiles(sponsors, signal);
+      if (!signal.aborted) setRecords(rows);
+    } catch (requestError) {
+      if (!signal.aborted) {
+        setError(requestError instanceof Error ? requestError.message : "Không thể tải danh sách tài trợ.");
+      }
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
+  }, [memberCode, page, canRead]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchList(controller.signal);
+    return () => controller.abort();
+  }, [fetchList, reloadKey]);
 
   // Chưa có API xuất toàn bộ nên không xuất CSV từ trang đang xem.
   const handleExport = useCallback(() => {
+    if (!canRead) return;
     setNotice("Chưa thể xuất CSV: API chưa cung cấp cách lấy toàn bộ dữ liệu tài trợ.");
-  }, []);
+  }, [canRead]);
 
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -94,13 +110,19 @@ const Sponsor = () => {
   // Chỉ đóng form và tải lại danh sách sau khi POST thành công.
   const handleAdd = async (input: SponsorPayload) => {
     if (!canAdd) throw new Error("Bạn không có quyền thêm tài trợ.");
-    await addSponsor(input);
+    const response = await addSponsor(input);
+    if (response && typeof response === "object" && "msg" in response) {
+      const message = response.msg;
+      throw new Error(message === "Member code does not exist"
+        ? "Mã thành viên không tồn tại."
+        : typeof message === "string" && message.trim() ? message : "Không thể thêm tài trợ.");
+    }
+    mapSponsorList([response]);
+    if (!pageActive.current) return;
     setIsAddOpen(false);
-    // setFilter đã đưa về trang 1; gọi thêm setPage sẽ có thể ghi đè query mã vừa lưu.
-    setFilter("memberCode", "");
-    setKeyword("");
+    resetAll();
     setDateRange({ startDate: "", endDate: "" });
-    setRefresh((previous) => previous + 1);
+    setReloadKey((previous) => previous + 1);
     setNotice("");
     toast.success("Đã thêm tài trợ thành công.");
   };
@@ -113,27 +135,34 @@ const Sponsor = () => {
     setDeleteError("");
     try {
       await deleteSponsor(selectedDeleteId);
+      if (!pageActive.current) return;
       setSelectedDeleteId(null);
       setSelectedInfoId(null);
-      setRefresh((previous) => previous + 1);
+      if (records.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        setReloadKey((previous) => previous + 1);
+      }
       setNotice("");
       toast.success("Đã xóa tài trợ thành công.");
     } catch (requestError) {
-      setDeleteError(requestError instanceof Error ? requestError.message : "Không thể xóa tài trợ.");
+      if (pageActive.current) {
+        setDeleteError(requestError instanceof Error ? requestError.message : "Không thể xóa tài trợ.");
+      }
     } finally {
       deletingRef.current = false;
-      setDeleting(false);
+      if (pageActive.current) setDeleting(false);
     }
   };
 
-  const filteredRecords = searchItems(records, keyword, (record) => [
+  const filteredRecords = searchItems(records, search, (record) => [
     record.customerName, record.memberCode, record.sponsorContent, record.quantity, record.unitPrice,
   ]);
-  const rows: (SponsorDisplayRecord & { total?: boolean })[] = filteredRecords.length
+  const rows: SponsorRow[] = filteredRecords.length
     ? [...filteredRecords, { id: -1, total: true }] : [];
-  const columns: TableColumn<SponsorDisplayRecord & { total?: boolean }>[] = [
+  const columns: TableColumn<SponsorRow>[] = [
     { key: "index", title: "STT", width: "5%", align: "center",
-      render: (_value, record, index) => record.total ? "" : (page - 1) * pageSize + index + 1 },
+      render: (_value, record, index) => record.total ? "" : (page - 1) * PAGE_SIZE + index + 1 },
     { key: "customer", title: "Tên Khách hàng", width: "15%",
       render: (_value, record) => record.total ? "" : record.customerName },
     { key: "product", title: "Sản phẩm tài trợ", width: "16%",
@@ -158,7 +187,7 @@ const Sponsor = () => {
 
   const emptyText = !canRead ? "Bạn không có quyền xem tài trợ."
     : error ? "Không thể tải dữ liệu tài trợ."
-      : keyword.trim() ? "Không tìm thấy tài trợ phù hợp với từ khóa."
+      : search.trim() ? "Không tìm thấy tài trợ phù hợp với từ khóa."
         : memberCode === "All" ? "Chưa có dữ liệu tài trợ."
           : "Chưa có dữ liệu tài trợ với mã thành viên này.";
 
@@ -166,29 +195,29 @@ const Sponsor = () => {
     <h1 id="sponsor-title" className="h1">Danh sách tài trợ</h1>
     <div className={styles.toolbar}>
       <DateRangePicker label="Ngày tài trợ" value={dateRange} onChange={setDateRange} />
-      <Search value={keyword} placeholder="Từ khóa" className={styles.search} onChange={setKeyword} />
+      <Search value={searchInput} placeholder="Từ khóa" className={styles.search} onChange={setSearchInput}
+        onKeyDown={(event) => { if (event.key === "Enter") flushSearch(); }} />
     </div>
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     {error && <div role="alert" className={styles.notice}>
       <p>{error}</p>
-      <Button text="Thử lại" primary={false} onClick={() => setRefresh((previous) => previous + 1)} />
+      <Button text="Thử lại" primary={false} onClick={() => setReloadKey((previous) => previous + 1)} />
     </div>}
     <Table columns={columns} data={loading ? [] : rows} rowKey="id" className={styles.table} hasTotalRow={rows.length > 0} loading={loading} emptyText={emptyText} />
     <nav className={`${paginationStyles.pagination} ${styles.pagination}`} aria-label="Phân trang tài trợ">
       <button type="button" className={`${paginationStyles.button} ${paginationStyles.arrow}`}
-        aria-label="Trang trước" disabled={loading || page <= 1 || !canRead} onClick={() => { setKeyword(""); setPage(page - 1); }}>
+        aria-label="Trang trước" disabled={loading || page <= 1 || !canRead} onClick={() => setPage(page - 1)}>
         <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M7 1L1 6L7 11" fill="currentColor" /></svg>
       </button>
       <span className={`${paginationStyles.button} ${paginationStyles.active}`} aria-current="page">{page}</span>
       <button type="button" className={`${paginationStyles.button} ${paginationStyles.arrow}`}
-        aria-label="Trang sau" disabled={loading || records.length < pageSize || !canRead} onClick={() => { setKeyword(""); setPage(page + 1); }}>
+        aria-label="Trang sau" disabled={loading || records.length < PAGE_SIZE || !canRead} onClick={() => setPage(page + 1)}>
         <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1 11L7 6L1 1" fill="currentColor" /></svg>
       </button>
     </nav>
-    <p className={styles.notice}>Ghi chú: API chưa có sản phẩm, đơn vị, ngày tài trợ, người nhận, tệp đính kèm hoặc mã chương trình; các ô tương ứng chưa có dữ liệu. Lọc ngày, tổng tiền toàn bộ và xuất CSV đang chờ API. Tìm kiếm chỉ áp dụng cho trang đang xem; phân trang chưa có tổng số trang.</p>
-    <SponsorModal open={isAddOpen || Boolean(selectedRecord)} record={selectedRecord} memberCode={memberCode === "All" ? "" : memberCode}
+    <SponsorModal open={(canAdd && isAddOpen) || (canRead && Boolean(selectedRecord))} record={selectedRecord} memberCode={memberCode === "All" ? "" : memberCode}
       onClose={() => { setIsAddOpen(false); setSelectedInfoId(null); }} onSubmit={handleAdd} />
-    {createPortal(<ConfirmModal open={selectedDeleteId !== null}
+    {createPortal(<ConfirmModal open={canDelete && selectedDeleteId !== null}
       message={deleting ? "Đang xóa tài trợ..." : deleteError || "Bạn chắc chắn muốn xóa tài trợ này?"}
       onCancel={() => { if (!deletingRef.current) { setSelectedDeleteId(null); setDeleteError(""); } }}
       onConfirm={handleDelete} />, document.body)}

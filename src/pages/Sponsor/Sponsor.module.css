@@ -1,11 +1,8 @@
 .page {
   display: flex;
   flex-direction: column;
-  width: 100%;
   min-width: 0;
   min-height: calc(720px * var(--s));
-  border-radius: var(--r-16);
-  background: var(--color-white);
   color: var(--color-gray-500);
   font-family: var(--font);
 }
@@ -34,8 +31,6 @@
 
 .table td {
   border-bottom: 1px solid var(--color-gray-50);
-  color: var(--color-gray-500);
-  font-size: var(--fs-16);
   font-weight: var(--fw-400);
   line-height: 1.25;
 }

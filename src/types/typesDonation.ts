@@ -22,13 +22,14 @@ export type SponsorHistoryRecord = {
   attachments?: File[];
 };
 
-// Các trường ghi của Sponsor theo Swagger; không dùng dữ liệu form/mock làm DTO API.
+// Dữ liệu gửi đến API tài trợ.
 export type SponsorPayload = {
   id?: number;
   memberCode?: string | null;
   quantity?: number;
   unitPrice?: number;
   sponsorContent?: string | null;
+  sponsorDate?: string;
   member?: {
     loginCode?: string | null;
     memberType: string;
@@ -42,11 +43,14 @@ export interface GetSponsorsParams {
   signal?: AbortSignal;
 }
 
-export interface SponsorHistoryParams {
+export interface SponsorYearParams {
   memberCode: string;
-  quarter: number;
   year: number;
   signal?: AbortSignal;
+}
+
+export interface SponsorHistoryParams extends SponsorYearParams {
+  quarter: number;
 }
 
 export type SponsorRecord = Omit<SponsorPayload, "id" | "member"> & { id: number };
@@ -57,7 +61,7 @@ export type SponsorCustomer = {
   email: string;
 };
 
-// Các trường chưa có trong response được để trống, không lấy từ mock.
+// Dữ liệu dùng để hiển thị danh sách và chi tiết tài trợ.
 export type SponsorDisplayRecord = SponsorRecord & {
   customerName?: string;
   email?: string;
@@ -68,8 +72,13 @@ export type SponsorDisplayRecord = SponsorRecord & {
 };
 
 export type SponsorFormValues = {
-  memberCode: string;
+  loginCode: string;
   quantity: string;
   unitPrice: string;
   sponsorContent: string;
+  sponsorDate: string;
+  product: string;
+  unit: string;
+  programCode: string;
+  attachments: File[];
 };
