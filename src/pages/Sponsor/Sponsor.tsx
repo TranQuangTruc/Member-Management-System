@@ -12,7 +12,7 @@ import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScree
 import { usePermission } from "../../hooks/usePermission";
 import { useTableParams } from "../../hooks/useTableParams";
 import { addSponsor, deleteSponsor, getListSponsor } from "../../services/apiSponsor";
-import type { SponsorDisplayRecord, SponsorPayload } from "../../types/typesDonation";
+import type { SponsorDisplayRecord, SponsorPayload, SponsorProfiles } from "../../types/typesDonation";
 import { loadSponsorProfiles } from "../../utils/sponsor";
 import { mapSponsorList } from "../../utils/mapper/mapperSponsor";
 import { searchItems } from "../../utils/search";
@@ -49,6 +49,7 @@ const Sponsor = () => {
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
   const pageActive = useRef(false);
+  const profileCache = useRef<SponsorProfiles>(new Map());
   const selectedRecord = records.find((record) => record.id === selectedInfoId);
 
   // Chỉ cập nhật trang sau thao tác ghi khi người dùng vẫn ở màn hình này.
@@ -76,7 +77,7 @@ const Sponsor = () => {
     try {
       const response = await getListSponsor({ memberCode, pageNumber: page, pageSize: PAGE_SIZE, signal });
       const sponsors = mapSponsorList(response);
-      const rows = await loadSponsorProfiles(sponsors, signal);
+      const rows = await loadSponsorProfiles(sponsors, profileCache.current, signal);
       if (!signal.aborted) setRecords(rows);
     } catch (requestError) {
       if (!signal.aborted) {
@@ -111,18 +112,17 @@ const Sponsor = () => {
   const handleAdd = async (input: SponsorPayload) => {
     if (!canAdd) throw new Error("Bạn không có quyền thêm tài trợ.");
     const response = await addSponsor(input);
-    if (response && typeof response === "object" && "msg" in response) {
-      const message = response.msg;
-      throw new Error(message === "Member code does not exist"
+    if ("msg" in response) {
+      throw new Error(response.msg === "Member code does not exist"
         ? "Mã thành viên không tồn tại."
-        : typeof message === "string" && message.trim() ? message : "Không thể thêm tài trợ.");
+        : response.msg || "Không thể thêm tài trợ.");
     }
-    mapSponsorList([response]);
+    if (!response.id) throw new Error("Thông tin tài trợ trả về không hợp lệ.");
     if (!pageActive.current) return;
     setIsAddOpen(false);
     resetAll();
     setDateRange({ startDate: "", endDate: "" });
-    setReloadKey((previous) => previous + 1);
+    if (page === 1 && memberCode === "All") setReloadKey((previous) => previous + 1);
     setNotice("");
     toast.success("Đã thêm tài trợ thành công.");
   };
@@ -215,7 +215,7 @@ const Sponsor = () => {
         <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1 11L7 6L1 1" fill="currentColor" /></svg>
       </button>
     </nav>
-    <SponsorModal open={(canAdd && isAddOpen) || (canRead && Boolean(selectedRecord))} record={selectedRecord} memberCode={memberCode === "All" ? "" : memberCode}
+    <SponsorModal open={(canAdd && isAddOpen) || (canRead && Boolean(selectedRecord))} record={selectedRecord} memberCode={memberCode === "All" ? "" : memberCode} profiles={profileCache.current}
       onClose={() => { setIsAddOpen(false); setSelectedInfoId(null); }} onSubmit={handleAdd} />
     {createPortal(<ConfirmModal open={canDelete && selectedDeleteId !== null}
       message={deleting ? "Đang xóa tài trợ..." : deleteError || "Bạn chắc chắn muốn xóa tài trợ này?"}

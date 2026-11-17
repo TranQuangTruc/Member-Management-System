@@ -1,11 +1,17 @@
-import type { GetSponsorsParams, SponsorHistoryParams, SponsorPayload, SponsorYearParams } from "../types/typesDonation";
-import { checkSponsorNumbers, encodeMemberCode } from "../utils/validate/validateSponsor";
+import type {
+  GetSponsorsParams,
+  SponsorHistoryParams,
+  SponsorPayload,
+  SponsorRecord,
+  SponsorResult,
+  SponsorYearParams,
+} from "../types/typesDonation";
 
 // Thêm tài trợ bằng các trường API hỗ trợ.
 export const addSponsor = async (
   sponsor: SponsorPayload,
   signal?: AbortSignal,
-): Promise<unknown> => {
+): Promise<SponsorResult> => {
   const response = await fetch("/api/Sponsor", {
     method: "POST",
     headers: {
@@ -26,13 +32,15 @@ export const getSponsorHistory = async ({
   quarter,
   year,
   signal,
-}: SponsorHistoryParams): Promise<unknown> => {
-  const encodedCode = encodeMemberCode(memberCode);
-  checkSponsorNumbers([quarter, year], "Quý và năm phải là số nguyên int32.");
-  const response = await fetch(`/api/Sponsor/${encodedCode}/${quarter}/${year}`, {
-    method: "GET",
-    signal,
-  });
+}: SponsorHistoryParams): Promise<SponsorRecord[]> => {
+  const encodedCode = encodeURIComponent(memberCode.trim());
+  const response = await fetch(
+    `/api/Sponsor/${encodedCode}/${quarter}/${year}`,
+    {
+      method: "GET",
+      signal,
+    },
+  );
   if (!response.ok) {
     throw new Error(`Lấy lịch sử tài trợ thất bại (HTTP ${response.status}).`);
   }
@@ -44,15 +52,16 @@ export const getSponsorHistoryByYear = async ({
   memberCode,
   year,
   signal,
-}: SponsorYearParams): Promise<unknown> => {
-  const encodedCode = encodeMemberCode(memberCode);
-  checkSponsorNumbers([year], "Năm phải là số nguyên int32.");
+}: SponsorYearParams): Promise<SponsorRecord[]> => {
+  const encodedCode = encodeURIComponent(memberCode.trim());
   const response = await fetch(`/api/Sponsor/${encodedCode}/${year}`, {
     method: "GET",
     signal,
   });
   if (!response.ok) {
-    throw new Error(`Lấy lịch sử tài trợ theo năm thất bại (HTTP ${response.status}).`);
+    throw new Error(
+      `Lấy lịch sử tài trợ theo năm thất bại (HTTP ${response.status}).`,
+    );
   }
   return response.json();
 };
@@ -61,8 +70,7 @@ export const getSponsorHistoryByYear = async ({
 export const updateSponsor = async (
   sponsor: SponsorPayload & { id: number },
   signal?: AbortSignal,
-): Promise<unknown> => {
-  checkSponsorNumbers([sponsor.id], "ID tài trợ phải là số nguyên int32.");
+): Promise<SponsorResult> => {
   const response = await fetch(`/api/Sponsor/${sponsor.id}`, {
     method: "PUT",
     headers: {
@@ -83,9 +91,8 @@ export const getListSponsor = async ({
   pageNumber = 1,
   pageSize = 6,
   signal,
-}: GetSponsorsParams): Promise<unknown> => {
-  const encodedCode = encodeMemberCode(memberCode);
-  checkSponsorNumbers([pageNumber, pageSize], "Tham số phân trang phải là số nguyên dương.", true);
+}: GetSponsorsParams): Promise<SponsorRecord[]> => {
+  const encodedCode = encodeURIComponent(memberCode.trim());
 
   const response = await fetch(
     `/api/Sponsor/admin/${encodedCode}/${pageNumber}/${pageSize}`,
@@ -95,7 +102,9 @@ export const getListSponsor = async ({
     },
   );
   if (!response.ok) {
-    throw new Error(`Lấy danh sách tài trợ thất bại (HTTP ${response.status}).`);
+    throw new Error(
+      `Lấy danh sách tài trợ thất bại (HTTP ${response.status}).`,
+    );
   }
   return response.json();
 };
@@ -104,8 +113,7 @@ export const getListSponsor = async ({
 export const deleteSponsor = async (
   id: number,
   signal?: AbortSignal,
-): Promise<unknown> => {
-  checkSponsorNumbers([id], "ID tài trợ phải là số nguyên int32.");
+): Promise<boolean> => {
   const response = await fetch(`/api/Sponsor/${id}`, {
     method: "DELETE",
     signal,
@@ -115,4 +123,3 @@ export const deleteSponsor = async (
   }
   return response.json();
 };
-

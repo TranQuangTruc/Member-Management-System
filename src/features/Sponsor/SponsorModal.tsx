@@ -4,11 +4,10 @@ import Button from "../../components/Button/Button";
 import Select from "../../components/Select/Select";
 import { asString } from "../../utils/formatCustomer";
 import { formatDate } from "../../utils/date";
-import { getProfile } from "../../services/apiAuth";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import Input from "../../components/Input/Input";
-import type { SponsorCustomer, SponsorDisplayRecord, SponsorFormValues, SponsorPayload } from "../../types/typesDonation";
-import { loadSponsorCustomers } from "../../utils/sponsor";
+import type { SponsorCustomer, SponsorDisplayRecord, SponsorFormValues, SponsorPayload, SponsorProfiles } from "../../types/typesDonation";
+import { getSponsorProfile, loadSponsorCustomers } from "../../utils/sponsor";
 import { mapSponsorForm } from "../../utils/mapper/mapperSponsor";
 import { validateSponsorForm } from "../../utils/validate/validateSponsor";
 import type { Errors } from "../../utils/validate/validateCommon";
@@ -18,6 +17,7 @@ type SponsorModalProps = {
   open: boolean;
   record?: SponsorDisplayRecord;
   memberCode?: string;
+  profiles: SponsorProfiles;
   onClose: () => void;
   onSubmit: (input: SponsorPayload) => Promise<void>;
 };
@@ -40,6 +40,8 @@ export const SponsorAttachmentLinks = ({ files, boxed = false, className = "" }:
 };
 
 type SponsorFormProps = Omit<SponsorModalProps, "open" | "record"> & {
+  customers: SponsorCustomer[];
+  customerError: string;
   pending: boolean;
   onPendingChange: (pending: boolean) => void;
 };
@@ -53,11 +55,9 @@ const initialValues: SponsorFormValues = {
 const fileKey = (file: File) => JSON.stringify([file.name, file.size, file.lastModified]);
 
 // Nhập và kiểm tra thông tin tài trợ trước khi lưu.
-const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }: SponsorFormProps) => {
+const SponsorForm = ({ memberCode, profiles, customers, customerError, pending, onPendingChange, onClose, onSubmit }: SponsorFormProps) => {
   const id = useId();
   const dateRef = useRef<HTMLInputElement>(null);
-  const [customers, setCustomers] = useState<SponsorCustomer[]>([]);
-  const [customerWarning, setCustomerWarning] = useState("");
   const [profileEmail, setProfileEmail] = useState("");
   const [values, setValues] = useState<SponsorFormValues>(() => ({
     ...initialValues, loginCode: memberCode ?? "",
@@ -67,31 +67,15 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
   const submitting = useRef(false);
   const formActive = useRef(false);
   const selectedCustomer = customers.find((customer) => customer.code === values.loginCode);
-  const amount = Number(values.unitPrice) * Number(values.quantity);
-  const amountText = values.unitPrice.trim() && values.quantity.trim() && Number(values.unitPrice) > 0 && Number(values.quantity) > 0 && Number.isFinite(amount)
+  const unitPrice = Number(values.unitPrice);
+  const quantity = Number(values.quantity);
+  const amount = unitPrice * quantity;
+  const amountText = unitPrice > 0 && quantity > 0 && Number.isFinite(amount)
     ? amount.toLocaleString("vi-VN") : "Tự động";
 
   useEffect(() => {
     formActive.current = true;
-    const controller = new AbortController();
-    // Tải các lựa chọn người tài trợ cho form hiện tại.
-    const fetchCustomers = async () => {
-      try {
-        const data = await loadSponsorCustomers(controller.signal);
-        if (controller.signal.aborted) return;
-        setCustomers(data.customers);
-        setCustomerWarning(data.warnings.join(" "));
-      } catch (requestError) {
-        if (!controller.signal.aborted) {
-          setError(requestError instanceof Error ? requestError.message : "Không thể tải người tài trợ.");
-        }
-      }
-    };
-    void fetchCustomers();
-    return () => {
-      formActive.current = false;
-      controller.abort();
-    };
+    return () => { formActive.current = false; };
   }, []);
 
   // Bổ sung email còn thiếu từ profile và bỏ kết quả của lựa chọn đã thay đổi.
@@ -101,15 +85,15 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
     let active = true;
     const fetchEmail = async () => {
       try {
-        const profile = await getProfile(selectedCustomer.code);
-        if (active) setProfileEmail(typeof profile.email === "string" ? profile.email : "");
+        const profile = await getSponsorProfile(selectedCustomer.code, profiles);
+        if (active) setProfileEmail(profile.email);
       } catch (requestError) {
         if (active) setError(requestError instanceof Error ? requestError.message : "Không thể tải email người tài trợ.");
       }
     };
     void fetchEmail();
     return () => { active = false; };
-  }, [selectedCustomer]);
+  }, [selectedCustomer, profiles]);
 
   // Cập nhật một trường và kiểm tra lại lỗi đang hiển thị của trường đó.
   const handleChange = <K extends keyof SponsorFormValues>(key: K, value: SponsorFormValues[K]) => {
@@ -160,9 +144,12 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
     onPendingChange(true);
     setError("");
     try {
-      const profile = await getProfile(values.loginCode);
+      const profile = await getSponsorProfile(values.loginCode, profiles);
       if (!formActive.current) return;
-      const payload = mapSponsorForm(values, profile.memberCode);
+      const memberCode = profile.memberCode;
+      if (!memberCode) throw new Error("Không xác định được mã thành viên.");
+      if (memberCode.length > 5) throw new Error("Mã thành viên tối đa 5 ký tự.");
+      const payload = mapSponsorForm(values, memberCode);
       await onSubmit(payload);
     } catch (submitError) {
       if (formActive.current) {
@@ -228,7 +215,7 @@ const SponsorForm = ({ memberCode, pending, onPendingChange, onClose, onSubmit }
           </div>
         </div>
       </div>
-      {customerWarning && <p role="status" className={styles.apiNote}>Chưa tải đủ danh sách người tài trợ. {customerWarning}</p>}
+      {customerError && <p role="alert" className={styles.apiNote}>{customerError}</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
         <Button text="Hủy" primary={false} disabled={pending} onClick={onClose} />
@@ -264,11 +251,32 @@ const SponsorDetail = ({ record, onClose }: { record: SponsorDisplayRecord; onCl
 };
 
 // Quản lý dialog, focus và thao tác đóng trong lúc gửi request.
-const SponsorModal = ({ open, record, memberCode, onClose, onSubmit }: SponsorModalProps) => {
+const SponsorModal = ({ open, record, memberCode, profiles, onClose, onSubmit }: SponsorModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   const [pending, setPending] = useState(false);
+  const [customers, setCustomers] = useState<SponsorCustomer[] | null>(null);
+  const [customerError, setCustomerError] = useState("");
+
+  // Giữ lựa chọn khi đóng modal; hủy lượt tải chưa xong khi đóng hoặc rời trang.
+  useEffect(() => {
+    if (!open || record || customers !== null) return;
+    const controller = new AbortController();
+    setCustomerError("");
+    const fetchCustomers = async () => {
+      try {
+        const result = await loadSponsorCustomers(controller.signal);
+        if (!controller.signal.aborted) setCustomers(result);
+      } catch (requestError) {
+        if (!controller.signal.aborted) {
+          setCustomerError(requestError instanceof Error ? requestError.message : "Không thể tải người tài trợ.");
+        }
+      }
+    };
+    void fetchCustomers();
+    return () => controller.abort();
+  }, [open, record, customers]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -299,7 +307,7 @@ const SponsorModal = ({ open, record, memberCode, onClose, onSubmit }: SponsorMo
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
       }}>
       <h2 ref={titleRef} id={titleId} tabIndex={-1} autoFocus className={"h1 " + styles.title}>{record ? "Chi tiết tài trợ" : "Thêm tài trợ"}</h2>
-      {record ? <SponsorDetail record={record} onClose={onClose} /> : <SponsorForm memberCode={memberCode} pending={pending}
+      {record ? <SponsorDetail record={record} onClose={onClose} /> : <SponsorForm memberCode={memberCode} profiles={profiles} customers={customers ?? []} customerError={customerError} pending={pending}
         onPendingChange={setPending} onClose={onClose} onSubmit={onSubmit} />}
     </dialog>,
     document.body,

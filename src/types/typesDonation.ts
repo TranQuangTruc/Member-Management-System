@@ -55,11 +55,27 @@ export interface SponsorHistoryParams extends SponsorYearParams {
 
 export type SponsorRecord = Omit<SponsorPayload, "id" | "member"> & { id: number };
 
+export type SponsorResult = SponsorRecord | { msg: string };
+
 export type SponsorCustomer = {
   code: string;
   name: string;
   email: string;
 };
+
+export type SponsorSearchRecord = {
+  loginCode: string;
+  memberName: string;
+  email: string;
+};
+
+export type SponsorProfile = {
+  memberCode: string;
+  customerName: string;
+  email: string;
+};
+
+export type SponsorProfiles = Map<string, Promise<SponsorProfile>>;
 
 // Dữ liệu dùng để hiển thị danh sách và chi tiết tài trợ.
 export type SponsorDisplayRecord = SponsorRecord & {
