@@ -62,3 +62,15 @@ export type PaymentRequest = {
   paymentDate: string;
   paymentNote: string;
 };
+
+// Thông tin thành viên trả về từ API Search.
+export type SearchMember = {
+  loginCode: string;
+  memberName: string;
+  email: string;
+  memberType: string;
+  field: string;
+  market: string;
+  targetCustomers: string;
+  size: string;
+};

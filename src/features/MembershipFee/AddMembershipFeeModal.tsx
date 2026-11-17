@@ -18,7 +18,7 @@ type AddMembershipFeeModalProps = {
   open: boolean;
   records: PaymentSummary[];
   onClose: () => void;
-  onSubmit: (payment: PaymentRequest) => Promise<void>;
+  onSubmit: (payments: PaymentRequest[]) => Promise<void>;
 };
 
 type FormErrors = Partial<
@@ -41,7 +41,7 @@ const AddMembershipFeeForm = ({
   const [loginCode, setLoginCode] = useState("");
   const [paidDate, setPaidDate] = useState("");
   const [content, setContent] = useState("");
-  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  const [selectedYears, setSelectedYears] = useState<number[]>([]);
 
   const [unpaidYears, setUnpaidYears] = useState<UnpaidFeeYear[]>([]);
   const [isLoadingYears, setIsLoadingYears] = useState(false);
@@ -55,11 +55,16 @@ const AddMembershipFeeForm = ({
     (item) => item.loginCode === loginCode,
   );
 
-  const selectedFee = unpaidYears.find(
-    (fee) => fee.year === selectedYear,
+  // Lấy danh sách các năm đã chọn.
+  const selectedFees = unpaidYears.filter((fee) =>
+    selectedYears.includes(fee.year),
   );
 
-  const total = selectedFee?.amountMoney ?? 0;
+  // Tính tổng tiền các năm đã chọn.
+  const total = selectedFees.reduce(
+    (sum, fee) => sum + fee.amountMoney,
+    0,
+  );
 
   // Lấy các năm chưa đóng phí khi chọn thành viên.
   useEffect(() => {
@@ -70,7 +75,7 @@ const AddMembershipFeeForm = ({
     const fetchUnpaidYears = async () => {
       if (!loginCode) {
         setUnpaidYears([]);
-        setSelectedYear(null);
+        setSelectedYears([]);
         setYearError("");
         setIsLoadingYears(false);
         return;
@@ -80,9 +85,9 @@ const AddMembershipFeeForm = ({
         setIsLoadingYears(true);
         setYearError("");
         setUnpaidYears([]);
-        setSelectedYear(null);
+        setSelectedYears([]);
 
-        const data = await getUnpaidFeeYears  (loginCode, signal);
+        const data = await getUnpaidFeeYears(loginCode, signal);
 
         if (!signal.aborted) {
           setUnpaidYears(data);
@@ -136,7 +141,18 @@ const AddMembershipFeeForm = ({
     }
   };
 
-  // Kiểm tra và gửi thông tin thanh toán.
+  // Chọn hoặc bỏ chọn một năm hội phí.
+  const handleYearChange = (year: number, checked: boolean) => {
+    setSelectedYears((previous) =>
+      checked
+        ? [...previous, year]
+        : previous.filter((item) => item !== year),
+    );
+
+    clearError("fees");
+  };
+
+  // Kiểm tra và gửi nhiều khoản thanh toán.
   const handleSubmit = async () => {
     const nextErrors: FormErrors = {};
 
@@ -151,28 +167,33 @@ const AddMembershipFeeForm = ({
       nextErrors.date = "Vui lòng chọn ngày đóng hợp lệ.";
     }
 
-    if (!selectedFee || total <= 0) {
+    if (selectedFees.length === 0 || total <= 0) {
       nextErrors.fees = "Vui lòng chọn năm hội phí cần đóng.";
     }
 
     setErrors(nextErrors);
     setSubmitError("");
 
-    if (Object.keys(nextErrors).length > 0 || !customer || !selectedFee) {
+    if (
+      Object.keys(nextErrors).length > 0 ||
+      !customer ||
+      selectedFees.length === 0
+    ) {
       return;
     }
 
-    const payment: PaymentRequest = {
-      year: selectedFee.year,
+    // Tạo một request cho mỗi năm được chọn.
+    const payments: PaymentRequest[] = selectedFees.map((fee) => ({
+      year: fee.year,
       loginCode: customer.loginCode,
-      paymentAmount: selectedFee.amountMoney,
+      paymentAmount: fee.amountMoney,
       paymentDate: new Date(`${paidDate}T00:00:00`).toISOString(),
       paymentNote: content.trim(),
-    };
+    }));
 
     try {
       setIsSubmitting(true);
-      await onSubmit(payment);
+      await onSubmit(payments);
     } catch (error) {
       setSubmitError(
         error instanceof Error
@@ -200,6 +221,7 @@ const AddMembershipFeeForm = ({
           <Button
             text={isSubmitting ? "Đang thêm..." : "Thêm"}
             onClick={handleSubmit}
+            disabled={isSubmitting || isLoadingYears}
           />
         </>
       }
@@ -225,6 +247,7 @@ const AddMembershipFeeForm = ({
                 setSubmitError("");
               }}
             />
+
             {errors.customer && (
               <span role="alert" className={styles.error}>
                 {errors.customer}
@@ -271,13 +294,10 @@ const AddMembershipFeeForm = ({
                 <Checkbox
                   key={fee.year}
                   label={`Năm ${fee.year} ${formatAmount(fee.amountMoney)}đ`}
-                  checked={selectedYear === fee.year}
-                  onChange={(event) => {
-                    setSelectedYear(
-                      event.target.checked ? fee.year : null,
-                    );
-                    clearError("fees");
-                  }}
+                  checked={selectedYears.includes(fee.year)}
+                  onChange={(event) =>
+                    handleYearChange(fee.year, event.target.checked)
+                  }
                 />
               ))}
 
@@ -343,6 +363,7 @@ const AddMembershipFeeForm = ({
                     ? paidDate.split("-").reverse().join("/")
                     : "Chọn ngày đóng"}
                 </span>
+
                 <img
                   className={styles.dateIcon}
                   src={calendarIcon}

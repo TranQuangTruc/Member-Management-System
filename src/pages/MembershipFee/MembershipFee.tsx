@@ -24,10 +24,14 @@ import {
 import type {
   PaymentRequest,
   PaymentSummary,
+  SearchMember,
 } from "../../types/typesMembershipFee";
-import { getPayments, createPayment } from "../../services/apiPayment";
+import {
+  getPayments,
+  createPayment,
+} from "../../services/apiPayment";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
-import { searchItems } from "../../utils/search";
+import { search as searchMembers } from "../../services/apiSearch";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
 
@@ -76,6 +80,7 @@ const MembershipFee = () => {
   };
 
   const [records, setRecords] = useState<PaymentSummary[]>([]);
+  const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -84,66 +89,87 @@ const MembershipFee = () => {
   );
   const [notice, setNotice] = useState("");
 
-  // Lấy danh sách hội phí từ API.
+  // Lấy danh sách hội phí và tìm kiếm thành viên Ban chấp hành.
   const fetchPayments = useCallback(
-  async (signal?: AbortSignal) => {
-    try {
-      setIsLoading(true);
-      setError("");
+    async (signal?: AbortSignal) => {
+      try {
+        setIsLoading(true);
+        setError("");
 
-      const data = await getPayments(signal);
+        const [paymentData, memberData] = await Promise.all([
+          getPayments(signal),
+          searchMembers({
+            memberType: 1,
+            pageNumber: 1,
+            pageSize: 100,
+            searchText: search,
+            signal,
+          }) as Promise<SearchMember[]>,
+        ]);
 
-      if (signal?.aborted) return;
+        if (signal?.aborted) return;
 
-      setRecords(data);
-    } catch (error) {
-      if (
-        signal?.aborted ||
-        (error instanceof Error && error.name === "AbortError")
-      ) {
-        return;
+        // Lưu toàn bộ dữ liệu Payment để dùng trong form thêm hội phí.
+        setPaymentRecords(paymentData);
+
+        // Ghép thông tin thành viên với số tiền còn phải thu.
+        const paymentMap = new Map(
+          paymentData.map((payment) => [payment.loginCode, payment]),
+        );
+
+        const mergedRecords = memberData.flatMap((member) => {
+          const payment = paymentMap.get(member.loginCode);
+
+          if (!payment) return [];
+
+          return [
+            {
+              ...payment,
+              fullName: member.memberName,
+              email: member.email,
+            },
+          ];
+        });
+
+        setRecords(mergedRecords);
+      } catch (error) {
+        if (
+          signal?.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          return;
+        }
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Không thể tải danh sách hội phí.",
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
       }
+    },
+    [search],
+  );
 
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Không thể tải danh sách hội phí.",
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setIsLoading(false);
-      }
-    }
-  },
-  [],
-);
-
+  // Tải lại danh sách khi từ khóa tìm kiếm thay đổi.
   useEffect(() => {
-  const controller = new AbortController();
+    const controller = new AbortController();
 
-  fetchPayments(controller.signal);
+    fetchPayments(controller.signal);
 
-  return () => {
-    controller.abort();
-  };
-}, [fetchPayments]);
+    return () => controller.abort();
+  }, [fetchPayments]);
 
-  // Lọc danh sách theo từ khóa và trạng thái.
+  // Lọc danh sách hội phí theo trạng thái.
   const filteredRecords = useMemo(() => {
-    const searched = searchItems(records, search, (record) => [
-      record.loginCode,
-      record.fullName,
-      record.email,
-      record.phoneNumber,
-      record.haveToPay,
-      formatMembershipFeeAmount(record.haveToPay),
-    ]);
-
-    return searched.filter((record) => {
+    return records.filter((record) => {
       const status = getPaymentStatus(record.haveToPay);
       return !filters.status || status === filters.status;
     });
-  }, [records, search, filters.status]);
+  }, [records, filters.status]);
 
   // Tính tổng số tiền còn phải thu.
   const total = useMemo(
@@ -176,9 +202,12 @@ const MembershipFee = () => {
         ]
       : [];
 
-  // Gửi thanh toán lên API và tải lại danh sách.
-  const handleAddMembershipFee = async (payment: PaymentRequest) => {
-    await createPayment(payment);
+  // Gửi nhiều khoản thanh toán và tải lại danh sách.
+  const handleAddMembershipFee = async (payments: PaymentRequest[]) => {
+    await Promise.all(
+      payments.map((payment) => createPayment(payment)),
+    );
+
     await fetchPayments();
 
     setIsAddOpen(false);
@@ -384,7 +413,7 @@ const MembershipFee = () => {
 
       <AddMembershipFeeModal
         open={isAddOpen}
-        records={records}
+        records={paymentRecords}
         onClose={() => setIsAddOpen(false)}
         onSubmit={handleAddMembershipFee}
       />
