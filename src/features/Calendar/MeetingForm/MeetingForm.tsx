@@ -9,6 +9,7 @@ import EmailList from "./EmailList";
 import TimeField from "./TimeField";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import useTableParams from "../../../hooks/useTableParams";
 import { emptyFilters, eventKindText } from "../../../constants/meeting";
 import {
   createEmptyForm,
@@ -19,9 +20,7 @@ import {
 import type {
   Attendee,
   EventType,
-  AttendeeFilters,
   ExtraEmail,
-  FilterKey,
   FormMode,
   MeetingFormValues,
 } from "../../../types/typesMeeting";
@@ -69,16 +68,24 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     initialValues ?? createEmptyForm(),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [filters, setFilters] = useState<AttendeeFilters>(emptyFilters);
-  const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
+  // Từ khóa, bộ lọc và trang hiện tại (đồng bộ với URL; đổi lọc / từ khóa tự về trang 1)
+  const {
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
+    setFilter,
+  } = useTableParams({ defaultFilters: emptyFilters });
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
 
   // Danh sách sau khi lọc
   const shown = useMemo(
-    () => filterAttendees(attendees, filters, keyword),
-    [attendees, filters, keyword],
+    () => filterAttendees(attendees, filters, search),
+    [attendees, filters, search],
   );
 
   // Người tham dự của trang hiện tại (kẹp trang khi danh sách sau lọc ngắn lại)
@@ -212,14 +219,12 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     });
   };
 
-  const handleFilter = (key: FilterKey, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-    setPage(1);
-  };
-
-  const handleKeyword = (value: string) => {
-    setKeyword(value);
-    setPage(1);
+  // Enter ở ô tìm kiếm: áp dụng từ khóa ngay, không nhảy ô / không gửi form
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    flushSearch();
   };
 
   // Chọn / bỏ chọn 1 người tham dự
@@ -367,9 +372,10 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
         <AttendeeFilter
           attendees={attendees}
           filters={filters}
-          keyword={keyword}
-          onFilterChange={handleFilter}
-          onKeywordChange={handleKeyword}
+          keyword={searchInput}
+          onFilterChange={setFilter}
+          onKeywordChange={setSearchInput}
+          onKeywordKeyDown={handleSearchKeyDown}
         />
         <AttendeeTable
           mode="select"

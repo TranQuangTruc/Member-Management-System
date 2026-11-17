@@ -29,7 +29,15 @@ const endToDuration = (start: string, end?: string): number => {
 
 // Chuyển MeetingDto của backend sang Meeting của Frontend.
 export const mapApiToMeeting = (data: MeetingDto): Meeting => {
+  // Backend trả người được mời ở meetingOptions (mảng memberCode).
+  // joinMeetings giữ lại làm dự phòng nếu backend trả dạng object.
   const joins = (data.joinMeetings ?? []) as JoinMeetingBackend[];
+  const attendeeIds = Array.from(
+    new Set([
+      ...(data.meetingOptions ?? []),
+      ...joins.map((j) => j.memberCode),
+    ]),
+  ).filter((code): code is string => !!code);
   return {
     id: String(data.meetingId ?? ""),
     type: data.meetingType === "event" ? "event" : "meeting",
@@ -39,10 +47,7 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
     location: data.meetingLocation ?? "",
     start: data.meetingStart,
     end: durationToEnd(data.meetingStart, data.meetingDuration),
-    attendeeIds: joins
-      .map((j) => j.memberCode)
-      .filter((code): code is string => !!code),
-    // Backend chưa có chỗ lưu email ngoài danh sách / mã chương trình.
+    attendeeIds,
     extraEmails: [],
   };
 };

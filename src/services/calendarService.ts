@@ -1,13 +1,8 @@
-/**
- * Service Lịch (lịch họp + lịch sự kiện) - gọi API thật qua apiMeeting.
- * Các trang Calendar dùng file này; meetingService (mock) giữ lại cho module Thông báo.
- */
 import {
   addMeeting,
   deleteMeeting,
   getListMeeting,
   getListMember,
-  joinMeeting,
   putMeeting,
 } from "./apiMeeting";
 import {
@@ -15,7 +10,6 @@ import {
   mapFormToMeetingDto,
   mapMemberToAttendee,
 } from "../utils/mapper/mapperMeeting";
-import { toast } from "../utils/toast";
 import type {
   Attendee,
   EventType,
@@ -25,23 +19,6 @@ import type {
 
 // Số member tối đa lấy về để chọn người tham dự (form lọc phía client).
 const ATTENDEE_PAGE_SIZE = 1000;
-
-// Mời các member vào cuộc họp; báo lỗi nếu có người đăng ký thất bại.
-const inviteMembers = async (meetingId: number, memberCodes: string[]) => {
-  if (memberCodes.length === 0) return;
-  const registerDate = new Date().toISOString();
-  const results = await Promise.allSettled(
-    memberCodes.map((memberCode) =>
-      joinMeeting({ memberCode, meetingId, registerDate }),
-    ),
-  );
-  const failed = results.filter((r) => r.status === "rejected").length;
-  if (failed > 0) {
-    toast.warning(
-      `Có ${failed}/${memberCodes.length} người tham dự chưa được thêm`,
-    );
-  }
-};
 
 /** Danh sách khách hàng để chọn người tham dự */
 export const getAttendees = async (
@@ -65,7 +42,6 @@ export const getMeetings = async (
   return lists.flat().map(mapApiToMeeting);
 };
 
-// Backend chưa có API lấy 1 lịch theo id: trang Calendar lưu lịch vừa chọn vào
 // sessionStorage khi bấm "Chỉnh sửa", trang Edit đọc lại (F5 vẫn còn dữ liệu).
 const cacheKey = (id: string) => `calendar:meeting:${id}`;
 
@@ -87,24 +63,15 @@ export const getMeetingById = async (id: string): Promise<Meeting | null> => {
   }
 };
 
-/** Thêm lịch họp / lịch sự kiện, sau đó mời người tham dự */
+/** Thêm lịch họp / lịch sự kiện (mã khách hàng được mời gửi kèm trong meetingOptions) */
 export const createMeeting = async (
   values: MeetingFormValues,
   type: EventType,
 ): Promise<void> => {
-  const created = await addMeeting(mapFormToMeetingDto(values, type));
-  const meetingId = Number(created?.meetingId);
-  if (!meetingId) {
-    toast.warning("Đã thêm lịch nhưng chưa thêm được người tham dự");
-    return;
-  }
-  await inviteMembers(meetingId, values.attendeeIds);
+  await addMeeting(mapFormToMeetingDto(values, type));
 };
 
-/**
- * Cập nhật lịch. Chỉ thêm được người tham dự mới;
- * backend chưa có API gỡ người đã đăng ký.
- */
+/** Cập nhật lịch (danh sách người tham dự gửi lại đầy đủ trong meetingOptions) */
 export const updateMeeting = async (
   id: string,
   values: MeetingFormValues,
@@ -115,8 +82,6 @@ export const updateMeeting = async (
     meetingId,
     mapFormToMeetingDto(values, prev.type, meetingId),
   );
-  const added = values.attendeeIds.filter((a) => !prev.attendeeIds.includes(a));
-  await inviteMembers(meetingId, added);
 };
 
 /** Hủy (xóa) lịch */
