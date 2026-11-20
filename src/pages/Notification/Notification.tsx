@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import styles from "./Notification.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import Button from "../../components/Button/Button";
 import DateRangePicker, {
   type DateRangeValue,
 } from "../../components/DateRangePicker/DateRangePicker";
@@ -25,23 +26,27 @@ import {
   getNotifications,
 } from "../../services/notificationService";
 import { toDateKey } from "../../utils/date";
-import { formatSendTime, getRecipientCount } from "../../utils/notification";
+import { formatSendTime, getNotificationDisplayStatus, getRecipientCount } from "../../utils/notification";
 import { searchItems } from "../../utils/search";
 import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
 import type { NotificationItem } from "../../types/typesNotification";
 import { usePermission } from "../../hooks/usePermission";
+import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
-// Trang Danh sách thông báo: lọc theo hình thức + thời gian gửi + từ khóa, phân trang, sửa / xem / xóa.
 const Notification: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
 
+  const [now, setNow] = useState(Date.now);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const {
     page,
@@ -59,6 +64,16 @@ const Notification: React.FC = () => {
     },
   });
 
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    const refreshTime = () => setNow(Date.now());
+    window.addEventListener("focus", refreshTime);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshTime);
+    };
+  }, []);
+
   const dateRange: DateRangeValue = useMemo(
     () => ({
       startDate: filters.startDate,
@@ -67,10 +82,26 @@ const Notification: React.FC = () => {
     [filters.startDate, filters.endDate]
   );
 
-  const loadItems = useCallback(() => getNotifications().then(setItems), []);
+  const loadItems = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const next = await getNotifications(signal);
+      if (!signal?.aborted) setItems(next);
+    } catch (reason) {
+      if (!signal?.aborted) {
+        setItems([]);
+        setLoadError(reason instanceof Error ? reason.message : "Không thể tải thông báo.");
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    loadItems();
+    const controller = new AbortController();
+    void loadItems(controller.signal);
+    return () => controller.abort();
   }, [loadItems]);
 
   // Nút "Thêm thông báo" ở cột nút bên phải của layout, gỡ khi rời trang.
@@ -110,10 +141,18 @@ const Notification: React.FC = () => {
   );
 
   const handleDelete = async () => {
-    if (!deleteId) return;
-    await deleteNotification(deleteId);
-    setDeleteId(null);
-    await loadItems();
+    if (!deleteId || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteNotification(deleteId);
+      setDeleteId(null);
+      toast.success("Đã xóa thông báo.");
+      await loadItems();
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Không thể xóa thông báo.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const columns: TableColumn<NotificationItem>[] = [
@@ -158,8 +197,8 @@ const Notification: React.FC = () => {
       width: "13%",
       render: (_v, n) => (
         <Status
-          text={notificationStatusLabel[n.status]}
-          status={notificationStatusType[n.status]}
+          text={notificationStatusLabel[getNotificationDisplayStatus(n, now)]}
+          status={notificationStatusType[getNotificationDisplayStatus(n, now)]}
         />
       ),
     },
@@ -170,20 +209,18 @@ const Notification: React.FC = () => {
       align: "center",
       render: (_v, n) => (
         <div className={styles.rowActions}>
-          {/* Chưa gửi: sửa được; đã gửi: chỉ xem chi tiết */}
-          {n.status === "unsent" ? (
-            hasPermission("10.3") && (
+          {getNotificationDisplayStatus(n, now) === "unsent" && hasPermission("10.3") && (
               <button
                 type="button"
                 className={styles.iconButton}
                 aria-label={`Chỉnh sửa thông báo ${n.title}`}
-                onClick={() => navigate(notificationRoutes.edit(n.id))}
+                disabled
+                title="Chức năng chỉnh sửa thông báo chưa được hỗ trợ."
               >
                 <img src={editIcon} alt="" />
               </button>
-            )
-          ) : (
-            hasPermission("10.1") && (
+          )}
+          {getNotificationDisplayStatus(n, now) === "sent" && hasPermission("10.1") && (
               <button
                 type="button"
                 className={styles.iconButton}
@@ -192,7 +229,6 @@ const Notification: React.FC = () => {
               >
                 <img src={infoIcon} alt="" />
               </button>
-            )
           )}
           {hasPermission("10.2") && (
             <button
@@ -215,7 +251,7 @@ const Notification: React.FC = () => {
         Danh sách thông báo
       </h1>
 
-      <div className="frame">
+      <div className="frame" aria-busy={loading}>
         <div className={styles.toolbar}>
           <div className={styles.filters}>
             <Filter
@@ -239,7 +275,12 @@ const Notification: React.FC = () => {
             onChange={setSearchInput}
           />
         </div>
-        <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />
+        {loading ? <p role="status">Đang tải thông báo...</p> : loadError ? (
+          <>
+            <p role="alert">{loadError}</p>
+            <Button text="Thử lại" onClick={() => void loadItems()} />
+          </>
+        ) : <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />}
       </div>
 
       <Pagination

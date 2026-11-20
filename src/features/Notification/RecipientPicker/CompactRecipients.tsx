@@ -10,12 +10,14 @@ import { isValidNotificationEmail } from "../../../utils/validate/validateNotifi
 
 type CompactRecipientsProps = {
   attendees: Attendee[]; // Danh sách đang hiển thị (sau lọc)
+  startIndex?: number;
   selectedIds: string[];
   onToggle: (id: string) => void;
   onToggleAll: (checked: boolean) => void;
   emails: ExtraEmail[];
   onEmailsChange: (emails: ExtraEmail[]) => void;
   emailError?: string;
+  allowExtraEmails?: boolean;
 };
 
 /**
@@ -24,12 +26,14 @@ type CompactRecipientsProps = {
  */
 const CompactRecipients: React.FC<CompactRecipientsProps> = ({
   attendees,
+  startIndex = 0,
   selectedIds,
   onToggle,
   onToggleAll,
   emails,
   onEmailsChange,
   emailError,
+  allowExtraEmails = true,
 }) => {
   const allChecked =
     attendees.length > 0 && attendees.every((a) => selectedIds.includes(a.id));
@@ -57,7 +61,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
         key: "index",
         title: "STT",
         align: "center",
-        render: (_v, _r, i) => i + 1,
+        render: (_v, _r, index) => startIndex + index + 1,
       },
       {
         key: "code",
@@ -69,7 +73,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
       { key: "email", title: "Email", dataIndex: "email" },
       { key: "memberType", title: "Loại thành viên", dataIndex: "memberType" },
     ],
-    [allChecked, someChecked, selectedIds, onToggle, onToggleAll],
+    [startIndex, allChecked, someChecked, selectedIds, onToggle, onToggleAll],
   );
 
   const update = (index: number, patch: Partial<ExtraEmail>) =>
@@ -86,7 +90,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
         className={styles.table}
       />
 
-      <div className={styles.extra}>
+      {allowExtraEmails && <div className={styles.extra}>
         {emails.map((e, i) => (
           <div key={i} className={styles.row}>
             <div className={styles.check}>
@@ -127,7 +131,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
             <span className={styles.plus}>+</span> Thêm email
           </button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

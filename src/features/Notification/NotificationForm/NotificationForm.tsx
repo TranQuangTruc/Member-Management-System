@@ -5,6 +5,7 @@ import Radio from "../../../components/Radio/Radio";
 import Button from "../../../components/Button/Button";
 import RichTextEditor from "../RichTextEditor/RichTextEditor";
 import RecipientPicker from "../RecipientPicker/RecipientPicker";
+import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import {
   channelOptions,
@@ -102,11 +103,25 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     e?.preventDefault();
     if (submitting) return;
     const errs = validateNotificationForm(values, mode);
+    if (mode === "edit") {
+      errs.submit = "Chức năng chỉnh sửa thông báo chưa được hỗ trợ.";
+    }
+    if (values.channel === "email" && values.recipientIds.some((id) => {
+      const attendee = attendees.find((item) => item.id === id);
+      return !attendee || !isValidNotificationEmail(attendee.email);
+    })) {
+      errs.recipients = "Người nhận được chọn phải có địa chỉ email hợp lệ.";
+    }
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
     setSubmitting(true);
     try {
       await onSubmit(values);
+    } catch (reason) {
+      setErrors((previous) => ({
+        ...previous,
+        submit: reason instanceof Error ? reason.message : "Không thể tạo thông báo. Vui lòng thử lại.",
+      }));
     } finally {
       setSubmitting(false);
     }
@@ -265,6 +280,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         />
       </div>
 
+      {errors.submit && <p className={styles.error} role="alert">{errors.submit}</p>}
       <div className={styles.actions}>
         <Button text="Huỷ" primary={false} onClick={onCancel} />
         <Button
