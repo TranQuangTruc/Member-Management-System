@@ -28,7 +28,6 @@
   width: calc(1457px * var(--s));
 }
 
-.add .label,
 .add .field .input-label,
 .add .field .select-label {
   white-space: nowrap;
@@ -50,7 +49,6 @@
     );
   justify-content: space-between;
   gap: var(--sp-32);
-  margin: 0;
 }
 
 .body {
@@ -82,27 +80,15 @@
   grid-template-columns: calc(140px * var(--s)) minmax(0, 1fr);
 }
 
-.label,
 .field .input-label,
 .field .select-label {
-  display: flex;
-  align-items: center;
-  flex: initial;
   width: auto;
-  min-height: var(--sp-40);
-  padding-top: 0;
-  color: var(--color-gray-600);
-  font-size: var(--fs-16);
-  font-weight: var(--fw-500);
-  line-height: 1.25;
 }
 
 .field .input-control,
 .field .select-control {
   flex: initial;
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
 }
 
 .field .select-trigger {
@@ -139,9 +125,7 @@
 
 .dateButton {
   height: 100%;
-  border: 0;
   color: var(--color-gray-500);
-  font: inherit;
   cursor: pointer;
 }
 
@@ -241,30 +225,13 @@
   color: var(--color-red-500);
 }
 
-.apiNote {
-  margin-top: var(--sp-16);
-  color: var(--color-orange-700);
-  font-size: var(--fs-14);
-}
-
 .fieldError {
   margin: var(--sp-08) 0 0 calc(224px * var(--s));
   color: var(--color-red-500);
 }
 
-.required {
-  color: var(--color-red-500);
-  margin-left: var(--sp-04);
-}
-
 .invalid {
   border-color: var(--color-red-500);
-}
-
-@media (min-width: 1101px) {
-  .add .column:nth-child(2) .field:has(> .fileGroup) {
-    grid-template-columns: calc(118px * var(--s)) minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 1100px) {
@@ -278,7 +245,6 @@
     grid-template-columns: calc(224px * var(--s)) minmax(0, 1fr);
   }
 
-  .add .label,
   .add .field .input-label,
   .add .field .select-label {
     white-space: normal;
@@ -309,8 +275,10 @@
     gap: var(--sp-08);
   }
 
-  .label,
-  .field .input-label,
+  .field .input-label {
+    padding-top: 0;
+  }
+
   .field .select-label {
     min-height: 0;
   }

@@ -4,7 +4,6 @@
   min-width: 0;
   min-height: calc(720px * var(--s));
   color: var(--color-gray-500);
-  font-family: var(--font);
 }
 
 .toolbar {
@@ -21,7 +20,6 @@
 }
 
 .table {
-  width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
@@ -31,8 +29,6 @@
 
 .table td {
   border-bottom: 1px solid var(--color-gray-50);
-  font-weight: var(--fw-400);
-  line-height: 1.25;
 }
 
 .table tbody tr:last-child:not(:first-child) td {
@@ -40,10 +36,6 @@
   background: var(--color-orange-100);
   color: var(--color-orange-700);
   font-weight: var(--fw-700);
-}
-
-.table tbody tr:last-child td:nth-child(3) {
-  white-space: nowrap;
 }
 
 .rowActions {
@@ -59,16 +51,11 @@
   justify-content: center;
   width: var(--sp-24);
   height: var(--sp-32);
-  padding: 0;
-  border: 0;
   border-radius: var(--r-04);
-  background: transparent;
-  cursor: pointer;
   flex-shrink: 0;
 }
 
 .iconButton img {
-  display: block;
   width: var(--sp-24);
   height: var(--sp-24);
 }
@@ -76,12 +63,6 @@
 .iconButton:focus-visible {
   outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
-}
-
-.notice {
-  margin-bottom: var(--sp-16);
-  color: var(--color-orange-700);
-  font-size: var(--fs-16);
 }
 
 .pagination {
@@ -132,7 +113,6 @@
 
   .search {
     order: -1;
-    flex: 0 0 auto;
     width: 100%;
     min-width: 0;
     margin-left: 0;

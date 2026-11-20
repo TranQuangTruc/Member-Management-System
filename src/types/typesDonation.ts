@@ -26,9 +26,12 @@ export type SponsorHistoryRecord = {
 export type SponsorPayload = {
   id?: number;
   memberCode?: string | null;
+  memberName?: string | null;
   quantity?: number;
   unitPrice?: number;
   sponsorContent?: string | null;
+  productName?: string | null;
+  unitCalculation?: string | null;
   sponsorDate?: string;
   member?: {
     loginCode?: string | null;
@@ -38,6 +41,9 @@ export type SponsorPayload = {
 
 export interface GetSponsorsParams {
   memberCode: string;
+  from: string;
+  to: string;
+  searchText: string;
   pageNumber?: number;
   pageSize?: number;
   signal?: AbortSignal;
@@ -69,13 +75,9 @@ export type SponsorSearchRecord = {
   email: string;
 };
 
-export type SponsorProfile = {
-  memberCode: string;
-  customerName: string;
-  email: string;
+export type SponsorProfileResponse = {
+  memberCode: string | null;
 };
-
-export type SponsorProfiles = Map<string, Promise<SponsorProfile>>;
 
 // Dữ liệu dùng để hiển thị danh sách và chi tiết tài trợ.
 export type SponsorDisplayRecord = SponsorRecord & {
@@ -84,7 +86,6 @@ export type SponsorDisplayRecord = SponsorRecord & {
   product?: string;
   unit?: string;
   date?: string;
-  recipient?: string;
 };
 
 export type SponsorFormValues = {

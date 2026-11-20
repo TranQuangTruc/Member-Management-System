@@ -6,101 +6,139 @@ import { asString } from "../../utils/formatCustomer";
 import { formatDate } from "../../utils/date";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import Input from "../../components/Input/Input";
-import type { SponsorCustomer, SponsorDisplayRecord, SponsorFormValues, SponsorPayload, SponsorProfiles } from "../../types/typesDonation";
-import { getSponsorProfile, loadSponsorCustomers } from "../../utils/sponsor";
+import inputStyles from "../../components/Input/Input.module.css";
+import ToastContainer from "../../components/ToastContainer/ToastContainer";
+import type {
+  SponsorCustomer,
+  SponsorDisplayRecord,
+  SponsorFormValues,
+  SponsorProfileResponse,
+} from "../../types/typesDonation";
+import { getProfile } from "../../services/apiAuth";
 import { mapSponsorForm } from "../../utils/mapper/mapperSponsor";
-import { validateSponsorForm } from "../../utils/validate/validateSponsor";
+import {
+  SPONSOR_FILE_ACCEPT,
+  validateSponsorFiles,
+  validateSponsorForm,
+} from "../../utils/validate/validateSponsor";
 import type { Errors } from "../../utils/validate/validateCommon";
+import { toast } from "../../utils/toast";
 import styles from "./SponsorModal.module.css";
 
 type SponsorModalProps = {
   open: boolean;
   record?: SponsorDisplayRecord;
   memberCode?: string;
-  profiles: SponsorProfiles;
+  customers: SponsorCustomer[];
   onClose: () => void;
-  onSubmit: (input: SponsorPayload) => Promise<void>;
+  onSubmit: (input: FormData) => Promise<void>;
 };
 
 // Tạo liên kết tải xuống và thu hồi URL khi danh sách tệp thay đổi.
-export const SponsorAttachmentLinks = ({ files, boxed = false, className = "" }: {
+export const SponsorAttachmentLinks = ({
+  files,
+  boxed = false,
+  className = "",
+}: {
   files?: File[];
   boxed?: boolean;
   className?: string;
 }) => {
   const [links, setLinks] = useState<{ file: File; url: string }[]>([]);
   useEffect(() => {
-    const next = (files ?? []).map((file) => ({ file, url: URL.createObjectURL(file) }));
+    const next = (files ?? []).map((file) => ({
+      file,
+      url: URL.createObjectURL(file),
+    }));
     setLinks(next);
     return () => next.forEach(({ url }) => URL.revokeObjectURL(url));
   }, [files]);
-  return <span className={styles.attachmentLinks + (boxed ? " " + styles.boxedLinks : "")}>
-    {links.map(({ file, url }, index) => <a key={url + "-" + index} className={className || styles.attachmentLink} href={url} download={file.name} title={file.name}>{file.name}</a>)}
-  </span>;
+  return (
+    <span
+      className={
+        styles.attachmentLinks + (boxed ? " " + styles.boxedLinks : "")
+      }
+    >
+      {links.map(({ file, url }, index) => (
+        <a
+          key={url + "-" + index}
+          className={className || styles.attachmentLink}
+          href={url}
+          download={file.name}
+          title={file.name}
+        >
+          {file.name}
+        </a>
+      ))}
+    </span>
+  );
 };
 
 type SponsorFormProps = Omit<SponsorModalProps, "open" | "record"> & {
-  customers: SponsorCustomer[];
-  customerError: string;
   pending: boolean;
   onPendingChange: (pending: boolean) => void;
 };
 
 const initialValues: SponsorFormValues = {
-  loginCode: "", sponsorDate: "", sponsorContent: "", programCode: "",
-  product: "", unit: "", quantity: "", unitPrice: "", attachments: [],
+  loginCode: "",
+  sponsorDate: "",
+  sponsorContent: "",
+  programCode: "",
+  product: "",
+  unit: "",
+  quantity: "",
+  unitPrice: "",
+  attachments: [],
 };
 
 // Nhận diện tệp theo tên, kích thước và thời gian chỉnh sửa.
-const fileKey = (file: File) => JSON.stringify([file.name, file.size, file.lastModified]);
+const fileKey = (file: File) =>
+  JSON.stringify([file.name, file.size, file.lastModified]);
 
 // Nhập và kiểm tra thông tin tài trợ trước khi lưu.
-const SponsorForm = ({ memberCode, profiles, customers, customerError, pending, onPendingChange, onClose, onSubmit }: SponsorFormProps) => {
+const SponsorForm = ({
+  memberCode,
+  customers,
+  pending,
+  onPendingChange,
+  onClose,
+  onSubmit,
+}: SponsorFormProps) => {
   const id = useId();
   const dateRef = useRef<HTMLInputElement>(null);
-  const [profileEmail, setProfileEmail] = useState("");
   const [values, setValues] = useState<SponsorFormValues>(() => ({
-    ...initialValues, loginCode: memberCode ?? "",
+    ...initialValues,
+    loginCode: memberCode ?? "",
   }));
   const [errors, setErrors] = useState<Errors>({});
-  const [error, setError] = useState("");
   const submitting = useRef(false);
   const formActive = useRef(false);
-  const selectedCustomer = customers.find((customer) => customer.code === values.loginCode);
+  const selectedCustomer = customers.find(
+    (customer) => customer.code === values.loginCode,
+  );
   const unitPrice = Number(values.unitPrice);
   const quantity = Number(values.quantity);
   const amount = unitPrice * quantity;
-  const amountText = unitPrice > 0 && quantity > 0 && Number.isFinite(amount)
-    ? amount.toLocaleString("vi-VN") : "Tự động";
+  const amountText =
+    unitPrice > 0 && quantity > 0 && Number.isFinite(amount)
+      ? amount.toLocaleString("vi-VN")
+      : "Tự động";
 
   useEffect(() => {
     formActive.current = true;
-    return () => { formActive.current = false; };
+    return () => {
+      formActive.current = false;
+    };
   }, []);
 
-  // Bổ sung email còn thiếu từ profile và bỏ kết quả của lựa chọn đã thay đổi.
-  useEffect(() => {
-    setProfileEmail("");
-    if (!selectedCustomer || selectedCustomer.email) return;
-    let active = true;
-    const fetchEmail = async () => {
-      try {
-        const profile = await getSponsorProfile(selectedCustomer.code, profiles);
-        if (active) setProfileEmail(profile.email);
-      } catch (requestError) {
-        if (active) setError(requestError instanceof Error ? requestError.message : "Không thể tải email người tài trợ.");
-      }
-    };
-    void fetchEmail();
-    return () => { active = false; };
-  }, [selectedCustomer, profiles]);
-
   // Cập nhật một trường và kiểm tra lại lỗi đang hiển thị của trường đó.
-  const handleChange = <K extends keyof SponsorFormValues>(key: K, value: SponsorFormValues[K]) => {
+  const handleChange = <K extends keyof SponsorFormValues>(
+    key: K,
+    value: SponsorFormValues[K],
+  ) => {
     if (submitting.current) return;
     const nextValues = { ...values, [key]: value };
     setValues(nextValues);
-    setError("");
     setErrors((previous) => {
       if (!previous[key]) return previous;
       const nextErrors = { ...previous };
@@ -113,47 +151,77 @@ const SponsorForm = ({ memberCode, profiles, customers, customerError, pending, 
 
   // Gộp tệp mới vào danh sách và bỏ các tệp trùng.
   const handleFiles = (files: File[]) => {
-    setValues((previous) => ({
-      ...previous,
-      attachments: Array.from(new Map([...previous.attachments, ...files]
-        .map((file) => [fileKey(file), file])).values()),
-    }));
+    if (submitting.current) return;
+    const fileError = validateSponsorFiles(files);
+    if (fileError) {
+      setErrors((previous) => ({ ...previous, attachments: fileError }));
+      return;
+    }
+    handleChange(
+      "attachments",
+      Array.from(
+        new Map(
+          [...values.attachments, ...files].map((file) => [
+            fileKey(file),
+            file,
+          ]),
+        ).values(),
+      ),
+    );
   };
 
   // Bỏ tệp tại vị trí được chọn.
   const handleRemoveFile = (index: number) => {
-    setValues((previous) => ({
-      ...previous, attachments: previous.attachments.filter((_, fileIndex) => fileIndex !== index),
-    }));
+    handleChange(
+      "attachments",
+      values.attachments.filter((_, fileIndex) => fileIndex !== index),
+    );
   };
 
   // Mở lịch gốc, giữ thao tác chạm trực tiếp cho trình duyệt mobile.
   const openCalendar = () => {
     if (pending) return;
-    try { dateRef.current?.showPicker?.(); } catch { dateRef.current?.focus(); }
+    try {
+      dateRef.current?.showPicker?.();
+    } catch {
+      dateRef.current?.focus();
+    }
   };
 
   // Xác minh mã thành viên rồi gửi thông tin tài trợ.
   const handleSubmit = async () => {
     if (submitting.current) return;
     const nextErrors = validateSponsorForm(values);
-    if (!selectedCustomer) nextErrors.loginCode = "Vui lòng chọn người tài trợ.";
+    if (!selectedCustomer)
+      nextErrors.loginCode = "Vui lòng chọn người tài trợ.";
+    else if (selectedCustomer.name.trim().length > 150)
+      nextErrors.loginCode = "Tên người tài trợ tối đa 150 ký tự.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     submitting.current = true;
     onPendingChange(true);
-    setError("");
     try {
-      const profile = await getSponsorProfile(values.loginCode, profiles);
+      const profile: SponsorProfileResponse = await getProfile(values.loginCode);
       if (!formActive.current) return;
-      const memberCode = profile.memberCode;
+      const memberCode = profile.memberCode?.trim();
       if (!memberCode) throw new Error("Không xác định được mã thành viên.");
-      if (memberCode.length > 5) throw new Error("Mã thành viên tối đa 5 ký tự.");
-      const payload = mapSponsorForm(values, memberCode);
+      if (memberCode.length > 5)
+        throw new Error("Mã thành viên tối đa 5 ký tự.");
+      const payload = mapSponsorForm(
+        values,
+        memberCode,
+        selectedCustomer?.name ?? "",
+      );
       await onSubmit(payload);
     } catch (submitError) {
+      // getProfile đã thông báo lỗi phản hồi; tránh hiện thêm cùng một lỗi ở form.
+      if (submitError instanceof Error && submitError.message === "Không thể lấy thông tin profile") return;
       if (formActive.current) {
-        setError(submitError instanceof Error ? submitError.message : "Không thể thêm tài trợ. Vui lòng thử lại.");
+        toast.error(
+          submitError instanceof Error
+            ? submitError.message
+            : "Không thể thêm tài trợ. Vui lòng thử lại.",
+        );
       }
     } finally {
       submitting.current = false;
@@ -166,59 +234,251 @@ const SponsorForm = ({ memberCode, profiles, customers, customerError, pending, 
       <div className={styles.fields}>
         <div className={styles.column}>
           <div>
-            <Select label="Người tài trợ (Tên Khách hàng)" value={values.loginCode} placeholder="Chọn người tài trợ" className={styles.field} readOnly={pending}
+            <Select
+              label="Người tài trợ (Tên Khách hàng)"
+              value={values.loginCode}
+              placeholder="Chọn người tài trợ"
+              className={styles.field}
+              readOnly={pending}
               options={customers.map((customer) => ({
                 value: customer.code,
                 label: `${customer.name} (${customer.code})`,
               }))}
-              onChange={(value) => handleChange("loginCode", asString(value))} />
-              {errors.loginCode && <p role="alert" className={styles.fieldError}>{errors.loginCode}</p>}
+              onChange={(value) => handleChange("loginCode", asString(value))}
+            />
+            {errors.loginCode && (
+              <p role="alert" className={styles.fieldError}>
+                {errors.loginCode}
+              </p>
+            )}
           </div>
-          <Input label="Mã Khách hàng" required value={selectedCustomer ? selectedCustomer.code : "Tự động"} readOnly onChange={() => {}} className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`} />
-          <Input label="Email" required value={selectedCustomer ? selectedCustomer.email || profileEmail : "Tự động"} readOnly onChange={() => {}} className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`} />
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor={`${id}-date-button`}>Ngày tài trợ <span className={styles.required}>*</span></label>
+          <Input
+            label="Mã Khách hàng"
+            required
+            value={selectedCustomer ? selectedCustomer.code : "Tự động"}
+            readOnly
+            onChange={() => {}}
+            className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`}
+          />
+          <Input
+            label="Email"
+            required
+            value={
+              selectedCustomer
+                ? selectedCustomer.email ?? ""
+                : "Tự động"
+            }
+            readOnly
+            onChange={() => {}}
+            className={`${styles.field} ${!selectedCustomer ? styles.automatic : ""}`}
+          />
+          <div
+            className={`${styles.field} ${inputStyles["input-position-left"]}`}
+          >
+            <label
+              className={inputStyles["input-label"]}
+              htmlFor={`${id}-date-button`}
+            >
+              Ngày tài trợ{" "}
+              <span className={inputStyles["input-required"]}>*</span>
+            </label>
             <div>
-              <div className={`${styles.dateControl} ${errors.sponsorDate ? styles.invalid : ""}`}>
+              <div
+                className={`${styles.dateControl} ${errors.sponsorDate ? styles.invalid : ""}`}
+              >
                 <span className={styles.dateButton} aria-hidden="true">
-                  <span className={!values.sponsorDate ? styles.placeholder : ""}>{values.sponsorDate ? formatDate(`${values.sponsorDate}T00:00:00`) : "Chọn ngày tài trợ"}</span><img src={calendarIcon} alt="" />
+                  <span
+                    className={!values.sponsorDate ? styles.placeholder : ""}
+                  >
+                    {values.sponsorDate
+                      ? formatDate(`${values.sponsorDate}T00:00:00`)
+                      : "Chọn ngày tài trợ"}
+                  </span>
+                  <img src={calendarIcon} alt="" />
                 </span>
-                <input id={`${id}-date-button`} ref={dateRef} type="date" className={styles.dateNative} value={values.sponsorDate} disabled={pending} aria-invalid={Boolean(errors.sponsorDate)} aria-describedby={errors.sponsorDate ? `${id}-date-error` : undefined} onClick={openCalendar} onChange={(event) => handleChange("sponsorDate", event.target.value)} />
+                <input
+                  id={`${id}-date-button`}
+                  ref={dateRef}
+                  type="date"
+                  className={styles.dateNative}
+                  value={values.sponsorDate}
+                  disabled={pending}
+                  aria-invalid={Boolean(errors.sponsorDate)}
+                  aria-describedby={
+                    errors.sponsorDate ? `${id}-date-error` : undefined
+                  }
+                  onClick={openCalendar}
+                  onChange={(event) =>
+                    handleChange("sponsorDate", event.target.value)
+                  }
+                />
               </div>
-              {errors.sponsorDate && <p id={`${id}-date-error`} role="alert" className={styles.error}>{errors.sponsorDate}</p>}
+              {errors.sponsorDate && (
+                <p
+                  id={`${id}-date-error`}
+                  role="alert"
+                  className={styles.error}
+                >
+                  {errors.sponsorDate}
+                </p>
+              )}
             </div>
           </div>
-          <Input label="Nội dung" placeholder="Nhập nội dung" value={values.sponsorContent} readOnly={pending} onChange={(value) => handleChange("sponsorContent", value)} error={errors.sponsorContent} className={styles.field} />
-          <Input label="Mã chương trình" required placeholder="Nhập mã chương trình" value={values.programCode} readOnly={pending} onChange={(value) => handleChange("programCode", value)} error={errors.programCode} className={styles.field} />
+          <Input
+            label="Nội dung"
+            required
+            placeholder="Nhập nội dung"
+            value={values.sponsorContent}
+            readOnly={pending}
+            onChange={(value) => handleChange("sponsorContent", value)}
+            error={errors.sponsorContent}
+            className={styles.field}
+          />
+          <Input
+            label="Mã chương trình"
+            required
+            placeholder="Nhập mã chương trình"
+            value={values.programCode}
+            readOnly={pending}
+            onChange={(value) => handleChange("programCode", value)}
+            error={errors.programCode}
+            className={styles.field}
+          />
         </div>
         <div className={styles.column}>
-          <Input label="Sản phẩm tài trợ" required placeholder="Nhập sản phẩm tài trợ" value={values.product} readOnly={pending} onChange={(value) => handleChange("product", value)} error={errors.product} className={styles.field} />
-          <Input label="Đơn vị" required placeholder="Nhập đơn vị" value={values.unit} readOnly={pending} onChange={(value) => handleChange("unit", value)} error={errors.unit} className={styles.field} />
-          <Input label="Đơn giá" required type="number" placeholder="Nhập đơn giá" value={values.unitPrice} readOnly={pending} onChange={(value) => handleChange("unitPrice", value)} error={errors.unitPrice} className={styles.field} />
-          <Input label="Số lượng" required type="number" placeholder="Nhập số lượng" value={values.quantity} readOnly={pending} onChange={(value) => handleChange("quantity", value)} error={errors.quantity} className={styles.field} />
-          <Input label="Thành tiền" value={amountText} readOnly onChange={() => {}} className={`${styles.field} ${amountText === "Tự động" ? styles.automatic : ""}`} />
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor={`${id}-files`}>Đính kèm</label>
+          <Input
+            label="Sản phẩm tài trợ"
+            required
+            placeholder="Nhập sản phẩm tài trợ"
+            value={values.product}
+            readOnly={pending}
+            onChange={(value) => handleChange("product", value)}
+            error={errors.product}
+            className={styles.field}
+          />
+          <Input
+            label="Đơn vị"
+            required
+            placeholder="Nhập đơn vị"
+            value={values.unit}
+            readOnly={pending}
+            onChange={(value) => handleChange("unit", value)}
+            error={errors.unit}
+            className={styles.field}
+          />
+          <Input
+            label="Đơn giá"
+            required
+            type="number"
+            placeholder="Nhập đơn giá"
+            value={values.unitPrice}
+            readOnly={pending}
+            onChange={(value) => handleChange("unitPrice", value)}
+            error={errors.unitPrice}
+            className={styles.field}
+          />
+          <Input
+            label="Số lượng"
+            required
+            type="number"
+            placeholder="Nhập số lượng"
+            value={values.quantity}
+            readOnly={pending}
+            onChange={(value) => handleChange("quantity", value)}
+            error={errors.quantity}
+            className={styles.field}
+          />
+          <Input
+            label="Thành tiền"
+            value={amountText}
+            readOnly
+            onChange={() => {}}
+            className={`${styles.field} ${amountText === "Tự động" ? styles.automatic : ""}`}
+          />
+          <div
+            className={`${styles.field} ${inputStyles["input-position-left"]}`}
+          >
+            <label
+              className={inputStyles["input-label"]}
+              htmlFor={`${id}-files`}
+            >
+              Đính kèm
+            </label>
             <div className={styles.fileGroup}>
               <div className={styles.fileControl}>
-                <span className={styles.placeholder}>{values.attachments.length ? `Đã chọn ${values.attachments.length} tệp` : "Chọn file đính kèm"}</span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 12.5V6a4 4 0 0 1 8 0v11a5 5 0 0 1-10 0V8m7-2v11a2 2 0 0 1-4 0V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
-                <input id={`${id}-files`} type="file" multiple disabled={pending} className={styles.fileInput} onChange={(event) => {
-                  handleFiles(Array.from(event.target.files ?? []));
-                  event.target.value = "";
-                }} />
+                <span className={styles.placeholder}>
+                  {values.attachments.length
+                    ? `Đã chọn ${values.attachments.length} tệp`
+                    : "Chọn file đính kèm"}
+                </span>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 12.5V6a4 4 0 0 1 8 0v11a5 5 0 0 1-10 0V8m7-2v11a2 2 0 0 1-4 0V7"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <input
+                  id={`${id}-files`}
+                  type="file"
+                  accept={SPONSOR_FILE_ACCEPT}
+                  multiple
+                  disabled={pending}
+                  className={styles.fileInput}
+                  aria-invalid={Boolean(errors.attachments)}
+                  aria-describedby={
+                    errors.attachments ? `${id}-files-error` : undefined
+                  }
+                  onChange={(event) => {
+                    handleFiles(Array.from(event.target.files ?? []));
+                    event.target.value = "";
+                  }}
+                />
               </div>
-              {values.attachments.length > 0 && <ul className={styles.fileList}>{values.attachments.map((file, index) => (
-                <li key={fileKey(file)}><span title={file.name}>{file.name}</span><button type="button" disabled={pending} aria-label={`Bỏ tệp ${file.name}`} onClick={() => handleRemoveFile(index)}>×</button></li>
-              ))}</ul>}
+              {values.attachments.length > 0 && (
+                <ul className={styles.fileList}>
+                  {values.attachments.map((file, index) => (
+                    <li key={fileKey(file)}>
+                      <span title={file.name}>{file.name}</span>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label={`Bỏ tệp ${file.name}`}
+                        onClick={() => handleRemoveFile(index)}
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {errors.attachments && (
+                <p
+                  id={`${id}-files-error`}
+                  role="alert"
+                  className={styles.error}
+                >
+                  {errors.attachments}
+                </p>
+              )}
             </div>
           </div>
         </div>
       </div>
-      {customerError && <p role="alert" className={styles.apiNote}>{customerError}</p>}
-      {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
-        <Button text="Hủy" primary={false} disabled={pending} onClick={onClose} />
+        <Button
+          text="Hủy"
+          primary={false}
+          disabled={pending}
+          onClick={onClose}
+        />
         <Button text="Thêm" loading={pending} onClick={handleSubmit} />
       </div>
     </div>
@@ -226,57 +486,134 @@ const SponsorForm = ({ memberCode, profiles, customers, customerError, pending, 
 };
 
 // Hiển thị thông tin chi tiết của bản ghi đã chọn.
-const SponsorDetail = ({ record, onClose }: { record: SponsorDisplayRecord; onClose: () => void }) => {
-  const amount = record.quantity !== undefined && record.unitPrice !== undefined ? record.quantity * record.unitPrice : undefined;
-  return <div className={styles.body}>
-    <div className={styles.fields}>
-      <div className={styles.column}>
-        <Input label="Người tài trợ (Tên Khách hàng)" value={record.customerName ?? ""} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Mã thành viên" value={record.memberCode ?? ""} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Email" value={record.email ?? ""} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Ngày tài trợ" value={record.date ?? ""} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Nội dung" value={record.sponsorContent ?? ""} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Sản phẩm đóng góp" value={record.product ?? ""} readOnly onChange={() => {}} className={styles.field} />
+const SponsorDetail = ({
+  record,
+  onClose,
+}: {
+  record: SponsorDisplayRecord;
+  onClose: () => void;
+}) => {
+  const amount =
+    record.quantity !== undefined && record.unitPrice !== undefined
+      ? record.quantity * record.unitPrice
+      : undefined;
+  return (
+    <div className={styles.body}>
+      <div className={styles.fields}>
+        <div className={styles.column}>
+          <Input
+            label="Người tài trợ (Tên Khách hàng)"
+            value={record.customerName ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Mã thành viên"
+            value={record.memberCode ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Email"
+            value={record.email ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Ngày tài trợ"
+            value={record.date ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Nội dung"
+            value={record.sponsorContent ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Sản phẩm đóng góp"
+            value={record.product ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+        </div>
+        <div className={styles.column}>
+          <Input
+            label="Đơn vị"
+            value={record.unit ?? ""}
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Đơn giá"
+            value={
+              record.unitPrice === undefined
+                ? ""
+                : `${record.unitPrice.toLocaleString("vi-VN")} VNĐ`
+            }
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Số lượng"
+            value={
+              record.quantity === undefined
+                ? ""
+                : record.quantity.toLocaleString("vi-VN")
+            }
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Thành tiền"
+            value={
+              amount === undefined
+                ? ""
+                : `${amount.toLocaleString("vi-VN")} VNĐ`
+            }
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+          <Input
+            label="Đính kèm"
+            value=""
+            readOnly
+            onChange={() => {}}
+            className={styles.field}
+          />
+        </div>
       </div>
-      <div className={styles.column}>
-        <Input label="Đơn vị" value={record.unit ?? ""} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Đơn giá" value={record.unitPrice === undefined ? "" : `${record.unitPrice.toLocaleString("vi-VN")} VNĐ`} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Số lượng" value={record.quantity === undefined ? "" : record.quantity.toLocaleString("vi-VN")} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Thành tiền" value={amount === undefined ? "" : `${amount.toLocaleString("vi-VN")} VNĐ`} readOnly onChange={() => {}} className={styles.field} />
-        <Input label="Đính kèm" value="" readOnly onChange={() => {}} className={styles.field} />
+      <div className={styles.actions}>
+        <Button text="Đóng" primary={false} onClick={onClose} />
       </div>
     </div>
-    <div className={styles.actions}><Button text="Đóng" primary={false} onClick={onClose} /></div>
-  </div>;
+  );
 };
 
 // Quản lý dialog, focus và thao tác đóng trong lúc gửi request.
-const SponsorModal = ({ open, record, memberCode, profiles, onClose, onSubmit }: SponsorModalProps) => {
+const SponsorModal = ({
+  open,
+  record,
+  memberCode,
+  customers,
+  onClose,
+  onSubmit,
+}: SponsorModalProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   const [pending, setPending] = useState(false);
-  const [customers, setCustomers] = useState<SponsorCustomer[] | null>(null);
-  const [customerError, setCustomerError] = useState("");
-
-  // Giữ lựa chọn khi đóng modal; hủy lượt tải chưa xong khi đóng hoặc rời trang.
-  useEffect(() => {
-    if (!open || record || customers !== null) return;
-    const controller = new AbortController();
-    setCustomerError("");
-    const fetchCustomers = async () => {
-      try {
-        const result = await loadSponsorCustomers(controller.signal);
-        if (!controller.signal.aborted) setCustomers(result);
-      } catch (requestError) {
-        if (!controller.signal.aborted) {
-          setCustomerError(requestError instanceof Error ? requestError.message : "Không thể tải người tài trợ.");
-        }
-      }
-    };
-    void fetchCustomers();
-    return () => controller.abort();
-  }, [open, record, customers]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -289,13 +626,17 @@ const SponsorModal = ({ open, record, memberCode, profiles, onClose, onSubmit }:
     return () => {
       dialog.close();
       document.body.style.overflow = previousOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+        previousFocus.focus();
     };
   }, [open]);
 
   if (!open) return null;
   return createPortal(
-    <dialog ref={dialogRef} className={styles.dialog + (!record ? " " + styles.add : "")} aria-labelledby={titleId}
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog + (!record ? " " + styles.add : "")}
+      aria-labelledby={titleId}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
@@ -304,11 +645,37 @@ const SponsorModal = ({ open, record, memberCode, profiles, onClose, onSubmit }:
       onClick={(event) => {
         if (event.target !== event.currentTarget || pending) return;
         const rect = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
-      }}>
-      <h2 ref={titleRef} id={titleId} tabIndex={-1} autoFocus className={"h1 " + styles.title}>{record ? "Chi tiết tài trợ" : "Thêm tài trợ"}</h2>
-      {record ? <SponsorDetail record={record} onClose={onClose} /> : <SponsorForm memberCode={memberCode} profiles={profiles} customers={customers ?? []} customerError={customerError} pending={pending}
-        onPendingChange={setPending} onClose={onClose} onSubmit={onSubmit} />}
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          onClose();
+      }}
+    >
+      <h2
+        ref={titleRef}
+        id={titleId}
+        tabIndex={-1}
+        autoFocus
+        className={"h1 " + styles.title}
+      >
+        {record ? "Chi tiết tài trợ" : "Thêm tài trợ"}
+      </h2>
+      {record ? (
+        <SponsorDetail record={record} onClose={onClose} />
+      ) : (
+        <SponsorForm
+          memberCode={memberCode}
+          customers={customers}
+          pending={pending}
+          onPendingChange={setPending}
+          onClose={onClose}
+          onSubmit={onSubmit}
+        />
+      )}
+      <ToastContainer />
     </dialog>,
     document.body,
   );

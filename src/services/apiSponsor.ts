@@ -9,15 +9,12 @@ import type {
 
 // Thêm tài trợ bằng các trường API hỗ trợ.
 export const addSponsor = async (
-  sponsor: SponsorPayload,
+  sponsor: FormData,
   signal?: AbortSignal,
 ): Promise<SponsorResult> => {
   const response = await fetch("/api/Sponsor", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(sponsor),
+    body: sponsor,
     signal,
   });
   if (!response.ok) {
@@ -88,6 +85,9 @@ export const updateSponsor = async (
 // Lấy danh sách tài trợ phân trang theo mã thành viên được cung cấp.
 export const getListSponsor = async ({
   memberCode,
+  from,
+  to,
+  searchText,
   pageNumber = 1,
   pageSize = 6,
   signal,
@@ -95,7 +95,7 @@ export const getListSponsor = async ({
   const encodedCode = encodeURIComponent(memberCode.trim());
 
   const response = await fetch(
-    `/api/Sponsor/admin/${encodedCode}/${pageNumber}/${pageSize}`,
+    `/api/Sponsor/admin/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodedCode}/${pageNumber}/${pageSize}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
     {
       method: "GET",
       signal,
@@ -105,6 +105,24 @@ export const getListSponsor = async ({
     throw new Error(
       `Lấy danh sách tài trợ thất bại (HTTP ${response.status}).`,
     );
+  }
+  return response.json();
+};
+
+// Lấy tổng số bản ghi theo cùng điều kiện của danh sách tài trợ.
+export const getCountSponsor = async ({
+  memberCode,
+  from,
+  to,
+  searchText,
+  signal,
+}: Omit<GetSponsorsParams, "pageNumber" | "pageSize">): Promise<{ count: number }> => {
+  const response = await fetch(
+    `/api/Sponsor/admin/count/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodeURIComponent(memberCode.trim())}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
+    { method: "GET", signal },
+  );
+  if (!response.ok) {
+    throw new Error(`Lấy số lượng tài trợ thất bại (HTTP ${response.status}).`);
   }
   return response.json();
 };
