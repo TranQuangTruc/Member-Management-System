@@ -11,7 +11,7 @@ const menuItems = [
   {
     label: "Khách hàng & Đối tác",
     path: "/customers",
-    anyPermisions: ["4.1", "5.1", "6.1"],
+    anyPermisions: ["3.1","4.1", "5.1", "6.1"],
   },
   { label: "Hoạt động", path: "/activities", permision: "7.1" },
   { label: "Hội phí", path: "/membership-fees", permision: "8.1" },
