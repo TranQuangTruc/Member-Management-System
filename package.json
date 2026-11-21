@@ -50,7 +50,8 @@
   },
   "devDependencies": {
     "@types/lodash": "^4.17.27",
-    "msw": "^2.3.5"
+    "msw": "^2.3.5",
+    "yaml": "2.9.1"
   },
   "msw": {
     "workerDirectory": [
