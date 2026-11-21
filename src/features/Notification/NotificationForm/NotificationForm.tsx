@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import styles from "./NotificationForm.module.css";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Button from "../../../components/Button/Button";
 import RichTextEditor from "../RichTextEditor/RichTextEditor";
+import { mergeNotificationRecipients } from "../../../utils/notificationRecipients";
 import RecipientPicker from "../RecipientPicker/RecipientPicker";
 import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
@@ -28,6 +29,7 @@ import type {
 type NotificationFormProps = {
   mode: NotificationFormMode; // create: Thêm thông báo mới, edit: Chỉnh sửa thông báo
   attendees: Attendee[]; // Toàn bộ khách hàng để chọn người nhận
+  serverPagination?: boolean;
   initialValues?: NotificationFormValues; // Giá trị ban đầu (mode edit)
   onSubmit: (values: NotificationFormValues) => void | Promise<void>;
   onCancel: () => void; // Nút Huỷ
@@ -46,11 +48,24 @@ const ENTER_VALIDATE_KEY: Record<string, string> = {
 const NotificationForm: React.FC<NotificationFormProps> = ({
   mode,
   attendees,
+  serverPagination = false,
   initialValues,
   onSubmit,
   onCancel,
 }) => {
   const isEdit = mode === "edit";
+  // Giữ hồ sơ người nhận khi chuyển sang trang khác.
+  const [loadedRecipients, setLoadedRecipients] = useState<Attendee[]>([]);
+  const knownRecipients = useMemo(
+    () => mergeNotificationRecipients(attendees, loadedRecipients),
+    [attendees, loadedRecipients],
+  );
+  // Giữ hồ sơ các trang đã tải để kiểm tra email và xem người đã chọn ngoài trang hiện tại.
+  const handleRecipientsLoaded = useCallback((items: Attendee[]) => {
+    setLoadedRecipients((previous) =>
+      mergeNotificationRecipients(previous, items),
+    );
+  }, []);
 
   const [values, setValues] = useState<NotificationFormValues>(
     initialValues ?? createEmptyNotificationForm(),
@@ -106,10 +121,13 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     if (mode === "edit") {
       errs.submit = "Chức năng chỉnh sửa thông báo chưa được hỗ trợ.";
     }
-    if (values.channel === "email" && values.recipientIds.some((id) => {
-      const attendee = attendees.find((item) => item.id === id);
-      return !attendee || !isValidNotificationEmail(attendee.email);
-    })) {
+    if (
+      values.channel === "email" &&
+      values.recipientIds.some((id) => {
+        const attendee = knownRecipients.find((item) => item.id === id);
+        return !attendee || !isValidNotificationEmail(attendee.email);
+      })
+    ) {
       errs.recipients = "Người nhận được chọn phải có địa chỉ email hợp lệ.";
     }
     setErrors(errs);
@@ -120,7 +138,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     } catch (reason) {
       setErrors((previous) => ({
         ...previous,
-        submit: reason instanceof Error ? reason.message : "Không thể tạo thông báo. Vui lòng thử lại.",
+        submit:
+          reason instanceof Error
+            ? reason.message
+            : "Không thể tạo thông báo. Vui lòng thử lại.",
       }));
     } finally {
       setSubmitting(false);
@@ -267,7 +288,9 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
       <div className={styles.recipients}>
         <h2 className={styles.section}>Người nhận</h2>
         <RecipientPicker
-          attendees={attendees}
+          attendees={knownRecipients}
+          serverPagination={serverPagination}
+          onRecipientsLoaded={handleRecipientsLoaded}
           selectedIds={values.recipientIds}
           onSelectedChange={(ids) => setField("recipientIds", ids)}
           extraEmails={values.extraEmails}
@@ -280,7 +303,11 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         />
       </div>
 
-      {errors.submit && <p className={styles.error} role="alert">{errors.submit}</p>}
+      {errors.submit && (
+        <p className={styles.error} role="alert">
+          {errors.submit}
+        </p>
+      )}
       <div className={styles.actions}>
         <Button text="Huỷ" primary={false} onClick={onCancel} />
         <Button

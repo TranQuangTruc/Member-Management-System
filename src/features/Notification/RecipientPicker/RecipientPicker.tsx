@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./RecipientPicker.module.css";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
@@ -11,6 +11,12 @@ import { searchItems } from "../../../utils/search";
 import Pagination from "../../../components/Pagination/Pagination";
 import useTableParams from "../../../hooks/useTableParams";
 import {
+  getNotificationRecipientPage,
+  getNotificationRecipientCount,
+} from "../../../services/notificationRecipientService";
+import {
+  notificationRecipientQuery,
+  recipientFilterCode,
   filterNotificationRecipients,
   getRecipientFilterOptions,
 } from "../../../utils/notificationRecipients";
@@ -24,6 +30,8 @@ const RECIPIENT_PAGE_SIZE = 10;
 
 type RecipientPickerProps = {
   attendees: Attendee[];
+  serverPagination?: boolean; // phân trang bằng dữ liệu từ BE.
+  onRecipientsLoaded?: (items: Attendee[]) => void;
   selectedIds: string[];
   onSelectedChange: (ids: string[]) => void;
   extraEmails: ExtraEmail[];
@@ -36,6 +44,8 @@ type RecipientPickerProps = {
 // Component chọn người nhận thông báo gồm các bộ lọc và danh sách người nhận.
 const RecipientPicker: React.FC<RecipientPickerProps> = ({
   attendees,
+  serverPagination = false,
+  onRecipientsLoaded,
   selectedIds,
   onSelectedChange,
   extraEmails,
@@ -74,16 +84,101 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
       ),
     [attendees, filters, search, showSelectedOnly, selectedIdSet],
   );
+ // Dùng cùng điều kiện cho API danh sách và API đếm tổng.
+  const query = useMemo(
+    () =>
+      notificationRecipientQuery(filters, search, page, RECIPIENT_PAGE_SIZE),
+    [filters, search, page],
+  );
+  const queryKey = JSON.stringify(query);
+  const criteriaKey = JSON.stringify(
+    query ? { ...query, pageNumber: 1 } : null,
+  );
+  const countCache = useRef(new Map<string, number>());
+  const [result, setResult] = useState<{
+    key: string;
+    items: Attendee[];
+    total: number;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
-  const currentPage = Math.min(
+  useEffect(() => {
+    if (!serverPagination || showSelectedOnly) return;
+    if (!query) {
+      setResult({ key: queryKey, items: [], total: 0 });
+      setLoadError("");
+      setLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError("");
+    const load = async () => {
+      try {
+        const cachedCount = countCache.current.get(criteriaKey);
+        const [items, total] = await Promise.all([
+          getNotificationRecipientPage(query, controller.signal),
+          cachedCount === undefined
+            ? getNotificationRecipientCount(query, controller.signal)
+            : Promise.resolve(cachedCount),
+        ]);
+        if (controller.signal.aborted) return;
+        countCache.current.set(criteriaKey, total);
+        const lastPage = Math.max(1, Math.ceil(total / RECIPIENT_PAGE_SIZE));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setResult({ key: queryKey, items, total });
+        onRecipientsLoaded?.(items);
+      } catch (reason) {
+        if (!controller.signal.aborted) {
+          setResult(null);
+          setLoadError(
+            reason instanceof Error
+              ? reason.message
+              : "Không thể tải người nhận.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    void load();
+    return () => controller.abort();
+  }, [
+    serverPagination,
+    showSelectedOnly,
+    query,
+    queryKey,
+    criteriaKey,
     page,
-    Math.max(1, Math.ceil(shown.length / RECIPIENT_PAGE_SIZE)),
-  );
+    setPage,
+    onRecipientsLoaded,
+    attempt,
+  ]);
+
+  const remoteMode = serverPagination && !showSelectedOnly;
+  const pending =
+    remoteMode && (loading || (!loadError && result?.key !== queryKey));
+  const totalRecipients = remoteMode
+    ? (countCache.current.get(criteriaKey) ??
+      (result?.key === queryKey ? result.total : 0))
+    : shown.length;
+  const currentPage = remoteMode
+    ? page
+    : Math.min(
+        page,
+        Math.max(1, Math.ceil(shown.length / RECIPIENT_PAGE_SIZE)),
+      );
   const startIndex = (currentPage - 1) * RECIPIENT_PAGE_SIZE;
-  const pageRecipients = shown.slice(
-    startIndex,
-    startIndex + RECIPIENT_PAGE_SIZE,
-  );
+  const pageRecipients = remoteMode
+    ? !pending && !loadError && result?.key === queryKey
+      ? result.items
+      : []
+    : shown.slice(startIndex, startIndex + RECIPIENT_PAGE_SIZE);
 
   const selectedOnPage = pageRecipients.filter((recipient) =>
     selectedIdSet.has(recipient.id),
@@ -114,14 +209,14 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
           {recipientFilterFields.map(({ key, label }) => {
             const options: FilterOption[] = [
               { label: "Tất cả", value: "" },
-              ...getRecipientFilterOptions(attendees, key),
+              ...getRecipientFilterOptions(attendees, key, filters[key]),
             ];
             return (
               <Filter
                 key={key}
                 label={label}
                 options={options}
-                value={filters[key] || ""}
+                value={recipientFilterCode(filters[key] || "", key)}
                 onChange={(value) => handleFilter(key, value)}
               />
             );
@@ -161,7 +256,24 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         />
       </div>
 
-      {compact ? (
+      {pending ? (
+        <p role="status" aria-label="Đang tải người nhận">
+          Đang tải danh sách người nhận...
+        </p>
+      ) : remoteMode && loadError ? (
+        <div role="alert">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={() => {
+              countCache.current.delete(criteriaKey);
+              setAttempt((previous) => previous + 1);
+            }}
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : compact ? (
         <CompactRecipients
           attendees={pageRecipients}
           startIndex={startIndex}
@@ -185,7 +297,7 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
       )}
 
       <Pagination
-        total={shown.length}
+        total={totalRecipients}
         currentPage={currentPage}
         pageSize={RECIPIENT_PAGE_SIZE}
         onChange={setPage}
