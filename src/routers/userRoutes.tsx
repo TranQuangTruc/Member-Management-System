@@ -26,10 +26,13 @@ const UserIndex = () => {
   return <Navigate to="/403" replace />;
 };
 
+export type FormMode = "create" | "view" | "edit";
+
 export type UserRouteHandle = {
   title?: string;
   hideTabs?: boolean;
   actionType?: "role" | "account";
+  mode?: FormMode;
   breadcrumbs: { label: string; to?: string }[];
 };
 export const userRoutes: RouteObject[] = [
@@ -71,6 +74,7 @@ export const userRoutes: RouteObject[] = [
         handle: {
           title: "Thêm vai trò",
           hideTabs: true,
+          mode: "create",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -89,6 +93,7 @@ export const userRoutes: RouteObject[] = [
         handle: {
           title: "Chi tiết vai trò",
           hideTabs: true,
+          mode: "view",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -107,6 +112,7 @@ export const userRoutes: RouteObject[] = [
         handle: {
           title: "Chỉnh sửa vai trò",
           hideTabs: true,
+          mode: "edit",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -147,6 +153,7 @@ export const userRoutes: RouteObject[] = [
         handle: {
           title: "Thêm người dùng",
           hideTabs: true,
+          mode: "create",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -168,6 +175,7 @@ export const userRoutes: RouteObject[] = [
         handle: {
           title: "Chi tiết người dùng",
           hideTabs: true,
+          mode: "view",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -189,6 +197,7 @@ export const userRoutes: RouteObject[] = [
         handle: {
           title: "Chỉnh sửa người dùng",
           hideTabs: true,
+          mode: "edit",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
