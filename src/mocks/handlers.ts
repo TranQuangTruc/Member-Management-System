@@ -5,8 +5,8 @@ import { partnerHandlers } from "./handlers/partner";
 import { isTestEnv, mockConfig } from "./mockConfig";
 
 export const handlers = [
-  ...((isTestEnv || mockConfig.committee) ? committeeHandlers : []),
-  ...((isTestEnv || mockConfig.enterprise) ? enterpriseCustomerHandlers : []),
-  ...((isTestEnv || mockConfig.individual) ? individualCustomerHandlers : []),
-  ...((isTestEnv || mockConfig.partner) ? partnerHandlers : []),
+  ...(isTestEnv || mockConfig.committee ? committeeHandlers : []),
+  ...(isTestEnv || mockConfig.enterprise ? enterpriseCustomerHandlers : []),
+  ...(isTestEnv || mockConfig.individual ? individualCustomerHandlers : []),
+  ...(isTestEnv || mockConfig.partner ? partnerHandlers : []),
 ];

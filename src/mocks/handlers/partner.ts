@@ -4,13 +4,7 @@ import type { PartnerBackendDto } from "../../utils/mapper/mapperPartner";
 
 let partners: PartnerBackendDto[] = [...initialPartners];
 
-const isWildcard = (val?: string | null) =>
-  !val ||
-  val === "*" ||
-  val === "___@_@___" ||
-  val === "__@@__" ||
-  val === "all" ||
-  val === "Tất cả";
+const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const partnerHandlers = [
   // 1. Danh sách đối tác phân trang: GET /api/Partner/partners/:pageNumber/:pageSize/:ent/:intl
@@ -19,7 +13,10 @@ export const partnerHandlers = [
     async ({ params, request }) => {
       await delay(100);
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const ent = Number(params.ent) || 0; // 0: tất cả, 1: doanh nghiệp, 2: cá nhân
       const intl = Number(params.intl) || 0; // 0: tất cả, 1: quốc tế, 2: Việt Nam
 
@@ -35,9 +32,13 @@ export const partnerHandlers = [
       }
 
       if (ent === 1) {
-        filtered = filtered.filter((item) => item.partnerType === "Đối tác doanh nghiệp");
+        filtered = filtered.filter(
+          (item) => item.partnerType === "Đối tác doanh nghiệp"
+        );
       } else if (ent === 2) {
-        filtered = filtered.filter((item) => item.partnerType === "Đối tác cá nhân");
+        filtered = filtered.filter(
+          (item) => item.partnerType === "Đối tác cá nhân"
+        );
       }
 
       if (intl === 1) {
@@ -59,7 +60,10 @@ export const partnerHandlers = [
     "/api/Partner/partners/count/:ent/:intl",
     async ({ params, request }) => {
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const ent = Number(params.ent) || 0;
       const intl = Number(params.intl) || 0;
 
@@ -75,9 +79,13 @@ export const partnerHandlers = [
       }
 
       if (ent === 1) {
-        filtered = filtered.filter((item) => item.partnerType === "Đối tác doanh nghiệp");
+        filtered = filtered.filter(
+          (item) => item.partnerType === "Đối tác doanh nghiệp"
+        );
       } else if (ent === 2) {
-        filtered = filtered.filter((item) => item.partnerType === "Đối tác cá nhân");
+        filtered = filtered.filter(
+          (item) => item.partnerType === "Đối tác cá nhân"
+        );
       }
 
       if (intl === 1) {

@@ -4,13 +4,7 @@ import type { EnterpriseBackendDto } from "../../utils/mapper/mapperEnterprise";
 
 let enterprises: EnterpriseBackendDto[] = [...initialEnterprises];
 
-const isWildcard = (val?: string | null) =>
-  !val ||
-  val === "*" ||
-  val === "___@_@___" ||
-  val === "__@@__" ||
-  val === "all" ||
-  val === "Tất cả";
+const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const enterpriseCustomerHandlers = [
   // 1. Danh sách có phân trang và lọc: GET /api/EnterpriseCustomer/:pageNumber/:pageSize/:field/:market
@@ -19,7 +13,10 @@ export const enterpriseCustomerHandlers = [
     async ({ params, request }) => {
       await delay(100);
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const targetCustomer = url.searchParams.get("targetCustomer");
       const address = url.searchParams.get("address");
 
@@ -75,7 +72,10 @@ export const enterpriseCustomerHandlers = [
     "/api/EnterpriseCustomer/count/:field/:market",
     async ({ params, request }) => {
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const targetCustomer = url.searchParams.get("targetCustomer");
       const address = url.searchParams.get("address");
 
@@ -120,7 +120,9 @@ export const enterpriseCustomerHandlers = [
         (item) => item.loginCode === params.loginCode
       );
       if (!found) {
-        return new HttpResponse("Không tìm thấy khách hàng doanh nghiệp", { status: 404 });
+        return new HttpResponse("Không tìm thấy khách hàng doanh nghiệp", {
+          status: 404,
+        });
       }
       return HttpResponse.json(found);
     }
@@ -145,7 +147,9 @@ export const enterpriseCustomerHandlers = [
         (item) => item.loginCode === params.loginCode
       );
       if (index === -1) {
-        return new HttpResponse("Không tìm thấy khách hàng doanh nghiệp", { status: 404 });
+        return new HttpResponse("Không tìm thấy khách hàng doanh nghiệp", {
+          status: 404,
+        });
       }
       enterprises[index] = { ...enterprises[index], ...body };
       return HttpResponse.json({ msg: "Updated" });
@@ -153,16 +157,13 @@ export const enterpriseCustomerHandlers = [
   ),
 
   // 6. Xóa: DELETE /api/EnterpriseCustomer/:loginCode
-  http.delete(
-    "/api/EnterpriseCustomer/:loginCode",
-    async ({ params }) => {
-      const index = enterprises.findIndex(
-        (item) => item.loginCode === params.loginCode
-      );
-      if (index !== -1) {
-        enterprises.splice(index, 1);
-      }
-      return HttpResponse.json({ msg: "Deleted" });
+  http.delete("/api/EnterpriseCustomer/:loginCode", async ({ params }) => {
+    const index = enterprises.findIndex(
+      (item) => item.loginCode === params.loginCode
+    );
+    if (index !== -1) {
+      enterprises.splice(index, 1);
     }
-  ),
+    return HttpResponse.json({ msg: "Deleted" });
+  }),
 ];

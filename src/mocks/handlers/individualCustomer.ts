@@ -4,13 +4,7 @@ import type { IndividualBackendDto } from "../../utils/mapper/mapperIndividual";
 
 let individuals: IndividualBackendDto[] = [...initialIndividuals];
 
-const isWildcard = (val?: string | null) =>
-  !val ||
-  val === "*" ||
-  val === "___@_@___" ||
-  val === "__@@__" ||
-  val === "all" ||
-  val === "Tất cả";
+const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const individualCustomerHandlers = [
   // 1. Danh sách có phân trang và lọc: GET /api/Individual/:pageNumber/:pageSize
@@ -19,7 +13,10 @@ export const individualCustomerHandlers = [
     async ({ params, request }) => {
       await delay(100);
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const industry = url.searchParams.get("industry");
       const field = url.searchParams.get("field");
       const boardTitle = url.searchParams.get("boardTitle");
@@ -85,9 +82,13 @@ export const individualCustomerHandlers = [
 
   // 3. Xem chi tiết theo mã: GET /api/Individual/bylogincode/:loginCode
   http.get("/api/Individual/bylogincode/:loginCode", async ({ params }) => {
-    const found = individuals.find((item) => item.loginCode === params.loginCode);
+    const found = individuals.find(
+      (item) => item.loginCode === params.loginCode
+    );
     if (!found) {
-      return new HttpResponse("Không tìm thấy khách hàng cá nhân", { status: 404 });
+      return new HttpResponse("Không tìm thấy khách hàng cá nhân", {
+        status: 404,
+      });
     }
     return HttpResponse.json(found);
   }),
@@ -105,9 +106,13 @@ export const individualCustomerHandlers = [
   // 5. Cập nhật: PUT /api/Individual/:loginCode
   http.put("/api/Individual/:loginCode", async ({ params, request }) => {
     const body = (await request.json()) as IndividualBackendDto;
-    const index = individuals.findIndex((item) => item.loginCode === params.loginCode);
+    const index = individuals.findIndex(
+      (item) => item.loginCode === params.loginCode
+    );
     if (index === -1) {
-      return new HttpResponse("Không tìm thấy khách hàng cá nhân", { status: 404 });
+      return new HttpResponse("Không tìm thấy khách hàng cá nhân", {
+        status: 404,
+      });
     }
     individuals[index] = { ...individuals[index], ...body };
     return HttpResponse.json({ msg: "Updated" });
@@ -115,7 +120,9 @@ export const individualCustomerHandlers = [
 
   // 6. Xóa: DELETE /api/Individual/:loginCode
   http.delete("/api/Individual/:loginCode", async ({ params }) => {
-    const index = individuals.findIndex((item) => item.loginCode === params.loginCode);
+    const index = individuals.findIndex(
+      (item) => item.loginCode === params.loginCode
+    );
     if (index !== -1) {
       individuals.splice(index, 1);
     }

@@ -24,11 +24,11 @@ export const mockConfig = {
 };
 
 // Kiểm tra endpoint có được chuyển tiếp (passthrough) ra backend thật hay không
-export const shouldPassthrough = (feature: keyof typeof mockConfig): boolean => {
+export const shouldPassthrough = (
+  feature: keyof typeof mockConfig
+): boolean => {
   if (isTestEnv) {
     return false;
   }
   return !mockConfig[feature];
 };
-
-
