@@ -9,7 +9,7 @@ import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
 import { usePermission } from "../../../hooks/usePermission";
 import { toast } from "../../../utils/toast";
-import { getRoleById, postRole, putRole } from "../../../services/apiRole";
+import { getRole, getRoleById, postRole, putRole } from "../../../services/apiRole";
 
 import type { Role } from "../../../types/typesRole";
 
@@ -58,6 +58,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   const roleId = Number(id);
 
   const [role, setRole] = useState<Role | null>(null);
+  const [existingRoles, setExistingRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(!isCreate);
   const [submitting, setSubmitting] = useState(false);
   const [values, setValues] = useState<RoleValues>(getEmptyValues);
@@ -65,6 +66,22 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     code: "",
     name: "",
   });
+
+  // Tai toan bo danh sach vai tro de kiem tra trung ma vai tro.
+  useEffect(() => {
+    const controller = new AbortController();
+    getRole(controller.signal)
+      .then((data) => {
+        setExistingRoles(data);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        console.error("Lỗi lấy danh sách vai trò:", err);
+      });
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   // Tai thong tin chi tiet vai tro tu API khi xem hoac chinh sua.
   useEffect(() => {
@@ -97,19 +114,34 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     };
   }, [id, isCreate]);
 
+  // Kiem tra ma vai tro da ton tai trong he thong hay chua.
+  const checkDuplicateCode = (code: string): boolean => {
+    const clean = code.trim().toLowerCase();
+    if (!clean) return false;
+    return existingRoles.some((item) => {
+      if (isEdit && String(item.id) === String(id)) {
+        return false;
+      }
+      return item.code?.trim().toLowerCase() === clean;
+    });
+  };
+
   // Cap nhat thong tin co ban cua vai tro.
   const updateField = (field: "code" | "name", value: string) => {
     setValues((current) => ({
       ...current,
       [field]: value,
     }));
+    let error = "";
+    const trimmed = value.trim();
+    if (!trimmed) {
+      error = field === "code" ? "Vui lòng nhập mã vai trò" : "Vui lòng nhập tên vai trò";
+    } else if (field === "code" && checkDuplicateCode(trimmed)) {
+      error = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
+    }
     setErrors((current) => ({
       ...current,
-      [field]: value.trim()
-        ? ""
-        : field === "code"
-        ? "Vui lòng nhập mã vai trò"
-        : "Vui lòng nhập tên vai trò",
+      [field]: error,
     }));
   };
 
@@ -159,8 +191,14 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   const validate = () => {
     const trimmedCode = values.code.trim();
     const trimmedName = values.name.trim();
+    let codeError = "";
+    if (!trimmedCode) {
+      codeError = "Vui lòng nhập mã vai trò";
+    } else if (checkDuplicateCode(trimmedCode)) {
+      codeError = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
+    }
     const nextErrors: RoleErrors = {
-      code: trimmedCode ? "" : "Vui lòng nhập mã vai trò",
+      code: codeError,
       name: trimmedName ? "" : "Vui lòng nhập tên vai trò",
     };
     setErrors(nextErrors);
@@ -171,11 +209,13 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   const validateField = (field: string): boolean => {
     if (field !== "name" && field !== "code") return true;
     const value = values[field];
-    const error = value.trim()
-      ? ""
-      : field === "name"
-      ? "Vui lòng nhập tên vai trò"
-      : "Vui lòng nhập mã vai trò";
+    const trimmed = value.trim();
+    let error = "";
+    if (!trimmed) {
+      error = field === "name" ? "Vui lòng nhập tên vai trò" : "Vui lòng nhập mã vai trò";
+    } else if (field === "code" && checkDuplicateCode(trimmed)) {
+      error = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
+    }
     setErrors((current) => ({
       ...current,
       [field]: error,
