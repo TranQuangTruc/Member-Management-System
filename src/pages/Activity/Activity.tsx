@@ -8,23 +8,15 @@ import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import {
-  getActivities,
-  getActivity,
-  removeActivity,
-} from "../../data/activities.mock";
+import { getActivities, removeActivity } from "../../services/activityService";
 import type { ActivityRecord } from "../../types/typesActivity";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
-import { searchItems } from "../../utils/search";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
+import { toast } from "../../utils/toast";
 import { usePermission } from "../../hooks/usePermission";
-import {
-  formatDateTime,
-  getStatus,
-  matchesPeriod,
-  pageItems,
-  pageNumber,
-  statusLabels,
-} from "./helpers";
+import { formatDateTime, getStatus, pageNumber, statusLabels } from "./helpers";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import infoIcon from "../../assets/icons/info.png";
@@ -33,6 +25,7 @@ import styles from "./Activity.module.css";
 
 type ActivityRow = ActivityRecord & { startLabel: string; endLabel: string };
 const pageSize = 6;
+const SEARCH_DELAY_MS = 300;
 const statusTypes = {
   upcoming: "warning",
   ongoing: "success",
@@ -44,8 +37,12 @@ const Activity = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
-  const [records, setRecords] = useState(getActivities);
+  const [records, setRecords] = useState<ActivityRecord[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
   const [keyword, setKeyword] = useState("");
+  const [searchText, setSearchText] = useState("");
   const [period, setPeriod] = useState<DateRangeValue>({
     startDate: "",
     endDate: "",
@@ -56,25 +53,50 @@ const Activity = () => {
   );
   const [message, setMessage] = useState("");
 
-  const filtered = useMemo(
-    () =>
-      searchItems(records, keyword, (activity) => [
-        activity.name,
-        activity.content,
-        activity.location,
-        formatDateTime(activity.startsAt),
-        formatDateTime(activity.endsAt),
-      ]).filter((activity) => matchesPeriod(activity, period)),
-    [records, keyword, period],
-  );
-  const currentPage = pageNumber(filtered.length, page, pageSize);
-  const rows: ActivityRow[] = pageItems(filtered, currentPage, pageSize).map(
-    (activity) => ({
-      ...activity,
-      startLabel: formatDateTime(activity.startsAt),
-      endLabel: formatDateTime(activity.endsAt),
-    }),
-  );
+  // Chờ người dùng ngừng gõ rồi mới gọi API tìm kiếm
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchText(keyword);
+      setPage(1);
+    }, SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [keyword]);
+
+  // Tải danh sách + tổng số từ API mỗi khi đổi trang, từ khóa, khoảng ngày hoặc sau khi xóa
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    getActivities({
+      from: period.startDate,
+      to: period.endDate,
+      pageNumber: page,
+      pageSize,
+      searchText,
+      signal: controller.signal,
+    })
+      .then(({ items, total }) => {
+        setRecords(items);
+        setTotal(total);
+        setMessage("");
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setRecords([]);
+        setTotal(0);
+        setMessage(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [period, page, searchText, reload]);
+
+  const currentPage = pageNumber(total, page, pageSize);
+  const rows: ActivityRow[] = records.map((activity) => ({
+    ...activity,
+    startLabel: formatDateTime(activity.startsAt),
+    endLabel: formatDateTime(activity.endsAt),
+  }));
 
   // Đăng ký nút Thêm hoạt động trên thanh hành động sẵn có của MainScreen.
   useEffect(() => {
@@ -90,22 +112,25 @@ const Activity = () => {
     return () => setActions([]);
   }, [navigate, setActions, hasPermission]);
 
-  // Xác nhận lại trạng thái trước khi xóa để không xóa hoạt động đã bắt đầu.
-  const confirmDelete = () => {
-    if (!pendingDelete) return;
-    const current = getActivity(pendingDelete.id);
-    if (
-      !current ||
-      getStatus(current) !== "upcoming" ||
-      !removeActivity(current.id)
-    ) {
-      setMessage("Không thể xóa hoạt động đã bắt đầu hoặc không còn tồn tại.");
-    } else {
-      setRecords(getActivities());
-      setPage(1);
-      setMessage("");
-    }
+  // Chỉ xóa hoạt động chưa diễn ra; gọi API rồi tải lại danh sách
+  const confirmDelete = async () => {
+    const target = pendingDelete;
     setPendingDelete(null);
+    if (!target) return;
+    if (getStatus(target) !== "upcoming") {
+      toast.error("Không thể xóa hoạt động đã bắt đầu.");
+      return;
+    }
+    try {
+      await removeActivity(target);
+    } catch {
+      return; // activityService đã hiện toast lỗi
+    }
+    // Xóa dòng cuối của trang thì lùi về trang trước
+    setPage((current) =>
+      records.length === 1 && current > 1 ? current - 1 : current,
+    );
+    setReload((n) => n + 1);
   };
 
   const columns: TableColumn<ActivityRow>[] = [
@@ -209,10 +234,7 @@ const Activity = () => {
           />
           <Search
             value={keyword}
-            onChange={(value) => {
-              setKeyword(value);
-              setPage(1);
-            }}
+            onChange={setKeyword}
             className={styles["search-control"]}
           />
         </div>
@@ -222,13 +244,14 @@ const Activity = () => {
             data={rows}
             rowKey="id"
             className={styles["activity-table"]}
+            loading={loading}
           />
         </div>
       </div>
-      {filtered.length > pageSize && (
+      {total > pageSize && (
         <div className={styles.footer}>
           <Pagination
-            total={filtered.length}
+            total={total}
             currentPage={currentPage}
             pageSize={pageSize}
             onChange={setPage}
