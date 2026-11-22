@@ -1,30 +1,27 @@
-import type { SponsorPayload } from "../types/typesDonation";
+import type {
+  GetSponsorsParams,
+  SponsorHistoryParams,
+  SponsorPayload,
+  SponsorRecord,
+  SponsorResult,
+  SponsorYearParams,
+} from "../types/typesDonation";
 
 // Thêm tài trợ bằng các trường API hỗ trợ.
 export const addSponsor = async (
-  sponsor: SponsorPayload,
+  sponsor: FormData,
   signal?: AbortSignal,
-): Promise<unknown> => {
-  const res = await fetch("/api/Sponsor", {
+): Promise<SponsorResult> => {
+  const response = await fetch("/api/Sponsor", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(sponsor),
+    body: sponsor,
     signal,
   });
-  if (!res.ok) {
-    throw new Error(`Thêm tài trợ thất bại (HTTP ${res.status}).`);
+  if (!response.ok) {
+    throw new Error(`Thêm tài trợ thất bại (HTTP ${response.status}).`);
   }
-  return readSponsorBody(res);
+  return response.json();
 };
-
-export interface SponsorHistoryParams {
-  memberCode: string;
-  quarter: number;
-  year: number;
-  signal?: AbortSignal;
-}
 
 // Lấy lịch sử tài trợ theo mã thành viên, quý và năm.
 export const getSponsorHistory = async ({
@@ -32,30 +29,46 @@ export const getSponsorHistory = async ({
   quarter,
   year,
   signal,
-}: SponsorHistoryParams): Promise<unknown> => {
-  const code = encodeMemberCode(memberCode);
-  if (![quarter, year].every(isInt32)) {
-    throw new Error("Quý và năm phải là số nguyên int32.");
+}: SponsorHistoryParams): Promise<SponsorRecord[]> => {
+  const encodedCode = encodeURIComponent(memberCode.trim());
+  const response = await fetch(
+    `/api/Sponsor/${encodedCode}/${quarter}/${year}`,
+    {
+      method: "GET",
+      signal,
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`Lấy lịch sử tài trợ thất bại (HTTP ${response.status}).`);
   }
-  const res = await fetch(`/api/Sponsor/${code}/${quarter}/${year}`, {
+  return response.json();
+};
+
+// Lấy lịch sử tài trợ của thành viên theo năm.
+export const getSponsorHistoryByYear = async ({
+  memberCode,
+  year,
+  signal,
+}: SponsorYearParams): Promise<SponsorRecord[]> => {
+  const encodedCode = encodeURIComponent(memberCode.trim());
+  const response = await fetch(`/api/Sponsor/${encodedCode}/${year}`, {
     method: "GET",
     signal,
   });
-  if (!res.ok) {
-    throw new Error(`Lấy lịch sử tài trợ thất bại (HTTP ${res.status}).`);
+  if (!response.ok) {
+    throw new Error(
+      `Lấy lịch sử tài trợ theo năm thất bại (HTTP ${response.status}).`,
+    );
   }
-  return readSponsorBody(res);
+  return response.json();
 };
 
 // Cập nhật tài trợ với cùng ID trong URL và body.
 export const updateSponsor = async (
   sponsor: SponsorPayload & { id: number },
   signal?: AbortSignal,
-): Promise<unknown> => {
-  if (!isInt32(sponsor.id)) {
-    throw new Error("ID tài trợ phải là số nguyên int32.");
-  }
-  const res = await fetch(`/api/Sponsor/${sponsor.id}`, {
+): Promise<SponsorResult> => {
+  const response = await fetch(`/api/Sponsor/${sponsor.id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -63,86 +76,86 @@ export const updateSponsor = async (
     body: JSON.stringify(sponsor),
     signal,
   });
-  if (!res.ok) {
-    throw new Error(`Cập nhật tài trợ thất bại (HTTP ${res.status}).`);
+  if (!response.ok) {
+    throw new Error(`Cập nhật tài trợ thất bại (HTTP ${response.status}).`);
   }
-  return readSponsorBody(res);
+  return response.json();
 };
-
-export interface GetSponsorsParams {
-  memberCode: string;
-  pageNumber?: number;
-  pageSize?: number;
-  signal?: AbortSignal;
-}
 
 // Lấy danh sách tài trợ phân trang theo mã thành viên được cung cấp.
 export const getListSponsor = async ({
   memberCode,
+  from,
+  to,
+  searchText,
   pageNumber = 1,
   pageSize = 6,
   signal,
-}: GetSponsorsParams): Promise<unknown[]> => {
-  const code = encodeMemberCode(memberCode);
-  if (![pageNumber, pageSize].every((value) => isInt32(value) && value > 0)) {
-    throw new Error("Tham số phân trang phải là số nguyên dương.");
-  }
+}: GetSponsorsParams): Promise<SponsorRecord[]> => {
+  const encodedCode = encodeURIComponent(memberCode.trim());
 
-  const res = await fetch(
-    `/api/Sponsor/admin/${code}/${pageNumber}/${pageSize}`,
+  const response = await fetch(
+    `/api/Sponsor/admin/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodedCode}/${pageNumber}/${pageSize}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
     {
       method: "GET",
       signal,
     },
   );
-  if (!res.ok) {
-    throw new Error(`Lấy danh sách tài trợ thất bại (HTTP ${res.status}).`);
+  if (!response.ok) {
+    throw new Error(
+      `Lấy danh sách tài trợ thất bại (HTTP ${response.status}).`,
+    );
   }
-  const data: unknown = await res.json();
-  if (!Array.isArray(data)) {
-    throw new Error("API tài trợ trả về cấu trúc chưa được xác minh.");
-  }
+  return response.json();
+};
 
-  // GET thực tế mới trả []; chờ bản ghi thật trước khi khai báo DTO response và mapper UI.
-  return data;
+// Lấy tổng số bản ghi theo cùng điều kiện của danh sách tài trợ.
+export const getCountSponsor = async ({
+  memberCode,
+  from,
+  to,
+  searchText,
+  signal,
+}: Omit<GetSponsorsParams, "pageNumber" | "pageSize">): Promise<{
+  count: number;
+}> => {
+  const response = await fetch(
+    `/api/Sponsor/admin/count/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodeURIComponent(memberCode.trim())}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
+    { method: "GET", signal },
+  );
+  if (!response.ok) {
+    throw new Error(`Lấy số lượng tài trợ thất bại (HTTP ${response.status}).`);
+  }
+  return response.json();
 };
 
 // Xóa tài trợ theo ID bản ghi.
 export const deleteSponsor = async (
   id: number,
   signal?: AbortSignal,
-): Promise<unknown> => {
-  if (!isInt32(id)) {
-    throw new Error("ID tài trợ phải là số nguyên int32.");
-  }
-  const res = await fetch(`/api/Sponsor/${id}`, {
+): Promise<boolean> => {
+  const response = await fetch(`/api/Sponsor/${id}`, {
     method: "DELETE",
     signal,
   });
-  if (!res.ok) {
-    throw new Error(`Xóa tài trợ thất bại (HTTP ${res.status}).`);
+  if (!response.ok) {
+    throw new Error(`Xóa tài trợ thất bại (HTTP ${response.status}).`);
   }
-  return readSponsorBody(res);
+  return response.json();
 };
 
-// Mã phải do nơi gọi cung cấp, không suy ra từ ID bản ghi tài trợ.
-const encodeMemberCode = (memberCode: string) => {
-  const code = memberCode.trim();
-  if (!code) throw new Error("Cần cung cấp mã thành viên để lấy danh sách tài trợ.");
-  return encodeURIComponent(code);
-};
-
-// Swagger khai báo các tham số số nguyên theo định dạng int32.
-const isInt32 = (value: number) =>
-  Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
-
-// Giữ nguyên JSON/text hoặc body rỗng khi chưa xác minh schema response Sponsor.
-const readSponsorBody = async (res: Response): Promise<unknown> => {
-  const result = await res.text();
-  if (!result.trim()) return undefined;
-  try {
-    return JSON.parse(result) as unknown;
-  } catch {
-    return result;
+// Tải tệp đính kèm theo ID tài trợ và tên tệp
+export const downloadSponsor = async (
+  id: number,
+  fileName: string,
+  signal?: AbortSignal,
+): Promise<Blob> => {
+  const response = await fetch(
+    `/api/Sponsor/download/${id}/${encodeURIComponent(fileName)}`,
+    { method: "GET", signal },
+  );
+  if (!response.ok) {
+    throw new Error(`Tải tệp tài trợ thất bại (HTTP ${response.status}).`);
   }
+  return response.blob();
 };
