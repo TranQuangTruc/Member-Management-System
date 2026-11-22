@@ -44,3 +44,24 @@ export const getProfile = async (loginCode: string) => {
   }
   return data;
 };
+
+// Yêu cầu gửi mã đặt lại mật khẩu qua email
+export const requestPasswordReset = async (_email: string): Promise<void> => {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+};
+
+// Xác thực mã xác nhận đặt lại mật khẩu
+export const verifyResetCode = async (_email: string, code: string): Promise<void> => {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  if (code.trim() !== "123456") {
+    throw new Error("Mã xác nhận không đúng.");
+  }
+};
+
+// Cập nhật lại mật khẩu mới
+export const resetPassword = async (_email: string, code: string, _newPassword: string): Promise<void> => {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  if (code.trim() !== "123456") {
+    throw new Error("Mã xác nhận không đúng.");
+  }
+};

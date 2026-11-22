@@ -146,12 +146,6 @@ const activities: ActivityRecord[] = activityNames.map((name, index) => {
 export const getActivities = (): ActivityRecord[] =>
   activities.map(cloneActivity);
 
-// Trả về undefined khi ID không tồn tại, không lấy dữ liệu của hoạt động khác.
-export const getActivity = (id?: string): ActivityRecord | undefined => {
-  const record = activities.find((activity) => activity.id === id);
-  return record ? cloneActivity(record) : undefined;
-};
-
 // Thêm hoạt động; danh sách tham gia ban đầu rỗng vì chưa có API đăng ký/tham dự.
 export const addActivity = (values: ActivityValues): string => {
   const id = String(nextActivity++);
