@@ -45,12 +45,23 @@ const MeetingDetailModal: React.FC<MeetingDetailModalProps> = ({
   // Người tham dự của cuộc họp kèm trạng thái xác nhận
   const list = useMemo(() => {
     if (!meeting) return [];
-    return attendees
-      .filter((a) => meeting.attendeeIds.includes(a.id))
-      .map((a) => ({
+    return meeting.attendeeIds.map((id) => {
+      const a: Attendee = attendees.find((x) => x.id === id) ?? {
+        id,
+        code: id,
+        name: "",
+        email: "",
+        memberType: "",
+        field: "",
+        market: "",
+        targetCustomer: "",
+        scale: "",
+      };
+      return {
         ...a,
-        confirm: meeting.confirms?.[a.id] ?? ("pending" as const),
-      }));
+        confirm: meeting.confirms?.[id] ?? ("pending" as const),
+      };
+    });
   }, [meeting, attendees]);
 
   if (!meeting) return null;

@@ -5,13 +5,27 @@ import Filter from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { audienceOptions, getActivity } from "../../data/activities.mock";
-import type { ActivityParticipant, ActivityRecord, Audience } from "../../types/typesActivity";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import { audienceOptions } from "../../data/activities.mock";
+import { getActivityById } from "../../services/activityService";
+import type {
+  ActivityParticipant,
+  ActivityRecord,
+  Audience,
+} from "../../types/typesActivity";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { usePermission } from "../../hooks/usePermission";
 import ActivityNotice from "./ActivityNotice";
-import { pageItems, pageNumber, participantStatus, participantTime, participationCounts } from "./helpers";
+import {
+  pageItems,
+  pageNumber,
+  participantStatus,
+  participantTime,
+  participationCounts,
+} from "./helpers";
 import styles from "./Activity.module.css";
 
 type ParticipantRow = ActivityParticipant & { joinedLabel: string };
@@ -24,12 +38,21 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   const { hasPermission } = usePermission();
   const [audience, setAudience] = useState<Audience | "all">("all");
   const [page, setPage] = useState(1);
-  const filtered = useMemo(() => activity.participants.filter((person) => audience === "all" || person.audience === audience), [activity.participants, audience]);
+  const filtered = useMemo(
+    () =>
+      activity.participants.filter(
+        (person) => audience === "all" || person.audience === audience,
+      ),
+    [activity.participants, audience],
+  );
   const currentPage = pageNumber(filtered.length, page, pageSize);
   const counts = participationCounts(activity);
-  const rows: ParticipantRow[] = pageItems(filtered, currentPage, pageSize).map((person) => ({
-    ...person, joinedLabel: participantTime(activity, person),
-  }));
+  const rows: ParticipantRow[] = pageItems(filtered, currentPage, pageSize).map(
+    (person) => ({
+      ...person,
+      joinedLabel: participantTime(activity, person),
+    }),
+  );
 
   // Xuất toàn bộ dòng đang lọc, gồm STT và đúng dữ liệu của hoạt động hiện tại.
   useEffect(() => {
@@ -39,7 +62,14 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
         type: "export",
         onClick: () =>
           downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
-            ["STT", "Mã Khách hàng", "Tên Khách hàng", "Email", "Trạng thái tham gia", "Thời gian tham gia"],
+            [
+              "STT",
+              "Mã Khách hàng",
+              "Tên Khách hàng",
+              "Email",
+              "Trạng thái tham gia",
+              "Thời gian tham gia",
+            ],
             ...filtered.map((person, index) => [
               String(index + 1),
               person.code,
@@ -56,23 +86,58 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   }, [activity, filtered, setActions, hasPermission]);
 
   const columns: TableColumn<ParticipantRow>[] = [
-    { key: "stt", title: "STT", width: "calc(64px * var(--s))", align: "center", render: (_value, _person, index) => (currentPage - 1) * pageSize + index + 1 },
-    { key: "code", title: "Mã Khách hàng", dataIndex: "code", width: "max(120px, calc(160px * var(--s)))", align: "center" },
-    { key: "name", title: "Tên Khách hàng", dataIndex: "name", width: "19.30%" },
+    {
+      key: "stt",
+      title: "STT",
+      width: "calc(64px * var(--s))",
+      align: "center",
+      render: (_value, _person, index) =>
+        (currentPage - 1) * pageSize + index + 1,
+    },
+    {
+      key: "code",
+      title: "Mã Khách hàng",
+      dataIndex: "code",
+      width: "max(120px, calc(160px * var(--s)))",
+      align: "center",
+    },
+    {
+      key: "name",
+      title: "Tên Khách hàng",
+      dataIndex: "name",
+      width: "19.30%",
+    },
     { key: "email", title: "Email", dataIndex: "email" },
     {
-      key: "status", title: "Trạng thái tham gia", width: "20.63%",
-      render: (_value, person) => { const status = participantStatus(activity, person); return <Status text={status.label} status={status.type} />; },
+      key: "status",
+      title: "Trạng thái tham gia",
+      width: "20.63%",
+      render: (_value, person) => {
+        const status = participantStatus(activity, person);
+        return <Status text={status.label} status={status.type} />;
+      },
     },
-    { key: "joinedAt", title: "Thời gian tham gia", dataIndex: "joinedLabel", width: "21.82%" },
+    {
+      key: "joinedAt",
+      title: "Thời gian tham gia",
+      dataIndex: "joinedLabel",
+      width: "21.82%",
+    },
   ];
 
   return (
     <section className={`content ${styles["people-card"]}`}>
       <h1 className="h1">Danh sách Khách hàng</h1>
       <div className={styles.stats}>
-        {[{ label: "Tổng số Khách hàng", value: counts.total }, { label: "Số lượng Khách hàng tham gia", value: counts.attended }, { label: "Số lượng Khách hàng không tham gia", value: counts.absent }].map((stat) => (
-          <div className={styles.stat} key={stat.label}><h2 className={styles["stat-label"]}>{stat.label}</h2><p className={styles["stat-value"]}>{stat.value}</p></div>
+        {[
+          { label: "Tổng số Khách hàng", value: counts.total },
+          { label: "Số lượng Khách hàng tham gia", value: counts.attended },
+          { label: "Số lượng Khách hàng không tham gia", value: counts.absent },
+        ].map((stat) => (
+          <div className={styles.stat} key={stat.label}>
+            <h2 className={styles["stat-label"]}>{stat.label}</h2>
+            <p className={styles["stat-value"]}>{stat.value}</p>
+          </div>
         ))}
       </div>
       <div className={styles["people-content"]}>
@@ -85,21 +150,63 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
             setPage(1);
           }}
         />
-        <div className={styles["table-scroll"]}><Table columns={columns} data={rows} rowKey="id" className={styles["people-table"]} /></div>
+        <div className={styles["table-scroll"]}>
+          <Table
+            columns={columns}
+            data={rows}
+            rowKey="id"
+            className={styles["people-table"]}
+          />
+        </div>
       </div>
       <div className={styles["page-end"]}>
-        {filtered.length > pageSize && <Pagination total={filtered.length} currentPage={currentPage} pageSize={pageSize} onChange={setPage} />}
-        <div className={styles.footer}><Button text="Đóng" primary={false} onClick={() => navigate(`/activities/${activity.id}`)} /></div>
+        {filtered.length > pageSize && (
+          <Pagination
+            total={filtered.length}
+            currentPage={currentPage}
+            pageSize={pageSize}
+            onChange={setPage}
+          />
+        )}
+        <div className={styles.footer}>
+          <Button
+            text="Đóng"
+            primary={false}
+            onClick={() => navigate(`/activities/${activity.id}`)}
+          />
+        </div>
       </div>
     </section>
   );
 };
 
-// Đọc khách hàng tham gia theo đúng ID; không lấy dữ liệu của hoạt động khác.
+// Đọc khách hàng tham gia theo đúng ID từ API; không lấy dữ liệu của hoạt động khác.
 const Participants = () => {
-  const { id } = useParams();
-  const activity = useMemo(() => getActivity(id), [id]);
-  return activity ? <ParticipantList key={activity.id} activity={activity} /> : <ActivityNotice />;
+  const { id = "" } = useParams();
+  const [activity, setActivity] = useState<ActivityRecord | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    getActivityById(id, controller.signal)
+      .then(setActivity)
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setActivity(null);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  if (loading) return null;
+  return activity ? (
+    <ParticipantList key={activity.id} activity={activity} />
+  ) : (
+    <ActivityNotice />
+  );
 };
 
 export default Participants;

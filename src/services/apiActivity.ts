@@ -38,7 +38,7 @@ export const getListActivity = async ({
 
   const res = await fetch(
     `/api/Event/events/${encodeURIComponent(from)}/${encodeURIComponent(
-      to
+      to,
     )}/${pageNumber}/${pageSize}?${params.toString()}`,
     {
       method: "GET",
@@ -46,7 +46,7 @@ export const getListActivity = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
 
   if (!res.ok) {
@@ -70,7 +70,7 @@ export const getCountActivity = async ({
 
   const res = await fetch(
     `/api/Event/count/${encodeURIComponent(from)}/${encodeURIComponent(
-      to
+      to,
     )}?${params.toString()}`,
     {
       method: "GET",
@@ -78,7 +78,7 @@ export const getCountActivity = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
 
   if (!res.ok) {
@@ -87,12 +87,12 @@ export const getCountActivity = async ({
 
   const data = await res.json();
 
-  return typeof data === "number" ? data : data?.count ?? 0;
+  return typeof data === "number" ? data : (data?.count ?? 0);
 };
 
 // Lấy hoạt động theo loại thành viên.
 export const getActivityByMemberType = async (
-  memberType: string
+  memberType: string,
 ): Promise<unknown> => {
   const res = await fetch(
     `/api/Event/eventbymembertype/${encodeURIComponent(memberType)}`,
@@ -101,7 +101,7 @@ export const getActivityByMemberType = async (
       headers: {
         "Content-Type": "application/json",
       },
-    }
+    },
   );
 
   if (!res.ok) {
@@ -113,7 +113,7 @@ export const getActivityByMemberType = async (
 
 // Gửi yêu cầu tham gia hoạt động.
 export const joinActivity = async (
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
 ): Promise<unknown> => {
   const res = await fetch("/api/Event/joinevent", {
     method: "POST",
@@ -132,7 +132,7 @@ export const joinActivity = async (
 
 // Thêm hoạt động mới.
 export const addActivity = async (
-  payload: ActivityMutationDto
+  payload: ActivityMutationDto,
 ): Promise<unknown> => {
   const res = await fetch("/api/Event", {
     method: "POST",
@@ -146,13 +146,13 @@ export const addActivity = async (
     throw new Error("Thêm hoạt động thất bại");
   }
 
-  return res.json();
+  return res.json().catch(() => null);
 };
 
 // Cập nhật thông tin hoạt động.
 export const updateActivity = async (
   eventId: number,
-  payload: ActivityMutationDto
+  payload: ActivityMutationDto,
 ): Promise<unknown> => {
   const res = await fetch(`/api/Event/${eventId}`, {
     method: "PUT",
@@ -166,7 +166,7 @@ export const updateActivity = async (
     throw new Error("Cập nhật hoạt động thất bại");
   }
 
-  return res.json();
+  return res.json().catch(() => null);
 };
 
 // Xóa hoạt động theo ID.
