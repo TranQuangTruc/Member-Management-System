@@ -136,6 +136,25 @@ export const joinMeeting = async (join: JoinMeetingDto) => {
   return res.json().catch(() => null);
 };
 
+// Dựng đường dẫn API Search (dùng chung cho list và count).
+const buildSearchUrl = (
+  {
+    memberType = 0,
+    field,
+    market,
+    targetCustomer,
+    size,
+    pageNumber = 1,
+    pageSize = 6,
+    searchText,
+  }: getListMemberProps,
+  count = false,
+): string => {
+  const [f, m, t, s] = [field, market, targetCustomer, size].map(toWildcard);
+  const text = searchText?.trim() || WILDCARD;
+  return `/api/Search/${count ? "count/" : ""}${memberType}/${f}/${m}/${t}/${s}/${pageNumber}/${pageSize}?searchText=${text}`;
+};
+
 //getListMember: danh sách member để mời (API Search)
 export interface getListMemberProps {
   memberType?: number; // 0: tất cả
@@ -149,29 +168,34 @@ export interface getListMemberProps {
   signal?: AbortSignal;
 }
 export const getListMember = async ({
-  memberType = 0,
-  field,
-  market,
-  targetCustomer,
-  size,
-  pageNumber = 1,
-  pageSize = 6,
-  searchText,
   signal,
+  ...params
 }: getListMemberProps = {}): Promise<SearchMemberDto[]> => {
-  const [f, m, t, s] = [field, market, targetCustomer, size].map(toWildcard);
-  const text = searchText?.trim() || WILDCARD;
-  const res = await fetch(
-    `/api/Search/${memberType}/${f}/${m}/${t}/${s}/${pageNumber}/${pageSize}?searchText=${text}`,
-    {
-      method: "GET",
-      headers: JSON_HEADERS,
-      signal,
-    },
-  );
+  const res = await fetch(buildSearchUrl(params), {
+    method: "GET",
+    headers: JSON_HEADERS,
+    signal,
+  });
   if (!res.ok) {
     throw new Error("Lấy danh sách member thất bại");
   }
   const data = await res.json();
   return Array.isArray(data) ? data : [];
+};
+
+//getCountMember: tổng số member khớp bộ lọc (API Search/count)
+export const getCountMember = async ({
+  signal,
+  ...params
+}: getListMemberProps = {}): Promise<number> => {
+  const res = await fetch(buildSearchUrl(params, true), {
+    method: "GET",
+    headers: JSON_HEADERS,
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error("Lấy số lượng member thất bại");
+  }
+  const data = await res.json();
+  return typeof data === "number" ? data : (data?.count ?? 0);
 };
