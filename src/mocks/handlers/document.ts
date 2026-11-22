@@ -7,18 +7,37 @@ import {
 
 let documents: DocumentBackendDto[] = [...initialDocuments];
 
+// Tìm kiếm tài liệu theo tên gốc hoặc tên đầy đủ kèm phần mở rộng.
+const findDocIndex = (name: string): number => {
+  const query = name.toLowerCase().trim();
+  return documents.findIndex((d) => {
+    const dBase = d.fileName.toLowerCase().trim();
+    const ext = d.fileExtension.toLowerCase().trim();
+    const dFull = dBase.endsWith(ext) ? dBase : `${dBase}${ext}`;
+    const dRaw = dBase.replace(/\.[^/.]+$/, "");
+    return dBase === query || dFull === query || dRaw === query;
+  });
+};
+
 // Khởi tạo và thiết lập các bộ bắt HTTP request cho Quản lý Tài liệu hệ thống
 export const documentHandlers = [
   // Lấy danh sách tài liệu hệ thống hỗ trợ cả định dạng đối tượng và mảng tên file
   http.get("/api/Document", () => {
     if (shouldPassthrough("document")) return passthrough();
     return HttpResponse.json(
-      documents.map((d) => ({
-        fileName: d.fileName,
-        filePath: d.filePath,
-        fileUpload: null,
-        fileExtension: d.fileExtension,
-      }))
+      documents.map((d) => {
+        let name = d.fileName;
+        const ext = d.fileExtension.startsWith(".") ? d.fileExtension : `.${d.fileExtension}`;
+        if (name.toLowerCase().endsWith(ext.toLowerCase())) {
+          name = name.slice(0, -ext.length);
+        }
+        return {
+          fileName: name,
+          filePath: d.filePath,
+          fileUpload: null,
+          fileExtension: ext,
+        };
+      })
     );
   }),
 
@@ -27,35 +46,44 @@ export const documentHandlers = [
     if (shouldPassthrough("document")) return passthrough();
     const formData = await request.formData();
     const file = formData.get("file") || formData.get("FileUpload");
-    let fileName = String(formData.get("FileName") || "");
+    let fileName = String(formData.get("FileName") || formData.get("fileName") || "");
+    let fileExtension = String(formData.get("FileExtension") || formData.get("fileExtension") || "");
 
-    if (file instanceof File) {
-      fileName = fileName || file.name;
+    if (file instanceof File && !fileName) {
+      const dotIdx = file.name.lastIndexOf(".");
+      fileName = dotIdx !== -1 ? file.name.slice(0, dotIdx) : file.name;
+      if (!fileExtension) fileExtension = dotIdx !== -1 ? file.name.slice(dotIdx) : ".pdf";
     }
+
     if (!fileName) {
-      fileName = `Document_${Date.now()}.pdf`;
+      fileName = `Document_${Date.now()}`;
+    }
+    if (!fileExtension) {
+      fileExtension = ".pdf";
     }
 
-    const dotIndex = fileName.lastIndexOf(".");
-    const ext = dotIndex !== -1 ? fileName.slice(dotIndex) : ".pdf";
-    const filePath = `/app/Documents/${fileName}`;
+    const fullFileName = `${fileName}${fileExtension}`;
+    const filePath = `/app/Documents/${fullFileName}`;
 
     const newDoc: DocumentBackendDto = {
       fileName,
       filePath,
-      fileExtension: ext,
+      fileExtension,
       uploadDate: new Date().toISOString(),
       sizeBytes: file instanceof File ? file.size : 1024,
     };
 
-    const existingIndex = documents.findIndex((d) => d.fileName.toLowerCase() === fileName.toLowerCase());
+    const existingIndex = findDocIndex(fileName);
     if (existingIndex !== -1) {
       documents[existingIndex] = newDoc;
     } else {
       documents.unshift(newDoc);
     }
 
-    return HttpResponse.json({ fileName, filePath }, { status: 200 });
+    return new HttpResponse("Uploaded", {
+      headers: { "Content-Type": "text/plain" },
+      status: 200,
+    });
   }),
 
   // Tải về tệp tin tài liệu hệ thống theo tham số tên file
@@ -66,14 +94,19 @@ export const documentHandlers = [
     if (!fileName) {
       return new HttpResponse("Missing fileName", { status: 400 });
     }
-    const doc = documents.find((d) => d.fileName.toLowerCase() === fileName.toLowerCase());
-    if (!doc) {
+    const index = findDocIndex(fileName);
+    if (index === -1) {
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
-    return new HttpResponse(`Mock binary content of ${fileName}`, {
+    const doc = documents[index];
+    const downloadName = doc.fileName.toLowerCase().endsWith(doc.fileExtension.toLowerCase())
+      ? doc.fileName
+      : `${doc.fileName}${doc.fileExtension}`;
+
+    return new HttpResponse(`Mock binary content of ${downloadName}`, {
       headers: {
         "Content-Type": "application/octet-stream",
-        "Content-Disposition": `attachment; filename="${fileName}"`,
+        "Content-Disposition": `attachment; filename="${encodeURIComponent(downloadName)}"`,
       },
     });
   }),
@@ -86,7 +119,7 @@ export const documentHandlers = [
     if (!fileName) {
       return new HttpResponse("Missing fileName", { status: 400 });
     }
-    const index = documents.findIndex((d) => d.fileName.toLowerCase() === fileName.toLowerCase());
+    const index = findDocIndex(fileName);
     if (index === -1) {
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }

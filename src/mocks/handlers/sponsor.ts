@@ -22,17 +22,17 @@ export const sponsorHandlers = [
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      memberCode = String(formData.get("memberCode") || "");
-      memberName = String(formData.get("memberName") || "");
-      quantity = Number(formData.get("quantity")) || 1;
-      unitPrice = Number(formData.get("unitPrice")) || 0;
-      sponsorContent = String(formData.get("sponsorContent") || "");
-      productName = String(formData.get("productName") || "Hiện kim");
-      unitCalculation = String(formData.get("unitCalculation") || "VNĐ");
-      const dateVal = formData.get("sponsorDate");
+      memberCode = String(formData.get("MemberCode") || formData.get("memberCode") || "");
+      memberName = String(formData.get("MemberName") || formData.get("memberName") || "");
+      quantity = Number(formData.get("Quantity") || formData.get("quantity")) || 1;
+      unitPrice = Number(formData.get("UnitPrice") || formData.get("unitPrice")) || 0;
+      sponsorContent = String(formData.get("SponsorContent") || formData.get("sponsorContent") || "");
+      productName = String(formData.get("ProductName") || formData.get("productName") || "Hiện kim");
+      unitCalculation = String(formData.get("UnitCalculation") || formData.get("unitCalculation") || "VNĐ");
+      const dateVal = formData.get("SponsorDate") || formData.get("sponsorDate");
       if (dateVal) sponsorDate = String(dateVal);
 
-      const uploadedFiles = formData.getAll("files");
+      const uploadedFiles = [...formData.getAll("Files"), ...formData.getAll("files")];
       uploadedFiles.forEach((file, index) => {
         if (file instanceof File) {
           files.push(`/app/Uploads/Sponsors/${Date.now()}/${file.name}`);
@@ -41,15 +41,16 @@ export const sponsorHandlers = [
         }
       });
     } else {
-      const body = (await request.json()) as Partial<SponsorBackendDto>;
-      memberCode = String(body.memberCode || "");
-      memberName = String(body.memberName || "");
-      quantity = Number(body.quantity) || 1;
-      unitPrice = Number(body.unitPrice) || 0;
-      sponsorContent = String(body.sponsorContent || "");
-      productName = String(body.productName || "Hiện kim");
-      unitCalculation = String(body.unitCalculation || "VNĐ");
-      if (body.sponsorDate) sponsorDate = String(body.sponsorDate);
+      const body = (await request.json()) as any;
+      memberCode = String(body.MemberCode || body.memberCode || "");
+      memberName = String(body.MemberName || body.memberName || "");
+      quantity = Number(body.Quantity !== undefined ? body.Quantity : body.quantity) || 1;
+      unitPrice = Number(body.UnitPrice !== undefined ? body.UnitPrice : body.unitPrice) || 0;
+      sponsorContent = String(body.SponsorContent || body.sponsorContent || "");
+      productName = String(body.ProductName || body.productName || "Hiện kim");
+      unitCalculation = String(body.UnitCalculation || body.unitCalculation || "VNĐ");
+      if (body.SponsorDate || body.sponsorDate) sponsorDate = String(body.SponsorDate || body.sponsorDate);
+      if (Array.isArray(body.Files)) files.push(...body.Files);
       if (Array.isArray(body.files)) files.push(...body.files);
     }
 
@@ -110,9 +111,7 @@ export const sponsorHandlers = [
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
     sponsors.splice(index, 1);
-    return new HttpResponse("true", {
-      headers: { "Content-Type": "text/plain" },
-    });
+    return HttpResponse.json(true, { status: 200 });
   }),
 
   // Lấy danh sách tài trợ phân trang cho quản trị viên theo khoảng ngày và mã hội viên

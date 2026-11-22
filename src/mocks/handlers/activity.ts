@@ -8,6 +8,7 @@ const isWildcard = (val?: string | null) =>
   !val ||
   val === "*" ||
   val === "___@_@___" ||
+  val === "__@_@__" ||
   val === "__@@__" ||
   val === "all" ||
   val === "All" ||

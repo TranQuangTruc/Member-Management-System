@@ -23,6 +23,114 @@ export interface PaymentStatusDto {
   isPaid: boolean;
 }
 
+export interface PaymentSummaryDto {
+  loginCode: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  haveToPay: number;
+  year?: number;
+  amountMoney?: number;
+  paymentDate?: string;
+  billNumber?: string;
+  note?: string;
+  memberName?: string;
+}
+
+export const initialPaymentSummaries: PaymentSummaryDto[] = [
+  {
+    loginCode: "BCH01",
+    fullName: "TS. Nguyễn Anh Tuấn",
+    email: "anhtuan@gmail.com",
+    phoneNumber: "0903123456",
+    haveToPay: 0,
+    year: 2026,
+    amountMoney: 2000000,
+    paymentDate: "2026-02-18T08:45:00Z",
+    billNumber: "HD-HCA-2026-089",
+    note: "Nộp hội phí BCH năm 2026",
+    memberName: "TS. Nguyễn Anh Tuấn",
+  },
+  {
+    loginCode: "BCH02",
+    fullName: "ThS. Lê Thị Phương Thảo",
+    email: "phuongthao@gmail.com",
+    phoneNumber: "0908765432",
+    haveToPay: 2000000,
+    year: 2025,
+    amountMoney: 1800000,
+    paymentDate: "2025-03-05T09:15:00Z",
+    billNumber: "HD-HCA-2025-045",
+    note: "Chưa nộp hội phí năm 2026",
+    memberName: "ThS. Lê Thị Phương Thảo",
+  },
+  {
+    loginCode: "BCH03",
+    fullName: "Ông Trần Minh Hoàng",
+    email: "minhhoang@gmail.com",
+    phoneNumber: "0912345678",
+    haveToPay: 0,
+    year: 2026,
+    amountMoney: 2000000,
+    paymentDate: "2026-02-25T15:10:00Z",
+    billNumber: "HD-HCA-2026-102",
+    note: "Nộp hội phí BCH năm 2026 qua MBBank",
+    memberName: "Ông Trần Minh Hoàng",
+  },
+  {
+    loginCode: "DN001",
+    fullName: "Công ty Cổ phần Phần mềm FPT",
+    email: "contact@fpt-software.com",
+    phoneNumber: "02873007575",
+    haveToPay: 0,
+    year: 2026,
+    amountMoney: 2000000,
+    paymentDate: "2026-01-15T10:00:00Z",
+    billNumber: "HD-HCA-2026-012",
+    note: "Nộp hội phí doanh nghiệp 2026",
+    memberName: "Công ty Cổ phần Phần mềm FPT",
+  },
+  {
+    loginCode: "DN002",
+    fullName: "Tập đoàn Công nghệ CMC",
+    email: "info@cmc.com.vn",
+    phoneNumber: "02838221568",
+    haveToPay: 2000000,
+    year: 2025,
+    amountMoney: 1800000,
+    paymentDate: "2025-02-20T14:00:00Z",
+    billNumber: "HD-HCA-2025-019",
+    note: "Chưa thanh toán hội phí 2026",
+    memberName: "Tập đoàn Công nghệ CMC",
+  },
+  {
+    loginCode: "DN003",
+    fullName: "Công ty TNHH Phần mềm DTS",
+    email: "support@dts.com.vn",
+    phoneNumber: "02839300668",
+    haveToPay: 4000000,
+    year: 2024,
+    amountMoney: 1500000,
+    paymentDate: "2024-02-10T11:00:00Z",
+    billNumber: "HD-HCA-2024-008",
+    note: "Nợ hội phí 2025 và 2026",
+    memberName: "Công ty TNHH Phần mềm DTS",
+  },
+  {
+    loginCode: "DT001",
+    fullName: "Hội Tin học tỉnh Bình Dương",
+    email: "binhduong.ict@gmail.com",
+    phoneNumber: "02743822233",
+    haveToPay: 0,
+    year: 2026,
+    amountMoney: 2000000,
+    paymentDate: "2026-03-01T09:00:00Z",
+    billNumber: "HD-HCA-2026-033",
+    note: "Nộp hội phí 2026",
+    memberName: "Hội Tin học tỉnh Bình Dương",
+  },
+];
+
 export interface AdminMemberFeeRecord {
   id: number;
   year: number;
