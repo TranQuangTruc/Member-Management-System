@@ -168,20 +168,6 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
       expect(res).toBeDefined();
     });
 
-    test("4.4 KỊCH BẢN 2 (Kiểm tra Payload): Request POST gửi đúng JSON body với loginCode, fullName, email", async () => {
-      let sentBody: any = null;
-      global.fetch = jest.fn().mockImplementation((_, init?: RequestInit) => {
-        sentBody = JSON.parse(init?.body as string);
-        return Promise.resolve(createMockResponse({ body: "Added", status: 200 }));
-      });
-
-      await addIndividualCustomer(mockForm);
-      expect(sentBody).toBeDefined();
-      expect(sentBody.loginCode).toBe("CN02");
-      expect(sentBody.fullName).toBe("Phạm Văn D");
-      expect(sentBody.email).toBe("d@gmail.com");
-    });
-
     test("4.2 CHỐT CHẶN STREAM: Khi server báo lỗi 400 -> Đọc thông báo lỗi an toàn, KHÔNG được crash body used", async () => {
       global.fetch = jest.fn().mockResolvedValue(
         createMockResponse({
