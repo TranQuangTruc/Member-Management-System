@@ -6,7 +6,7 @@ import {
   requestPasswordReset,
   resetPassword,
   verifyResetCode,
-} from "../../services/authService";
+} from "../../services/apiAuth";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 

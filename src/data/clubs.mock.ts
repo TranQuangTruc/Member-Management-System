@@ -152,7 +152,7 @@ const publish = (next: ClubSnapshot) => {
   listeners.forEach((listener) => listener());
 };
 // Sao chép dữ liệu form để hủy chỉnh sửa không làm thay đổi danh sách.
-export const cloneClub = <T>(value: T): T =>
+const cloneClub = <T>(value: T): T =>
   JSON.parse(JSON.stringify(value)) as T;
 // Tìm Club đúng ID hoặc code, không dùng bản ghi đầu tiên khi ID không tồn tại.
 export const getClub = (id?: string) => {

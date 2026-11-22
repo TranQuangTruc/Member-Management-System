@@ -107,26 +107,6 @@ export const addPartner = (values: PartnerFormValues): string => {
   return loginCode;
 };
 
-export const resetPartners = () => {
-  partners = createSeedPartners();
-  notify();
-};
-
-export const deletePartner = (loginCode: string): void => {
-  partners = partners.filter((partner) => partner.loginCode !== loginCode);
-  notify();
-};
-
-export const updatePartnerStatus = (
-  loginCode: string,
-  isActive: boolean,
-): void => {
-  partners = partners.map((partner) =>
-    partner.loginCode === loginCode ? { ...partner, isActive } : partner,
-  );
-  notify();
-};
-
 export const updatePartner = (
   loginCode: string,
   values: Partial<Partner>,
