@@ -24,14 +24,12 @@ import {
 import type {
   PaymentRequest,
   PaymentSummary,
-  SearchMember,
 } from "../../types/typesMembershipFee";
 import {
   getPayments,
   createPayment,
 } from "../../services/apiPayment";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
-import { search as searchMembers } from "../../services/apiSearch";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
 
@@ -79,7 +77,6 @@ const MembershipFee = () => {
     endDate: filters.endDate,
   };
 
-  const [records, setRecords] = useState<PaymentSummary[]>([]);
   const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -89,49 +86,18 @@ const MembershipFee = () => {
   );
   const [notice, setNotice] = useState("");
 
-  // Lấy danh sách hội phí và tìm kiếm thành viên Ban chấp hành.
+  // Lấy toàn bộ danh sách hội phí.
   const fetchPayments = useCallback(
     async (signal?: AbortSignal) => {
       try {
         setIsLoading(true);
         setError("");
 
-        const [paymentData, memberData] = await Promise.all([
-          getPayments(signal),
-          searchMembers({
-            memberType: 1,
-            pageNumber: 1,
-            pageSize: 100,
-            searchText: search,
-            signal,
-          }) as Promise<SearchMember[]>,
-        ]);
+        const paymentData = await getPayments(signal);
 
         if (signal?.aborted) return;
 
-        // Lưu toàn bộ dữ liệu Payment để dùng trong form thêm hội phí.
         setPaymentRecords(paymentData);
-
-        // Ghép thông tin thành viên với số tiền còn phải thu.
-        const paymentMap = new Map(
-          paymentData.map((payment) => [payment.loginCode, payment]),
-        );
-
-        const mergedRecords = memberData.flatMap((member) => {
-          const payment = paymentMap.get(member.loginCode);
-
-          if (!payment) return [];
-
-          return [
-            {
-              ...payment,
-              fullName: member.memberName,
-              email: member.email,
-            },
-          ];
-        });
-
-        setRecords(mergedRecords);
       } catch (error) {
         if (
           signal?.aborted ||
@@ -151,10 +117,10 @@ const MembershipFee = () => {
         }
       }
     },
-    [search],
+    [],
   );
 
-  // Tải lại danh sách khi từ khóa tìm kiếm thay đổi.
+  // Tải lại danh sách khi component được khởi tạo.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -163,13 +129,30 @@ const MembershipFee = () => {
     return () => controller.abort();
   }, [fetchPayments]);
 
-  // Lọc danh sách hội phí theo trạng thái.
+  // Lọc và tìm kiếm hội phí trên toàn bộ dữ liệu.
   const filteredRecords = useMemo(() => {
-    return records.filter((record) => {
+    const keyword = search.trim().toLocaleLowerCase();
+
+    return paymentRecords.filter((record) => {
       const status = getPaymentStatus(record.haveToPay);
-      return !filters.status || status === filters.status;
+
+      const matchesStatus =
+        !filters.status || status === filters.status;
+
+      const matchesSearch =
+        !keyword ||
+        [
+          record.loginCode,
+          record.fullName,
+          record.email,
+          record.phoneNumber,
+        ].some((value) =>
+          value?.toLocaleLowerCase().includes(keyword),
+        );
+
+      return matchesStatus && matchesSearch;
     });
-  }, [records, filters.status]);
+  }, [paymentRecords, filters.status, search]);
 
   // Tính tổng số tiền còn phải thu.
   const total = useMemo(
@@ -214,7 +197,7 @@ const MembershipFee = () => {
     setNotice("Đã thêm hội phí thành công.");
   };
 
-  // Xuất danh sách hội phí ra file CSV.
+  // Xuất toàn bộ kết quả hội phí sau khi tìm kiếm và lọc.
   const handleExport = useCallback(() => {
     downloadCsv("quan-ly-hoi-phi.csv", [
       [
@@ -413,7 +396,7 @@ const MembershipFee = () => {
 
       <AddMembershipFeeModal
         open={isAddOpen}
-        records={paymentRecords}
+        // records={paymentRecords}
         onClose={() => setIsAddOpen(false)}
         onSubmit={handleAddMembershipFee}
       />

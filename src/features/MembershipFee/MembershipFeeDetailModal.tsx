@@ -4,8 +4,8 @@ import Button from "../../components/Button/Button";
 import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
-import { getUnpaidFeeYears } from "../../services/apiPayment";
-import type { UnpaidFeeYear } from "../../types/typesMembershipFee";
+import { getPaymentStatus } from "../../services/apiPayment";
+import type { PaymentYearStatus } from "../../types/typesMembershipFee";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
@@ -15,16 +15,11 @@ type MembershipFeeDetailModalProps = {
   onClose: () => void;
 };
 
-type FeeDetail = {
-  year: number;
-  amount: number;
-  status: "pending";
-};
-
 const formatAmount = (amount: number) =>
   `${amount.toLocaleString("vi-VN")}đ`;
 
-const columns: TableColumn<FeeDetail>[] = [
+// Các cột thông tin hội phí theo năm.
+const columns: TableColumn<PaymentYearStatus>[] = [
   {
     key: "year",
     title: "Năm",
@@ -36,56 +31,61 @@ const columns: TableColumn<FeeDetail>[] = [
     title: "Hội phí (VNĐ)",
     align: "right",
     width: "30%",
-    render: (_, fee) => formatAmount(fee.amount),
+    render: (_, fee) => formatAmount(fee.amountOfMoney),
   },
   {
     key: "status",
     title: "Trạng thái",
     align: "right",
-    render: () => (
+    render: (_, fee) => (
       <Status
-        text="Chưa hoàn thành"
-        status="warning"
+        text={fee.isPaid ? "Đã hoàn thành" : "Chưa hoàn thành"}
+        status={fee.isPaid ? "success" : "warning"}
         className={styles.feeStatus}
       />
     ),
   },
 ];
 
+// Modal hiển thị trạng thái đóng hội phí từng năm.
 const MembershipFeeDetailModal = ({
   open,
   loginCode,
   onClose,
 }: MembershipFeeDetailModalProps) => {
-  const [fees, setFees] = useState<FeeDetail[]>([]);
+  const [fees, setFees] = useState<PaymentYearStatus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Lấy danh sách năm chưa đóng phí của thành viên.
+  // Lấy trạng thái đóng hội phí theo mã thành viên.
   useEffect(() => {
-    if (!open || !loginCode) return;
+    if (!open || !loginCode) {
+      setFees([]);
+      return;
+    }
 
-    let isActive = true;
+    const controller = new AbortController();
 
     const fetchFeeDetails = async () => {
-      setIsLoading(true);
-      setError("");
-
       try {
-        const data: UnpaidFeeYear[] =
-          await getUnpaidFeeYears(loginCode);
+        setIsLoading(true);
+        setError("");
 
-        if (!isActive) return;
-
-        setFees(
-          data.map((fee) => ({
-            year: fee.year,
-            amount: fee.amountMoney,
-            status: "pending",
-          })),
+        const data = await getPaymentStatus(
+          loginCode,
+          controller.signal,
         );
+
+        if (!controller.signal.aborted) {
+          setFees(data);
+        }
       } catch (error) {
-        if (!isActive) return;
+        if (
+          controller.signal.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          return;
+        }
 
         setError(
           error instanceof Error
@@ -93,15 +93,15 @@ const MembershipFeeDetailModal = ({
             : "Không thể tải chi tiết hội phí.",
         );
       } finally {
-        if (isActive) setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
     };
 
     fetchFeeDetails();
 
-    return () => {
-      isActive = false;
-    };
+    return () => controller.abort();
   }, [open, loginCode]);
 
   return (
@@ -115,7 +115,7 @@ const MembershipFeeDetailModal = ({
       {isLoading ? (
         <p>Đang tải dữ liệu...</p>
       ) : error ? (
-        <p>{error}</p>
+        <p role="alert">{error}</p>
       ) : (
         <Table
           columns={columns}

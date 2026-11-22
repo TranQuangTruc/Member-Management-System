@@ -74,3 +74,10 @@ export type SearchMember = {
   targetCustomers: string;
   size: string;
 };
+
+// Trạng thái đóng hội phí theo từng năm.
+export type PaymentYearStatus = {
+  year: number;
+  amountOfMoney: number;
+  isPaid: boolean;
+};

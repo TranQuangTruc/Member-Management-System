@@ -3,6 +3,7 @@ import type {
   PaymentRequest,
   PaymentSummary,
   UnpaidFeeYear,
+  PaymentYearStatus,
 } from "../types/typesMembershipFee";
 
 // Lấy danh sách tình trạng đóng hội phí.
@@ -38,6 +39,27 @@ export const getUnpaidFeeYears = async (
 
   if (!res.ok) {
     throw new Error("Lấy danh sách năm chưa đóng phí thất bại.");
+  }
+
+  return res.json();
+};
+
+// Lấy trạng thái đóng hội phí theo từng năm của thành viên.
+export const getPaymentStatus = async (
+  loginCode: string,
+  signal?: AbortSignal
+): Promise<PaymentYearStatus[]> => {
+  const res = await fetch(
+    `/api/Payment/paystatus/${encodeURIComponent(loginCode)}`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal,
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error("Lấy trạng thái đóng hội phí thất bại.");
   }
 
   return res.json();

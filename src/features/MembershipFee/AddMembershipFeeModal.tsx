@@ -7,16 +7,16 @@ import Select from "../../components/Select/Select";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import type {
   PaymentRequest,
-  PaymentSummary,
   UnpaidFeeYear,
+  SearchMember
 } from "../../types/typesMembershipFee";
 import { getUnpaidFeeYears } from "../../services/apiPayment";
+import { search as searchMembers } from "../../services/apiSearch";
 import MembershipFeeDialog from "./MembershipFeeDialog";
 import styles from "./MembershipFeeModal.module.css";
 
 type AddMembershipFeeModalProps = {
   open: boolean;
-  records: PaymentSummary[];
   onClose: () => void;
   onSubmit: (payments: PaymentRequest[]) => Promise<void>;
 };
@@ -31,7 +31,6 @@ const formatAmount = (amount: number) =>
 
 // Form thêm thanh toán hội phí.
 const AddMembershipFeeForm = ({
-  records,
   onClose,
   onSubmit,
 }: Omit<AddMembershipFeeModalProps, "open">) => {
@@ -43,6 +42,10 @@ const AddMembershipFeeForm = ({
   const [content, setContent] = useState("");
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
 
+  const [members, setMembers] = useState<SearchMember[]>([]);
+  const [isLoadingMembers, setIsLoadingMembers] = useState(false);
+  const [memberError, setMemberError] = useState("");
+
   const [unpaidYears, setUnpaidYears] = useState<UnpaidFeeYear[]>([]);
   const [isLoadingYears, setIsLoadingYears] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,7 +54,8 @@ const AddMembershipFeeForm = ({
   const [submitError, setSubmitError] = useState("");
   const [yearError, setYearError] = useState("");
 
-  const customer = records.find(
+  // Lấy thông tin thành viên đang được chọn.
+  const customer = members.find(
     (item) => item.loginCode === loginCode,
   );
 
@@ -66,12 +70,54 @@ const AddMembershipFeeForm = ({
     0,
   );
 
-  // Lấy các năm chưa đóng phí khi chọn thành viên.
+  // Tải danh sách thành viên từ API Search.
   useEffect(() => {
     const controller = new AbortController();
-    const { signal } = controller;
 
-    // Tải danh sách năm chưa đóng phí.
+    const fetchMembers = async () => {
+      try {
+        setIsLoadingMembers(true);
+        setMemberError("");
+
+        const data = await searchMembers({
+          memberType: 1,
+          pageNumber: 1,
+          pageSize: 100,
+          signal: controller.signal,
+        });
+
+        if (!controller.signal.aborted) {
+          setMembers(data);
+        }
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          (error instanceof Error && error.name === "AbortError")
+        ) {
+          return;
+        }
+
+        setMemberError(
+          error instanceof Error
+            ? error.message
+            : "Không thể tải danh sách thành viên.",
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingMembers(false);
+        }
+      }
+    };
+
+    fetchMembers();
+
+    return () => controller.abort();
+  }, []);
+
+  // Lấy danh sách các năm chưa đóng phí khi chọn thành viên.
+  useEffect(() => {
+    const controller = new AbortController();
+
     const fetchUnpaidYears = async () => {
       if (!loginCode) {
         setUnpaidYears([]);
@@ -87,14 +133,17 @@ const AddMembershipFeeForm = ({
         setUnpaidYears([]);
         setSelectedYears([]);
 
-        const data = await getUnpaidFeeYears(loginCode, signal);
+        const data = await getUnpaidFeeYears(
+          loginCode,
+          controller.signal,
+        );
 
-        if (!signal.aborted) {
+        if (!controller.signal.aborted) {
           setUnpaidYears(data);
         }
       } catch (error) {
         if (
-          signal.aborted ||
+          controller.signal.aborted ||
           (error instanceof Error && error.name === "AbortError")
         ) {
           return;
@@ -106,7 +155,7 @@ const AddMembershipFeeForm = ({
             : "Không thể tải danh sách năm chưa đóng phí.",
         );
       } finally {
-        if (!signal.aborted) {
+        if (!controller.signal.aborted) {
           setIsLoadingYears(false);
         }
       }
@@ -221,7 +270,11 @@ const AddMembershipFeeForm = ({
           <Button
             text={isSubmitting ? "Đang thêm..." : "Thêm"}
             onClick={handleSubmit}
-            disabled={isSubmitting || isLoadingYears}
+            disabled={
+              isSubmitting ||
+              isLoadingYears ||
+              isLoadingMembers
+            }
           />
         </>
       }
@@ -233,11 +286,15 @@ const AddMembershipFeeForm = ({
               label="Tên Khách hàng"
               required
               value={loginCode}
-              options={records.map((item) => ({
+              options={members.map((item) => ({
                 value: item.loginCode,
-                label: `${item.fullName} (${item.loginCode})`,
+                label: `${item.memberName} (${item.loginCode})`,
               }))}
-              placeholder="Chọn tên Khách hàng"
+              placeholder={
+                isLoadingMembers
+                  ? "Đang tải danh sách thành viên..."
+                  : "Chọn tên Khách hàng"
+              }
               className={styles.customerSelect}
               onChange={(value) => {
                 setLoginCode(
@@ -247,6 +304,12 @@ const AddMembershipFeeForm = ({
                 setSubmitError("");
               }}
             />
+
+            {memberError && (
+              <span role="alert" className={styles.error}>
+                {memberError}
+              </span>
+            )}
 
             {errors.customer && (
               <span role="alert" className={styles.error}>
