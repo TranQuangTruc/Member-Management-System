@@ -1,9 +1,6 @@
 export type SponsorHistoryType =
-  | "committee"
-  | "partner"
-  | "enterprise"
-  | "individual";
-  
+  "committee" | "partner" | "enterprise" | "individual";
+
 export type SponsorHistoryRecord = {
   id: string;
   entityId: string;

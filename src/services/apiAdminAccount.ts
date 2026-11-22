@@ -34,7 +34,7 @@ export const getListAdminAccount = async ({
   });
   if (!res.ok) {
     throw new Error(
-      `Lấy danh sách tài khoản quản trị thất bại (${res.status}).`
+      `Lấy danh sách tài khoản quản trị thất bại (${res.status}).`,
     );
   }
   const data: AdminAccountResponse[] = await res.json();
@@ -55,11 +55,11 @@ export const getListAdminAccount = async ({
 // Lấy thông tin chi tiết một tài khoản quản trị theo username.
 export const getAdminAccountByUsername = async (
   username: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<AdminAccountResponse> => {
   const list = await getListAdminAccount({ signal });
   const found = list.find(
-    (acc) => acc.username.toLowerCase() === username.toLowerCase()
+    (acc) => acc.username.toLowerCase() === username.toLowerCase(),
   );
   if (found) return found;
   throw new Error("Không tìm thấy tài khoản quản trị");
@@ -67,7 +67,7 @@ export const getAdminAccountByUsername = async (
 
 // Thêm mới tài khoản quản trị kèm ảnh đại diện nếu có qua FormData.
 export const addAdminAccount = async (
-  account: CreateAdminAccountPayload
+  account: CreateAdminAccountPayload,
 ): Promise<string> => {
   const formData = new FormData();
   formData.append("UserName", account.username);

@@ -4,34 +4,80 @@ import { subscribeToast, ToastItem } from "../../utils/toast";
 
 // Icon Checkmark cho Success
 const SuccessIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="10" fill="#27ae60" />
-    <path d="M8 12.3L10.7 15L16 9.7" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M8 12.3L10.7 15L16 9.7"
+      stroke="#ffffff"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 // Icon X cho Error / Failed
 const ErrorIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="10" fill="#e74c3c" />
-    <path d="M9 9L15 15M15 9L9 15" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M9 9L15 15M15 9L9 15"
+      stroke="#ffffff"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 // Icon Chấm than cho Warning
 const WarningIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="10" fill="#e67e22" />
-    <path d="M12 8V13" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+    <path
+      d="M12 8V13"
+      stroke="#ffffff"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
     <circle cx="12" cy="16.2" r="1.2" fill="#ffffff" />
   </svg>
 );
 
 // Icon "i" cho Information
 const InfoIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
     <circle cx="12" cy="12" r="10" fill="#2980b9" />
-    <path d="M12 11V16" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+    <path
+      d="M12 11V16"
+      stroke="#ffffff"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
     <circle cx="12" cy="7.5" r="1.2" fill="#ffffff" />
   </svg>
 );
@@ -108,9 +154,7 @@ const ToastContainer: React.FC = () => {
           >
             <div className={styles.toastContentWrapper}>
               {/* Icon thông báo dạng SVG vector rõ nét */}
-              <div className={styles.toastIcon}>
-                {iconMap[item.type]}
-              </div>
+              <div className={styles.toastIcon}>{iconMap[item.type]}</div>
               {/* Khối tiêu đề và nội dung thông báo */}
               <div className={styles.toastTextWrapper}>
                 {hasCustomTitle ? (
@@ -119,7 +163,9 @@ const ToastContainer: React.FC = () => {
                     <p className={styles.toastMessage}>{item.message}</p>
                   </>
                 ) : (
-                  <p className={styles.toastTitle}>{item.message || item.title}</p>
+                  <p className={styles.toastTitle}>
+                    {item.message || item.title}
+                  </p>
                 )}
               </div>
               {/* Nút đóng */}

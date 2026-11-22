@@ -14,7 +14,7 @@ const EnterpriseEdit = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
-    location.state?.customer ?? null
+    location.state?.customer ?? null,
   );
 
   useEffect(() => {

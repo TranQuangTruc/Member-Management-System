@@ -26,9 +26,13 @@ export const handlers = [
   ...(isTestEnv || mockConfig.activity ? activityHandlers : []),
   ...(isTestEnv || mockConfig.meeting ? meetingHandlers : []),
   ...(isTestEnv || mockConfig.search ? searchHandlers : []),
-  ...(isTestEnv || mockConfig.memberFee || mockConfig.payment ? memberFeeHandlers : []),
+  ...(isTestEnv || mockConfig.memberFee || mockConfig.payment
+    ? memberFeeHandlers
+    : []),
   ...(isTestEnv || mockConfig.sponsor ? sponsorHandlers : []),
-  ...(isTestEnv || mockConfig.category || mockConfig.club ? categoryHandlers : []),
+  ...(isTestEnv || mockConfig.category || mockConfig.club
+    ? categoryHandlers
+    : []),
   ...(isTestEnv || mockConfig.notification ? notificationHandlers : []),
   ...(isTestEnv || mockConfig.document ? documentHandlers : []),
 ];

@@ -206,11 +206,19 @@
 }
 
 .dayInRange[data-range-start] {
-  background: linear-gradient(to right, transparent 50%, var(--color-blue-50) 50%);
+  background: linear-gradient(
+    to right,
+    transparent 50%,
+    var(--color-blue-50) 50%
+  );
 }
 
 .dayInRange[data-range-end] {
-  background: linear-gradient(to right, var(--color-blue-50) 50%, transparent 50%);
+  background: linear-gradient(
+    to right,
+    var(--color-blue-50) 50%,
+    transparent 50%
+  );
 }
 
 .dayInRange[data-range-start][data-range-end] {

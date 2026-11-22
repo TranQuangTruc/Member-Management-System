@@ -55,7 +55,8 @@ export const initialCertificates: CategoryBackendDto[] = [
   {
     code: "ISO27001",
     name: "Hệ thống Quản lý An toàn Thông tin ISO/IEC 27001",
-    description: "Chứng nhận tiêu chuẩn quốc tế về bảo mật và an toàn thông tin",
+    description:
+      "Chứng nhận tiêu chuẩn quốc tế về bảo mật và an toàn thông tin",
   },
   {
     code: "CMMI3",
@@ -65,7 +66,8 @@ export const initialCertificates: CategoryBackendDto[] = [
   {
     code: "CC001",
     name: "Chứng chỉ Hurta",
-    description: "Chứng chỉ tiêu chuẩn kiểm định an toàn và bảo mật hệ thống Hurta",
+    description:
+      "Chứng chỉ tiêu chuẩn kiểm định an toàn và bảo mật hệ thống Hurta",
   },
   {
     code: "CC005",
@@ -83,7 +85,8 @@ export const initialOrganizations: CategoryBackendDto[] = [
   {
     code: "VINASA",
     name: "Hiệp hội Phần mềm và Dịch vụ CNTT Việt Nam",
-    description: "Tổ chức xã hội nghề nghiệp quốc gia của ngành phần mềm và dịch vụ CNTT",
+    description:
+      "Tổ chức xã hội nghề nghiệp quốc gia của ngành phần mềm và dịch vụ CNTT",
   },
   {
     code: "VNITO",
@@ -126,7 +129,8 @@ export const initialIndustries: IndustryBackendDto[] = [
   {
     code: "TC004",
     name: "Tài chính & Ngân hàng số",
-    description: "Công nghệ tài chính Fintech, thanh toán số và bảo mật giao dịch",
+    description:
+      "Công nghệ tài chính Fintech, thanh toán số và bảo mật giao dịch",
   },
 ];
 
@@ -186,7 +190,8 @@ export const initialMarkets: CategoryBackendDto[] = [
   {
     code: "TT_JP",
     name: "Thị trường Nhật Bản",
-    description: "Thị trường đối tác chiến lược truyền thống về gia công xuất khẩu phần mềm",
+    description:
+      "Thị trường đối tác chiến lược truyền thống về gia công xuất khẩu phần mềm",
   },
   {
     code: "TT_US",
@@ -204,22 +209,26 @@ export const initialTargetCustomers: CategoryBackendDto[] = [
   {
     code: "KH_SME",
     name: "Doanh nghiệp Vừa và Nhỏ (SME)",
-    description: "Các doanh nghiệp quy mô nhân sự dưới 200 người và doanh thu dưới 100 tỷ VNĐ",
+    description:
+      "Các doanh nghiệp quy mô nhân sự dưới 200 người và doanh thu dưới 100 tỷ VNĐ",
   },
   {
     code: "KH_LARGE",
     name: "Tập đoàn & Doanh nghiệp Lớn",
-    description: "Các tập đoàn kinh tế đa ngành, doanh nghiệp niêm yết quy mô lớn",
+    description:
+      "Các tập đoàn kinh tế đa ngành, doanh nghiệp niêm yết quy mô lớn",
   },
   {
     code: "KH_GOV",
     name: "Cơ quan Nhà nước & Khối Chính phủ",
-    description: "Các bộ ban ngành, ủy ban nhân dân và trung tâm hành chính công",
+    description:
+      "Các bộ ban ngành, ủy ban nhân dân và trung tâm hành chính công",
   },
   {
     code: "KH_STARTUP",
     name: "Doanh nghiệp Khởi nghiệp Đổi mới Sáng tạo",
-    description: "Các công ty công nghệ khởi nghiệp giai đoạn phát triển hạt giống và mở rộng",
+    description:
+      "Các công ty công nghệ khởi nghiệp giai đoạn phát triển hạt giống và mở rộng",
   },
 ];
 
@@ -267,4 +276,3 @@ export const initialClubs: ClubBackendDto[] = [
     isActive: true,
   },
 ];
-

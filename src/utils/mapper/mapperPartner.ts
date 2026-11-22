@@ -27,8 +27,11 @@ export const mapFormToApiPartner = (dataFe: Partner) => {
 
 // Chuyển dữ liệu phản hồi API đối tác sang dữ liệu form.
 export const mapApiToFormPartner = (dataBe: PartnerBackendDto): Partner => {
-  const handlePartnerType = (type?: string | null): "individual" | "company" => {
-    if (type === "individual" || type === "Đối tác cá nhân") return "individual";
+  const handlePartnerType = (
+    type?: string | null,
+  ): "individual" | "company" => {
+    if (type === "individual" || type === "Đối tác cá nhân")
+      return "individual";
     return "company";
   };
   const handleCategory = (isIntl?: boolean | null): "vn" | "intl" => {
@@ -59,4 +62,3 @@ export const getInternationalNumber = (category?: number | string): number => {
   if (category === "vn" || category === "2") return 2;
   return 0;
 };
-

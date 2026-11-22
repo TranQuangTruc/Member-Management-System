@@ -47,7 +47,7 @@ export const unformatMoneyInput = (formatted: string): number =>
 
 /** Giá trị trả về của Select (string | string[]) -> string. */
 export const asString = (value: string | string[]): string =>
-  Array.isArray(value) ? value[0] ?? "" : value;
+  Array.isArray(value) ? (value[0] ?? "") : value;
 
 /** Giá trị trả về của Select (string | string[]) -> string[]. */
 export const asArray = (value: string | string[]): string[] =>

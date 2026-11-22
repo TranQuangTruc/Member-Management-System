@@ -1,10 +1,8 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import Search from "../../../components/Search/Search";
-import Table, {
-  type TableColumn,
-} from "../../../components/Table/Table";
+import Table, { type TableColumn } from "../../../components/Table/Table";
 
 import history from "../../../assets/icons/history.svg";
 import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
@@ -16,7 +14,7 @@ import type {
   SponsorHistoryType,
 } from "../../../types/typesDonation";
 
-import { getSponsorHistory, getSponsorSnapshot, subscribeSponsors } from "../../../data/sponsor-history.mock";
+import { getSponsorHistoryByYear } from "../../../services/apiSponsor";
 import { searchItems } from "../../../utils/search";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 
@@ -38,18 +36,53 @@ type SponsorHistoryProps = {
 
 // Hien thi lich su tai tro cho cac loai doi tuong
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
-    const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
 
   const [keyword, setKeyword] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
-  // Lay lich su tai tro theo loai doi tuong va loginCode
-  const snapshot = useSyncExternalStore(subscribeSponsors, getSponsorSnapshot);
-  const sponsorHistory = useMemo(
-    () => getSponsorHistory(type, id, snapshot),
-    [type, id, snapshot]
+  const [sponsorHistory, setSponsorHistory] = useState<SponsorHistoryRecord[]>(
+    [],
   );
+
+  // Tải danh sách lịch sử tài trợ từ API MSW theo mã đối tượng
+  useEffect(() => {
+    let active = true;
+    const loadHistory = async () => {
+      if (!id) return;
+      try {
+        const records = await getSponsorHistoryByYear({
+          memberCode: id,
+          year: 0,
+        });
+        if (!active) return;
+        const mapped: SponsorHistoryRecord[] = (records || []).map(
+          (s: any) => ({
+            id: String(s.id),
+            entityId: id,
+            entityType: type,
+            date: s.sponsorDate ? s.sponsorDate.split("T")[0] : "",
+            content: s.sponsorContent || "",
+            product: s.productName || "Hiện kim",
+            unit: s.unitCalculation || "VNĐ",
+            quantity: Number(s.quantity) || 1,
+            amount: (Number(s.quantity) || 1) * (Number(s.unitPrice) || 0),
+            recipient: s.recipient || "Ban Thư ký HCA",
+            attachment: s.files?.[0] ? s.files[0].split("/").pop() : undefined,
+            attachmentUrl: s.files?.[0],
+            unitPrice: s.unitPrice,
+          }),
+        );
+        setSponsorHistory(mapped);
+      } catch {
+        if (active) setSponsorHistory([]);
+      }
+    };
+    void loadHistory();
+    return () => {
+      active = false;
+    };
+  }, [id, type]);
 
   // Tim kiem va loc lich su theo tu khoa va ngay
   const filteredData = useMemo(() => {
@@ -74,11 +107,9 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
     // Loc theo khoang ngay
     return searchedData.filter((record) => {
-      const matchesStartDate =
-        !startDate || record.date >= startDate;
+      const matchesStartDate = !startDate || record.date >= startDate;
 
-      const matchesEndDate =
-        !endDate || record.date <= endDate;
+      const matchesEndDate = !endDate || record.date <= endDate;
 
       return matchesStartDate && matchesEndDate;
     });
@@ -86,11 +117,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
   // Tinh tong tien theo cac dong dang hien thi
   const totalAmount = useMemo(
-    () =>
-      filteredData.reduce(
-        (total, record) => total + record.amount,
-        0,
-      ),
+    () => filteredData.reduce((total, record) => total + record.amount, 0),
     [filteredData],
   );
 
@@ -109,8 +136,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
       dataIndex: "date",
       width: "10.34%",
       align: "center",
-      render: (value) =>
-        value ? formatDate(String(value)) : "",
+      render: (value) => (value ? formatDate(String(value)) : ""),
     },
     {
       key: "content",
@@ -159,7 +185,10 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
       width: "17.63%",
       render: (value, record) =>
         record.attachments?.length ? (
-          <SponsorAttachmentLinks files={record.attachments} className={styles.attachmentLink} />
+          <SponsorAttachmentLinks
+            files={record.attachments}
+            className={styles.attachmentLink}
+          />
         ) : value ? (
           <a
             className={styles.attachmentLink}
@@ -177,15 +206,10 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
 
   return (
     <main className={`${styles.container} common content`}>
-      <h1 className={`common h1 ${styles.title}`}>
-        Lịch sử tài trợ
-      </h1>
+      <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
 
       {/* Tong dong gop */}
-      <section
-        className={styles.summaryCard}
-        aria-label="Tổng đóng góp"
-      >
+      <section className={styles.summaryCard} aria-label="Tổng đóng góp">
         <img
           src={history}
           alt=""
@@ -194,9 +218,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         />
 
         <div className={styles.summaryContent}>
-          <span className={styles.summaryLabel}>
-            Tổng đóng góp
-          </span>
+          <span className={styles.summaryLabel}>Tổng đóng góp</span>
 
           <strong className={styles.summaryAmount}>
             {formatCurrency(totalAmount)} VNĐ

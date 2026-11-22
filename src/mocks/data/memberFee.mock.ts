@@ -243,4 +243,3 @@ export const initialPayments: PaymentBackendDto[] = [
     memberName: "Ông Trần Minh Hoàng",
   },
 ];
-

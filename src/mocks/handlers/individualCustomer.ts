@@ -28,7 +28,7 @@ export const individualCustomerHandlers = [
           (item) =>
             item.fullName?.toLowerCase().includes(searchText!) ||
             item.loginCode?.toLowerCase().includes(searchText!) ||
-            item.phone?.toLowerCase().includes(searchText!)
+            item.phone?.toLowerCase().includes(searchText!),
         );
       }
       if (!isWildcard(industry)) {
@@ -47,7 +47,7 @@ export const individualCustomerHandlers = [
       const result = filtered.slice(start, start + size);
 
       return HttpResponse.json(result);
-    }
+    },
   ),
 
   // 2. Đếm số lượng khách hàng cá nhân: GET /api/Individual/count
@@ -64,7 +64,7 @@ export const individualCustomerHandlers = [
       filtered = filtered.filter(
         (item) =>
           item.fullName?.toLowerCase().includes(searchText!) ||
-          item.loginCode?.toLowerCase().includes(searchText!)
+          item.loginCode?.toLowerCase().includes(searchText!),
       );
     }
     if (!isWildcard(industry)) {
@@ -83,7 +83,7 @@ export const individualCustomerHandlers = [
   // 3. Xem chi tiết theo mã: GET /api/Individual/bylogincode/:loginCode
   http.get("/api/Individual/bylogincode/:loginCode", async ({ params }) => {
     const found = individuals.find(
-      (item) => item.loginCode === params.loginCode
+      (item) => item.loginCode === params.loginCode,
     );
     if (!found) {
       return new HttpResponse("Không tìm thấy khách hàng cá nhân", {
@@ -107,7 +107,7 @@ export const individualCustomerHandlers = [
   http.put("/api/Individual/:loginCode", async ({ params, request }) => {
     const body = (await request.json()) as IndividualBackendDto;
     const index = individuals.findIndex(
-      (item) => item.loginCode === params.loginCode
+      (item) => item.loginCode === params.loginCode,
     );
     if (index === -1) {
       return new HttpResponse("Không tìm thấy khách hàng cá nhân", {
@@ -121,7 +121,7 @@ export const individualCustomerHandlers = [
   // 6. Xóa: DELETE /api/Individual/:loginCode
   http.delete("/api/Individual/:loginCode", async ({ params }) => {
     const index = individuals.findIndex(
-      (item) => item.loginCode === params.loginCode
+      (item) => item.loginCode === params.loginCode,
     );
     if (index !== -1) {
       individuals.splice(index, 1);

@@ -43,9 +43,7 @@ const Radio = ({
       {label && (
         <legend className={styles["radio-label"]}>
           {label}
-          {required && (
-            <span className={styles["radio-required"]}> *</span>
-          )}
+          {required && <span className={styles["radio-required"]}> *</span>}
         </legend>
       )}
 
@@ -76,10 +74,7 @@ const Radio = ({
                 onChange={() => handleChange(option.value)}
               />
 
-              <span
-                className={styles["radio-circle"]}
-                aria-hidden="true"
-              />
+              <span className={styles["radio-circle"]} aria-hidden="true" />
 
               <span className={styles["radio-option-label"]}>
                 {option.label}

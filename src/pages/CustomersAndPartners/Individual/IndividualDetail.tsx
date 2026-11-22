@@ -10,7 +10,7 @@ const IndividualDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const [customer, setCustomer] = useState<IndividualFormValues | null>(
-    location.state?.customer ?? null
+    location.state?.customer ?? null,
   );
 
   useEffect(() => {

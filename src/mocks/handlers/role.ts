@@ -11,7 +11,7 @@ export const roleHandlers = [
       roles.map((r) => ({
         ...r,
         permissionIds: r.permisions || [],
-      }))
+      })),
     );
   }),
 
@@ -38,11 +38,13 @@ export const roleHandlers = [
     const permisions = Array.isArray(body.permisions)
       ? body.permisions
       : Array.isArray(body.permissionIds)
-      ? body.permissionIds
-      : [];
+        ? body.permissionIds
+        : [];
 
     if (!code || !name) {
-      return new HttpResponse("Mã và tên vai trò không được để trống", { status: 400 });
+      return new HttpResponse("Mã và tên vai trò không được để trống", {
+        status: 400,
+      });
     }
 
     if (roles.some((r) => r.code.toUpperCase() === code)) {
@@ -62,7 +64,7 @@ export const roleHandlers = [
         ...newRole,
         permissionIds: permisions,
       },
-      { status: 200 }
+      { status: 200 },
     );
   }),
 
@@ -81,11 +83,13 @@ export const roleHandlers = [
     const permisions = Array.isArray(body.permisions)
       ? body.permisions
       : Array.isArray(body.permissionIds)
-      ? body.permissionIds
-      : roles[index].permisions;
+        ? body.permissionIds
+        : roles[index].permisions;
 
     if (roles.some((r) => r.id !== id && r.code.toUpperCase() === code)) {
-      return new HttpResponse("Mã vai trò đã tồn tại ở vai trò khác", { status: 400 });
+      return new HttpResponse("Mã vai trò đã tồn tại ở vai trò khác", {
+        status: 400,
+      });
     }
 
     roles[index] = {
@@ -99,7 +103,7 @@ export const roleHandlers = [
         ...roles[index],
         permissionIds: permisions,
       },
-      { status: 200 }
+      { status: 200 },
     );
   }),
 
@@ -131,4 +135,3 @@ export const roleHandlers = [
     return HttpResponse.json(true, { status: 200 });
   }),
 ];
-

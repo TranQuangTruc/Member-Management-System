@@ -1,4 +1,3 @@
-
 import { useContext } from "react";
 import CategoryList from "../CategoryList/CategoryList";
 import { BusinessCategoryContext } from "./BusinessCategoryLayout";
@@ -10,9 +9,7 @@ function BusinessCategory() {
   const { hasPermission } = usePermission();
 
   if (!categoryContext) {
-    throw new Error(
-      "BusinessCategory phai nam trong BusinessCategoryLayout"
-    );
+    throw new Error("BusinessCategory phai nam trong BusinessCategoryLayout");
   }
 
   const { businessCategories, setBusinessCategories } = categoryContext;

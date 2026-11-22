@@ -74,9 +74,13 @@ export const memberFeeHandlers = [
     const existing = memberFees[index];
     const updated: MemberFeeBackendDto = {
       ...existing,
-      amountMoney: body.amountMoney !== undefined ? Number(body.amountMoney) : existing.amountMoney,
+      amountMoney:
+        body.amountMoney !== undefined
+          ? Number(body.amountMoney)
+          : existing.amountMoney,
       userUpdate: body.userUpdate || body.memberCode || existing.userUpdate,
-      memberLoginCode: body.memberLoginCode || body.memberCode || existing.memberLoginCode,
+      memberLoginCode:
+        body.memberLoginCode || body.memberCode || existing.memberLoginCode,
       updatedDate: new Date().toISOString(),
     };
     memberFees[index] = updated;
@@ -99,20 +103,27 @@ export const memberFeeHandlers = [
   }),
 
   // Lấy danh sách hội phí phân trang cho quản trị viên
-  http.get("/api/MemberFee/admin/:memberCode/:pageNumber/:pageSize", ({ params }) => {
-    if (shouldPassthrough("memberFee")) return passthrough();
-    const memberCode = String(params.memberCode || "All");
-    const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
-    const pageSize = Math.max(1, Number(params.pageSize) || 6);
+  http.get(
+    "/api/MemberFee/admin/:memberCode/:pageNumber/:pageSize",
+    ({ params }) => {
+      if (shouldPassthrough("memberFee")) return passthrough();
+      const memberCode = String(params.memberCode || "All");
+      const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
+      const pageSize = Math.max(1, Number(params.pageSize) || 6);
 
-    let filtered = memberCode === "All" || !memberCode
-      ? payments
-      : payments.filter((item) => item.loginCode.toLowerCase() === memberCode.toLowerCase());
+      let filtered =
+        memberCode === "All" || !memberCode
+          ? payments
+          : payments.filter(
+              (item) =>
+                item.loginCode.toLowerCase() === memberCode.toLowerCase(),
+            );
 
-    const start = (pageNumber - 1) * pageSize;
-    const paginated = filtered.slice(start, start + pageSize);
-    return HttpResponse.json(paginated);
-  }),
+      const start = (pageNumber - 1) * pageSize;
+      const paginated = filtered.slice(start, start + pageSize);
+      return HttpResponse.json(paginated);
+    },
+  ),
 
   // Ghi nhận nộp tiền hội phí thường niên của thành viên Ban Chấp Hành
   http.post("/api/Payment", async ({ request }) => {
@@ -120,13 +131,20 @@ export const memberFeeHandlers = [
     const body = (await request.json()) as any;
     const year = Number(body.year);
     const loginCode = String(body.loginCode || "").trim();
-    const paymentAmount = Number(body.paymentAmount || body.amountMoney || 2000000);
+    const paymentAmount = Number(
+      body.paymentAmount || body.amountMoney || 2000000,
+    );
     const paymentDate = body.paymentDate || new Date().toISOString();
     const paymentNote = body.paymentNote || body.note || "";
-    const billNumber = body.billNumber || `HD-HCA-${year || 2026}-${Date.now().toString().slice(-4)}`;
+    const billNumber =
+      body.billNumber ||
+      `HD-HCA-${year || 2026}-${Date.now().toString().slice(-4)}`;
 
     if (!loginCode) {
-      return HttpResponse.json({ message: "Thiếu mã hội viên" }, { status: 400 });
+      return HttpResponse.json(
+        { message: "Thiếu mã hội viên" },
+        { status: 400 },
+      );
     }
 
     const newPayment: PaymentBackendDto = {
@@ -141,12 +159,15 @@ export const memberFeeHandlers = [
     payments.unshift(newPayment);
 
     const summaryIndex = paymentSummaries.findIndex(
-      (s) => s.loginCode.toLowerCase() === loginCode.toLowerCase()
+      (s) => s.loginCode.toLowerCase() === loginCode.toLowerCase(),
     );
     if (summaryIndex !== -1) {
       paymentSummaries[summaryIndex] = {
         ...paymentSummaries[summaryIndex],
-        haveToPay: Math.max(0, paymentSummaries[summaryIndex].haveToPay - paymentAmount),
+        haveToPay: Math.max(
+          0,
+          paymentSummaries[summaryIndex].haveToPay - paymentAmount,
+        ),
         amountMoney: paymentAmount,
         paymentDate,
         billNumber,
@@ -184,7 +205,7 @@ export const memberFeeHandlers = [
     const paidYears = new Set(
       payments
         .filter((item) => item.loginCode.toLowerCase() === loginCode)
-        .map((item) => item.year)
+        .map((item) => item.year),
     );
     const unpaidFeeTiers = memberFees
       .filter((fee) => !paidYears.has(fee.year))
@@ -205,7 +226,7 @@ export const memberFeeHandlers = [
     const paidYears = new Set(
       payments
         .filter((item) => item.loginCode.toLowerCase() === loginCode)
-        .map((item) => item.year)
+        .map((item) => item.year),
     );
     const statuses: PaymentStatusDto[] = memberFees.map((fee) => ({
       year: fee.year,
@@ -221,7 +242,8 @@ export const memberFeeHandlers = [
     const loginCode = String(params.loginCode || "").toLowerCase();
     const year = Number(params.year);
     const payment = payments.find(
-      (item) => item.loginCode.toLowerCase() === loginCode && item.year === year
+      (item) =>
+        item.loginCode.toLowerCase() === loginCode && item.year === year,
     );
     return HttpResponse.json(payment || null);
   }),
@@ -232,7 +254,8 @@ export const memberFeeHandlers = [
     const year = Number(params.year);
     const loginCode = String(params.loginCode || "").toLowerCase();
     const index = payments.findIndex(
-      (item) => item.year === year && item.loginCode.toLowerCase() === loginCode
+      (item) =>
+        item.year === year && item.loginCode.toLowerCase() === loginCode,
     );
     if (index === -1) {
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
@@ -242,5 +265,38 @@ export const memberFeeHandlers = [
       headers: { "Content-Type": "text/plain" },
     });
   }),
-];
 
+  // Lấy danh sách định mức hạng thành viên
+  http.get("/api/MembershipLevel", () => {
+    return HttpResponse.json([
+      {
+        id: "1",
+        name: "Thành viên",
+        description: "Hội viên chính thức của Hội Tin học",
+        monthlyFee: 1500000,
+        minimumContribution: 0,
+      },
+    ]);
+  }),
+
+  // Lấy chi tiết hạng thành viên theo mã
+  http.get("/api/MembershipLevel/:id", ({ params }) => {
+    const id = String(params.id);
+    if (id === "1") {
+      return HttpResponse.json({
+        id: "1",
+        name: "Thành viên",
+        description: "Hội viên chính thức của Hội Tin học",
+        monthlyFee: 1500000,
+        minimumContribution: 0,
+      });
+    }
+    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+  }),
+
+  // Cập nhật định mức hạng thành viên theo mã
+  http.put("/api/MembershipLevel/:id", async ({ request }) => {
+    const body = await request.json();
+    return HttpResponse.json(body);
+  }),
+];

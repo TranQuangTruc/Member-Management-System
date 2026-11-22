@@ -107,4 +107,3 @@ export const initialCommittees: CommitteeBackendDto[] = [
     avatarUrl: "",
   },
 ];
-

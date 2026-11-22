@@ -47,7 +47,9 @@ const CommitteeList = () => {
   // Chỉ ghi dữ liệu sau khi tất cả dòng import đã hợp lệ.
   const prepareImport = (rows: Record<string, string>[]) => {
     const codes = new Set(
-      records.filter((item) => item.code).map((item) => normalizeText(item.code)),
+      records
+        .filter((item) => item.code)
+        .map((item) => normalizeText(item.code)),
     );
     const values = rows.map((row, index) => {
       const value = {
@@ -70,9 +72,12 @@ const CommitteeList = () => {
       const errors = validateBoard(value);
       if (row[headers[2]] && !["Nam", "Nữ"].includes(row[headers[2]]))
         errors.gender = "Giới tính không hợp lệ.";
-      if (value.code && codes.has(normalizeText(value.code))) errors.code = "Mã BĐH bị trùng.";
+      if (value.code && codes.has(normalizeText(value.code)))
+        errors.code = "Mã BĐH bị trùng.";
       if (Object.keys(errors).length)
-        throw new Error(`Dòng ${index + 2}: ${Object.values(errors).join(" ")}`);
+        throw new Error(
+          `Dòng ${index + 2}: ${Object.values(errors).join(" ")}`,
+        );
       if (value.code) codes.add(normalizeText(value.code));
       return value;
     });
@@ -113,10 +118,18 @@ const CommitteeList = () => {
         },
       ]}
       menu={(record) => [
-        { key: "detail", label: "Chi tiết", path: `/clubs/${clubId}/committee/${record.id}` },
+        {
+          key: "detail",
+          label: "Chi tiết",
+          path: `/clubs/${clubId}/committee/${record.id}`,
+        },
         ...(hasPermission("2.3")
           ? [
-              { key: "edit", label: "Chỉnh sửa", path: `/clubs/${clubId}/committee/${record.id}/edit` },
+              {
+                key: "edit",
+                label: "Chỉnh sửa",
+                path: `/clubs/${clubId}/committee/${record.id}/edit`,
+              },
               { key: "delete", label: "Xóa", danger: true },
             ]
           : []),
@@ -130,7 +143,11 @@ const CommitteeList = () => {
       csvRow={(record) => [
         record.code,
         record.fullName,
-        record.gender === "male" ? "Nam" : record.gender === "female" ? "Nữ" : "",
+        record.gender === "male"
+          ? "Nam"
+          : record.gender === "female"
+            ? "Nữ"
+            : "",
         record.birthday,
         record.phone,
         record.unit,

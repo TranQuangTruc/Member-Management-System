@@ -11,7 +11,7 @@ const CommitteeEdit = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
-    location.state?.committee ?? null
+    location.state?.committee ?? null,
   );
 
   useEffect(() => {
@@ -33,7 +33,7 @@ const CommitteeEdit = () => {
 
   const hanldeEdit = async (
     values: CommitteeMemberFormState,
-    avatarFile: File | null
+    avatarFile: File | null,
   ) => {
     const updateData = await updateCommittee(values, avatarFile);
     if (!updateData) return;

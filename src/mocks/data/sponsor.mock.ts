@@ -181,4 +181,3 @@ export const initialSponsors: SponsorBackendDto[] = [
     updatedDate: "2026-11-20T16:00:00Z",
   },
 ];
-

@@ -22,39 +22,70 @@ export const sponsorHandlers = [
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      memberCode = String(formData.get("MemberCode") || formData.get("memberCode") || "");
-      memberName = String(formData.get("MemberName") || formData.get("memberName") || "");
-      quantity = Number(formData.get("Quantity") || formData.get("quantity")) || 1;
-      unitPrice = Number(formData.get("UnitPrice") || formData.get("unitPrice")) || 0;
-      sponsorContent = String(formData.get("SponsorContent") || formData.get("sponsorContent") || "");
-      productName = String(formData.get("ProductName") || formData.get("productName") || "Hiện kim");
-      unitCalculation = String(formData.get("UnitCalculation") || formData.get("unitCalculation") || "VNĐ");
-      const dateVal = formData.get("SponsorDate") || formData.get("sponsorDate");
+      memberCode = String(
+        formData.get("MemberCode") || formData.get("memberCode") || "",
+      );
+      memberName = String(
+        formData.get("MemberName") || formData.get("memberName") || "",
+      );
+      quantity =
+        Number(formData.get("Quantity") || formData.get("quantity")) || 1;
+      unitPrice =
+        Number(formData.get("UnitPrice") || formData.get("unitPrice")) || 0;
+      sponsorContent = String(
+        formData.get("SponsorContent") || formData.get("sponsorContent") || "",
+      );
+      productName = String(
+        formData.get("ProductName") ||
+          formData.get("productName") ||
+          "Hiện kim",
+      );
+      unitCalculation = String(
+        formData.get("UnitCalculation") ||
+          formData.get("unitCalculation") ||
+          "VNĐ",
+      );
+      const dateVal =
+        formData.get("SponsorDate") || formData.get("sponsorDate");
       if (dateVal) sponsorDate = String(dateVal);
 
-      const uploadedFiles = [...formData.getAll("Files"), ...formData.getAll("files")];
+      const uploadedFiles = [
+        ...formData.getAll("Files"),
+        ...formData.getAll("files"),
+      ];
       uploadedFiles.forEach((file, index) => {
         if (file instanceof File) {
           files.push(`/app/Uploads/Sponsors/${Date.now()}/${file.name}`);
         } else {
-          files.push(`/app/Uploads/Sponsors/${Date.now()}/attachment_${index + 1}.pdf`);
+          files.push(
+            `/app/Uploads/Sponsors/${Date.now()}/attachment_${index + 1}.pdf`,
+          );
         }
       });
     } else {
       const body = (await request.json()) as any;
       memberCode = String(body.MemberCode || body.memberCode || "");
       memberName = String(body.MemberName || body.memberName || "");
-      quantity = Number(body.Quantity !== undefined ? body.Quantity : body.quantity) || 1;
-      unitPrice = Number(body.UnitPrice !== undefined ? body.UnitPrice : body.unitPrice) || 0;
+      quantity =
+        Number(body.Quantity !== undefined ? body.Quantity : body.quantity) ||
+        1;
+      unitPrice =
+        Number(
+          body.UnitPrice !== undefined ? body.UnitPrice : body.unitPrice,
+        ) || 0;
       sponsorContent = String(body.SponsorContent || body.sponsorContent || "");
       productName = String(body.ProductName || body.productName || "Hiện kim");
-      unitCalculation = String(body.UnitCalculation || body.unitCalculation || "VNĐ");
-      if (body.SponsorDate || body.sponsorDate) sponsorDate = String(body.SponsorDate || body.sponsorDate);
+      unitCalculation = String(
+        body.UnitCalculation || body.unitCalculation || "VNĐ",
+      );
+      if (body.SponsorDate || body.sponsorDate)
+        sponsorDate = String(body.SponsorDate || body.sponsorDate);
       if (Array.isArray(body.Files)) files.push(...body.Files);
       if (Array.isArray(body.files)) files.push(...body.files);
     }
 
-    const nextId = sponsors.length > 0 ? Math.max(...sponsors.map((s) => s.id)) + 1 : 1;
+    const nextId =
+      sponsors.length > 0 ? Math.max(...sponsors.map((s) => s.id)) + 1 : 1;
     const newSponsor: SponsorBackendDto = {
       id: nextId,
       memberCode,
@@ -89,8 +120,12 @@ export const sponsorHandlers = [
       ...existing,
       memberCode: body.memberCode || existing.memberCode,
       memberName: body.memberName || existing.memberName,
-      quantity: body.quantity !== undefined ? Number(body.quantity) : existing.quantity,
-      unitPrice: body.unitPrice !== undefined ? Number(body.unitPrice) : existing.unitPrice,
+      quantity:
+        body.quantity !== undefined ? Number(body.quantity) : existing.quantity,
+      unitPrice:
+        body.unitPrice !== undefined
+          ? Number(body.unitPrice)
+          : existing.unitPrice,
       sponsorContent: body.sponsorContent || existing.sponsorContent,
       productName: body.productName || existing.productName,
       unitCalculation: body.unitCalculation || existing.unitCalculation,
@@ -132,16 +167,20 @@ export const sponsorHandlers = [
 
       if (memberCode !== "All" && memberCode !== "__@_@__" && memberCode) {
         filtered = filtered.filter(
-          (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase()
+          (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase(),
         );
       }
 
       if (from && from !== "__@_@__" && !isNaN(Date.parse(from))) {
-        filtered = filtered.filter((s) => new Date(s.sponsorDate) >= new Date(from));
+        filtered = filtered.filter(
+          (s) => new Date(s.sponsorDate) >= new Date(from),
+        );
       }
 
       if (to && to !== "__@_@__" && !isNaN(Date.parse(to))) {
-        filtered = filtered.filter((s) => new Date(s.sponsorDate) <= new Date(to));
+        filtered = filtered.filter(
+          (s) => new Date(s.sponsorDate) <= new Date(to),
+        );
       }
 
       if (searchText && searchText !== "__@_@__") {
@@ -150,65 +189,75 @@ export const sponsorHandlers = [
           (s) =>
             s.memberName.toLowerCase().includes(query) ||
             s.sponsorContent.toLowerCase().includes(query) ||
-            s.productName.toLowerCase().includes(query)
+            s.productName.toLowerCase().includes(query),
         );
       }
 
       const start = (pageNumber - 1) * pageSize;
       return HttpResponse.json(filtered.slice(start, start + pageSize));
-    }
+    },
   ),
 
   // Đếm tổng số khoản tài trợ admin theo bộ lọc ngày và mã hội viên
-  http.get("/api/Sponsor/admin/count/:from/:to/:memberCode", ({ params, request }) => {
-    if (shouldPassthrough("sponsor")) return passthrough();
-    const from = String(params.from || "");
-    const to = String(params.to || "");
-    const memberCode = String(params.memberCode || "All");
-    const url = new URL(request.url);
-    const searchText = url.searchParams.get("searchText") || "";
+  http.get(
+    "/api/Sponsor/admin/count/:from/:to/:memberCode",
+    ({ params, request }) => {
+      if (shouldPassthrough("sponsor")) return passthrough();
+      const from = String(params.from || "");
+      const to = String(params.to || "");
+      const memberCode = String(params.memberCode || "All");
+      const url = new URL(request.url);
+      const searchText = url.searchParams.get("searchText") || "";
 
-    let filtered = [...sponsors];
-    if (memberCode !== "All" && memberCode !== "__@_@__" && memberCode) {
-      filtered = filtered.filter(
-        (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase()
-      );
-    }
-    if (from && from !== "__@_@__" && !isNaN(Date.parse(from))) {
-      filtered = filtered.filter((s) => new Date(s.sponsorDate) >= new Date(from));
-    }
-    if (to && to !== "__@_@__" && !isNaN(Date.parse(to))) {
-      filtered = filtered.filter((s) => new Date(s.sponsorDate) <= new Date(to));
-    }
-    if (searchText && searchText !== "__@_@__") {
-      const query = searchText.toLowerCase();
-      filtered = filtered.filter(
-        (s) =>
-          s.memberName.toLowerCase().includes(query) ||
-          s.sponsorContent.toLowerCase().includes(query) ||
-          s.productName.toLowerCase().includes(query)
-      );
-    }
+      let filtered = [...sponsors];
+      if (memberCode !== "All" && memberCode !== "__@_@__" && memberCode) {
+        filtered = filtered.filter(
+          (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase(),
+        );
+      }
+      if (from && from !== "__@_@__" && !isNaN(Date.parse(from))) {
+        filtered = filtered.filter(
+          (s) => new Date(s.sponsorDate) >= new Date(from),
+        );
+      }
+      if (to && to !== "__@_@__" && !isNaN(Date.parse(to))) {
+        filtered = filtered.filter(
+          (s) => new Date(s.sponsorDate) <= new Date(to),
+        );
+      }
+      if (searchText && searchText !== "__@_@__") {
+        const query = searchText.toLowerCase();
+        filtered = filtered.filter(
+          (s) =>
+            s.memberName.toLowerCase().includes(query) ||
+            s.sponsorContent.toLowerCase().includes(query) ||
+            s.productName.toLowerCase().includes(query),
+        );
+      }
 
-    return HttpResponse.json({ count: filtered.length });
-  }),
+      return HttpResponse.json({ count: filtered.length });
+    },
+  ),
 
   // Lấy danh sách tài trợ phân trang cho quản trị viên theo mã hội viên trực tiếp
-  http.get("/api/Sponsor/admin/:memberCode/:pageNumber/:pageSize", ({ params }) => {
-    if (shouldPassthrough("sponsor")) return passthrough();
-    const memberCode = String(params.memberCode || "All");
-    const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
-    const pageSize = Math.max(1, Number(params.pageSize) || 6);
+  http.get(
+    "/api/Sponsor/admin/:memberCode/:pageNumber/:pageSize",
+    ({ params }) => {
+      if (shouldPassthrough("sponsor")) return passthrough();
+      const memberCode = String(params.memberCode || "All");
+      const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
+      const pageSize = Math.max(1, Number(params.pageSize) || 6);
 
-    let filtered = [...sponsors];
-    if (memberCode !== "All" && memberCode !== "__@_@__" && memberCode) {
-      filtered = filtered.filter(
-        (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase()
-      );
-    }
-    const start = (pageNumber - 1) * pageSize;
-    return HttpResponse.json(filtered.slice(start, start + pageSize));
-  }),
+      let filtered = [...sponsors];
+      if (memberCode !== "All" && memberCode !== "__@_@__" && memberCode) {
+        filtered = filtered.filter(
+          (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase(),
+        );
+      }
+      const start = (pageNumber - 1) * pageSize;
+      return HttpResponse.json(filtered.slice(start, start + pageSize));
+    },
+  ),
 
   // Lấy danh sách tài trợ theo mã hội viên, quý và năm
   http.get("/api/Sponsor/:memberCode/:quarter/:year", ({ params }) => {
@@ -220,13 +269,15 @@ export const sponsorHandlers = [
     let filtered = [...sponsors];
     if (memberCode !== "All" && memberCode) {
       filtered = filtered.filter(
-        (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase()
+        (s) =>
+          s.memberCode.toLowerCase() === memberCode.toLowerCase() ||
+          String(s.id) === memberCode,
       );
     }
 
-    if (year && !isNaN(year)) {
+    if (year && !isNaN(year) && year > 0) {
       filtered = filtered.filter(
-        (s) => new Date(s.sponsorDate).getFullYear() === year
+        (s) => new Date(s.sponsorDate).getFullYear() === year,
       );
     }
 
@@ -251,28 +302,38 @@ export const sponsorHandlers = [
     let filtered = [...sponsors];
     if (memberCode !== "All" && memberCode) {
       filtered = filtered.filter(
-        (s) => s.memberCode.toLowerCase() === memberCode.toLowerCase()
+        (s) =>
+          s.memberCode.toLowerCase() === memberCode.toLowerCase() ||
+          String(s.id) === memberCode,
       );
     }
 
-    if (year && !isNaN(year)) {
+    if (year && !isNaN(year) && year > 0) {
       filtered = filtered.filter(
-        (s) => new Date(s.sponsorDate).getFullYear() === year
+        (s) => new Date(s.sponsorDate).getFullYear() === year,
       );
     }
 
     return HttpResponse.json(filtered);
   }),
 
-  // Lấy chi tiết một khoản tài trợ theo mã ID
+  // Lấy chi tiết một khoản tài trợ theo mã ID hoặc mã thành viên
   http.get("/api/Sponsor/:id", ({ params }) => {
     if (shouldPassthrough("sponsor")) return passthrough();
-    const id = Number(params.id);
-    const sponsor = sponsors.find((s) => s.id === id);
-    if (!sponsor) {
-      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const rawId = String(params.id || "");
+    const id = Number(rawId);
+    if (!isNaN(id)) {
+      const sponsor = sponsors.find((s) => s.id === id);
+      if (sponsor) return HttpResponse.json(sponsor);
     }
-    return HttpResponse.json(sponsor);
+    const filtered = sponsors.filter(
+      (s) =>
+        s.memberCode.toLowerCase() === rawId.toLowerCase() ||
+        String(s.id) === rawId,
+    );
+    if (filtered.length > 0) {
+      return HttpResponse.json(filtered);
+    }
+    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
   }),
 ];
-

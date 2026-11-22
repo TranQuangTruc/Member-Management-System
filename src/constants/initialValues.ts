@@ -141,4 +141,3 @@ export const emptyClubCustomer = (clubId: string): ClubCustomerValues => ({
   hasClub: "yes",
   clubs: [clubId],
 });
-

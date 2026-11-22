@@ -16,7 +16,10 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
@@ -105,7 +108,7 @@ const Partner = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/partners/${loginCode}/fee-history`,
-      }
+      },
     );
     if (hasPermission("6.2")) {
       items.push({
@@ -159,7 +162,7 @@ const Partner = () => {
         setLoading(false);
       }
     },
-    [page, filters.type, filters.category, search]
+    [page, filters.type, filters.category, search],
   );
 
   // Tải tổng số lượng đối tác theo bộ lọc từ API.
@@ -178,7 +181,7 @@ const Partner = () => {
         console.error("Lỗi lấy số lượng đối tác:", err);
       }
     },
-    [filters.type, filters.category, search]
+    [filters.type, filters.category, search],
   );
 
   useEffect(() => {
@@ -204,7 +207,9 @@ const Partner = () => {
       toast.warning("Chức năng xóa đối tác đang được cập nhật!");
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
-      toast.error(`Xóa đối tác thất bại: ${err instanceof Error ? err.message : String(err)}`);
+      toast.error(
+        `Xóa đối tác thất bại: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       setDeleteCode(null);
     }
@@ -257,12 +262,9 @@ const Partner = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -282,7 +284,7 @@ const Partner = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 

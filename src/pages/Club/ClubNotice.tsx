@@ -6,11 +6,17 @@ import styles from "./Club.module.css";
 const ClubNotice = () => {
   const navigate = useNavigate();
   return (
-    <section className={`content ${styles["list-card"]} ${styles["notice-card"]}`}>
+    <section
+      className={`content ${styles["list-card"]} ${styles["notice-card"]}`}
+    >
       <h1 className="h1">Không tìm thấy dữ liệu</h1>
       <p>Câu lạc bộ hoặc bản ghi này không tồn tại hoặc đã bị xóa.</p>
       <div className={styles["form-footer"]}>
-        <Button text="Đóng" primary={false} onClick={() => navigate("/clubs")} />
+        <Button
+          text="Đóng"
+          primary={false}
+          onClick={() => navigate("/clubs")}
+        />
       </div>
     </section>
   );

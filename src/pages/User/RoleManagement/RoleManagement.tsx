@@ -31,13 +31,8 @@ function RoleManagement() {
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const {
-    page,
-    setPage,
-    search,
-    searchInput,
-    setSearchInput,
-  } = useTableParams();
+  const { page, setPage, search, searchInput, setSearchInput } =
+    useTableParams();
 
   // Tải danh sách vai trò từ hệ thống qua API.
   const fetchRoles = useCallback(async (signal?: AbortSignal) => {
@@ -65,7 +60,7 @@ function RoleManagement() {
   // Tìm theo mã và tên vai trò, không phân biệt dấu tiếng Việt.
   const filteredRoles = useMemo(
     () => searchItems(roles, search, (role) => [role.code, role.name]),
-    [roles, search]
+    [roles, search],
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredRoles.length / PAGE_SIZE));
@@ -90,7 +85,7 @@ function RoleManagement() {
     try {
       await deleteRole(selectedRole.id);
       setRoles((currentRoles) =>
-        currentRoles.filter((role) => role.id !== selectedRole.id)
+        currentRoles.filter((role) => role.id !== selectedRole.id),
       );
 
       // Nếu xóa phần tử cuối cùng của trang thì lùi về trang trước

@@ -1,10 +1,5 @@
-
 import { useEffect, useState } from "react";
-import {
-  useLocation,
-  useNavigate,
-  useOutletContext,
-} from "react-router-dom";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import type { FormEvent, KeyboardEvent } from "react";
 
 import Input from "../../components/Input/Input";
@@ -51,8 +46,7 @@ const ContactEdit = () => {
   const { setActions } = useOutletContext<MainContext>();
 
   const savedInfo = location.state?.contactInfo as
-    | Partial<ContactInfo>
-    | undefined;
+    Partial<ContactInfo> | undefined;
 
   const [formData, setFormData] = useState<ContactInfo>(() => ({
     ...initialContactInfo,
@@ -163,8 +157,8 @@ const ContactEdit = () => {
     // Chuyen xuong truong tiep theo khi truong hien tai hop le.
     const inputs = Array.from(
       event.currentTarget.querySelectorAll<HTMLInputElement>(
-        'input:not([type="hidden"]):not([disabled])'
-      )
+        'input:not([type="hidden"]):not([disabled])',
+      ),
     );
 
     const currentIndex = inputs.indexOf(target);

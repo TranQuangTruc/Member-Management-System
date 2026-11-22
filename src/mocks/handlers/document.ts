@@ -27,7 +27,9 @@ export const documentHandlers = [
     return HttpResponse.json(
       documents.map((d) => {
         let name = d.fileName;
-        const ext = d.fileExtension.startsWith(".") ? d.fileExtension : `.${d.fileExtension}`;
+        const ext = d.fileExtension.startsWith(".")
+          ? d.fileExtension
+          : `.${d.fileExtension}`;
         if (name.toLowerCase().endsWith(ext.toLowerCase())) {
           name = name.slice(0, -ext.length);
         }
@@ -37,7 +39,7 @@ export const documentHandlers = [
           fileUpload: null,
           fileExtension: ext,
         };
-      })
+      }),
     );
   }),
 
@@ -46,13 +48,18 @@ export const documentHandlers = [
     if (shouldPassthrough("document")) return passthrough();
     const formData = await request.formData();
     const file = formData.get("file") || formData.get("FileUpload");
-    let fileName = String(formData.get("FileName") || formData.get("fileName") || "");
-    let fileExtension = String(formData.get("FileExtension") || formData.get("fileExtension") || "");
+    let fileName = String(
+      formData.get("FileName") || formData.get("fileName") || "",
+    );
+    let fileExtension = String(
+      formData.get("FileExtension") || formData.get("fileExtension") || "",
+    );
 
     if (file instanceof File && !fileName) {
       const dotIdx = file.name.lastIndexOf(".");
       fileName = dotIdx !== -1 ? file.name.slice(0, dotIdx) : file.name;
-      if (!fileExtension) fileExtension = dotIdx !== -1 ? file.name.slice(dotIdx) : ".pdf";
+      if (!fileExtension)
+        fileExtension = dotIdx !== -1 ? file.name.slice(dotIdx) : ".pdf";
     }
 
     if (!fileName) {
@@ -99,7 +106,9 @@ export const documentHandlers = [
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
     const doc = documents[index];
-    const downloadName = doc.fileName.toLowerCase().endsWith(doc.fileExtension.toLowerCase())
+    const downloadName = doc.fileName
+      .toLowerCase()
+      .endsWith(doc.fileExtension.toLowerCase())
       ? doc.fileName
       : `${doc.fileName}${doc.fileExtension}`;
 
@@ -124,7 +133,8 @@ export const documentHandlers = [
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
     documents.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 ];
-

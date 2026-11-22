@@ -14,9 +14,9 @@ export interface GetListDocumentProps {
   signal?: AbortSignal;
 }
 
-export const getListDocument = async (
-  { signal }: GetListDocumentProps = {},
-): Promise<DocumentResponse[]> => {
+export const getListDocument = async ({
+  signal,
+}: GetListDocumentProps = {}): Promise<DocumentResponse[]> => {
   const res = await fetch("/api/Document", {
     method: "GET",
     signal,
@@ -51,9 +51,7 @@ export const addDocument = async (
   return res.text();
 };
 
-export const deleteDocument = async (
-  fileName: string,
-): Promise<string> => {
+export const deleteDocument = async (fileName: string): Promise<string> => {
   const query = new URLSearchParams({ fileName });
 
   const res = await fetch(`/api/Document?${query}`, {
@@ -67,9 +65,7 @@ export const deleteDocument = async (
   return res.text();
 };
 
-export const downloadDocument = async (
-  fileName: string,
-): Promise<Blob> => {
+export const downloadDocument = async (fileName: string): Promise<Blob> => {
   const query = new URLSearchParams({ fileName });
 
   const res = await fetch(`/api/Document/download?${query}`, {

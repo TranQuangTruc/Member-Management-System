@@ -5,7 +5,10 @@ import avatar from "../../assets/images/avatar.png";
 import cameraIcon from "../../assets/icons/profile-camera.svg";
 import styles from "../../pages/Profile/Profile.module.css";
 import inputStyles from "../../components/Input/Input.module.css";
-import { validatePhone, validatePassword } from "../../utils/validate/validateCommon";
+import {
+  validatePhone,
+  validatePassword,
+} from "../../utils/validate/validateCommon";
 
 type ProfileData = {
   name: string;
@@ -150,7 +153,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <span className={styles["profile-form-avatar-name"]}>{formData.name}</span>
+        <span className={styles["profile-form-avatar-name"]}>
+          {formData.name}
+        </span>
       </div>
 
       <div className={styles["profile-form-fields"]}>
@@ -196,7 +201,10 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         </div>
 
         <div className={styles["profile-form-field"]}>
-          <label className={styles["profile-form-label"]} htmlFor="profile-password">
+          <label
+            className={styles["profile-form-label"]}
+            htmlFor="profile-password"
+          >
             Mật khẩu
           </label>
 
@@ -205,7 +213,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
               id="profile-password"
               required={isEditing}
               aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? "profile-password-error" : undefined}
+              aria-describedby={
+                errors.password ? "profile-password-error" : undefined
+              }
               type={showPassword ? "text" : "password"}
               value={isEditing ? newPassword : "********"}
               placeholder={isEditing ? "Nhập mật khẩu mới" : ""}
@@ -261,13 +271,19 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
             </button>
           </div>
           {errors.password && (
-            <span id="profile-password-error" className={inputStyles["input-error-message"]} role="alert">
+            <span
+              id="profile-password-error"
+              className={inputStyles["input-error-message"]}
+              role="alert"
+            >
               {errors.password}
             </span>
           )}
         </div>
 
-        <div className={`${styles["profile-form-field"]} ${styles["profile-form-field-full"]}`}>
+        <div
+          className={`${styles["profile-form-field"]} ${styles["profile-form-field-full"]}`}
+        >
           <Input
             label="Email"
             position="top"
@@ -277,7 +293,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           />
         </div>
 
-        <div className={`${styles["profile-form-field"]} ${styles["profile-form-field-full"]}`}>
+        <div
+          className={`${styles["profile-form-field"]} ${styles["profile-form-field-full"]}`}
+        >
           <Input
             label="Vai trò"
             position="top"

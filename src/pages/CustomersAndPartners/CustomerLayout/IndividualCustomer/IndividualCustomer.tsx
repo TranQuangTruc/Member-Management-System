@@ -29,7 +29,10 @@ import {
   getListIndividual,
 } from "../../../../services/apiIndividualCustomer";
 import { IndividualFormValues } from "../../../../types/typesCustomer";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
@@ -56,7 +59,7 @@ const statusText = (isActive: boolean) =>
 
 // Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng.
 const handleToIndividualRow = (
-  individuals: IndividualFormValues[]
+  individuals: IndividualFormValues[],
 ): IndividualRow[] => {
   return individuals.map((item) => ({
     loginCode: item.loginCode,
@@ -108,7 +111,7 @@ const IndividualCustomer = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/individual/${loginCode}/fee-history`,
-      }
+      },
     );
     if (hasPermission("5.2")) {
       items.push({
@@ -164,7 +167,7 @@ const IndividualCustomer = () => {
         setLoading(false);
       }
     },
-    [page, filters.industry, filters.field, filters.boardTitle, search]
+    [page, filters.industry, filters.field, filters.boardTitle, search],
   );
 
   // Tải tổng số lượng khách hàng cá nhân theo bộ lọc từ API.
@@ -184,7 +187,7 @@ const IndividualCustomer = () => {
         console.error("Lỗi lấy số lượng cá nhân:", err);
       }
     },
-    [filters.industry, filters.field, filters.boardTitle, search]
+    [filters.industry, filters.field, filters.boardTitle, search],
   );
 
   useEffect(() => {
@@ -217,7 +220,9 @@ const IndividualCustomer = () => {
       await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
-      toast.error(`Xóa khách hàng cá nhân thất bại: ${err instanceof Error ? err.message : String(err)}`);
+      toast.error(
+        `Xóa khách hàng cá nhân thất bại: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       setDeleteCode(null);
     }
@@ -276,12 +281,9 @@ const IndividualCustomer = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu khách hàng từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -301,7 +303,7 @@ const IndividualCustomer = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 

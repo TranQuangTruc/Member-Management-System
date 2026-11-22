@@ -25,7 +25,12 @@ export const validateSponsorForm = (values: SponsorFormValues): Errors => {
     "Vui lòng nhập sản phẩm tài trợ.",
   );
   checkRequired(errors, "unit", values.unit, "Vui lòng nhập đơn vị.");
-  checkRequired(errors, "sponsorContent", values.sponsorContent, "Vui lòng nhập nội dung tài trợ.");
+  checkRequired(
+    errors,
+    "sponsorContent",
+    values.sponsorContent,
+    "Vui lòng nhập nội dung tài trợ.",
+  );
   checkRequired(errors, "quantity", values.quantity, "Vui lòng nhập số lượng.");
   checkRequired(
     errors,

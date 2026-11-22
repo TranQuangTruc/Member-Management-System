@@ -73,4 +73,3 @@ export const initialAdminAccounts: AdminAccountBackendDto[] = [
     password: "Password123!",
   },
 ];
-

@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -8,6 +7,7 @@ import {
   subscribePartners,
   updatePartner,
 } from "../../../data/partners.mock";
+import { updatePartnerApi } from "../../../services/apiPartner";
 
 import type {
   Partner,
@@ -71,7 +71,7 @@ const cloneValues = (values: FormValues): FormValues => ({
  */
 const clearError = (
   setErrors: React.Dispatch<React.SetStateAction<Record<string, string>>>,
-  field: string
+  field: string,
 ) => {
   setErrors((prev) => {
     if (!prev[field]) return prev;
@@ -93,7 +93,7 @@ const PartnerCreateDetail = () => {
   const partners = useSyncExternalStore(
     subscribePartners,
     getPartners,
-    getPartners
+    getPartners,
   );
 
   const partner = partners.find((item) => item.loginCode === id);
@@ -103,7 +103,7 @@ const PartnerCreateDetail = () => {
     useState<FormValues>(createEmptyValues);
 
   const [additionalContacts, setAdditionalContacts] = useState<ContactInfo[]>(
-    []
+    [],
   );
   const [originalContacts, setOriginalContacts] = useState<ContactInfo[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -142,7 +142,7 @@ const PartnerCreateDetail = () => {
    */
   const updateValue = <K extends keyof FormValues>(
     key: K,
-    value: FormValues[K]
+    value: FormValues[K],
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
 
@@ -154,10 +154,9 @@ const PartnerCreateDetail = () => {
    */
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
-    value: string
+    value: string,
   ) => {
-    const normalizedValue =
-      field === "phone" ? formatPhoneInput(value) : value;
+    const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
 
     setValues((prev) => ({
       ...prev,
@@ -167,8 +166,7 @@ const PartnerCreateDetail = () => {
       },
     }));
 
-    const validateName =
-      field === "loginCode" ? "partnerCode" : String(field);
+    const validateName = field === "loginCode" ? "partnerCode" : String(field);
 
     const error = validateCommonField(validateName, normalizedValue);
     const key = `personalInfo.${field}`;
@@ -185,7 +183,7 @@ const PartnerCreateDetail = () => {
    */
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
-    value: string | string[]
+    value: string | string[],
   ) => {
     setValues((prev) => ({
       ...prev,
@@ -206,17 +204,14 @@ const PartnerCreateDetail = () => {
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
-    value: string
+    value: string,
   ) => {
-    const normalizedValue =
-      field === "phone" ? formatPhoneInput(value) : value;
+    const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
 
     setAdditionalContacts((prev) =>
       prev.map((contact, i) =>
-        i === index
-          ? { ...contact, [field]: normalizedValue }
-          : contact
-      )
+        i === index ? { ...contact, [field]: normalizedValue } : contact,
+      ),
     );
 
     const key = `additionalContacts.${index}.${field}`;
@@ -283,14 +278,17 @@ const PartnerCreateDetail = () => {
       ? values.personalInfo.cardCode
       : values.cardCode;
 
-    updatePartner(id, {
+    const updatedData = {
       loginCode: code.trim(),
       cardCode: cardCode.trim(),
       name: name.trim(),
       partnerType: (isIndividual ? "individual" : "company") as PartnerType,
       category: category as PartnerCategory,
       isActive: partner.isActive,
-    });
+    };
+
+    updatePartner(id, updatedData);
+    void updatePartnerApi(id, updatedData).catch(() => {});
 
     setErrors({});
     setIsEditing(false);
@@ -304,11 +302,7 @@ const PartnerCreateDetail = () => {
           <h1 className={styles.title}>Không tìm thấy đối tác</h1>
 
           <div className={styles.actions}>
-            <Button
-              text="Đóng"
-              primary={false}
-              onClick={() => navigate(-1)}
-            />
+            <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
           </div>
         </div>
       </div>

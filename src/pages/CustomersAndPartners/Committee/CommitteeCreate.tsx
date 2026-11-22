@@ -8,7 +8,7 @@ const CommitteeCreate = () => {
   const navigate = useNavigate();
   const handleCreate = async (
     values: CommitteeMemberFormState,
-    avatarFile: File | null
+    avatarFile: File | null,
   ) => {
     // console.log(values);
     const newCommittee = await addCommittee(values, avatarFile);

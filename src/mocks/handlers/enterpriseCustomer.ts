@@ -28,7 +28,7 @@ export const enterpriseCustomerHandlers = [
           (item) =>
             item.nameVi?.toLowerCase().includes(searchText!) ||
             item.loginCode?.toLowerCase().includes(searchText!) ||
-            item.taxCode?.toLowerCase().includes(searchText!)
+            item.taxCode?.toLowerCase().includes(searchText!),
         );
       }
 
@@ -40,21 +40,21 @@ export const enterpriseCustomerHandlers = [
       // Lọc theo thị trường
       if (!isWildcard(String(params.market))) {
         filtered = filtered.filter((item) =>
-          item.markets?.includes(String(params.market))
+          item.markets?.includes(String(params.market)),
         );
       }
 
       // Lọc theo khách hàng mục tiêu
       if (!isWildcard(targetCustomer)) {
         filtered = filtered.filter((item) =>
-          item.targetCustomers?.includes(targetCustomer!)
+          item.targetCustomers?.includes(targetCustomer!),
         );
       }
 
       // Lọc theo địa chỉ
       if (!isWildcard(address)) {
         filtered = filtered.filter((item) =>
-          item.headOffice?.toLowerCase().includes(address!.toLowerCase())
+          item.headOffice?.toLowerCase().includes(address!.toLowerCase()),
         );
       }
 
@@ -64,7 +64,7 @@ export const enterpriseCustomerHandlers = [
       const result = filtered.slice(start, start + size);
 
       return HttpResponse.json(result);
-    }
+    },
   ),
 
   // 2. Lấy số lượng bản ghi: GET /api/EnterpriseCustomer/count/:field/:market
@@ -85,7 +85,7 @@ export const enterpriseCustomerHandlers = [
         filtered = filtered.filter(
           (item) =>
             item.nameVi?.toLowerCase().includes(searchText!) ||
-            item.loginCode?.toLowerCase().includes(searchText!)
+            item.loginCode?.toLowerCase().includes(searchText!),
         );
       }
       if (!isWildcard(String(params.field))) {
@@ -93,23 +93,23 @@ export const enterpriseCustomerHandlers = [
       }
       if (!isWildcard(String(params.market))) {
         filtered = filtered.filter((item) =>
-          item.markets?.includes(String(params.market))
+          item.markets?.includes(String(params.market)),
         );
       }
       if (!isWildcard(targetCustomer)) {
         filtered = filtered.filter((item) =>
-          item.targetCustomers?.includes(targetCustomer!)
+          item.targetCustomers?.includes(targetCustomer!),
         );
       }
       if (!isWildcard(address)) {
         filtered = filtered.filter((item) =>
-          item.headOffice?.toLowerCase().includes(address!.toLowerCase())
+          item.headOffice?.toLowerCase().includes(address!.toLowerCase()),
         );
       }
 
       // Backend C# trả về object { count: number }
       return HttpResponse.json({ count: filtered.length });
-    }
+    },
   ),
 
   // 3. Xem chi tiết theo loginCode: GET /api/EnterpriseCustomer/bylogincode/:loginCode
@@ -117,7 +117,7 @@ export const enterpriseCustomerHandlers = [
     "/api/EnterpriseCustomer/bylogincode/:loginCode",
     async ({ params }) => {
       const found = enterprises.find(
-        (item) => item.loginCode === params.loginCode
+        (item) => item.loginCode === params.loginCode,
       );
       if (!found) {
         return new HttpResponse("Không tìm thấy khách hàng doanh nghiệp", {
@@ -125,7 +125,7 @@ export const enterpriseCustomerHandlers = [
         });
       }
       return HttpResponse.json(found);
-    }
+    },
   ),
 
   // 4. Thêm mới: POST /api/EnterpriseCustomer
@@ -144,7 +144,7 @@ export const enterpriseCustomerHandlers = [
     async ({ params, request }) => {
       const body = (await request.json()) as EnterpriseBackendDto;
       const index = enterprises.findIndex(
-        (item) => item.loginCode === params.loginCode
+        (item) => item.loginCode === params.loginCode,
       );
       if (index === -1) {
         return new HttpResponse("Không tìm thấy khách hàng doanh nghiệp", {
@@ -153,13 +153,13 @@ export const enterpriseCustomerHandlers = [
       }
       enterprises[index] = { ...enterprises[index], ...body };
       return HttpResponse.json({ msg: "Updated" });
-    }
+    },
   ),
 
   // 6. Xóa: DELETE /api/EnterpriseCustomer/:loginCode
   http.delete("/api/EnterpriseCustomer/:loginCode", async ({ params }) => {
     const index = enterprises.findIndex(
-      (item) => item.loginCode === params.loginCode
+      (item) => item.loginCode === params.loginCode,
     );
     if (index !== -1) {
       enterprises.splice(index, 1);

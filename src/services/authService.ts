@@ -72,7 +72,7 @@ export const verifyResetCode = (email: string, code: string): Promise<void> =>
 export const resetPassword = (
   email: string,
   code: string,
-  newPassword: string
+  newPassword: string,
 ): Promise<void> =>
   new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -93,7 +93,7 @@ export const saveSession = (user: AuthUser, remember: boolean): void => {
   sessionStorage.removeItem(SESSION_KEY);
   (remember ? localStorage : sessionStorage).setItem(
     SESSION_KEY,
-    JSON.stringify(user)
+    JSON.stringify(user),
   );
 };
 

@@ -1,4 +1,3 @@
-
 import { useContext } from "react";
 import { OrganizationContext } from "./OrganizationLayout";
 import CategoryList from "../CategoryList/CategoryList";
@@ -10,9 +9,7 @@ function Organization() {
   const { hasPermission } = usePermission();
 
   if (!organizationContext) {
-    throw new Error(
-      "Organization phai nam trong OrganizationLayout"
-    );
+    throw new Error("Organization phai nam trong OrganizationLayout");
   }
 
   const { organizations, setOrganizations } = organizationContext;

@@ -1,5 +1,8 @@
 import { http, HttpResponse, delay } from "msw";
-import { initialAdminAccounts, AdminAccountBackendDto } from "../data/adminAccount.mock";
+import {
+  initialAdminAccounts,
+  AdminAccountBackendDto,
+} from "../data/adminAccount.mock";
 
 let adminAccounts: AdminAccountBackendDto[] = [...initialAdminAccounts];
 
@@ -15,10 +18,14 @@ export const adminAccountHandlers = [
     await delay(100);
     const username = String(params.username).toLowerCase();
     const found = adminAccounts.find(
-      (a) => a.userName.toLowerCase() === username || a.username.toLowerCase() === username
+      (a) =>
+        a.userName.toLowerCase() === username ||
+        a.username.toLowerCase() === username,
     );
     if (!found) {
-      return new HttpResponse("Không tìm thấy tài khoản quản trị", { status: 404 });
+      return new HttpResponse("Không tìm thấy tài khoản quản trị", {
+        status: 404,
+      });
     }
     return HttpResponse.json(found);
   }),
@@ -36,12 +43,18 @@ export const adminAccountHandlers = [
     const contentType = request.headers.get("content-type") || "";
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      username = String(formData.get("UserName") || formData.get("username") || "");
-      fullName = String(formData.get("FullName") || formData.get("fullName") || "");
+      username = String(
+        formData.get("UserName") || formData.get("username") || "",
+      );
+      fullName = String(
+        formData.get("FullName") || formData.get("fullName") || "",
+      );
       phone = String(formData.get("Phone") || formData.get("phone") || "");
       roleId = Number(formData.get("RoleId") || formData.get("roleId") || 1);
       isActive = formData.get("IsActive") !== "false";
-      password = String(formData.get("Password") || formData.get("password") || password);
+      password = String(
+        formData.get("Password") || formData.get("password") || password,
+      );
     } else {
       const body = (await request.json()) as any;
       username = body.userName || body.username || "";
@@ -54,10 +67,16 @@ export const adminAccountHandlers = [
 
     username = username.trim();
     if (!username) {
-      return new HttpResponse("Tên đăng nhập không được để trống", { status: 400 });
+      return new HttpResponse("Tên đăng nhập không được để trống", {
+        status: 400,
+      });
     }
 
-    if (adminAccounts.some((a) => a.userName.toLowerCase() === username.toLowerCase())) {
+    if (
+      adminAccounts.some(
+        (a) => a.userName.toLowerCase() === username.toLowerCase(),
+      )
+    ) {
       return new HttpResponse("Tên đăng nhập đã tồn tại", { status: 400 });
     }
 
@@ -83,11 +102,15 @@ export const adminAccountHandlers = [
     await delay(100);
     const targetUsername = String(params.username).toLowerCase();
     const index = adminAccounts.findIndex(
-      (a) => a.userName.toLowerCase() === targetUsername || a.username.toLowerCase() === targetUsername
+      (a) =>
+        a.userName.toLowerCase() === targetUsername ||
+        a.username.toLowerCase() === targetUsername,
     );
 
     if (index === -1) {
-      return new HttpResponse("Không tìm thấy tài khoản để cập nhật", { status: 404 });
+      return new HttpResponse("Không tìm thấy tài khoản để cập nhật", {
+        status: 404,
+      });
     }
 
     let updates: any = {};
@@ -98,7 +121,10 @@ export const adminAccountHandlers = [
         fullName: formData.get("FullName") || formData.get("fullName"),
         phone: formData.get("Phone") || formData.get("phone"),
         roleId: formData.get("RoleId") || formData.get("roleId"),
-        isActive: formData.get("IsActive") !== null ? formData.get("IsActive") !== "false" : undefined,
+        isActive:
+          formData.get("IsActive") !== null
+            ? formData.get("IsActive") !== "false"
+            : undefined,
       };
     } else {
       updates = await request.json();
@@ -110,10 +136,14 @@ export const adminAccountHandlers = [
     adminAccounts[index] = {
       ...current,
       fullName: updates.fullName?.trim() || current.fullName,
-      phone: updates.phone !== undefined ? String(updates.phone) : current.phone,
+      phone:
+        updates.phone !== undefined ? String(updates.phone) : current.phone,
       roleId,
       role: roleId,
-      isActive: updates.isActive !== undefined ? Boolean(updates.isActive) : current.isActive,
+      isActive:
+        updates.isActive !== undefined
+          ? Boolean(updates.isActive)
+          : current.isActive,
       avatar: updates.avatar !== undefined ? updates.avatar : current.avatar,
     };
 
@@ -125,34 +155,48 @@ export const adminAccountHandlers = [
     await delay(100);
     const targetUsername = String(params.username).toLowerCase();
     const index = adminAccounts.findIndex(
-      (a) => a.userName.toLowerCase() === targetUsername || a.username.toLowerCase() === targetUsername
+      (a) =>
+        a.userName.toLowerCase() === targetUsername ||
+        a.username.toLowerCase() === targetUsername,
     );
 
     if (index === -1) {
-      return new HttpResponse("Không tìm thấy tài khoản để xóa", { status: 404 });
+      return new HttpResponse("Không tìm thấy tài khoản để xóa", {
+        status: 404,
+      });
     }
 
     adminAccounts.splice(index, 1);
-    return HttpResponse.json({ success: true, message: "Deleted" }, { status: 200 });
+    return HttpResponse.json(
+      { success: true, message: "Deleted" },
+      { status: 200 },
+    );
   }),
 
   // 6. Đổi mật khẩu tài khoản: PATCH /api/AdminAccount/:username/password
-  http.patch("/api/AdminAccount/:username/password", async ({ params, request }) => {
-    await delay(100);
-    const targetUsername = String(params.username).toLowerCase();
-    const found = adminAccounts.find(
-      (a) => a.userName.toLowerCase() === targetUsername || a.username.toLowerCase() === targetUsername
-    );
+  http.patch(
+    "/api/AdminAccount/:username/password",
+    async ({ params, request }) => {
+      await delay(100);
+      const targetUsername = String(params.username).toLowerCase();
+      const found = adminAccounts.find(
+        (a) =>
+          a.userName.toLowerCase() === targetUsername ||
+          a.username.toLowerCase() === targetUsername,
+      );
 
-    if (!found) {
-      return new HttpResponse("Không tìm thấy tài khoản", { status: 404 });
-    }
+      if (!found) {
+        return new HttpResponse("Không tìm thấy tài khoản", { status: 404 });
+      }
 
-    const body = (await request.json()) as any;
-    if (body.newPassword) {
-      found.password = body.newPassword;
-    }
-    return HttpResponse.json({ success: true, message: "Mật khẩu đã được thay đổi" }, { status: 200 });
-  }),
+      const body = (await request.json()) as any;
+      if (body.newPassword) {
+        found.password = body.newPassword;
+      }
+      return HttpResponse.json(
+        { success: true, message: "Mật khẩu đã được thay đổi" },
+        { status: 200 },
+      );
+    },
+  ),
 ];
-

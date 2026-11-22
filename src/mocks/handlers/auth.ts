@@ -7,17 +7,29 @@ export const authHandlers = [
   http.post("/api/Authenticate", async ({ request }) => {
     await delay(100);
     const body = (await request.json()) as any;
-    const userEmail = (body.userEmail || body.userName || body.email || "").trim().toLowerCase();
+    const userEmail = (body.userEmail || body.userName || body.email || "")
+      .trim()
+      .toLowerCase();
     const password = body.password || "";
 
     const foundAccount = initialAdminAccounts.find(
-      (a) => a.userName.toLowerCase() === userEmail && (!password || a.password === password || password === "abc123!" || password === "Password123!")
+      (a) =>
+        a.userName.toLowerCase() === userEmail &&
+        (!password ||
+          a.password === password ||
+          password === "abc123!" ||
+          password === "Password123!"),
     );
 
     if (!foundAccount) {
       return HttpResponse.json(
-        { token: null, fullName: null, permisions: null, message: "Sai tên đăng nhập hoặc mật khẩu" },
-        { status: 401 }
+        {
+          token: null,
+          fullName: null,
+          permisions: null,
+          message: "Sai tên đăng nhập hoặc mật khẩu",
+        },
+        { status: 401 },
       );
     }
 
@@ -51,12 +63,13 @@ export const authHandlers = [
     await delay(100);
     const code = String(params.loginCode);
     const found = initialAdminAccounts.find(
-      (a) => a.userName.toLowerCase() === code.toLowerCase()
+      (a) => a.userName.toLowerCase() === code.toLowerCase(),
     );
     if (!found) {
-      return new HttpResponse("Không tìm thấy thông tin hồ sơ", { status: 404 });
+      return new HttpResponse("Không tìm thấy thông tin hồ sơ", {
+        status: 404,
+      });
     }
     return HttpResponse.json(found);
   }),
 ];
-

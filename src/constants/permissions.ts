@@ -281,4 +281,3 @@ export const viewPerms = (groupIds: number[]): string[] =>
         .filter((p) => p.title.startsWith("Xem"))
         .map((p) => p.id),
     );
-

@@ -112,5 +112,3 @@ export const yearOptions: Option[] = [
     value: String(year),
   })),
 ];
-
-

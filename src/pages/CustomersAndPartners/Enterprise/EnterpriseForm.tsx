@@ -8,7 +8,10 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import { emptyContact, emptyEnterprise } from "../../../constants/initialValues";
+import {
+  emptyContact,
+  emptyEnterprise,
+} from "../../../constants/initialValues";
 import {
   activeOptions,
   certificateOptions,
@@ -228,11 +231,7 @@ const EnterpriseForm = ({
   const footer =
     mode === "view" ? (
       <>
-        <Button
-          text="Đóng"
-          primary={false}
-          onClick={() => navigate(-1)}
-        />
+        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
         {hasPermission("4.3") && (
           <Button
             text="Chỉnh sửa"

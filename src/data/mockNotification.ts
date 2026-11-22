@@ -72,7 +72,8 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
     title: "Hủy lịch họp ngày 22/8/2022",
     channel: "notification",
     sendAt: SEND_AT,
-    content: "Lịch họp ngày 22/8/2022 được hủy, sẽ có thông báo lịch họp mới sau.",
+    content:
+      "Lịch họp ngày 22/8/2022 được hủy, sẽ có thông báo lịch họp mới sau.",
     recipientIds: ["1", "2", "3", "4"],
     extraEmails: [],
     confirms: { "1": "joined", "2": "joined", "3": "pending", "4": "declined" },

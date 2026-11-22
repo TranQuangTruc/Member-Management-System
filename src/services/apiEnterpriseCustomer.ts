@@ -19,13 +19,13 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     const errorText = await res.json().catch(() => res.statusText);
     console.log(errorText);
     throw new Error(
-      typeof errorText === "string" ? errorText : JSON.stringify(errorText)
+      typeof errorText === "string" ? errorText : JSON.stringify(errorText),
     );
   }
   data = await res.json();
   if (data.loginCode)
     toast.success(
-      `Đã thêm khách hàng doanh nghiệp ${data.loginCode} ${data.nameVi}`
+      `Đã thêm khách hàng doanh nghiệp ${data.loginCode} ${data.nameVi}`,
     );
   // console.log("3", mapApiToForm(data));
   return mapApiToForm(data);
@@ -100,7 +100,7 @@ export const getListEnterprise = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy danh sách khách hàng doanh nghiệp thất bại");
@@ -137,7 +137,7 @@ export const getCountEnterprise = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Phân trang thất bại");

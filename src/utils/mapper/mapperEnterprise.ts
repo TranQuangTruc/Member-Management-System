@@ -87,7 +87,9 @@ export const mapFormToApi = (dataFe: EnterpriseFormValues) => {
 };
 
 // Chuyển dữ liệu phản hồi API doanh nghiệp sang dữ liệu form.
-export const mapApiToForm = (dataBe: EnterpriseBackendDto): EnterpriseFormValues => {
+export const mapApiToForm = (
+  dataBe: EnterpriseBackendDto,
+): EnterpriseFormValues => {
   const handleGender = (gender?: number | string | null): Gender => {
     if (gender === null || gender === undefined) return "";
     if (gender === 0 || gender === "0" || gender === "male") return "male";

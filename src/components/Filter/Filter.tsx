@@ -86,7 +86,10 @@ const Filter = ({
         {isOpen && (
           <ul className={styles["filter-options"]} role="listbox">
             {options.map((opt, index) => (
-              <li key={`${opt.value}-${opt.label}-${index}`} role="presentation">
+              <li
+                key={`${opt.value}-${opt.label}-${index}`}
+                role="presentation"
+              >
                 <button
                   type="button"
                   role="option"

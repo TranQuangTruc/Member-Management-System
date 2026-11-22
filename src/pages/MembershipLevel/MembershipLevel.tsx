@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import { getMembershipLevels } from "../../services/membershipLevelService";
 import { getLevels } from "../../data/levels.mock";
 import type { Level } from "../../types/typesLevel";
 import { formatMoneyInput } from "../../utils/formatCustomer";
@@ -12,7 +13,22 @@ import styles from "./LevelForm.module.css";
 // Danh sách hạng thành viên, tìm kiếm và mở thông tin của đúng ID.
 const MembershipLevel = () => {
   const [keyword, setKeyword] = useState("");
-  const levels = searchItems(getLevels(), keyword, (level) => [
+  const [levelList, setLevelList] = useState<Level[]>(getLevels());
+
+  // Tải danh sách hạng thành viên từ MSW API
+  useEffect(() => {
+    let active = true;
+    getMembershipLevels()
+      .then((data) => {
+        if (active && data.length > 0) setLevelList(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const levels = searchItems(levelList, keyword, (level) => [
     level.name,
     level.description,
     level.monthlyFee,
@@ -22,19 +38,45 @@ const MembershipLevel = () => {
   ]);
 
   const columns: TableColumn<Level>[] = [
-    { key: "stt", title: "STT", width: "9.47%", align: "center", render: (_value, _level, index) => index + 1 },
-    { key: "name", title: "Tên hạng thành viên", dataIndex: "name", width: "21.94%" },
-    { key: "description", title: "Mô tả", dataIndex: "description", width: "10.45%" },
     {
-      key: "monthlyFee", title: "Mức phí phải nộp (VNĐ)", align: "right", width: "21.03%",
+      key: "stt",
+      title: "STT",
+      width: "9.47%",
+      align: "center",
+      render: (_value, _level, index) => index + 1,
+    },
+    {
+      key: "name",
+      title: "Tên hạng thành viên",
+      dataIndex: "name",
+      width: "21.94%",
+    },
+    {
+      key: "description",
+      title: "Mô tả",
+      dataIndex: "description",
+      width: "10.45%",
+    },
+    {
+      key: "monthlyFee",
+      title: "Mức phí phải nộp (VNĐ)",
+      align: "right",
+      width: "21.03%",
       render: (_value, level) => formatMoneyInput(String(level.monthlyFee)),
     },
     {
-      key: "minimumContribution", title: "Tài trợ tối thiểu (VNĐ)", align: "right", width: "23.89%",
-      render: (_value, level) => formatMoneyInput(String(level.minimumContribution)),
+      key: "minimumContribution",
+      title: "Tài trợ tối thiểu (VNĐ)",
+      align: "right",
+      width: "23.89%",
+      render: (_value, level) =>
+        formatMoneyInput(String(level.minimumContribution)),
     },
     {
-      key: "actions", title: "Hành động", align: "center", width: "13.22%",
+      key: "actions",
+      title: "Hành động",
+      align: "center",
+      width: "13.22%",
       render: (_value, level) => (
         <Link
           className={styles["detail-link"]}
@@ -54,10 +96,19 @@ const MembershipLevel = () => {
       <div className={styles["list-content"]}>
         <label className={styles["search-field"]}>
           <span>Tìm kiếm</span>
-          <Search className={styles["search-control"]} value={keyword} onChange={setKeyword} />
+          <Search
+            className={styles["search-control"]}
+            value={keyword}
+            onChange={setKeyword}
+          />
         </label>
         <div className={styles["table-scroll"]}>
-          <Table columns={columns} data={levels} rowKey="id" className={styles["level-table"]} />
+          <Table
+            columns={columns}
+            data={levels}
+            rowKey="id"
+            className={styles["level-table"]}
+          />
         </div>
       </div>
     </section>

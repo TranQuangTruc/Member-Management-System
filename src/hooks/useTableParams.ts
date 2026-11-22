@@ -44,10 +44,7 @@ export const useTableParams = <T extends Record<string, string>>({
     (updater: number | ((prev: number) => number)) => {
       setSearchParams(
         (prev) => {
-          const current = Math.max(
-            1,
-            Number(prev.get("page")) || defaultPage
-          );
+          const current = Math.max(1, Number(prev.get("page")) || defaultPage);
           const nextVal =
             typeof updater === "function" ? updater(current) : updater;
           const next = new URLSearchParams(prev);
@@ -58,10 +55,10 @@ export const useTableParams = <T extends Record<string, string>>({
           }
           return next;
         },
-        { replace: true }
+        { replace: true },
       );
     },
-    [defaultPage, setSearchParams]
+    [defaultPage, setSearchParams],
   );
 
   const debouncedSetSearch = useMemo(
@@ -79,10 +76,10 @@ export const useTableParams = <T extends Record<string, string>>({
             next.delete("page");
             return next;
           },
-          { replace: true }
+          { replace: true },
         );
       }, searchDebounceMs),
-    [searchDebounceMs, setSearchParams]
+    [searchDebounceMs, setSearchParams],
   );
 
   useEffect(() => {
@@ -97,7 +94,7 @@ export const useTableParams = <T extends Record<string, string>>({
       setSearchInputState(val);
       debouncedSetSearch(val);
     },
-    [debouncedSetSearch]
+    [debouncedSetSearch],
   );
 
   // Áp dụng từ khóa tìm kiếm ngay lập tức lên URL khi nhấn Enter.
@@ -120,10 +117,10 @@ export const useTableParams = <T extends Record<string, string>>({
           next.delete("page");
           return next;
         },
-        { replace: true }
+        { replace: true },
       );
     },
-    [defaultFilters, setSearchParams]
+    [defaultFilters, setSearchParams],
   );
 
   // Đặt lại toàn bộ tìm kiếm, bộ lọc và số trang về mặc định.
@@ -138,7 +135,7 @@ export const useTableParams = <T extends Record<string, string>>({
         }
         return next;
       },
-      { replace: true }
+      { replace: true },
     );
   }, [defaultFilters, setSearchParams]);
 
@@ -156,4 +153,3 @@ export const useTableParams = <T extends Record<string, string>>({
 };
 
 export default useTableParams;
-

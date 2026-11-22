@@ -45,7 +45,10 @@ const CommitteeFields = ({
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode === "view";
-  const terms = values.terms.split(",").map((term) => term.trim()).filter(Boolean);
+  const terms = values.terms
+    .split(",")
+    .map((term) => term.trim())
+    .filter(Boolean);
   // Dùng lựa chọn nhiệm kỳ chung và giữ các giá trị đã lưu từ CSV.
   const termOptions = Array.from(
     new Set([...boardTermOptions.map((option) => option.label), ...terms]),
@@ -53,11 +56,14 @@ const CommitteeFields = ({
   // Kiểm tra ô vừa nhập ngay; lỗi form trống chỉ xuất hiện khi submit.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
-    const nextValue = name === "terms" && Array.isArray(value) ? value.join(", ") : value;
+    const nextValue =
+      name === "terms" && Array.isArray(value) ? value.join(", ") : value;
     const nextValues = { ...values, [name]: nextValue };
     setValues(nextValues);
     const checked = validate(nextValues);
-    setErrors((current) => updateClubErrors(current, checked, { [name]: nextValue }));
+    setErrors((current) =>
+      updateClubErrors(current, checked, { [name]: nextValue }),
+    );
   };
   // Không cho trùng mã BĐH trong cùng Club khi mã được nhập.
   const validate = (nextValues: BoardValues = values) => {

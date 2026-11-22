@@ -4,17 +4,47 @@
  */
 
 const ALLOWED_TAGS = new Set([
-  "B", "STRONG", "I", "EM", "U", "S", "STRIKE", "DEL", "FONT", "SPAN", "DIV", "P",
-  "BR", "UL", "OL", "LI", "BLOCKQUOTE",
+  "B",
+  "STRONG",
+  "I",
+  "EM",
+  "U",
+  "S",
+  "STRIKE",
+  "DEL",
+  "FONT",
+  "SPAN",
+  "DIV",
+  "P",
+  "BR",
+  "UL",
+  "OL",
+  "LI",
+  "BLOCKQUOTE",
 ]);
 
 // Thẻ bị loại bỏ cùng toàn bộ nội dung bên trong
 const DROP_TAGS = new Set([
-  "SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "LINK", "META", "SVG", "MATH", "TEMPLATE",
+  "SCRIPT",
+  "STYLE",
+  "IFRAME",
+  "OBJECT",
+  "EMBED",
+  "LINK",
+  "META",
+  "SVG",
+  "MATH",
+  "TEMPLATE",
 ]);
 
 const ALLOWED_STYLE_PROPS = new Set([
-  "color", "font-size", "margin-left", "text-align", "text-decoration", "font-weight", "font-style",
+  "color",
+  "font-size",
+  "margin-left",
+  "text-align",
+  "text-decoration",
+  "font-weight",
+  "font-style",
 ]);
 
 const SAFE_STYLE_VALUE = /^[#\w\s.,()%-]+$/;
@@ -37,7 +67,8 @@ const cleanStyle = (style: string): string =>
     .join("; ");
 
 const cleanNode = (node: Node, doc: Document): Node | null => {
-  if (node.nodeType === Node.TEXT_NODE) return doc.createTextNode(node.textContent ?? "");
+  if (node.nodeType === Node.TEXT_NODE)
+    return doc.createTextNode(node.textContent ?? "");
   if (node.nodeType !== Node.ELEMENT_NODE) return null;
 
   const el = node as Element;
@@ -57,7 +88,8 @@ const cleanNode = (node: Node, doc: Document): Node | null => {
   if (tag === "FONT") {
     const color = el.getAttribute("color");
     const size = el.getAttribute("size");
-    if (color && /^#[0-9a-f]{3,8}$/i.test(color)) clean.setAttribute("color", color);
+    if (color && /^#[0-9a-f]{3,8}$/i.test(color))
+      clean.setAttribute("color", color);
     if (size && /^[1-7]$/.test(size)) clean.setAttribute("size", size);
   }
   const style = el.getAttribute("style");

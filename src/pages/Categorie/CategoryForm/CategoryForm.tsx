@@ -11,9 +11,7 @@ export type CategoryValues = {
   description: string;
 };
 
-export type CategoryErrors = Partial<
-  Record<keyof CategoryValues, string>
->;
+export type CategoryErrors = Partial<Record<keyof CategoryValues, string>>;
 
 export type CategoryFormMode = "create" | "detail" | "edit";
 
@@ -95,9 +93,7 @@ function CategoryForm({
               name="description"
               className={styles["description-input"]}
               value={values.description}
-              onChange={(event) =>
-                onChange("description", event.target.value)
-              }
+              onChange={(event) => onChange("description", event.target.value)}
               placeholder={isReadOnly ? "-" : "Nhập mô tả"}
               readOnly={isReadOnly}
             />
@@ -105,24 +101,12 @@ function CategoryForm({
         </div>
 
         <div className={styles["form-actions"]}>
-          <Button
-            text="Hủy"
-            primary={false}
-            onClick={onCancel}
-          />
+          <Button text="Hủy" primary={false} onClick={onCancel} />
 
           {mode === "detail" ? (
-            canEdit && (
-              <Button
-                text="Chỉnh sửa"
-                onClick={onEdit}
-              />
-            )
+            canEdit && <Button text="Chỉnh sửa" onClick={onEdit} />
           ) : (
-            <Button
-              text="Lưu"
-              type="submit"
-            />
+            <Button text="Lưu" type="submit" />
           )}
         </div>
       </form>

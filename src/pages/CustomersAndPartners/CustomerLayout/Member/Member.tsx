@@ -21,7 +21,10 @@ import {
   getListCommittee,
 } from "../../../../services/apiCommittee";
 import { CommitteeMemberFormState } from "../../../../types/typesCommittee";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
@@ -49,7 +52,7 @@ const statusText = (isActive: boolean) =>
 
 // Ánh xạ danh sách form sang dữ liệu hiển thị trên bảng.
 const handleToCommitteeRow = (
-  committees: CommitteeMemberFormState[]
+  committees: CommitteeMemberFormState[],
 ): CommitteeRow[] => {
   return committees.map((item) => ({
     loginCode: item.loginCode,
@@ -116,7 +119,7 @@ const Member = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/committee-members/${loginCode}/fee-history`,
-      }
+      },
     );
     return items;
   };
@@ -142,7 +145,7 @@ const Member = () => {
         setLoading(false);
       }
     },
-    [page, filters.status, search]
+    [page, filters.status, search],
   );
 
   // Tải tổng số lượng Ban Chấp Hành theo bộ lọc từ API.
@@ -160,7 +163,7 @@ const Member = () => {
         console.error("Lỗi lấy số lượng ban chấp hành:", err);
       }
     },
-    [filters.status, search]
+    [filters.status, search],
   );
 
   useEffect(() => {
@@ -248,7 +251,7 @@ const Member = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 

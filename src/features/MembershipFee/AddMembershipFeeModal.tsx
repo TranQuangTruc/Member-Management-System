@@ -1,4 +1,3 @@
-
 import { useEffect, useId, useRef, useState } from "react";
 import Button from "../../components/Button/Button";
 import Checkbox from "../../components/Checkbox/Checkbox";
@@ -8,7 +7,7 @@ import calendarIcon from "../../assets/icons/Calendar.svg";
 import type {
   PaymentRequest,
   UnpaidFeeYear,
-  SearchMember
+  SearchMember,
 } from "../../types/typesMembershipFee";
 import { getUnpaidFeeYears } from "../../services/apiPayment";
 import { search as searchMembers } from "../../services/apiSearch";
@@ -21,9 +20,7 @@ type AddMembershipFeeModalProps = {
   onSubmit: (payments: PaymentRequest[]) => Promise<void>;
 };
 
-type FormErrors = Partial<
-  Record<"customer" | "date" | "fees", string>
->;
+type FormErrors = Partial<Record<"customer" | "date" | "fees", string>>;
 
 // Định dạng số tiền hội phí.
 const formatAmount = (amount: number) =>
@@ -55,9 +52,7 @@ const AddMembershipFeeForm = ({
   const [yearError, setYearError] = useState("");
 
   // Lấy thông tin thành viên đang được chọn.
-  const customer = members.find(
-    (item) => item.loginCode === loginCode,
-  );
+  const customer = members.find((item) => item.loginCode === loginCode);
 
   // Lấy danh sách các năm đã chọn.
   const selectedFees = unpaidYears.filter((fee) =>
@@ -65,10 +60,7 @@ const AddMembershipFeeForm = ({
   );
 
   // Tính tổng tiền các năm đã chọn.
-  const total = selectedFees.reduce(
-    (sum, fee) => sum + fee.amountMoney,
-    0,
-  );
+  const total = selectedFees.reduce((sum, fee) => sum + fee.amountMoney, 0);
 
   // Tải danh sách thành viên từ API Search.
   useEffect(() => {
@@ -133,10 +125,7 @@ const AddMembershipFeeForm = ({
         setUnpaidYears([]);
         setSelectedYears([]);
 
-        const data = await getUnpaidFeeYears(
-          loginCode,
-          controller.signal,
-        );
+        const data = await getUnpaidFeeYears(loginCode, controller.signal);
 
         if (!controller.signal.aborted) {
           setUnpaidYears(data);
@@ -193,9 +182,7 @@ const AddMembershipFeeForm = ({
   // Chọn hoặc bỏ chọn một năm hội phí.
   const handleYearChange = (year: number, checked: boolean) => {
     setSelectedYears((previous) =>
-      checked
-        ? [...previous, year]
-        : previous.filter((item) => item !== year),
+      checked ? [...previous, year] : previous.filter((item) => item !== year),
     );
 
     clearError("fees");
@@ -209,10 +196,7 @@ const AddMembershipFeeForm = ({
       nextErrors.customer = "Vui lòng chọn thành viên.";
     }
 
-    if (
-      !paidDate ||
-      Number.isNaN(new Date(`${paidDate}T00:00:00`).getTime())
-    ) {
+    if (!paidDate || Number.isNaN(new Date(`${paidDate}T00:00:00`).getTime())) {
       nextErrors.date = "Vui lòng chọn ngày đóng hợp lệ.";
     }
 
@@ -262,19 +246,11 @@ const AddMembershipFeeForm = ({
       onClose={onClose}
       footer={
         <>
-          <Button
-            text="Hủy"
-            primary={false}
-            onClick={onClose}
-          />
+          <Button text="Hủy" primary={false} onClick={onClose} />
           <Button
             text={isSubmitting ? "Đang thêm..." : "Thêm"}
             onClick={handleSubmit}
-            disabled={
-              isSubmitting ||
-              isLoadingYears ||
-              isLoadingMembers
-            }
+            disabled={isSubmitting || isLoadingYears || isLoadingMembers}
           />
         </>
       }
@@ -297,9 +273,7 @@ const AddMembershipFeeForm = ({
               }
               className={styles.customerSelect}
               onChange={(value) => {
-                setLoginCode(
-                  Array.isArray(value) ? value[0] ?? "" : value,
-                );
+                setLoginCode(Array.isArray(value) ? (value[0] ?? "") : value);
                 setErrors({});
                 setSubmitError("");
               }}
@@ -374,9 +348,7 @@ const AddMembershipFeeForm = ({
               )}
 
             {!customer && (
-              <p className={styles.muted}>
-                Vui lòng chọn thành viên.
-              </p>
+              <p className={styles.muted}>Vui lòng chọn thành viên.</p>
             )}
 
             {errors.fees && (
@@ -400,10 +372,7 @@ const AddMembershipFeeForm = ({
 
         <div className={styles.column}>
           <div className={styles.dateField}>
-            <label
-              className={styles.label}
-              htmlFor={`${id}-date-button`}
-            >
+            <label className={styles.label} htmlFor={`${id}-date-button`}>
               Ngày đóng{" "}
               <span className={styles.required} aria-hidden="true">
                 *
@@ -427,11 +396,7 @@ const AddMembershipFeeForm = ({
                     : "Chọn ngày đóng"}
                 </span>
 
-                <img
-                  className={styles.dateIcon}
-                  src={calendarIcon}
-                  alt=""
-                />
+                <img className={styles.dateIcon} src={calendarIcon} alt="" />
               </span>
 
               <input

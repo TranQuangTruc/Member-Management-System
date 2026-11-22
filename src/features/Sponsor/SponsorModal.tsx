@@ -201,7 +201,9 @@ const SponsorForm = ({
     submitting.current = true;
     onPendingChange(true);
     try {
-      const profile: SponsorProfileResponse = await getProfile(values.loginCode);
+      const profile: SponsorProfileResponse = await getProfile(
+        values.loginCode,
+      );
       if (!formActive.current) return;
       const memberCode = profile.memberCode?.trim();
       if (!memberCode) throw new Error("Không xác định được mã thành viên.");
@@ -215,7 +217,11 @@ const SponsorForm = ({
       await onSubmit(payload);
     } catch (submitError) {
       // getProfile đã thông báo lỗi phản hồi; tránh hiện thêm cùng một lỗi ở form.
-      if (submitError instanceof Error && submitError.message === "Không thể lấy thông tin profile") return;
+      if (
+        submitError instanceof Error &&
+        submitError.message === "Không thể lấy thông tin profile"
+      )
+        return;
       if (formActive.current) {
         toast.error(
           submitError instanceof Error
@@ -264,9 +270,7 @@ const SponsorForm = ({
             label="Email"
             required
             value={
-              selectedCustomer
-                ? selectedCustomer.email ?? ""
-                : "Tự động"
+              selectedCustomer ? (selectedCustomer.email ?? "") : "Tự động"
             }
             readOnly
             onChange={() => {}}
@@ -501,7 +505,9 @@ const SponsorDetail = ({
       link.remove();
       URL.revokeObjectURL(url);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể tải tệp tài trợ.");
+      toast.error(
+        error instanceof Error ? error.message : "Không thể tải tệp tài trợ.",
+      );
     }
   };
 
@@ -600,7 +606,9 @@ const SponsorDetail = ({
               aria-label="Đính kèm"
             >
               <span className={inputStyles["input-label"]}>Đính kèm</span>
-              <span className={`${styles.attachmentLinks} ${styles.boxedLinks}`}>
+              <span
+                className={`${styles.attachmentLinks} ${styles.boxedLinks}`}
+              >
                 {record.fileNames.map((fileName) => (
                   <a
                     key={fileName}

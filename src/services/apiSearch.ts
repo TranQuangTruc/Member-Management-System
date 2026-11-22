@@ -33,7 +33,7 @@ export const search = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Tìm kiếm thất bại");

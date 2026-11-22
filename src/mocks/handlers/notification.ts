@@ -23,10 +23,14 @@ export const notificationHandlers = [
     let filtered = [...notifications];
 
     if (fromDate && !isNaN(Date.parse(fromDate))) {
-      filtered = filtered.filter((n) => new Date(n.createdDate) >= new Date(fromDate));
+      filtered = filtered.filter(
+        (n) => new Date(n.createdDate) >= new Date(fromDate),
+      );
     }
     if (toDate && !isNaN(Date.parse(toDate))) {
-      filtered = filtered.filter((n) => new Date(n.createdDate) <= new Date(toDate));
+      filtered = filtered.filter(
+        (n) => new Date(n.createdDate) <= new Date(toDate),
+      );
     }
 
     if (searchText && searchText !== "__@_@__" && searchText.trim() !== "") {
@@ -34,11 +38,14 @@ export const notificationHandlers = [
       filtered = filtered.filter(
         (n) =>
           n.title.toLowerCase().includes(query) ||
-          n.content.toLowerCase().includes(query)
+          n.content.toLowerCase().includes(query),
       );
     }
 
-    filtered.sort((a, b) => new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime());
+    filtered.sort(
+      (a, b) =>
+        new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime(),
+    );
 
     const start = (pageNumber - 1) * pageSize;
     const paginated = filtered.slice(start, start + pageSize).map((n) => ({
@@ -56,7 +63,8 @@ export const notificationHandlers = [
     if (shouldPassthrough("notification")) return passthrough();
     const id = Number(params.id);
     const item = notifications.find((n) => n.id === id);
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json({
       ...item,
       createdAt: item.createdAt || item.createdDate,
@@ -70,7 +78,10 @@ export const notificationHandlers = [
   http.post("/api/Notification", async ({ request }) => {
     if (shouldPassthrough("notification")) return passthrough();
     const body = (await request.json()) as any;
-    const nextId = notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1;
+    const nextId =
+      notifications.length > 0
+        ? Math.max(...notifications.map((n) => n.id)) + 1
+        : 1;
     const now = new Date().toISOString();
 
     const newNotification: NotificationBackendDto = {
@@ -97,12 +108,16 @@ export const notificationHandlers = [
     const id = Number(params.id);
     const body = (await request.json()) as Partial<NotificationBackendDto>;
     const index = notifications.findIndex((n) => n.id === id);
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
 
     notifications[index] = {
       ...notifications[index],
       title: body.title !== undefined ? body.title : notifications[index].title,
-      content: body.content !== undefined ? body.content : notifications[index].content,
+      content:
+        body.content !== undefined
+          ? body.content
+          : notifications[index].content,
       channel: body.channel || notifications[index].channel,
       status: body.status || notifications[index].status,
       recipientIds: body.recipientIds || notifications[index].recipientIds,
@@ -117,9 +132,9 @@ export const notificationHandlers = [
     if (shouldPassthrough("notification")) return passthrough();
     const id = Number(params.id);
     const index = notifications.findIndex((n) => n.id === id);
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     notifications.splice(index, 1);
     return HttpResponse.json(true, { status: 200 });
   }),
 ];
-

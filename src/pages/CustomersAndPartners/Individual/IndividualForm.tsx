@@ -186,11 +186,7 @@ const IndividualForm = ({
   const footer =
     mode === "view" ? (
       <>
-        <Button
-          text="Đóng"
-          primary={false}
-          onClick={() => navigate(-1)}
-        />
+        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
         {hasPermission("5.3") && (
           <Button
             text="Chỉnh sửa"

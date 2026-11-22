@@ -21,11 +21,33 @@ let fields: FieldBackendDto[] = [...initialFields];
 let markets: CategoryBackendDto[] = [...initialMarkets];
 let targetCustomers: CategoryBackendDto[] = [...initialTargetCustomers];
 let clubs: ClubBackendDto[] = [...initialClubs];
+let businessCategories: CategoryBackendDto[] = [
+  {
+    code: "DN86",
+    name: "Hãng công nghệ",
+    description: "Doanh nghiệp cung cấp giải pháp công nghệ số và phần mềm",
+  },
+  {
+    code: "DN66",
+    name: "Doanh nghiệp tiềm năng",
+    description: "Doanh nghiệp có tiềm năng tăng trưởng cao trong ngành",
+  },
+  {
+    code: "DN83",
+    name: "Hãng công nghệ",
+    description: "Hãng sản xuất và phát triển phần cứng, thiết bị công nghệ",
+  },
+  {
+    code: "DN94",
+    name: "Doanh nghiệp tiềm năng",
+    description: "Doanh nghiệp khởi nghiệp đổi mới sáng tạo tiềm năng",
+  },
+];
 
 // Lọc mảng danh mục theo từ khóa tìm kiếm nếu có
 const filterBySearch = <T extends { code: string; name: string }>(
   items: T[],
-  searchText: string | null
+  searchText: string | null,
 ): T[] => {
   if (!searchText || searchText === "__@_@__" || searchText.trim() === "") {
     return items;
@@ -34,7 +56,7 @@ const filterBySearch = <T extends { code: string; name: string }>(
   return items.filter(
     (item) =>
       item.code.toLowerCase().includes(query) ||
-      item.name.toLowerCase().includes(query)
+      item.name.toLowerCase().includes(query),
   );
 };
 
@@ -52,8 +74,11 @@ export const categoryHandlers = [
   http.get("/api/Certificate/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const item = certificates.find((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const item = certificates.find(
+      (c) => c.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(item);
   }),
 
@@ -61,8 +86,13 @@ export const categoryHandlers = [
   http.post("/api/Certificate", async ({ request }) => {
     if (shouldPassthrough("category")) return passthrough();
     const body = (await request.json()) as CategoryBackendDto;
-    if (certificates.some((c) => c.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã chứng nhận đã tồn tại" }, { status: 400 });
+    if (
+      certificates.some((c) => c.code.toLowerCase() === body.code.toLowerCase())
+    ) {
+      return HttpResponse.json(
+        { message: "Mã chứng nhận đã tồn tại" },
+        { status: 400 },
+      );
     }
     const newItem: CategoryBackendDto = {
       code: body.code.trim(),
@@ -78,12 +108,19 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<CategoryBackendDto>;
-    const index = certificates.findIndex((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = certificates.findIndex(
+      (c) => c.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     certificates[index] = {
       ...certificates[index],
-      name: body.name !== undefined ? body.name.trim() : certificates[index].name,
-      description: body.description !== undefined ? body.description : certificates[index].description,
+      name:
+        body.name !== undefined ? body.name.trim() : certificates[index].name,
+      description:
+        body.description !== undefined
+          ? body.description
+          : certificates[index].description,
     };
     return HttpResponse.json(certificates[index]);
   }),
@@ -92,10 +129,15 @@ export const categoryHandlers = [
   http.delete("/api/Certificate/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const index = certificates.findIndex((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = certificates.findIndex(
+      (c) => c.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     certificates.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 
   // Lấy danh sách cơ quan và tổ chức liên kết
@@ -110,8 +152,11 @@ export const categoryHandlers = [
   http.get("/api/Organization/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const item = organizations.find((o) => o.code.toLowerCase() === code.toLowerCase());
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const item = organizations.find(
+      (o) => o.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(item);
   }),
 
@@ -119,8 +164,15 @@ export const categoryHandlers = [
   http.post("/api/Organization", async ({ request }) => {
     if (shouldPassthrough("category")) return passthrough();
     const body = (await request.json()) as CategoryBackendDto;
-    if (organizations.some((o) => o.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã tổ chức đã tồn tại" }, { status: 400 });
+    if (
+      organizations.some(
+        (o) => o.code.toLowerCase() === body.code.toLowerCase(),
+      )
+    ) {
+      return HttpResponse.json(
+        { message: "Mã tổ chức đã tồn tại" },
+        { status: 400 },
+      );
     }
     const newItem: CategoryBackendDto = {
       code: body.code.trim(),
@@ -136,12 +188,19 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<CategoryBackendDto>;
-    const index = organizations.findIndex((o) => o.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = organizations.findIndex(
+      (o) => o.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     organizations[index] = {
       ...organizations[index],
-      name: body.name !== undefined ? body.name.trim() : organizations[index].name,
-      description: body.description !== undefined ? body.description : organizations[index].description,
+      name:
+        body.name !== undefined ? body.name.trim() : organizations[index].name,
+      description:
+        body.description !== undefined
+          ? body.description
+          : organizations[index].description,
     };
     return HttpResponse.json(organizations[index]);
   }),
@@ -150,10 +209,15 @@ export const categoryHandlers = [
   http.delete("/api/Organization/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const index = organizations.findIndex((o) => o.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = organizations.findIndex(
+      (o) => o.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     organizations.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 
   // Lấy danh sách nhóm ngành nghề chính
@@ -168,8 +232,11 @@ export const categoryHandlers = [
   http.get("/api/Industry/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const item = industries.find((i) => i.code.toLowerCase() === code.toLowerCase());
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const item = industries.find(
+      (i) => i.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(item);
   }),
 
@@ -177,8 +244,13 @@ export const categoryHandlers = [
   http.post("/api/Industry", async ({ request }) => {
     if (shouldPassthrough("category")) return passthrough();
     const body = (await request.json()) as IndustryBackendDto;
-    if (industries.some((i) => i.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã ngành nghề đã tồn tại" }, { status: 400 });
+    if (
+      industries.some((i) => i.code.toLowerCase() === body.code.toLowerCase())
+    ) {
+      return HttpResponse.json(
+        { message: "Mã ngành nghề đã tồn tại" },
+        { status: 400 },
+      );
     }
     const newItem: IndustryBackendDto = {
       code: body.code.trim(),
@@ -194,12 +266,18 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<IndustryBackendDto>;
-    const index = industries.findIndex((i) => i.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = industries.findIndex(
+      (i) => i.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     industries[index] = {
       ...industries[index],
       name: body.name !== undefined ? body.name.trim() : industries[index].name,
-      description: body.description !== undefined ? body.description : industries[index].description,
+      description:
+        body.description !== undefined
+          ? body.description
+          : industries[index].description,
     };
     return HttpResponse.json(industries[index]);
   }),
@@ -208,17 +286,26 @@ export const categoryHandlers = [
   http.delete("/api/Industry/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const index = industries.findIndex((i) => i.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
-    const isUsed = fields.some((f) => f.industryCode.toLowerCase() === code.toLowerCase());
+    const index = industries.findIndex(
+      (i) => i.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const isUsed = fields.some(
+      (f) => f.industryCode.toLowerCase() === code.toLowerCase(),
+    );
     if (isUsed) {
       return HttpResponse.json(
-        { message: "Không thể xóa ngành nghề đang chứa các lĩnh vực trực thuộc" },
-        { status: 400 }
+        {
+          message: "Không thể xóa ngành nghề đang chứa các lĩnh vực trực thuộc",
+        },
+        { status: 400 },
       );
     }
     industries.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 
   // Lấy danh sách lĩnh vực hoạt động kèm ngành nghề cha và lọc theo query
@@ -230,7 +317,9 @@ export const categoryHandlers = [
 
     let result = [...fields];
     if (industryCode && industryCode !== "__@_@__") {
-      result = result.filter((f) => f.industryCode.toLowerCase() === industryCode.toLowerCase());
+      result = result.filter(
+        (f) => f.industryCode.toLowerCase() === industryCode.toLowerCase(),
+      );
     }
     return HttpResponse.json(filterBySearch(result, searchText));
   }),
@@ -239,8 +328,11 @@ export const categoryHandlers = [
   http.get("/api/Field/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const item = fields.find((f) => f.code.toLowerCase() === code.toLowerCase());
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const item = fields.find(
+      (f) => f.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(item);
   }),
 
@@ -249,17 +341,23 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const body = (await request.json()) as FieldBackendDto;
     if (fields.some((f) => f.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã lĩnh vực đã tồn tại" }, { status: 400 });
+      return HttpResponse.json(
+        { message: "Mã lĩnh vực đã tồn tại" },
+        { status: 400 },
+      );
     }
     const industry = industries.find(
-      (i) => i.code.toLowerCase() === body.industryCode.toLowerCase()
+      (i) => i.code.toLowerCase() === body.industryCode.toLowerCase(),
     );
     const newItem: FieldBackendDto = {
       code: body.code.trim(),
       name: body.name.trim(),
       description: body.description || null,
       industryCode: body.industryCode,
-      industry: industry || { code: body.industryCode, name: body.industryCode },
+      industry: industry || {
+        code: body.industryCode,
+        name: body.industryCode,
+      },
       groups: [],
     };
     fields.push(newItem);
@@ -271,12 +369,18 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<FieldBackendDto>;
-    const index = fields.findIndex((f) => f.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = fields.findIndex(
+      (f) => f.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     fields[index] = {
       ...fields[index],
       name: body.name !== undefined ? body.name.trim() : fields[index].name,
-      description: body.description !== undefined ? body.description : fields[index].description,
+      description:
+        body.description !== undefined
+          ? body.description
+          : fields[index].description,
       industryCode: body.industryCode || fields[index].industryCode,
     };
     return HttpResponse.json(fields[index]);
@@ -286,10 +390,15 @@ export const categoryHandlers = [
   http.delete("/api/Field/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const index = fields.findIndex((f) => f.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = fields.findIndex(
+      (f) => f.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     fields.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 
   // Lấy danh sách thị trường kinh doanh
@@ -304,8 +413,11 @@ export const categoryHandlers = [
   http.get("/api/Market/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const item = markets.find((m) => m.code.toLowerCase() === code.toLowerCase());
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const item = markets.find(
+      (m) => m.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(item);
   }),
 
@@ -314,7 +426,10 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const body = (await request.json()) as CategoryBackendDto;
     if (markets.some((m) => m.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã thị trường đã tồn tại" }, { status: 400 });
+      return HttpResponse.json(
+        { message: "Mã thị trường đã tồn tại" },
+        { status: 400 },
+      );
     }
     const newItem: CategoryBackendDto = {
       code: body.code.trim(),
@@ -330,12 +445,18 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<CategoryBackendDto>;
-    const index = markets.findIndex((m) => m.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = markets.findIndex(
+      (m) => m.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     markets[index] = {
       ...markets[index],
       name: body.name !== undefined ? body.name.trim() : markets[index].name,
-      description: body.description !== undefined ? body.description : markets[index].description,
+      description:
+        body.description !== undefined
+          ? body.description
+          : markets[index].description,
     };
     return HttpResponse.json(markets[index]);
   }),
@@ -344,10 +465,15 @@ export const categoryHandlers = [
   http.delete("/api/Market/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const index = markets.findIndex((m) => m.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = markets.findIndex(
+      (m) => m.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     markets.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 
   // Lấy danh sách khách hàng mục tiêu
@@ -362,8 +488,11 @@ export const categoryHandlers = [
   http.get("/api/TargetCustomer/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const item = targetCustomers.find((t) => t.code.toLowerCase() === code.toLowerCase());
-    if (!item) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const item = targetCustomers.find(
+      (t) => t.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (!item)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(item);
   }),
 
@@ -371,8 +500,15 @@ export const categoryHandlers = [
   http.post("/api/TargetCustomer", async ({ request }) => {
     if (shouldPassthrough("category")) return passthrough();
     const body = (await request.json()) as CategoryBackendDto;
-    if (targetCustomers.some((t) => t.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã khách hàng mục tiêu đã tồn tại" }, { status: 400 });
+    if (
+      targetCustomers.some(
+        (t) => t.code.toLowerCase() === body.code.toLowerCase(),
+      )
+    ) {
+      return HttpResponse.json(
+        { message: "Mã khách hàng mục tiêu đã tồn tại" },
+        { status: 400 },
+      );
     }
     const newItem: CategoryBackendDto = {
       code: body.code.trim(),
@@ -388,12 +524,21 @@ export const categoryHandlers = [
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<CategoryBackendDto>;
-    const index = targetCustomers.findIndex((t) => t.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = targetCustomers.findIndex(
+      (t) => t.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     targetCustomers[index] = {
       ...targetCustomers[index],
-      name: body.name !== undefined ? body.name.trim() : targetCustomers[index].name,
-      description: body.description !== undefined ? body.description : targetCustomers[index].description,
+      name:
+        body.name !== undefined
+          ? body.name.trim()
+          : targetCustomers[index].name,
+      description:
+        body.description !== undefined
+          ? body.description
+          : targetCustomers[index].description,
     };
     return HttpResponse.json(targetCustomers[index]);
   }),
@@ -402,10 +547,15 @@ export const categoryHandlers = [
   http.delete("/api/TargetCustomer/:code", ({ params }) => {
     if (shouldPassthrough("category")) return passthrough();
     const code = String(params.code);
-    const index = targetCustomers.findIndex((t) => t.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = targetCustomers.findIndex(
+      (t) => t.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     targetCustomers.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 
   // Lấy toàn bộ danh sách câu lạc bộ trực thuộc
@@ -419,7 +569,8 @@ export const categoryHandlers = [
     if (shouldPassthrough("club")) return passthrough();
     const code = String(params.code);
     const club = clubs.find((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (!club) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    if (!club)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     return HttpResponse.json(club);
   }),
 
@@ -428,7 +579,10 @@ export const categoryHandlers = [
     if (shouldPassthrough("club")) return passthrough();
     const body = (await request.json()) as ClubBackendDto;
     if (clubs.some((c) => c.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json({ message: "Mã câu lạc bộ đã tồn tại" }, { status: 400 });
+      return HttpResponse.json(
+        { message: "Mã câu lạc bộ đã tồn tại" },
+        { status: 400 },
+      );
     }
     const newClub: ClubBackendDto = {
       code: body.code.trim(),
@@ -453,8 +607,11 @@ export const categoryHandlers = [
     if (shouldPassthrough("club")) return passthrough();
     const code = String(params.code);
     const body = (await request.json()) as Partial<ClubBackendDto>;
-    const index = clubs.findIndex((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = clubs.findIndex(
+      (c) => c.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     clubs[index] = {
       ...clubs[index],
       ...body,
@@ -466,22 +623,59 @@ export const categoryHandlers = [
   http.delete("/api/Club/:code", ({ params }) => {
     if (shouldPassthrough("club")) return passthrough();
     const code = String(params.code);
-    const index = clubs.findIndex((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (index === -1) return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    const index = clubs.findIndex(
+      (c) => c.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     clubs.splice(index, 1);
-    return new HttpResponse("true", { headers: { "Content-Type": "text/plain" } });
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
+  }),
+
+  // Lấy danh sách phân loại doanh nghiệp
+  http.get("/api/BusinessCategory", ({ request }) => {
+    if (shouldPassthrough("category")) return passthrough();
+    const url = new URL(request.url);
+    const searchText = url.searchParams.get("searchText");
+    return HttpResponse.json(filterBySearch(businessCategories, searchText));
   }),
 
   // Endpoint kiểm tra sức sống API ASP.NET Core
   http.get("/WeatherForecast", () => {
     const forecasts = [
-      { date: "2026-11-22", temperatureC: 28, temperatureF: 82, summary: "Warm" },
-      { date: "2026-11-23", temperatureC: 30, temperatureF: 86, summary: "Hot" },
-      { date: "2026-11-24", temperatureC: 26, temperatureF: 78, summary: "Pleasant" },
-      { date: "2026-11-25", temperatureC: 27, temperatureF: 80, summary: "Breezy" },
-      { date: "2026-11-26", temperatureC: 29, temperatureF: 84, summary: "Humid" },
+      {
+        date: "2026-11-22",
+        temperatureC: 28,
+        temperatureF: 82,
+        summary: "Warm",
+      },
+      {
+        date: "2026-11-23",
+        temperatureC: 30,
+        temperatureF: 86,
+        summary: "Hot",
+      },
+      {
+        date: "2026-11-24",
+        temperatureC: 26,
+        temperatureF: 78,
+        summary: "Pleasant",
+      },
+      {
+        date: "2026-11-25",
+        temperatureC: 27,
+        temperatureF: 80,
+        summary: "Breezy",
+      },
+      {
+        date: "2026-11-26",
+        temperatureC: 29,
+        temperatureF: 84,
+        summary: "Humid",
+      },
     ];
     return HttpResponse.json(forecasts);
   }),
 ];
-

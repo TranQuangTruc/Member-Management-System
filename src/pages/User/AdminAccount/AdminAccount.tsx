@@ -84,7 +84,7 @@ function AdminAccount() {
           isActive: acc.isActive,
           lastAccess: formatVietnamDateTime(acc.lastAccess),
           avatar: acc.avatar ?? undefined,
-        }))
+        })),
       );
       if (roleList.length > 0) {
         setRoles(roleList);
@@ -115,13 +115,13 @@ function AdminAccount() {
         value: name,
       })),
     ],
-    [roles]
+    [roles],
   );
 
   // Tìm tên vai trò theo ID của tài khoản.
   const getRoleName = useCallback(
     (roleId: number | null) => roles.find((role) => role.id === roleId)?.name,
-    [roles]
+    [roles],
   );
 
   // Lọc tài khoản theo từ khóa, trạng thái và vai trò.
@@ -145,7 +145,7 @@ function AdminAccount() {
 
   const totalPages = Math.max(
     1,
-    Math.ceil(filteredAccounts.length / PAGE_SIZE)
+    Math.ceil(filteredAccounts.length / PAGE_SIZE),
   );
   const safePage = Math.min(page, totalPages);
   // Lấy danh sách tài khoản theo trang hiện tại.
@@ -161,7 +161,7 @@ function AdminAccount() {
         ...account,
         role: getRoleName(account.roleId),
       })),
-    [paginatedAccounts, getRoleName]
+    [paginatedAccounts, getRoleName],
   );
 
   // Mở hộp thoại xác nhận xóa tài khoản.
@@ -181,7 +181,7 @@ function AdminAccount() {
     if (!selectedAccount) return;
     const deletedUsername = selectedAccount.username;
     setAccounts((currentAccounts) =>
-      currentAccounts.filter((account) => account.username !== deletedUsername)
+      currentAccounts.filter((account) => account.username !== deletedUsername),
     );
     const isLastItemOnPage = paginatedAccounts.length === 1 && page > 1;
     if (isLastItemOnPage) {
@@ -261,8 +261,8 @@ function AdminAccount() {
               onClick={() =>
                 navigate(
                   `/settings/users/accounts/${encodeURIComponent(
-                    account.username
-                  )}`
+                    account.username,
+                  )}`,
                 )
               }
             >
