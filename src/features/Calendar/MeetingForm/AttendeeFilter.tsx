@@ -16,6 +16,7 @@ type AttendeeFilterProps = {
   keyword: string;
   onFilterChange: (key: FilterKey, value: string) => void;
   onKeywordChange: (value: string) => void;
+  onKeywordKeyDown?: React.KeyboardEventHandler<HTMLInputElement>; // vd: Enter để áp dụng từ khóa ngay
 };
 
 // Hàng lọc người tham dự gồm các bộ lọc lựa chọn và ô tìm kiếm từ khóa.
@@ -25,6 +26,7 @@ const AttendeeFilter: React.FC<AttendeeFilterProps> = ({
   keyword,
   onFilterChange,
   onKeywordChange,
+  onKeywordKeyDown,
 }) => {
   return (
     <div className={styles.filter}>
@@ -46,7 +48,11 @@ const AttendeeFilter: React.FC<AttendeeFilterProps> = ({
         })}
       </div>
 
-      <Search value={keyword} onChange={onKeywordChange} />
+      <Search
+        value={keyword}
+        onChange={onKeywordChange}
+        onKeyDown={onKeywordKeyDown}
+      />
     </div>
   );
 };

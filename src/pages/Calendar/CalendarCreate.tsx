@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes } from "../../constants/meeting";
-import { createMeeting, getAttendees } from "../../services/meetingService";
+import { toast } from "../../utils/toast";
+import { createMeeting, getAttendees } from "../../services/calendarService";
 import type {
   Attendee,
   EventType,
@@ -20,12 +21,22 @@ const CalendarCreate: React.FC<CalendarCreateProps> = ({ type }) => {
   const [attendees, setAttendees] = useState<Attendee[]>([]);
 
   useEffect(() => {
-    getAttendees().then(setAttendees);
+    const controller = new AbortController();
+    getAttendees(controller.signal)
+      .then(setAttendees)
+      .catch((err) => {
+        if (err.name !== "AbortError") toast.error(err.message);
+      });
+    return () => controller.abort();
   }, []);
 
   // Lưu xong quay về trang lịch của loại tương ứng
   const handleSubmit = async (values: MeetingFormValues) => {
-    await createMeeting(values, type);
+    try {
+      await createMeeting(values, type);
+    } catch {
+      return; // apiMeeting đã hiện toast lỗi, ở lại form để sửa
+    }
     navigate(calendarRoutes[type].list);
   };
 
