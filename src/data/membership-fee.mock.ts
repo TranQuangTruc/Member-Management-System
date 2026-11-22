@@ -1,4 +1,3 @@
-import { memberRecords } from "./committee.mock";
 import createId from "../utils/createId";
 import type {
   MembershipFeeCustomer,
@@ -7,6 +6,10 @@ import type {
   MembershipFeeStatus,
   MembershipFeeYear,
 } from "../types/typesMembershipFee";
+
+const memberRecords = [
+  { id: "1", name: "Nguyễn Văn A", loginCode: "BCH01", email: "vana@gmail.com" },
+];
 
 export const annualMembershipFee = 1_500_000;
 
