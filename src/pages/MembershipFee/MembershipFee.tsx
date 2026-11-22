@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import DateRangePicker from "../../components/DateRangePicker/DateRangePicker";
@@ -25,10 +24,7 @@ import type {
   PaymentRequest,
   PaymentSummary,
 } from "../../types/typesMembershipFee";
-import {
-  getPayments,
-  createPayment,
-} from "../../services/apiPayment";
+import { getPayments, createPayment } from "../../services/apiPayment";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
@@ -42,13 +38,10 @@ const statusOptions: FilterOption[] = [
 ];
 
 type ListRow =
-  | { kind: "fee"; fee: PaymentSummary }
-  | { kind: "total"; amount: number };
+  { kind: "fee"; fee: PaymentSummary } | { kind: "total"; amount: number };
 
 // Lấy trạng thái hội phí theo số tiền còn phải thu.
-const getPaymentStatus = (
-  amount: number,
-): "pending" | "completed" =>
+const getPaymentStatus = (amount: number): "pending" | "completed" =>
   amount > 0 ? "pending" : "completed";
 
 // Màn hình quản lý thu hội phí thành viên.
@@ -87,38 +80,35 @@ const MembershipFee = () => {
   const [notice, setNotice] = useState("");
 
   // Lấy toàn bộ danh sách hội phí.
-  const fetchPayments = useCallback(
-    async (signal?: AbortSignal) => {
-      try {
-        setIsLoading(true);
-        setError("");
+  const fetchPayments = useCallback(async (signal?: AbortSignal) => {
+    try {
+      setIsLoading(true);
+      setError("");
 
-        const paymentData = await getPayments(signal);
+      const paymentData = await getPayments(signal);
 
-        if (signal?.aborted) return;
+      if (signal?.aborted) return;
 
-        setPaymentRecords(paymentData);
-      } catch (error) {
-        if (
-          signal?.aborted ||
-          (error instanceof Error && error.name === "AbortError")
-        ) {
-          return;
-        }
-
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Không thể tải danh sách hội phí.",
-        );
-      } finally {
-        if (!signal?.aborted) {
-          setIsLoading(false);
-        }
+      setPaymentRecords(paymentData);
+    } catch (error) {
+      if (
+        signal?.aborted ||
+        (error instanceof Error && error.name === "AbortError")
+      ) {
+        return;
       }
-    },
-    [],
-  );
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Không thể tải danh sách hội phí.",
+      );
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
+    }
+  }, []);
 
   // Tải lại danh sách khi component được khởi tạo.
   useEffect(() => {
@@ -136,8 +126,7 @@ const MembershipFee = () => {
     return paymentRecords.filter((record) => {
       const status = getPaymentStatus(record.haveToPay);
 
-      const matchesStatus =
-        !filters.status || status === filters.status;
+      const matchesStatus = !filters.status || status === filters.status;
 
       const matchesSearch =
         !keyword ||
@@ -146,9 +135,7 @@ const MembershipFee = () => {
           record.fullName,
           record.email,
           record.phoneNumber,
-        ].some((value) =>
-          value?.toLocaleLowerCase().includes(keyword),
-        );
+        ].some((value) => value?.toLocaleLowerCase().includes(keyword));
 
       return matchesStatus && matchesSearch;
     });
@@ -156,20 +143,13 @@ const MembershipFee = () => {
 
   // Tính tổng số tiền còn phải thu.
   const total = useMemo(
-    () =>
-      filteredRecords.reduce(
-        (sum, record) => sum + record.haveToPay,
-        0,
-      ),
+    () => filteredRecords.reduce((sum, record) => sum + record.haveToPay, 0),
     [filteredRecords],
   );
 
   const currentPage = Math.min(
     page,
-    Math.max(
-      1,
-      Math.ceil(filteredRecords.length / MEMBERSHIP_FEE_PAGE_SIZE),
-    ),
+    Math.max(1, Math.ceil(filteredRecords.length / MEMBERSHIP_FEE_PAGE_SIZE)),
   );
 
   const tableRows: ListRow[] =
@@ -187,9 +167,7 @@ const MembershipFee = () => {
 
   // Gửi nhiều khoản thanh toán và tải lại danh sách.
   const handleAddMembershipFee = async (payments: PaymentRequest[]) => {
-    await Promise.all(
-      payments.map((payment) => createPayment(payment)),
-    );
+    await Promise.all(payments.map((payment) => createPayment(payment)));
 
     await fetchPayments();
 
@@ -260,15 +238,13 @@ const MembershipFee = () => {
       key: "name",
       title: "Tên Khách hàng",
       width: "23.5%",
-      render: (_, row) =>
-        row.kind === "fee" ? row.fee.fullName : "Tổng cộng",
+      render: (_, row) => (row.kind === "fee" ? row.fee.fullName : "Tổng cộng"),
     },
     {
       key: "phone",
       title: "Số điện thoại",
       width: "15%",
-      render: (_, row) =>
-        row.kind === "fee" ? row.fee.phoneNumber : "",
+      render: (_, row) => (row.kind === "fee" ? row.fee.phoneNumber : ""),
     },
     {
       key: "amount",
@@ -288,9 +264,7 @@ const MembershipFee = () => {
         row.kind === "fee" ? (
           <Status
             text={
-              membershipFeeStatusLabels[
-                getPaymentStatus(row.fee.haveToPay)
-              ]
+              membershipFeeStatusLabels[getPaymentStatus(row.fee.haveToPay)]
             }
             status={row.fee.haveToPay > 0 ? "error" : "success"}
             className={styles.feeStatus}
@@ -378,9 +352,7 @@ const MembershipFee = () => {
         <Table
           columns={columns}
           data={tableRows}
-          rowKey={(row) =>
-            row.kind === "fee" ? row.fee.loginCode : "total"
-          }
+          rowKey={(row) => (row.kind === "fee" ? row.fee.loginCode : "total")}
           className={styles.table}
           hasTotalRow
         />

@@ -23,7 +23,7 @@ export type AdminAccountFormValues = {
 // Kiểm tra toàn bộ biểu mẫu tài khoản quản trị khi submit.
 export const validateAdminAccount = (
   values: AdminAccountFormValues,
-  creating: boolean
+  creating: boolean,
 ): Errors => {
   const errors: Errors = {};
 
@@ -32,7 +32,7 @@ export const validateAdminAccount = (
       errors,
       "username",
       values.username,
-      "Vui lòng nhập tên đăng nhập."
+      "Vui lòng nhập tên đăng nhập.",
     );
   }
 
@@ -40,49 +40,34 @@ export const validateAdminAccount = (
     errors,
     "fullName",
     values.fullName,
-    "Vui lòng nhập tên người dùng."
+    "Vui lòng nhập tên người dùng.",
   );
 
   checkRequired(
     errors,
     "email",
     values.email,
-    "Vui lòng nhập email người dùng."
+    "Vui lòng nhập email người dùng.",
   );
   if (!errors.email) {
     checkEmail(errors, "email", values.email);
   }
 
-  checkRequired(
-    errors,
-    "phone",
-    values.phone,
-    "Vui lòng nhập số điện thoại."
-  );
+  checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại.");
   if (!errors.phone) {
     checkPhone(errors, "phone", values.phone);
   }
 
-  checkRequired(
-    errors,
-    "roleId",
-    values.roleId,
-    "Vui lòng chọn vai trò."
-  );
+  checkRequired(errors, "roleId", values.roleId, "Vui lòng chọn vai trò.");
 
-  checkRequired(
-    errors,
-    "status",
-    values.status,
-    "Vui lòng chọn trạng thái."
-  );
+  checkRequired(errors, "status", values.status, "Vui lòng chọn trạng thái.");
 
   if (creating) {
     checkRequired(
       errors,
       "password",
       values.password,
-      "Vui lòng nhập mật khẩu."
+      "Vui lòng nhập mật khẩu.",
     );
     if (!errors.password) {
       checkPassword(errors, "password", values.password, 8);
@@ -92,7 +77,7 @@ export const validateAdminAccount = (
       errors,
       "confirmPassword",
       values.confirmPassword,
-      "Vui lòng xác nhận mật khẩu."
+      "Vui lòng xác nhận mật khẩu.",
     );
     if (
       !errors.confirmPassword &&
@@ -107,7 +92,7 @@ export const validateAdminAccount = (
       errors,
       "password",
       values.password,
-      "Vui lòng nhập mật khẩu mới."
+      "Vui lòng nhập mật khẩu mới.",
     );
     if (!errors.password) {
       checkPassword(errors, "password", values.password, 8);
@@ -117,7 +102,7 @@ export const validateAdminAccount = (
       errors,
       "confirmPassword",
       values.confirmPassword,
-      "Vui lòng nhập lại mật khẩu mới."
+      "Vui lòng nhập lại mật khẩu mới.",
     );
     if (
       !errors.confirmPassword &&
@@ -137,7 +122,7 @@ export const validateAdminAccountField = (
   field: string,
   value: string,
   values: AdminAccountFormValues,
-  creating: boolean
+  creating: boolean,
 ): string | undefined => {
   const trimmed = value.trim();
 
@@ -214,4 +199,3 @@ export const validateAdminAccountField = (
       return undefined;
   }
 };
-

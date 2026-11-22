@@ -1,7 +1,4 @@
-import type {
-  Partner,
-  PartnerFormValues,
-} from "../types/typesPartner";
+import type { Partner, PartnerFormValues } from "../types/typesPartner";
 
 const seedPartners: Partner[] = [
   {
@@ -122,17 +119,17 @@ export const deletePartner = (loginCode: string): void => {
 
 export const updatePartnerStatus = (
   loginCode: string,
-  isActive: boolean
+  isActive: boolean,
 ): void => {
   partners = partners.map((partner) =>
-    partner.loginCode === loginCode ? { ...partner, isActive } : partner
+    partner.loginCode === loginCode ? { ...partner, isActive } : partner,
   );
   notify();
 };
 
 export const updatePartner = (
   loginCode: string,
-  values: Partial<Partner>
+  values: Partial<Partner>,
 ): void => {
   partners = partners.map((partner) =>
     partner.loginCode === loginCode
@@ -141,7 +138,7 @@ export const updatePartner = (
           ...values,
           loginCode,
         }
-      : partner
+      : partner,
   );
   notify();
 };

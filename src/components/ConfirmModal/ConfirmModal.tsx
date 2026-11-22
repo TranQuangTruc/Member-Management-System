@@ -30,18 +30,16 @@ const ConfirmModal = ({
       >
         {/* Header chứa icon (màu cam cho warning, màu đỏ cho danger) */}
         <div className={`${styles["modal-header"]} ${styles[type]}`}>
-          <img 
-            src={WarningIcon} 
-            alt="warning icon" 
+          <img
+            src={WarningIcon}
+            alt="warning icon"
             className={styles["modal-icon"]}
           />
         </div>
 
         {/* Nội dung thông báo và các nút hành động */}
         <div className={styles["modal-body"]}>
-          <p className={styles["modal-message"]}>
-            {message}
-          </p>
+          <p className={styles["modal-message"]}>{message}</p>
 
           <div className={styles["modal-actions"]}>
             <Button
@@ -55,9 +53,7 @@ const ConfirmModal = ({
               text="Đồng ý"
               primary
               onClick={onConfirm}
-              className={
-                type === "danger" ? styles["modal-danger-button"] : ""
-              }
+              className={type === "danger" ? styles["modal-danger-button"] : ""}
             />
           </div>
         </div>

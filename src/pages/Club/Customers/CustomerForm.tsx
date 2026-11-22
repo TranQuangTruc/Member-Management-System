@@ -46,10 +46,28 @@ const identity: Field[] = [
   { name: "cardCode", label: "Mã thẻ", required: true },
 ];
 const industries: Field[] = [
-  { name: "industry", label: "Ngành", type: "select", required: true, options: industryOptions },
-  { name: "field", label: "Lĩnh vực", type: "select", required: true, options: fieldOptions },
+  {
+    name: "industry",
+    label: "Ngành",
+    type: "select",
+    required: true,
+    options: industryOptions,
+  },
+  {
+    name: "field",
+    label: "Lĩnh vực",
+    type: "select",
+    required: true,
+    options: fieldOptions,
+  },
 ];
-const requiredContacts: Array<keyof Contact> = ["fullName", "position", "phone", "gender", "email"];
+const requiredContacts: Array<keyof Contact> = [
+  "fullName",
+  "position",
+  "phone",
+  "gender",
+  "email",
+];
 
 // Các biến thể khách hàng dùng chung state, validation và vỏ form; chỉ khác schema từng frame.
 const CustomerFields = ({
@@ -86,16 +104,21 @@ const CustomerFields = ({
   };
 
   // Kiểm tra trường vừa sửa và giữ lỗi còn hiệu lực ở các mục khác.
-  const changeValues = (next: ClubCustomerValues, changes: Record<string, string | string[]> = {}) => {
+  const changeValues = (
+    next: ClubCustomerValues,
+    changes: Record<string, string | string[]> = {},
+  ) => {
     if (readOnly) return;
     setValues(next);
     setErrors((current) => updateClubErrors(current, validate(next), changes));
   };
   // Dùng lại bộ định dạng tiền của dự án cho hai ô có số tiền.
   const change = (name: string, value: string | string[]) => {
-    const nextValue = ["charterCapital", "revenue2021"].includes(name) && typeof value === "string"
-      ? formatMoneyInput(value)
-      : value;
+    const nextValue =
+      ["charterCapital", "revenue2021"].includes(name) &&
+      typeof value === "string"
+        ? formatMoneyInput(value)
+        : value;
     changeValues({ ...values, [name]: nextValue }, { [name]: nextValue });
   };
   // Kiểm tra các yêu cầu theo đúng loại khách hàng và tính duy nhất của mã trong Club.
@@ -106,7 +129,8 @@ const CustomerFields = ({
         (record) =>
           record.clubId === clubId &&
           record.id !== id &&
-          normalizeText(record.loginCode) === normalizeText(nextValues.loginCode),
+          normalizeText(record.loginCode) ===
+            normalizeText(nextValues.loginCode),
       )
     )
       checked.loginCode = "Mã đăng nhập đã tồn tại trong câu lạc bộ.";
@@ -135,7 +159,9 @@ const CustomerFields = ({
 
   if (kind === "partner" && !partnerType)
     return (
-      <section className={`content ${styles["form-card"]} ${styles["partner-picker"]}`}>
+      <section
+        className={`content ${styles["form-card"]} ${styles["partner-picker"]}`}
+      >
         <h1 className="h1">Thêm đối tác</h1>
         <div className={styles.picker}>
           <div className={styles["partner-choice"]}>
@@ -170,7 +196,11 @@ const CustomerFields = ({
               },
             ]
           : []),
-        { name: "nameVi", label: "Tên doanh nghiệp (Tiếng Việt)", required: true },
+        {
+          name: "nameVi",
+          label: "Tên doanh nghiệp (Tiếng Việt)",
+          required: true,
+        },
         { name: "nameEn", label: "Tên doanh nghiệp (Tiếng Anh)" },
         { name: "shortName", label: "Tên doanh nghiệp (Tên viết tắt)" },
         ...(kind === "partner"
@@ -190,17 +220,40 @@ const CustomerFields = ({
           required: kind === "enterprise",
         },
         ...(kind === "enterprise"
-          ? [{ name: "transactionOffice", label: "Địa chỉ văn phòng giao dịch" }]
+          ? [
+              {
+                name: "transactionOffice",
+                label: "Địa chỉ văn phòng giao dịch",
+              },
+            ]
           : []),
         { name: "taxCode", label: "Mã số thuế" },
-        { name: "phone", label: "Số điện thoại", type: "tel", required: kind === "enterprise" },
+        {
+          name: "phone",
+          label: "Số điện thoại",
+          type: "tel",
+          required: kind === "enterprise",
+        },
         { name: "website", label: "Website" },
         ...(kind === "enterprise"
           ? [
               { name: "fanpage", label: "Fanpage" },
-              { name: "foundedDate", label: "Ngày thành lập", type: "date" as const, max: TODAY },
-              { name: "charterCapital", label: "Vốn điều lệ", type: "number" as const },
-              { name: "revenue2021", label: "Doanh thu trước gia nhập", type: "number" as const },
+              {
+                name: "foundedDate",
+                label: "Ngày thành lập",
+                type: "date" as const,
+                max: TODAY,
+              },
+              {
+                name: "charterCapital",
+                label: "Vốn điều lệ",
+                type: "number" as const,
+              },
+              {
+                name: "revenue2021",
+                label: "Doanh thu trước gia nhập",
+                type: "number" as const,
+              },
             ]
           : []),
       ]
@@ -210,7 +263,13 @@ const CustomerFields = ({
         { name: "position", label: "Chức vụ" },
         ...(kind === "individual"
           ? [
-              { name: "birthday", label: "Ngày sinh", type: "date" as const, required: true, max: TODAY },
+              {
+                name: "birthday",
+                label: "Ngày sinh",
+                type: "date" as const,
+                required: true,
+                max: TODAY,
+              },
               {
                 name: "gender",
                 label: "Giới tính",
@@ -220,9 +279,20 @@ const CustomerFields = ({
               },
             ]
           : []),
-        { name: "phone", label: "Số điện thoại", type: "tel", required: kind === "individual" },
+        {
+          name: "phone",
+          label: "Số điện thoại",
+          type: "tel",
+          required: kind === "individual",
+        },
         kind === "partner"
-          ? { name: "emailRegion", label: "Email", type: "radio", required: true, options: regions }
+          ? {
+              name: "emailRegion",
+              label: "Email",
+              type: "radio",
+              required: true,
+              options: regions,
+            }
           : { name: "email", label: "Email", type: "email", required: true },
         { name: "unit", label: "Đơn vị" },
       ];
@@ -265,12 +335,18 @@ const CustomerFields = ({
         <div
           className={`${styles.column} ${kind === "enterprise" ? styles["enterprise-column"] : ""}`}
         >
-          <FormSection title={company ? "1. Thông tin doanh nghiệp" : "1. Thông tin cá nhân"}>
+          <FormSection
+            title={
+              company ? "1. Thông tin doanh nghiệp" : "1. Thông tin cá nhân"
+            }
+          >
             {fields(basic)}
           </FormSection>
           {kind === "enterprise" && (
             <>
-              <FormSection title="2. Ngành - Lĩnh vực">{fields(industries)}</FormSection>
+              <FormSection title="2. Ngành - Lĩnh vực">
+                {fields(industries)}
+              </FormSection>
               <FormSection title="3. Thị trường">
                 {fields([
                   {
@@ -295,8 +371,18 @@ const CustomerFields = ({
                   },
                 ])}
               </FormSection>
-              <FormSection title="5. Quy mô doanh nghiệp" className={styles["size-section"]}>
-                {fields([{ name: "size", label: "", type: "radio", options: sizeOptions }])}
+              <FormSection
+                title="5. Quy mô doanh nghiệp"
+                className={styles["size-section"]}
+              >
+                {fields([
+                  {
+                    name: "size",
+                    label: "",
+                    type: "radio",
+                    options: sizeOptions,
+                  },
+                ])}
               </FormSection>
             </>
           )}
@@ -319,15 +405,26 @@ const CustomerFields = ({
                   type: "select",
                   required: true,
                   options: snapshot.customers
-                    .filter((record) => record.clubId === clubId && record.kind === "enterprise")
-                    .map((record) => ({ value: record.id, label: record.nameVi })),
+                    .filter(
+                      (record) =>
+                        record.clubId === clubId &&
+                        record.kind === "enterprise",
+                    )
+                    .map((record) => ({
+                      value: record.id,
+                      label: record.nameVi,
+                    })),
                 },
               ])}
             </FormSection>
           )}
         </div>
         <div className={styles.column}>
-          {!company && <FormSection title="2. Ngành - Lĩnh vực">{fields(industries)}</FormSection>}
+          {!company && (
+            <FormSection title="2. Ngành - Lĩnh vực">
+              {fields(industries)}
+            </FormSection>
+          )}
           {kind === "enterprise" && (
             <>
               <FormSection title="6. Câu lạc bộ">
@@ -377,7 +474,11 @@ const CustomerFields = ({
           {company && (
             <>
               <FormSection
-                title={kind === "enterprise" ? "8. Lãnh đạo đơn vị" : "3. Lãnh đạo đơn vị"}
+                title={
+                  kind === "enterprise"
+                    ? "8. Lãnh đạo đơn vị"
+                    : "3. Lãnh đạo đơn vị"
+                }
               >
                 <ContactFields
                   value={values.leader}
@@ -391,19 +492,28 @@ const CustomerFields = ({
                   }
                   onChange={(field, value) =>
                     changeValues(
-                      { ...values, leader: { ...values.leader, [field]: value } },
+                      {
+                        ...values,
+                        leader: { ...values.leader, [field]: value },
+                      },
                       { [`leader.${field}`]: value },
                     )
                   }
                 />
               </FormSection>
               <ClubContacts
-                title={kind === "enterprise" ? "9. Phụ trách kết nối" : "4. Phụ trách kết nối"}
+                title={
+                  kind === "enterprise"
+                    ? "9. Phụ trách kết nối"
+                    : "4. Phụ trách kết nối"
+                }
                 values={values.contacts}
                 errors={errors}
                 readOnly={readOnly}
                 required={kind === "enterprise" ? requiredContacts : []}
-                onChange={(contacts, changes) => changeValues({ ...values, contacts }, changes)}
+                onChange={(contacts, changes) =>
+                  changeValues({ ...values, contacts }, changes)
+                }
               />
             </>
           )}
@@ -414,11 +524,18 @@ const CustomerFields = ({
 };
 
 // Đọc đúng ID ở đúng tab và Club; không lấy dữ liệu từ CustomersAndPartners.
-const CustomerForm = ({ mode, kind }: { mode: ClubMode; kind: CustomerKind }) => {
+const CustomerForm = ({
+  mode,
+  kind,
+}: {
+  mode: ClubMode;
+  kind: CustomerKind;
+}) => {
   const { clubId = "", id } = useParams();
   useSyncExternalStore(subscribeClubs, getClubSnapshot);
   const customer = getClubCustomer(clubId, kind, id);
-  if (!getClub(clubId) || (mode !== "create" && !customer)) return <ClubNotice />;
+  if (!getClub(clubId) || (mode !== "create" && !customer))
+    return <ClubNotice />;
   return (
     <CustomerFields
       key={`${clubId}-${kind}-${id ?? "new"}-${mode}`}

@@ -5,10 +5,7 @@ import pageStyles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
-import {
-  channelLabel,
-  notificationRoutes,
-} from "../../constants/notification";
+import { channelLabel, notificationRoutes } from "../../constants/notification";
 import { getNotificationRecipients } from "../../services/notificationRecipientService";
 import { getNotificationById } from "../../services/notificationService";
 import { formatSendTime } from "../../utils/notification";
@@ -42,7 +39,11 @@ const NotificationDetail: React.FC = () => {
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) {
-          setError(reason instanceof Error ? reason.message : "Không thể tải thông báo.");
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Không thể tải thông báo.",
+          );
         }
       })
       .finally(() => {
@@ -71,12 +72,16 @@ const NotificationDetail: React.FC = () => {
   }, [item, attendees]);
 
   if (loading) return <p role="status">Đang tải thông báo...</p>;
-  if (error || !item) return (
-    <div className={pageStyles.page}>
-      <p role="alert">{error || "Không tìm thấy thông báo."}</p>
-      <Button text="Quay lại" onClick={() => navigate(notificationRoutes.list)} />
-    </div>
-  );
+  if (error || !item)
+    return (
+      <div className={pageStyles.page}>
+        <p role="alert">{error || "Không tìm thấy thông báo."}</p>
+        <Button
+          text="Quay lại"
+          onClick={() => navigate(notificationRoutes.list)}
+        />
+      </div>
+    );
 
   return (
     <div className={pageStyles.page}>
@@ -85,7 +90,12 @@ const NotificationDetail: React.FC = () => {
       <div className={styles.info}>
         <div className={styles.row}>
           <span className={styles.label}>Tiêu đề</span>
-          <Input readOnly className={styles.field} value={item.title} onChange={() => undefined} />
+          <Input
+            readOnly
+            className={styles.field}
+            value={item.title}
+            onChange={() => undefined}
+          />
         </div>
         <div className={styles.row}>
           <span className={styles.label}>Hình thức</span>

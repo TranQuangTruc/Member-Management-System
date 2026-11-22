@@ -10,8 +10,10 @@ if (typeof global.TextDecoder === "undefined") {
   global.TextDecoder = TextDecoder as typeof global.TextDecoder;
 }
 if (typeof global.ReadableStream === "undefined") {
-  global.ReadableStream = ReadableStream as unknown as typeof global.ReadableStream;
+  global.ReadableStream =
+    ReadableStream as unknown as typeof global.ReadableStream;
 }
 if (typeof global.TransformStream === "undefined") {
-  global.TransformStream = TransformStream as unknown as typeof global.TransformStream;
+  global.TransformStream =
+    TransformStream as unknown as typeof global.TransformStream;
 }

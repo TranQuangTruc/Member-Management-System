@@ -20,9 +20,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { hasPermission, hasAnyPermission } = usePermission();
   if (isLoading) {
     return (
-      <div className={styles.loadingWrapper} aria-label="Đang xác thực phiên đăng nhập">
+      <div
+        className={styles.loadingWrapper}
+        aria-label="Đang xác thực phiên đăng nhập"
+      >
         <div className={styles.spinner} />
-        <span className={styles.loadingText}>Đang xác thực phiên đăng nhập...</span>
+        <span className={styles.loadingText}>
+          Đang xác thực phiên đăng nhập...
+        </span>
       </div>
     );
   }
@@ -32,8 +37,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const isAllowed = permision
     ? hasPermission(permision)
     : anyPermisions
-    ? hasAnyPermission(anyPermisions)
-    : true;
+      ? hasAnyPermission(anyPermisions)
+      : true;
   if (!isAllowed) {
     return <Navigate to="/403" replace />;
   }

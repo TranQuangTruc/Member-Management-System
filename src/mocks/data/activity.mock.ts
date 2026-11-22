@@ -8,7 +8,8 @@ export const initialActivities: ActivityBackendDto[] = [
     eventEnd: "2026-03-15T12:00:00Z",
     eventOrganizer: "Hội Tin học TP.HCM (HCA)",
     eventLocation: "Trung tâm Hội nghị 272, Quận 3, TP.HCM",
-    eventAbstraction: "Tổng kết hoạt động năm qua và định hướng phát triển chuyển đổi số cho các doanh nghiệp hội viên trong năm 2026.",
+    eventAbstraction:
+      "Tổng kết hoạt động năm qua và định hướng phát triển chuyển đổi số cho các doanh nghiệp hội viên trong năm 2026.",
     eventOptions: ["Hội viên chính thức", "Ban chấp hành"],
     joinEvents: [
       {
@@ -34,7 +35,8 @@ export const initialActivities: ActivityBackendDto[] = [
     eventEnd: "2026-04-10T17:30:00Z",
     eventOrganizer: "Ban Công nghệ HCA",
     eventLocation: "Khách sạn Rex Sài Gòn, Quận 1",
-    eventAbstraction: "Thảo luận về ứng dụng AI tạo sinh (GenAI) trong tự động hóa quy trình và các giải pháp bảo vệ dữ liệu doanh nghiệp.",
+    eventAbstraction:
+      "Thảo luận về ứng dụng AI tạo sinh (GenAI) trong tự động hóa quy trình và các giải pháp bảo vệ dữ liệu doanh nghiệp.",
     eventOptions: ["Hội viên doanh nghiệp", "Đối tác"],
     joinEvents: [],
   },
@@ -45,7 +47,8 @@ export const initialActivities: ActivityBackendDto[] = [
     eventEnd: "2026-05-22T17:00:00Z",
     eventOrganizer: "HCA & Sở Thông tin và Truyền thông",
     eventLocation: "Trung tâm Hội chợ và Triển lãm Sài Gòn (SECC), Quận 7",
-    eventAbstraction: "Gian hàng triển lãm và kết nối giao thương B2B giữa doanh nghiệp CNTT Việt Nam và các đối tác Nhật Bản, Hàn Quốc.",
+    eventAbstraction:
+      "Gian hàng triển lãm và kết nối giao thương B2B giữa doanh nghiệp CNTT Việt Nam và các đối tác Nhật Bản, Hàn Quốc.",
     eventOptions: ["Tất cả hội viên"],
     joinEvents: [],
   },
@@ -56,7 +59,8 @@ export const initialActivities: ActivityBackendDto[] = [
     eventEnd: "2026-06-13T18:00:00Z",
     eventOrganizer: "CLB Thể thao HCA",
     eventLocation: "CLB Quần vợt Lan Anh, Quận 10",
-    eventAbstraction: "Giao lưu thể thao nâng cao sức khỏe và tình gắn kết giữa lãnh đạo các đơn vị hội viên.",
+    eventAbstraction:
+      "Giao lưu thể thao nâng cao sức khỏe và tình gắn kết giữa lãnh đạo các đơn vị hội viên.",
     eventOptions: ["Tất cả hội viên"],
     joinEvents: [],
   },
@@ -67,7 +71,8 @@ export const initialActivities: ActivityBackendDto[] = [
     eventEnd: "2026-07-08T16:30:00Z",
     eventOrganizer: "Ban Đào tạo HCA",
     eventLocation: "Hội trường lầu 2, Tòa nhà Alta Software",
-    eventAbstraction: "Chia sẻ kinh nghiệm thực tế về FinOps và tối ưu kiến trúc Microservices cho startup công nghệ.",
+    eventAbstraction:
+      "Chia sẻ kinh nghiệm thực tế về FinOps và tối ưu kiến trúc Microservices cho startup công nghệ.",
     eventOptions: ["Hội viên cá nhân", "Hội viên doanh nghiệp"],
     joinEvents: [],
   },
@@ -78,9 +83,9 @@ export const initialActivities: ActivityBackendDto[] = [
     eventEnd: "2026-08-25T21:30:00Z",
     eventOrganizer: "Văn phòng Hiệp hội HCA",
     eventLocation: "Gem Center, Quận 1, TP.HCM",
-    eventAbstraction: "Lễ trao chứng nhận hội viên mới và tiệc giao lưu networking.",
+    eventAbstraction:
+      "Lễ trao chứng nhận hội viên mới và tiệc giao lưu networking.",
     eventOptions: ["Tất cả hội viên"],
     joinEvents: [],
   },
 ];
-

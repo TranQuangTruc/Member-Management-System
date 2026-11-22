@@ -1,4 +1,3 @@
-
 import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { FormEvent, KeyboardEvent } from "react";
@@ -44,9 +43,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
   const { certificates, setCertificates } = certificateContext;
 
-  const certificate = certificates.find(
-    (item) => item.id === certificateId
-  );
+  const certificate = certificates.find((item) => item.id === certificateId);
 
   // Nap du lieu chung chi khi mo trang chi tiet hoac chinh sua
   useEffect(() => {
@@ -86,7 +83,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
     return certificates.some(
       (item) =>
         item.id !== certificateId &&
-        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+        item.code.trim().toLowerCase() === code.trim().toLowerCase(),
     );
   };
 
@@ -121,11 +118,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
     // Kiem tra ten chung chi truoc khi chuyen sang ma
     if (fieldName === "name") {
-      const nameError = validateCategoryField(
-        "name",
-        value,
-        "chứng chỉ"
-      );
+      const nameError = validateCategoryField("name", value, "chứng chỉ");
 
       setErrors((currentErrors) => ({
         ...currentErrors,
@@ -145,11 +138,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
     // Kiem tra ma chung chi truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      const codeError = validateCategoryField(
-        "code",
-        value,
-        "chứng chỉ"
-      );
+      const codeError = validateCategoryField("code", value, "chứng chỉ");
 
       if (codeError) {
         setErrors((currentErrors) => ({
@@ -173,7 +162,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
       }));
 
       const descriptionInput = event.currentTarget.querySelector(
-        'textarea[name="description"]'
+        'textarea[name="description"]',
       );
 
       if (descriptionInput instanceof HTMLTextAreaElement) {
@@ -198,8 +187,8 @@ function CertificateForm({ mode }: CertificateFormProps) {
                 name: values.name.trim(),
                 description: values.description.trim(),
               }
-            : item
-        )
+            : item,
+        ),
       );
 
       navigate(CERTIFICATE_PATH);
@@ -254,9 +243,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
       onChange={handleChange}
       onSubmit={handleSave}
       onCancel={handleCancel}
-      onEdit={() =>
-        navigate(`${CERTIFICATE_PATH}/${certificateId}/edit`)
-      }
+      onEdit={() => navigate(`${CERTIFICATE_PATH}/${certificateId}/edit`)}
       canEdit={hasPermission("19.3")}
       onKeyDown={handleKeyDown}
     />

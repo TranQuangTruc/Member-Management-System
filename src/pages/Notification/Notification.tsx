@@ -26,9 +26,16 @@ import {
   getNotifications,
 } from "../../services/notificationService";
 import { toDateKey } from "../../utils/date";
-import { formatSendTime, getNotificationDisplayStatus, getRecipientCount } from "../../utils/notification";
+import {
+  formatSendTime,
+  getNotificationDisplayStatus,
+  getRecipientCount,
+} from "../../utils/notification";
 import { searchItems } from "../../utils/search";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import type { NotificationItem } from "../../types/typesNotification";
 import { usePermission } from "../../hooks/usePermission";
 import { toast } from "../../utils/toast";
@@ -79,7 +86,7 @@ const Notification: React.FC = () => {
       startDate: filters.startDate,
       endDate: filters.endDate,
     }),
-    [filters.startDate, filters.endDate]
+    [filters.startDate, filters.endDate],
   );
 
   const loadItems = useCallback(async (signal?: AbortSignal) => {
@@ -91,7 +98,9 @@ const Notification: React.FC = () => {
     } catch (reason) {
       if (!signal?.aborted) {
         setItems([]);
-        setLoadError(reason instanceof Error ? reason.message : "Không thể tải thông báo.");
+        setLoadError(
+          reason instanceof Error ? reason.message : "Không thể tải thông báo.",
+        );
       }
     } finally {
       if (!signal?.aborted) setLoading(false);
@@ -124,8 +133,7 @@ const Notification: React.FC = () => {
       searchItems(items, search, (n) => [n.title, n.creator]).filter(
         (n) =>
           (!filters.channel || n.channel === filters.channel) &&
-          (!filters.startDate ||
-            toDateKey(n.sendAt) >= filters.startDate) &&
+          (!filters.startDate || toDateKey(n.sendAt) >= filters.startDate) &&
           (!filters.endDate || toDateKey(n.sendAt) <= filters.endDate),
       ),
     [items, search, filters.channel, filters.startDate, filters.endDate],
@@ -149,7 +157,9 @@ const Notification: React.FC = () => {
       toast.success("Đã xóa thông báo.");
       await loadItems();
     } catch (reason) {
-      toast.error(reason instanceof Error ? reason.message : "Không thể xóa thông báo.");
+      toast.error(
+        reason instanceof Error ? reason.message : "Không thể xóa thông báo.",
+      );
     } finally {
       setDeleting(false);
     }
@@ -209,7 +219,8 @@ const Notification: React.FC = () => {
       align: "center",
       render: (_v, n) => (
         <div className={styles.rowActions}>
-          {getNotificationDisplayStatus(n, now) === "unsent" && hasPermission("10.3") && (
+          {getNotificationDisplayStatus(n, now) === "unsent" &&
+            hasPermission("10.3") && (
               <button
                 type="button"
                 className={styles.iconButton}
@@ -219,8 +230,9 @@ const Notification: React.FC = () => {
               >
                 <img src={editIcon} alt="" />
               </button>
-          )}
-          {getNotificationDisplayStatus(n, now) === "sent" && hasPermission("10.1") && (
+            )}
+          {getNotificationDisplayStatus(n, now) === "sent" &&
+            hasPermission("10.1") && (
               <button
                 type="button"
                 className={styles.iconButton}
@@ -229,7 +241,7 @@ const Notification: React.FC = () => {
               >
                 <img src={infoIcon} alt="" />
               </button>
-          )}
+            )}
           {hasPermission("10.2") && (
             <button
               type="button"
@@ -246,7 +258,10 @@ const Notification: React.FC = () => {
   ];
 
   return (
-    <section className={`content ${styles.page}`} aria-labelledby="notification-title">
+    <section
+      className={`content ${styles.page}`}
+      aria-labelledby="notification-title"
+    >
       <h1 id="notification-title" className="h1">
         Danh sách thông báo
       </h1>
@@ -275,12 +290,16 @@ const Notification: React.FC = () => {
             onChange={setSearchInput}
           />
         </div>
-        {loading ? <p role="status">Đang tải thông báo...</p> : loadError ? (
+        {loading ? (
+          <p role="status">Đang tải thông báo...</p>
+        ) : loadError ? (
           <>
             <p role="alert">{loadError}</p>
             <Button text="Thử lại" onClick={() => void loadItems()} />
           </>
-        ) : <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />}
+        ) : (
+          <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />
+        )}
       </div>
 
       <Pagination

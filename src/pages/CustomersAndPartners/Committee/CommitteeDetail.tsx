@@ -10,7 +10,7 @@ const CommitteeDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
-    location.state?.committee ?? null
+    location.state?.committee ?? null,
   );
 
   useEffect(() => {

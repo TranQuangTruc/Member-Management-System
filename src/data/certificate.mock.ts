@@ -5,7 +5,8 @@ export const certificateData: Category[] = [
     id: "1",
     code: "CC001",
     name: "Chứng chỉ Hurta",
-    description: "Chứng chỉ tiêu chuẩn kiểm định an toàn và bảo mật hệ thống Hurta",
+    description:
+      "Chứng chỉ tiêu chuẩn kiểm định an toàn và bảo mật hệ thống Hurta",
   },
   {
     id: "2",
@@ -23,7 +24,8 @@ export const certificateData: Category[] = [
     id: "4",
     code: "CC004",
     name: "Chứng chỉ Arevalo",
-    description: "Chứng chỉ năng lực quản trị dịch vụ công nghệ thông tin Arevalo",
+    description:
+      "Chứng chỉ năng lực quản trị dịch vụ công nghệ thông tin Arevalo",
   },
   {
     id: "5",
@@ -41,7 +43,8 @@ export const certificateData: Category[] = [
     id: "7",
     code: "CC007",
     name: "GMP",
-    description: "Tiêu chuẩn thực hành sản xuất tốt (Good Manufacturing Practice)",
+    description:
+      "Tiêu chuẩn thực hành sản xuất tốt (Good Manufacturing Practice)",
   },
   {
     id: "8",

@@ -279,8 +279,8 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
     setErrors({});
     navigate(
       `${ACCOUNT_PATH}/${encodeURIComponent(
-        account?.username ?? decodedId ?? ""
-      )}/edit`
+        account?.username ?? decodedId ?? "",
+      )}/edit`,
     );
   };
 
@@ -291,8 +291,8 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
     setErrors({});
     navigate(
       `${ACCOUNT_PATH}/${encodeURIComponent(
-        account?.username ?? decodedId ?? ""
-      )}`
+        account?.username ?? decodedId ?? "",
+      )}`,
     );
   };
 
@@ -339,9 +339,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
 
   if (loading) {
     return (
-      <div className={styles.notFound}>
-        Đang tải thông tin tài khoản...
-      </div>
+      <div className={styles.notFound}>Đang tải thông tin tài khoản...</div>
     );
   }
 
@@ -375,7 +373,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="username"
               label="Tên đăng nhập"
-              value={isCreate ? values.username : account?.username ?? ""}
+              value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
               placeholder={isCreate ? "Nhập tên đăng nhập" : ""}
               error={isCreate ? errors.username : undefined}
@@ -386,7 +384,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="fullName"
               label="Tên người dùng"
-              value={isCreate ? values.fullName : account?.fullName ?? ""}
+              value={isCreate ? values.fullName : (account?.fullName ?? "")}
               onChange={(value) => updateField("fullName", value)}
               placeholder={isCreate ? "Nhập tên người dùng" : ""}
               error={isCreate ? errors.fullName : undefined}
@@ -414,9 +412,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                   label={isCreate ? "Mật khẩu" : "Mật khẩu mới"}
                   value={values.password}
                   onChange={(value) => updateField("password", value)}
-                  placeholder={
-                    isCreate ? "Nhập mật khẩu" : "Nhập mật khẩu mới"
-                  }
+                  placeholder={isCreate ? "Nhập mật khẩu" : "Nhập mật khẩu mới"}
                   error={errors.password}
                 />
 
@@ -425,9 +421,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                   name="confirmPassword"
                   label={isCreate ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
                   value={values.confirmPassword}
-                  onChange={(value) =>
-                    updateField("confirmPassword", value)
-                  }
+                  onChange={(value) => updateField("confirmPassword", value)}
                   placeholder={
                     isCreate
                       ? "Vui lòng xác nhận mật khẩu"
@@ -469,9 +463,8 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 <Input
                   label="Vai trò"
                   value={
-                    roles.find(
-                      (item) => item.id === Number(values.roleId)
-                    )?.name ?? "-"
+                    roles.find((item) => item.id === Number(values.roleId))
+                      ?.name ?? "-"
                   }
                   onChange={() => {}}
                   readOnly

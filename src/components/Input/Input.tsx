@@ -1,9 +1,4 @@
-import React, {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import styles from "./Input.module.css";
 import CalendarIcon from "../../assets/icons/Calendar.svg";
 
@@ -124,7 +119,7 @@ const Input = ({
   const strValue = String(value ?? "");
 
   const [displayText, setDisplayText] = useState(() =>
-    isDate ? formatDateToDisplay(strValue) : ""
+    isDate ? formatDateToDisplay(strValue) : "",
   );
   const nativeDateRef = useRef<HTMLInputElement>(null);
   const lastEmittedIso = useRef(strValue);
@@ -182,8 +177,9 @@ const Input = ({
 
   return (
     <div
-      className={`${styles["input-field"]} ${styles[`input-position-${position}`]
-        } ${className}`}
+      className={`${styles["input-field"]} ${
+        styles[`input-position-${position}`]
+      } ${className}`}
     >
       {label && (
         <label className={styles["input-label"]} htmlFor={inputId}>
@@ -227,11 +223,13 @@ const Input = ({
               aria-invalid={Boolean(error)}
               inputMode="none"
               autoComplete="off"
-              className={`${styles["input-element"]} ${styles["input-element-date"]
-                } ${error ? styles["input-error"] : ""} ${displayText ? styles["input-filled"] : ""
-                }`}
+              className={`${styles["input-element"]} ${
+                styles["input-element-date"]
+              } ${error ? styles["input-error"] : ""} ${
+                displayText ? styles["input-filled"] : ""
+              }`}
               onClick={handleOpenPicker}
-              onChange={() => { }}
+              onChange={() => {}}
               onKeyDown={(e) => {
                 if (readOnly) return;
                 if (e.key === "Backspace" || e.key === "Delete") {
@@ -266,8 +264,9 @@ const Input = ({
           </div>
         ) : (
           <input
-            className={`${styles["input-element"]} ${error ? styles["input-error"] : ""
-              } ${value ? styles["input-filled"] : ""}`}
+            className={`${styles["input-element"]} ${
+              error ? styles["input-error"] : ""
+            } ${value ? styles["input-filled"] : ""}`}
             id={inputId}
             type={type}
             name={name}

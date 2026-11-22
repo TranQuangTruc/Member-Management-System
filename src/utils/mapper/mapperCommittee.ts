@@ -58,7 +58,7 @@ export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
 
 // Chuyển dữ liệu phản hồi API ban chấp hành sang dữ liệu form.
 export const mapApiToFormCommittee = (
-  dataBe: CommitteeBackendDto
+  dataBe: CommitteeBackendDto,
 ): CommitteeMemberFormState => {
   const handleGender = (gender?: boolean | number | string | null): string => {
     if (gender === true || gender === 0 || gender === "male") return "male";
@@ -106,7 +106,7 @@ export const getStatusNumber = (status?: number | string): number => {
 
 export const appendFormData = (
   formData: FormData,
-  data: Record<string, any>
+  data: Record<string, any>,
 ) => {
   Object.entries(data).forEach(([key, value]) => {
     if (value === null || value === undefined || value === "") return;

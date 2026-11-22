@@ -1,34 +1,45 @@
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
 import Search from "../../../components/Search/Search";
-import Status from "../../../components/Status/Status";
+import Status, { type StatusType } from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
 import Table, { type TableColumn } from "../../../components/Table/Table";
+import type { SelectOption } from "../../../components/Select/Select";
 import sponsorTotalIcon from "../../../assets/icons/sponsor-total.svg";
 import { normalizeText } from "../../../utils/search";
 import { useTableParams } from "../../../hooks/useTableParams";
-import {
-  getFeeHistoryForMember,
-  YEAR_OPTIONS,
-  type FeeRecord,
-} from "../../../data/committee-fee.mock";
-import {
-  customerExists,
-  getFeeRecords as getCustomerFeeRecords,
-} from "../../../data/customer-history.mock";
-import {
-  partnerExists,
-  getFeeRecords as getPartnerFeeRecords,
-} from "../../../data/partner-history.mock";
-import {
-  getMembershipFeeSnapshot,
-  subscribeMembershipFees,
-} from "../../../data/membership-fee.mock";
-import type { MembershipFeeRecord } from "../../../types/typesMembershipFee";
 
 import { getCommittee } from "../../../services/apiCommittee";
+import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
+import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
+import { getListPartner } from "../../../services/apiPartner";
+import { getPaymentStatus } from "../../../services/apiPayment";
+import { getMemberFee } from "../../../services/apiMemberFee";
+
+export type FeeStatus = { label: string; type: StatusType };
+
+export type FeeRecord = {
+  id: string;
+  year: string;
+  paidDate: string | null;
+  amount: number | null;
+  content: string | null;
+  recipient: string | null;
+  status: FeeStatus;
+  note: string | null;
+  attachmentUrl?: string;
+  attachments?: File[];
+};
+
+export const YEAR_OPTIONS: SelectOption[] = [
+  { label: "Tất cả", value: "" },
+  ...[2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020].map((year) => ({
+    label: String(year),
+    value: String(year),
+  })),
+];
 
 type FeeRow = FeeRecord & { amountLabel: string | null };
 
@@ -46,14 +57,6 @@ type MemberRequest = {
 
 type FeeHistoryProps = {
   variant: "committee" | "enterprise" | "individual" | "partner";
-};
-
-type FeeData = {
-  found: boolean;
-  records: FeeRecord[];
-  member?: MemberSummary; // chỉ có ở committee
-  listPath?: string; // trang quay về khi không tìm thấy
-  notFoundText: string;
 };
 
 const searchFields: Array<keyof FeeRecord> = [
@@ -152,127 +155,197 @@ const columns: TableColumn<FeeRow>[] = [
   },
 ];
 
-/* Lấy dữ liệu theo từng loại trang, trả về một cấu trúc chung. */
-const resolveFeeData = (
-  variant: FeeHistoryProps["variant"],
-  loginCode?: string,
-  feeRecords: MembershipFeeRecord[] = getMembershipFeeSnapshot(),
-  apiMember?: MemberSummary
-): FeeData => {
-  switch (variant) {
-    case "committee": {
-      const member = apiMember;
-      return {
-        found: Boolean(member),
-        member: member ?? undefined,
-        records: getFeeHistoryForMember(loginCode, feeRecords),
-        listPath: "/customers",
-        notFoundText: "Không tìm thấy hội viên.",
-      };
-    }
-    case "enterprise":
-    case "individual": {
-      const found = customerExists(variant, loginCode);
-      return {
-        found,
-        records: found && loginCode ? getCustomerFeeRecords(loginCode) : [],
-        listPath: `/customers/${variant}`,
-        notFoundText: `Không tìm thấy khách hàng với mã "${loginCode}".`,
-      };
-    }
-    case "partner": {
-      const found = partnerExists(loginCode);
-      return {
-        found,
-        records: found && loginCode ? getPartnerFeeRecords(loginCode) : [],
-        listPath: "/customers/partners",
-        notFoundText: `Không tìm thấy đối tác với mã "${loginCode}".`,
-      };
-    }
-  }
-};
-
 /* Trang lịch sử đóng hội phí dùng chung cho hội viên, khách hàng và đối tác. */
 const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isCommittee = variant === "committee";
 
-  const {
-    search,
-    searchInput,
-    setSearchInput,
-    filters,
-    setFilter,
-  } = useTableParams({
-    defaultFilters: {
-      year: "",
-    },
-  });
+  const { search, searchInput, setSearchInput, filters, setFilter } =
+    useTableParams({
+      defaultFilters: {
+        year: "",
+      },
+    });
 
-  const [memberRequest, setMemberRequest] = useState<MemberRequest>({ status: "loading" });
+  const [memberRequest, setMemberRequest] = useState<MemberRequest>({
+    status: "loading",
+  });
+  const [feeRecords, setFeeRecords] = useState<FeeRecord[]>([]);
   const [retry, setRetry] = useState(0);
 
+  const listPath = useMemo(() => {
+    switch (variant) {
+      case "committee":
+        return "/customers";
+      case "enterprise":
+        return "/customers/enterprise";
+      case "individual":
+        return "/customers/individual";
+      case "partner":
+        return "/customers/partners";
+    }
+  }, [variant]);
+
+  const notFoundText = useMemo(() => {
+    switch (variant) {
+      case "committee":
+        return "Không tìm thấy hội viên.";
+      case "partner":
+        return "Không tìm thấy đối tác.";
+      default:
+        return `Không tìm thấy khách hàng với mã "${id}".`;
+    }
+  }, [variant, id]);
+
+  // Tải thông tin đối tượng và lịch sử hội phí tương ứng từ MSW API
   useEffect(() => {
-    if (!isCommittee) return;
     let active = true;
     setMemberRequest({ id, status: "loading" });
 
-    const loadMember = async () => {
+    const loadData = async () => {
       if (!id) {
         setMemberRequest({ id, status: "notFound" });
         return;
       }
       try {
-        const member = await getCommittee(id);
-        if (!active) return;
-        if (!member.loginCode) {
-          setMemberRequest({ id, status: "notFound" });
-          return;
+        let memberSummary: MemberSummary | undefined;
+
+        if (variant === "committee") {
+          const res = await getCommittee(id);
+          if (res && res.loginCode) {
+            memberSummary = {
+              name: res.fullName,
+              email: res.email,
+              activityStatus: {
+                label:
+                  res.activityStatus === "active"
+                    ? "Đang hoạt động"
+                    : "Ngưng hoạt động",
+                type: res.activityStatus === "active" ? "success" : "error",
+              },
+            };
+          }
+        } else if (variant === "enterprise") {
+          const res = await getEnterpriseCustomer(id);
+          if (res) {
+            memberSummary = {
+              name: res.nameVi || id,
+              email: res.email || "",
+              activityStatus: { label: "Đang hoạt động", type: "success" },
+            };
+          }
+        } else if (variant === "individual") {
+          const res = await getIndividualCustomer(id);
+          if (res) {
+            memberSummary = {
+              name: res.fullName || id,
+              email: res.email || "",
+              activityStatus: { label: "Đang hoạt động", type: "success" },
+            };
+          }
+        } else if (variant === "partner") {
+          const partners = await getListPartner({ searchText: id });
+          const matched = partners.find(
+            (p) =>
+              p.loginCode?.toLowerCase() === id.toLowerCase() ||
+              p.cardCode?.toLowerCase() === id.toLowerCase(),
+          );
+          if (matched) {
+            memberSummary = {
+              name: matched.name || id,
+              email: "",
+              activityStatus: {
+                label: matched.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
+                type: matched.isActive ? "success" : "error",
+              },
+            };
+          }
         }
+
+        if (!active) return;
+
+        // Tải lịch sử đóng phí từ Payment và MemberFee
+        const [statuses, payments] = await Promise.all([
+          getPaymentStatus(id).catch(() => []),
+          getMemberFee(id, 1, 100).catch(() => []),
+        ]);
+
+        if (!active) return;
+
+        const records: FeeRecord[] = [];
+        const handledYears = new Set<number>();
+
+        // Thêm các khoản đã thanh toán
+        if (Array.isArray(payments)) {
+          payments.forEach((p: any, index: number) => {
+            const pYear = Number(p.year);
+            handledYears.add(pYear);
+            records.push({
+              id: `fee-paid-${pYear}-${index}`,
+              year: String(pYear),
+              paidDate: p.paymentDate
+                ? p.paymentDate.slice(0, 10).split("-").reverse().join("/")
+                : null,
+              amount: Number(p.amountMoney) || null,
+              content: p.note || `Nộp hội phí năm ${pYear}`,
+              recipient: "Ban Thư ký HCA",
+              status: { label: "Hoàn thành", type: "success" },
+              note: p.billNumber || null,
+            });
+          });
+        }
+
+        // Thêm các năm chưa nộp từ bảng trạng thái
+        if (Array.isArray(statuses)) {
+          statuses.forEach((s: any) => {
+            const sYear = Number(s.year);
+            if (!handledYears.has(sYear) && !s.isPaid) {
+              records.push({
+                id: `fee-unpaid-${sYear}`,
+                year: String(sYear),
+                paidDate: null,
+                amount: Number(s.amountOfMoney) || null,
+                content: `Chưa hoàn thành hội phí năm ${sYear}`,
+                recipient: null,
+                status: { label: "Chưa hoàn thành", type: "warning" },
+                note: null,
+              });
+            }
+          });
+        }
+
+        // Sắp xếp các năm giảm dần
+        records.sort((a, b) => Number(b.year) - Number(a.year));
+        setFeeRecords(records);
+
         setMemberRequest({
           id,
           status: "ready",
-          member: {
-            name: member.fullName,
-            email: member.email,
-            activityStatus: {
-              label: member.activityStatus === "active" ? "Đang hoạt động" : "Ngưng hoạt động",
-              type: member.activityStatus === "active" ? "success" : "error",
-            },
-          },
+          member: memberSummary,
         });
       } catch {
         if (active) setMemberRequest({ id, status: "error" });
       }
     };
 
-    void loadMember();
-    return () => { active = false; };
-  }, [id, isCommittee, retry]);
+    void loadData();
+    return () => {
+      active = false;
+    };
+  }, [id, variant, retry]);
 
-  const apiMember = memberRequest.id === id ? memberRequest.member : undefined;
-
-
-  const feeSnapshot = useSyncExternalStore(
-    subscribeMembershipFees,
-    getMembershipFeeSnapshot
-  );
-  const data = useMemo(
-    () => resolveFeeData(variant, id, feeSnapshot, apiMember),
-    [variant, id, feeSnapshot, apiMember]
-  );
   const yearOptions = useMemo(
     () =>
       isCommittee
         ? [
             YEAR_OPTIONS[0],
-            ...Array.from(new Set(data.records.map((record) => record.year)))
+            ...Array.from(new Set(feeRecords.map((record) => record.year)))
               .sort((left, right) => Number(right) - Number(left))
               .map((year) => ({ label: year, value: year })),
           ]
         : YEAR_OPTIONS,
-    [isCommittee, data.records]
+    [isCommittee, feeRecords],
   );
   const activeYear = yearOptions.some((option) => option.value === filters.year)
     ? filters.year
@@ -281,13 +354,13 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   const filteredRecords = useMemo<FeeRow[]>(() => {
     const query = isCommittee ? normalizeText(search) : "";
 
-    return data.records
+    return feeRecords
       .filter((record) => {
         const yearMatches = !activeYear || record.year === activeYear;
         const keywordMatches =
           !query ||
           searchFields.some((field) =>
-            normalizeText(String(record[field] ?? "")).includes(query)
+            normalizeText(String(record[field] ?? "")).includes(query),
           );
 
         return yearMatches && keywordMatches;
@@ -297,36 +370,44 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         amountLabel:
           record.amount === null ? null : formatAmount(record.amount),
       }));
-  }, [data.records, search, activeYear, isCommittee]);
+  }, [feeRecords, search, activeYear, isCommittee]);
 
   // Tổng hội phí đã đóng: tính trên toàn bộ các năm, chỉ tính khoản hoàn thành.
   const totalPaid = useMemo(
     () =>
-      data.records
+      feeRecords
         .filter((record) => record.status.type === "success")
         .reduce((sum, record) => sum + (record.amount ?? 0), 0),
-    [data.records]
+    [feeRecords],
   );
 
-  const memberLoading = isCommittee &&
-    (memberRequest.id !== id || memberRequest.status === "loading");
-  const memberFailed = isCommittee && memberRequest.id === id && memberRequest.status === "error";
+  const memberLoading =
+    memberRequest.id !== id || memberRequest.status === "loading";
+  const memberFailed =
+    memberRequest.id === id && memberRequest.status === "error";
+  const isFound = Boolean(memberRequest.member) || feeRecords.length > 0;
 
-  if (memberLoading || memberFailed || !data.found) {
+  if (memberLoading || memberFailed || !isFound) {
     return (
       <div className={styles.page}>
         <section className={styles.card} aria-busy={memberLoading}>
           <h1 className="h1">Lịch sử đóng hội phí</h1>
           <p className={styles.empty} role={memberFailed ? "alert" : "status"}>
-            {memberLoading ? "Đang tải thông tin hội viên…" : memberFailed
-              ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
-              : data.notFoundText}
+            {memberLoading
+              ? "Đang tải thông tin hội viên…"
+              : memberFailed
+                ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
+                : notFoundText}
           </p>
           {!memberLoading && (
             <div className={styles.actions}>
               <Button
                 text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
-                onClick={() => memberFailed ? setRetry((value) => value + 1) : navigate(data.listPath ?? "/customers")}
+                onClick={() =>
+                  memberFailed
+                    ? setRetry((value) => value + 1)
+                    : navigate(listPath)
+                }
               />
             </div>
           )}
@@ -339,20 +420,27 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     <div className={styles.page}>
       <section className={styles.card}>
         <h1 className="h1">Lịch sử đóng hội phí</h1>
-        {data.member ? (
+        {memberRequest.member ? (
           <section className={styles.member} aria-label="Thông tin hội viên">
             <div className={styles.memberRow}>
               <span>Tên thành viên</span>
-              <strong title={data.member.name}>{data.member.name || "-"}</strong>
+              <strong title={memberRequest.member.name}>
+                {memberRequest.member.name || "-"}
+              </strong>
             </div>
             <div className={styles.memberRow}>
               <span>Email</span>
-              <strong title={data.member.email}>{data.member.email || "-"}</strong>
+              <strong title={memberRequest.member.email}>
+                {memberRequest.member.email || "-"}
+              </strong>
             </div>
             <div className={`${styles.memberRow} ${styles.memberRowStatus}`}>
               <span>Tình trạng hoạt động</span>
               <div className={styles.memberStatusValue}>
-                <Status text={data.member.activityStatus.label} status={data.member.activityStatus.type} />
+                <Status
+                  text={memberRequest.member.activityStatus.label}
+                  status={memberRequest.member.activityStatus.type}
+                />
               </div>
             </div>
             <div className={styles.memberRow}>

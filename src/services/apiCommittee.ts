@@ -24,7 +24,7 @@ export const getCommittee = async (loginCode: string) => {
 
 export const addCommittee = async (
   committe: CommitteeMemberFormState,
-  avatarFile: File | null
+  avatarFile: File | null,
 ) => {
   const committeFormData = mapFormToApiCommittee(committe);
   const formData = new FormData();
@@ -39,19 +39,19 @@ export const addCommittee = async (
   const result = await res.text();
   if (!res.ok || result !== "added") {
     toast.error(
-      `Thêm ban chấp hành thất bại ${committe.loginCode} - ${committe.fullName}`
+      `Thêm ban chấp hành thất bại ${committe.loginCode} - ${committe.fullName}`,
     );
     throw new Error("Thêm khách hàng thất bại");
   }
   toast.success(
-    `Đã thêm ban chấp hành ${committe.loginCode} - ${committe.fullName}`
+    `Đã thêm ban chấp hành ${committe.loginCode} - ${committe.fullName}`,
   );
   return result;
 };
 
 export const updateCommittee = async (
   committee: CommitteeMemberFormState,
-  avatarFile: File | null
+  avatarFile: File | null,
 ) => {
   const committeeUpdate = mapFormToApiCommittee(committee);
   const formData = new FormData();
@@ -66,7 +66,7 @@ export const updateCommittee = async (
   if (!res.ok) {
     toast.error(
       `${committeeUpdate.loginCode} - ${committeeUpdate.fullName}`,
-      "Cập nhập thất bại"
+      "Cập nhập thất bại",
     );
     throw new Error("Cập nhập khách hàng thất bại");
   }
@@ -100,7 +100,7 @@ export const getListCommittee = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy danh sách ban chấp hành thất bại");
@@ -130,11 +130,11 @@ export const getCountCommittee = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy số lượng ban chấp hành thất bại");
   }
   const data = await res.json();
-  return typeof data === "number" ? data : data?.count ?? 0;
+  return typeof data === "number" ? data : (data?.count ?? 0);
 };

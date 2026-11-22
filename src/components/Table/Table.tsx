@@ -173,26 +173,25 @@ function Table<T>({
                   }
                   tabIndex={clickable ? 0 : undefined}
                 >
-                    {columns.map((col) => {
-                      const content = getColContent(col, record, index);
-                      const title =
-                        typeof content === "string" ||
-                        typeof content === "number"
-                          ? String(content)
-                          : undefined;
-                      return (
-                        <td
-                          key={col.key}
-                          className={styles.td}
-                          style={{ textAlign: col.align ?? "left" }}
-                          title={title}
-                        >
-                          {content}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))
+                  {columns.map((col) => {
+                    const content = getColContent(col, record, index);
+                    const title =
+                      typeof content === "string" || typeof content === "number"
+                        ? String(content)
+                        : undefined;
+                    return (
+                      <td
+                        key={col.key}
+                        className={styles.td}
+                        style={{ textAlign: col.align ?? "left" }}
+                        title={title}
+                      >
+                        {content}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -215,9 +214,7 @@ function Table<T>({
                   return (
                     <div
                       key={key}
-                      className={
-                        clickable ? styles.cardClickable : styles.card
-                      }
+                      className={clickable ? styles.cardClickable : styles.card}
                       onClick={
                         clickable
                           ? () => onRowClick?.(record, index)

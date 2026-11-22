@@ -1,6 +1,9 @@
 import { http, HttpResponse, delay } from "msw";
 import { initialActivities } from "../data/activity.mock";
-import type { ActivityBackendDto, ActivityMutationDto } from "../../utils/mapper/mapperActivity";
+import type {
+  ActivityBackendDto,
+  ActivityMutationDto,
+} from "../../utils/mapper/mapperActivity";
 
 let activities: ActivityBackendDto[] = [...initialActivities];
 
@@ -8,6 +11,7 @@ const isWildcard = (val?: string | null) =>
   !val ||
   val === "*" ||
   val === "___@_@___" ||
+  val === "__@_@__" ||
   val === "__@@__" ||
   val === "all" ||
   val === "All" ||
@@ -20,7 +24,10 @@ export const activityHandlers = [
     async ({ params, request }) => {
       await delay(100);
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
       const pageSize = Math.max(1, Number(params.pageSize) || 6);
 
@@ -31,7 +38,7 @@ export const activityHandlers = [
           (item) =>
             item.eventTitle?.toLowerCase().includes(searchText!) ||
             item.eventLocation?.toLowerCase().includes(searchText!) ||
-            item.eventOrganizer?.toLowerCase().includes(searchText!)
+            item.eventOrganizer?.toLowerCase().includes(searchText!),
         );
       }
 
@@ -39,7 +46,7 @@ export const activityHandlers = [
       const paginated = filtered.slice(start, start + pageSize);
 
       return HttpResponse.json(paginated);
-    }
+    },
   ),
 
   // 2. Đếm số lượng sự kiện: GET /api/Event/count/:from/:to
@@ -55,7 +62,7 @@ export const activityHandlers = [
         (item) =>
           item.eventTitle?.toLowerCase().includes(searchText!) ||
           item.eventLocation?.toLowerCase().includes(searchText!) ||
-          item.eventOrganizer?.toLowerCase().includes(searchText!)
+          item.eventOrganizer?.toLowerCase().includes(searchText!),
       );
     }
 
@@ -122,7 +129,9 @@ export const activityHandlers = [
     const id = Number(params.id);
     const index = activities.findIndex((item) => item.eventId === id);
     if (index === -1) {
-      return new HttpResponse("Không tìm thấy hoạt động để cập nhật", { status: 404 });
+      return new HttpResponse("Không tìm thấy hoạt động để cập nhật", {
+        status: 404,
+      });
     }
     const body = (await request.json()) as Partial<ActivityMutationDto>;
     activities[index] = {
@@ -130,9 +139,14 @@ export const activityHandlers = [
       eventTitle: body.eventTitle?.trim() || activities[index].eventTitle,
       eventStart: body.eventStart || activities[index].eventStart,
       eventEnd: body.eventEnd || activities[index].eventEnd,
-      eventOrganizer: body.eventOrganizer?.trim() || activities[index].eventOrganizer,
-      eventLocation: body.eventLocation?.trim() || activities[index].eventLocation,
-      eventAbstraction: body.eventAbstraction !== undefined ? body.eventAbstraction : activities[index].eventAbstraction,
+      eventOrganizer:
+        body.eventOrganizer?.trim() || activities[index].eventOrganizer,
+      eventLocation:
+        body.eventLocation?.trim() || activities[index].eventLocation,
+      eventAbstraction:
+        body.eventAbstraction !== undefined
+          ? body.eventAbstraction
+          : activities[index].eventAbstraction,
       eventOptions: body.eventOptions || activities[index].eventOptions,
     };
     return HttpResponse.json(activities[index], { status: 200 });
@@ -146,7 +160,9 @@ export const activityHandlers = [
     if (index !== -1) {
       activities.splice(index, 1);
     }
-    return HttpResponse.json({ success: true, message: "Deleted" }, { status: 200 });
+    return HttpResponse.json(
+      { success: true, message: "Deleted" },
+      { status: 200 },
+    );
   }),
 ];
-

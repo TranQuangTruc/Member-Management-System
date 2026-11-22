@@ -37,4 +37,3 @@ export const initialDocuments: DocumentBackendDto[] = [
     sizeBytes: 786432,
   },
 ];
-

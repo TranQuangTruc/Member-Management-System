@@ -3,7 +3,7 @@ import { toast } from "../utils/toast";
 export const getMemberFee = async (
   memberCode?: string,
   pageNumber = 1,
-  pageSize = 6
+  pageSize = 6,
 ) => {
   const code = memberCode?.trim() || "All";
   const res = await fetch(
@@ -13,7 +13,7 @@ export const getMemberFee = async (
       headers: {
         "Content-Type": "application/json",
       },
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy thông tin hội phí thất bại");
@@ -25,7 +25,7 @@ export const postMemberFee = async (
   memberCode: string,
   amountMoney: number,
   payingFeeDate: string,
-  payingContent: string | null
+  payingContent: string | null,
 ) => {
   const res = await fetch("/api/MemberFee", {
     method: "POST",
@@ -52,7 +52,7 @@ export const putMemberFee = async (
   memberCode: string,
   amountMoney: number,
   payingFeeDate: string,
-  payingContent: string | null
+  payingContent: string | null,
 ) => {
   const res = await fetch(`/api/MemberFee/${id}`, {
     method: "PUT",

@@ -21,7 +21,7 @@ export const addIndividualCustomer = async (customer: IndividualFormValues) => {
     const errorText = await res.json().catch(() => res.statusText);
     console.log(errorText);
     throw new Error(
-      typeof errorText === "string" ? errorText : JSON.stringify(errorText)
+      typeof errorText === "string" ? errorText : JSON.stringify(errorText),
     );
   }
   // data = await res.json();
@@ -93,7 +93,7 @@ export const getListIndividual = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy danh sách khách hàng cá nhân thất bại");
@@ -127,7 +127,7 @@ export const getCountIndividual = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy số lượng khách hàng cá nhân thất bại");

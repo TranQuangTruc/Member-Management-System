@@ -17,7 +17,11 @@ import {
   marketOptions,
   targetCustomerOptions,
 } from "../../../constants/options";
-import type { ClubCustomer, CustomerKind, PartnerKind } from "../../../types/typesClub";
+import type {
+  ClubCustomer,
+  CustomerKind,
+  PartnerKind,
+} from "../../../types/typesClub";
 import type { Gender } from "../../../types/typesCustomer";
 import { withAllOption } from "../../../utils/optionsCustomer";
 import { clubLabel, validateClubCustomer } from "../../../utils/club";
@@ -112,13 +116,20 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       key: "loginCode",
       title: kind === "partner" ? "Mã đối tác" : "Mã Khách hàng",
       dataIndex: "loginCode",
-      width: kind === "partner" ? "calc(120px * var(--s))" : "max(120px, calc(150px * var(--s)))",
+      width:
+        kind === "partner"
+          ? "calc(120px * var(--s))"
+          : "max(120px, calc(150px * var(--s)))",
       align: "center",
     },
     {
       key: "name",
       title:
-        kind === "enterprise" ? "Tên Khách hàng" : kind === "partner" ? "Tên đối tác" : "Họ và tên",
+        kind === "enterprise"
+          ? "Tên Khách hàng"
+          : kind === "partner"
+            ? "Tên đối tác"
+            : "Họ và tên",
       render: (_value, record) => customerName(record),
     },
   ];
@@ -143,20 +154,26 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
         key: "markets",
         title: "Thị trường",
         render: (_value, record) =>
-          record.markets.map((value) => clubLabel(marketOptions, value)).join(", "),
+          record.markets
+            .map((value) => clubLabel(marketOptions, value))
+            .join(", "),
       },
       {
         key: "target",
         title: "Khách hàng mục tiêu",
         width: "max(152px, calc(190px * var(--s)))",
         render: (_value, record) =>
-          record.targetCustomers.map((value) => clubLabel(targetCustomerOptions, value)).join(", "),
+          record.targetCustomers
+            .map((value) => clubLabel(targetCustomerOptions, value))
+            .join(", "),
       },
       {
         key: "type",
         title: "Loại Khách hàng",
         render: (_value, record) =>
-          record.customerType === "linked" ? "Khách hàng liên kết" : "Khách hàng đơn vị",
+          record.customerType === "linked"
+            ? "Khách hàng liên kết"
+            : "Khách hàng đơn vị",
       },
     );
   if (kind === "partner")
@@ -166,7 +183,9 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
         title: "Loại đối tác",
         width: "calc(190px * var(--s))",
         render: (_value, record) =>
-          record.partnerType === "company" ? "Đối tác doanh nghiệp" : "Đối tác cá nhân",
+          record.partnerType === "company"
+            ? "Đối tác doanh nghiệp"
+            : "Đối tác cá nhân",
       },
       {
         key: "category",
@@ -310,17 +329,22 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       const errors = validateClubCustomer(values, kind, partnerType, clubId);
       if (kind === "partner" && !partnerType)
         errors.partnerType = "Loại đối tác phải là company hoặc individual.";
-      if (codes.has(normalizeText(values.loginCode))) errors.loginCode = "Mã đăng nhập bị trùng.";
+      if (codes.has(normalizeText(values.loginCode)))
+        errors.loginCode = "Mã đăng nhập bị trùng.";
       if (!["Đang hoạt động", "Ngưng hoạt động"].includes(value(26)))
         errors.isActive = "Tình trạng hoạt động không hợp lệ.";
       if (Object.keys(errors).length)
-        throw new Error(`Dòng ${index + 2}: ${Object.values(errors).join(" ")}`);
+        throw new Error(
+          `Dòng ${index + 2}: ${Object.values(errors).join(" ")}`,
+        );
       codes.add(normalizeText(values.loginCode));
       return { values, partnerType };
     });
     return () => {
       if (!getClub(clubId)) throw new Error("Câu lạc bộ không còn tồn tại.");
-      entries.forEach((entry) => addClubCustomer(clubId, kind, entry.partnerType, entry.values));
+      entries.forEach((entry) =>
+        addClubCustomer(clubId, kind, entry.partnerType, entry.values),
+      );
     };
   };
   return (
@@ -341,9 +365,20 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       ]}
       filters={filters}
       menu={(record) => [
-        { key: "detail", label: "Chi tiết", path: `${base}/${kind}/${record.id}` },
-        ...((kind === "partner" || kind === "individual") && hasPermission("2.4")
-          ? [{ key: "edit", label: "Chỉnh sửa", path: `${base}/${kind}/${record.id}/edit` }]
+        {
+          key: "detail",
+          label: "Chi tiết",
+          path: `${base}/${kind}/${record.id}`,
+        },
+        ...((kind === "partner" || kind === "individual") &&
+        hasPermission("2.4")
+          ? [
+              {
+                key: "edit",
+                label: "Chỉnh sửa",
+                path: `${base}/${kind}/${record.id}/edit`,
+              },
+            ]
           : []),
         ...(hasPermission("2.4")
           ? [{ key: "delete", label: "Xóa", danger: true }]
@@ -354,12 +389,16 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       canExport={hasPermission("2.1")}
       onDelete={(record) => removeClubCustomer(clubId, kind, record.id)}
       deleteMessage={
-        kind === "partner" ? "Bạn có muốn xóa đối tác này?" : "Bạn có muốn xóa Khách hàng này?"
+        kind === "partner"
+          ? "Bạn có muốn xóa đối tác này?"
+          : "Bạn có muốn xóa Khách hàng này?"
       }
       csvHeaders={headers}
       csvRow={csvRow}
       prepareImport={prepareImport}
-      tableClass={styles[kind === "partner" ? "partner-table" : "customer-table"]}
+      tableClass={
+        styles[kind === "partner" ? "partner-table" : "customer-table"]
+      }
     >
       <TabNavigation
         tabs={(Object.keys(labels) as CustomerKind[]).map((tab) => ({

@@ -18,7 +18,7 @@ const VALID_CATEGORIES = ["vn", "intl"];
  */
 export const validatePartnerField = (
   fieldName: string,
-  value: any
+  value: any,
 ): string | undefined => {
   return validateCommonField(fieldName, value);
 };
@@ -28,7 +28,7 @@ export const validatePartnerField = (
  */
 export const validatePartner = (
   values: FormValues,
-  additionalContacts: ContactInfo[] = []
+  additionalContacts: ContactInfo[] = [],
 ): Errors => {
   const errors: Errors = {};
   const isIndividual = values.partnerType === "individual";
@@ -38,26 +38,26 @@ export const validatePartner = (
       errors,
       "personalInfo.loginCode",
       values.personalInfo.loginCode,
-      "Vui lòng nhập Mã đối tác"
+      "Vui lòng nhập Mã đối tác",
     );
     checkRequired(
       errors,
       "personalInfo.fullName",
       values.personalInfo.fullName,
-      "Vui lòng nhập Họ và tên"
+      "Vui lòng nhập Họ và tên",
     );
     checkRequired(
       errors,
       "personalInfo.gender",
       values.personalInfo.gender,
-      "Vui lòng chọn giới tính"
+      "Vui lòng chọn giới tính",
     );
 
     checkLoginCode(
       errors,
       "personalInfo.loginCode",
       values.personalInfo.loginCode,
-      "Mã đối tác"
+      "Mã đối tác",
     );
     checkPhone(errors, "personalInfo.phone", values.personalInfo.phone);
   } else {
@@ -65,40 +65,40 @@ export const validatePartner = (
       errors,
       "loginCode",
       values.loginCode,
-      "Vui lòng nhập Mã đăng nhập"
+      "Vui lòng nhập Mã đăng nhập",
     );
 
     checkRequired(
       errors,
       "companyNameVi",
       values.companyNameVi,
-      "Vui lòng nhập Tên doanh nghiệp (Tiếng Việt)"
+      "Vui lòng nhập Tên doanh nghiệp (Tiếng Việt)",
     );
 
     checkRequired(
       errors,
       "headquartersAddress",
       values.headquartersAddress,
-      "Vui lòng nhập Địa chỉ trụ sở chính"
+      "Vui lòng nhập Địa chỉ trụ sở chính",
     );
 
     checkRequired(
       errors,
       "leaderEmail",
       values.leaderEmail,
-      "Vui lòng nhập Email liên hệ trực tiếp"
+      "Vui lòng nhập Email liên hệ trực tiếp",
     );
     checkRequired(
       errors,
       "contactGender",
       values.contactGender,
-      "Vui lòng chọn giới tính"
+      "Vui lòng chọn giới tính",
     );
     checkRequired(
       errors,
       "contactEmail",
       values.contactEmail,
-      "Vui lòng nhập Email liên hệ trực tiếp"
+      "Vui lòng nhập Email liên hệ trực tiếp",
     );
 
     if (!values.category1 || !VALID_CATEGORIES.includes(values.category1)) {

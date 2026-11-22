@@ -129,7 +129,8 @@ export const validateNotificationForm = (
   const errors: Record<string, string> = {};
 
   if (!v.title.trim()) errors.title = "Vui lòng nhập tiêu đề thông báo";
-  else if (v.title.trim().length > 120) errors.title = "Tiêu đề không được vượt quá 120 ký tự.";
+  else if (v.title.trim().length > 120)
+    errors.title = "Tiêu đề không được vượt quá 120 ký tự.";
   if (!v.programCode.trim())
     errors.programCode = "Vui lòng chọn/nhập mã chương trình";
 
@@ -151,7 +152,8 @@ export const validateNotificationForm = (
     errors.content = "Vui lòng nhập nội dung thông báo";
 
   if (getCheckedEmails(v.extraEmails).length > 0) {
-    errors.extraEmails = "Chưa hỗ trợ gửi tới email ngoài danh sách khách hàng.";
+    errors.extraEmails =
+      "Chưa hỗ trợ gửi tới email ngoài danh sách khách hàng.";
   }
   if (v.recipientIds.length === 0) {
     errors.recipients = "Vui lòng chọn ít nhất một người nhận";
@@ -177,7 +179,9 @@ export const buildNotificationPayload = (
     channel: v.channel,
     sendAt: sendAt.toISOString(),
     content: v.content,
-    recipientIds: Array.from(new Set(v.recipientIds.map((id) => id.trim()).filter(Boolean))),
+    recipientIds: Array.from(
+      new Set(v.recipientIds.map((id) => id.trim()).filter(Boolean)),
+    ),
     creator: creator.trim(),
     createdAt: now.toISOString(),
     status: "Pending",

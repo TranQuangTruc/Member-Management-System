@@ -4,10 +4,15 @@ import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Filter, { type FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
-import ActionMenu, { type ActionMenuOption } from "../../components/ActionMenu/ActionMenu";
+import ActionMenu, {
+  type ActionMenuOption,
+} from "../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Button from "../../components/Button/Button";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { parseCsv } from "../../utils/parseCsvCustomer";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
@@ -104,7 +109,10 @@ const ClubList = <T extends { id: string }>({
       ),
     [records, search, getFields, filters, filterValues],
   );
-  const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / CLUB_PAGE_SIZE)));
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filtered.length / CLUB_PAGE_SIZE)),
+  );
   const current = useRef({ filtered, csvHeaders, csvRow, prepareImport });
   useEffect(() => {
     const nav = headingRef.current?.querySelector("nav");
@@ -115,8 +123,10 @@ const ClubList = <T extends { id: string }>({
       if (!tab) return;
       const bounds = nav.getBoundingClientRect();
       const active = tab.getBoundingClientRect();
-      if (active.left < bounds.left) nav.scrollBy({ left: active.left - bounds.left });
-      else if (active.right > bounds.right) nav.scrollBy({ left: active.right - bounds.right });
+      if (active.left < bounds.left)
+        nav.scrollBy({ left: active.left - bounds.left });
+      else if (active.right > bounds.right)
+        nav.scrollBy({ left: active.right - bounds.right });
     };
     revealTab();
     window.addEventListener("resize", revealTab);
@@ -134,14 +144,20 @@ const ClubList = <T extends { id: string }>({
       try {
         if (
           !/\.csv$/i.test(file.name) ||
-          (file.type && !["text/csv", "application/vnd.ms-excel"].includes(file.type))
+          (file.type &&
+            !["text/csv", "application/vnd.ms-excel"].includes(file.type))
         )
           throw new Error("Vui lòng chọn file CSV hợp lệ.");
-        const rows = clubCsvRows(parseCsv(await file.text()), current.current.csvHeaders);
+        const rows = clubCsvRows(
+          parseCsv(await file.text()),
+          current.current.csvHeaders,
+        );
         current.current.prepareImport(rows);
         setPendingImport({ name: file.name, rows });
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Không thể đọc file CSV.");
+        setMessage(
+          error instanceof Error ? error.message : "Không thể đọc file CSV.",
+        );
       }
     };
     const actions: PageAction[] = [];
@@ -158,7 +174,10 @@ const ClubList = <T extends { id: string }>({
           const data = current.current;
           downloadCsv("danh-sach-club.csv", [
             ["STT", ...data.csvHeaders],
-            ...data.filtered.map((record, index) => [String(index + 1), ...data.csvRow(record)]),
+            ...data.filtered.map((record, index) => [
+              String(index + 1),
+              ...data.csvRow(record),
+            ]),
           ]);
         },
       });
@@ -172,7 +191,8 @@ const ClubList = <T extends { id: string }>({
       title: "STT",
       width: "calc(75px * var(--s))",
       align: "center",
-      render: (_value, _record, index) => (currentPage - 1) * CLUB_PAGE_SIZE + index + 1,
+      render: (_value, _record, index) =>
+        (currentPage - 1) * CLUB_PAGE_SIZE + index + 1,
     },
     ...columns,
     {
@@ -218,7 +238,11 @@ const ClubList = <T extends { id: string }>({
             />
           </div>
           <div className={styles["preview-actions"]}>
-            <Button text="Hủy" primary={false} onClick={() => setPendingImport(null)} />
+            <Button
+              text="Hủy"
+              primary={false}
+              onClick={() => setPendingImport(null)}
+            />
             <Button
               text="Xác nhận"
               onClick={() => {
@@ -227,7 +251,11 @@ const ClubList = <T extends { id: string }>({
                   setPendingImport(null);
                   setPage(1);
                 } catch (error) {
-                  setMessage(error instanceof Error ? error.message : "Không thể nhập dữ liệu.");
+                  setMessage(
+                    error instanceof Error
+                      ? error.message
+                      : "Không thể nhập dữ liệu.",
+                  );
                 }
               }}
             />
@@ -256,7 +284,10 @@ const ClubList = <T extends { id: string }>({
         <div className={styles["table-scroll"]}>
           <Table
             columns={tableColumns}
-            data={filtered.slice((currentPage - 1) * CLUB_PAGE_SIZE, currentPage * CLUB_PAGE_SIZE)}
+            data={filtered.slice(
+              (currentPage - 1) * CLUB_PAGE_SIZE,
+              currentPage * CLUB_PAGE_SIZE,
+            )}
             rowKey="id"
             className={tableClass}
           />
@@ -275,7 +306,8 @@ const ClubList = <T extends { id: string }>({
         message={deleteMessage}
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => {
-          if (pendingDelete && !onDelete(pendingDelete)) setMessage("Bản ghi không còn tồn tại.");
+          if (pendingDelete && !onDelete(pendingDelete))
+            setMessage("Bản ghi không còn tồn tại.");
           setPendingDelete(null);
         }}
       />

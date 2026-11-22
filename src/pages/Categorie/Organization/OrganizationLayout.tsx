@@ -1,15 +1,13 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { Category } from "../../../types/typesCategory";
-import { organizationData } from "../../../data/organization.mock";
+import { getOrganizations } from "../../../services/categoryService";
 
 export type OrganizationContextType = {
   organizations: Category[];
-  setOrganizations: React.Dispatch<
-    React.SetStateAction<Category[]>
-  >;
+  setOrganizations: React.Dispatch<React.SetStateAction<Category[]>>;
 };
 
 export const OrganizationContext =
@@ -19,8 +17,33 @@ export const OrganizationContext =
 function OrganizationLayout() {
   const mainContext = useOutletContext<MainContext>();
 
-  const [organizations, setOrganizations] =
-    useState<Category[]>(organizationData);
+  const [organizations, setOrganizations] = useState<Category[]>([]);
+
+  // Tải danh sách tổ chức liên kết từ MSW API
+  useEffect(() => {
+    let active = true;
+    const fetchOrgs = async () => {
+      try {
+        const data = await getOrganizations();
+        if (active) {
+          setOrganizations(
+            data.map((item, index) => ({
+              id: item.code || String(index + 1),
+              code: item.code,
+              name: item.name,
+              description: item.description || "",
+            })),
+          );
+        }
+      } catch {
+        if (active) setOrganizations([]);
+      }
+    };
+    void fetchOrgs();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const organizationContext: OrganizationContextType = {
     organizations,

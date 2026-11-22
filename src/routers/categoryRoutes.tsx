@@ -61,7 +61,9 @@ export const categoryRoutes: RouteObject[] = [
   {
     path: "settings/categories",
     element: (
-      <ProtectedRoute anyPermisions={["15.1", "16.1", "17.1", "18.1", "19.1", "20.1", "21.1"]}>
+      <ProtectedRoute
+        anyPermisions={["15.1", "16.1", "17.1", "18.1", "19.1", "20.1", "21.1"]}
+      >
         <Categorie />
       </ProtectedRoute>
     ),
@@ -268,7 +270,10 @@ export const categoryRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
             { label: "Danh mục", to: "/settings/categories" },
-            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            {
+              label: "Khách hàng mục tiêu",
+              to: "/settings/categories/target-customers",
+            },
             { label: "Thêm mới" },
           ],
         },
@@ -284,7 +289,10 @@ export const categoryRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
             { label: "Danh mục", to: "/settings/categories" },
-            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            {
+              label: "Khách hàng mục tiêu",
+              to: "/settings/categories/target-customers",
+            },
             { label: "Chỉnh sửa" },
           ],
         },
@@ -300,7 +308,10 @@ export const categoryRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
             { label: "Danh mục", to: "/settings/categories" },
-            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            {
+              label: "Khách hàng mục tiêu",
+              to: "/settings/categories/target-customers",
+            },
             { label: "Chi tiết" },
           ],
         },
@@ -316,7 +327,10 @@ export const categoryRoutes: RouteObject[] = [
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings/categories" },
             { label: "Danh mục", to: "/settings/categories" },
-            { label: "Khách hàng mục tiêu", to: "/settings/categories/target-customers" },
+            {
+              label: "Khách hàng mục tiêu",
+              to: "/settings/categories/target-customers",
+            },
           ],
         },
       },

@@ -28,7 +28,7 @@ export const committeeHandlers = [
           (item) =>
             item.fullName?.toLowerCase().includes(searchText!) ||
             item.loginCode?.toLowerCase().includes(searchText!) ||
-            item.phone?.toLowerCase().includes(searchText!)
+            item.phone?.toLowerCase().includes(searchText!),
         );
       }
 
@@ -40,7 +40,7 @@ export const committeeHandlers = [
 
       const start = (pageNumber - 1) * pageSize;
       return HttpResponse.json(filtered.slice(start, start + pageSize));
-    }
+    },
   ),
 
   // 2. Đếm số lượng ban chấp hành: GET /api/Member/count/bch/:memberType/:statusParam
@@ -60,7 +60,7 @@ export const committeeHandlers = [
         filtered = filtered.filter(
           (item) =>
             item.fullName?.toLowerCase().includes(searchText!) ||
-            item.loginCode?.toLowerCase().includes(searchText!)
+            item.loginCode?.toLowerCase().includes(searchText!),
         );
       }
 
@@ -72,13 +72,13 @@ export const committeeHandlers = [
 
       // getCountCommittee: typeof data === "number" ? data : data?.count ?? 0
       return HttpResponse.json(filtered.length);
-    }
+    },
   ),
 
   // 3. Xem chi tiết ban chấp hành theo loginCode: GET /api/Member/member/:loginCode
   http.get("/api/Member/member/:loginCode", async ({ params }) => {
     const found = committees.find(
-      (item) => item.loginCode === params.loginCode
+      (item) => item.loginCode === params.loginCode,
     );
     if (!found) {
       return new HttpResponse("Không tìm thấy thông tin ban chấp hành", {
@@ -117,7 +117,7 @@ export const committeeHandlers = [
   // 5. Cập nhật ban chấp hành: PUT /api/Member/:loginCode
   http.put("/api/Member/:loginCode", async ({ params, request }) => {
     const index = committees.findIndex(
-      (item) => item.loginCode === params.loginCode
+      (item) => item.loginCode === params.loginCode,
     );
     if (index === -1) {
       return new HttpResponse("Không tìm thấy ban chấp hành", { status: 404 });

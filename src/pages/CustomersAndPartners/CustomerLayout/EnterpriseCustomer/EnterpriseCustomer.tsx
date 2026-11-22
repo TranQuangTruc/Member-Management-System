@@ -16,7 +16,10 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
-import { MainContext, PageAction } from "../../../../layouts/MainScreen/MainScreen";
+import {
+  MainContext,
+  PageAction,
+} from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import {
@@ -57,7 +60,7 @@ const statusText = (isActive: boolean) =>
 
 // Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng.
 const handleToEnterpriseRow = (
-  enterprises: EnterpriseFormValues[]
+  enterprises: EnterpriseFormValues[],
 ): EnterpriseRow[] => {
   return enterprises.map((item) => ({
     loginCode: item.loginCode,
@@ -109,7 +112,7 @@ const EnterpriseCustomer = () => {
         key: "fee-history",
         label: "Lịch sử đóng hội phí",
         path: `/customers/enterprise/${loginCode}/fee-history`,
-      }
+      },
     );
     if (hasPermission("4.2")) {
       items.push({
@@ -167,7 +170,14 @@ const EnterpriseCustomer = () => {
         setLoading(false);
       }
     },
-    [page, filters.field, filters.market, filters.target, filters.address, search]
+    [
+      page,
+      filters.field,
+      filters.market,
+      filters.target,
+      filters.address,
+      search,
+    ],
   );
 
   // Tải tổng số lượng khách hàng doanh nghiệp theo bộ lọc từ API.
@@ -188,7 +198,7 @@ const EnterpriseCustomer = () => {
         console.error("Lỗi lấy số lượng doanh nghiệp:", err);
       }
     },
-    [filters.field, filters.market, filters.target, filters.address, search]
+    [filters.field, filters.market, filters.target, filters.address, search],
   );
 
   useEffect(() => {
@@ -221,7 +231,9 @@ const EnterpriseCustomer = () => {
       await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
-      toast.error(`Xóa khách hàng doanh nghiệp thất bại: ${err instanceof Error ? err.message : String(err)}`);
+      toast.error(
+        `Xóa khách hàng doanh nghiệp thất bại: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       setDeleteCode(null);
     }
@@ -280,12 +292,9 @@ const EnterpriseCustomer = () => {
   }, [handleExportCsv]);
 
   // Nhập dữ liệu khách hàng từ file CSV.
-  const importCsv = useCallback(
-    async (_file: File) => {
-      toast.info("Tính năng tạm thời tắt");
-    },
-    []
-  );
+  const importCsv = useCallback(async (_file: File) => {
+    toast.info("Tính năng tạm thời tắt");
+  }, []);
 
   const importCsvRef = useRef(importCsv);
   useEffect(() => {
@@ -305,7 +314,7 @@ const EnterpriseCustomer = () => {
         {
           type: "upload",
           onFileSelect: (file) => importCsvRef.current(file),
-        }
+        },
       );
     }
 

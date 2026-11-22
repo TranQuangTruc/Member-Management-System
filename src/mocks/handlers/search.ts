@@ -46,6 +46,7 @@ const isWildcard = (val?: string | null) =>
   !val ||
   val === "*" ||
   val === "___@_@___" ||
+  val === "__@_@__" ||
   val === "__@@__" ||
   val === "all" ||
   val === "All" ||
@@ -58,7 +59,10 @@ export const searchHandlers = [
     async ({ params, request }) => {
       await delay(100);
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
       const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
       const pageSize = Math.max(1, Number(params.pageSize) || 6);
 
@@ -69,7 +73,7 @@ export const searchHandlers = [
           (m) =>
             m.memberName.toLowerCase().includes(searchText!) ||
             m.loginCode.toLowerCase().includes(searchText!) ||
-            m.email.toLowerCase().includes(searchText!)
+            m.email.toLowerCase().includes(searchText!),
         );
       }
 
@@ -77,16 +81,19 @@ export const searchHandlers = [
       const paginated = filtered.slice(start, start + pageSize);
 
       return HttpResponse.json(paginated);
-    }
+    },
   ),
 
-  // Đếm số lượng kết quả tìm kiếm: GET /api/Search/count/:memberType/:field/:market/:targetCustomer/:size
+  // Đếm số lượng kết quả tìm kiếm với đầy đủ tham số phân trang: GET /api/Search/count/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize
   http.get(
-    "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size",
+    "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize",
     async ({ request }) => {
       await delay(50);
       const url = new URL(request.url);
-      const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
 
       let filtered = [...allSearchMembers];
 
@@ -95,12 +102,37 @@ export const searchHandlers = [
           (m) =>
             m.memberName.toLowerCase().includes(searchText!) ||
             m.loginCode.toLowerCase().includes(searchText!) ||
-            m.email.toLowerCase().includes(searchText!)
+            m.email.toLowerCase().includes(searchText!),
         );
       }
 
       return HttpResponse.json({ count: filtered.length });
-    }
+    },
+  ),
+
+  // Đếm số lượng kết quả tìm kiếm: GET /api/Search/count/:memberType/:field/:market/:targetCustomer/:size
+  http.get(
+    "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size",
+    async ({ request }) => {
+      await delay(50);
+      const url = new URL(request.url);
+      const searchText = url.searchParams
+        .get("searchText")
+        ?.trim()
+        .toLowerCase();
+
+      let filtered = [...allSearchMembers];
+
+      if (!isWildcard(searchText)) {
+        filtered = filtered.filter(
+          (m) =>
+            m.memberName.toLowerCase().includes(searchText!) ||
+            m.loginCode.toLowerCase().includes(searchText!) ||
+            m.email.toLowerCase().includes(searchText!),
+        );
+      }
+
+      return HttpResponse.json({ count: filtered.length });
+    },
   ),
 ];
-

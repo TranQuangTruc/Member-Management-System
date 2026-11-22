@@ -1,4 +1,3 @@
-
 import { useContext, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -26,26 +25,20 @@ const EMPTY_VALUES: CategoryValues = {
 };
 
 // Xu ly them moi, xem chi tiet va chinh sua to chuc
-function OrganizationForm({
-  mode,
-}: {
-  mode: "create" | "detail" | "edit";
-}) {
+function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
   const navigate = useNavigate();
   const { organizationId } = useParams();
   const organizationContext = useContext(OrganizationContext);
   const { hasPermission } = usePermission();
 
   if (!organizationContext) {
-    throw new Error(
-      "OrganizationForm phai nam trong OrganizationLayout"
-    );
+    throw new Error("OrganizationForm phai nam trong OrganizationLayout");
   }
 
   const { organizations, setOrganizations } = organizationContext;
 
   const currentOrganization = organizations.find(
-    (item) => item.id === organizationId
+    (item) => item.id === organizationId,
   );
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
@@ -70,10 +63,7 @@ function OrganizationForm({
   }, [mode, currentOrganization]);
 
   // Cap nhat gia tri va kiem tra loi cua truong dang nhap
-  function handleChange(
-    field: keyof CategoryValues,
-    value: string
-  ) {
+  function handleChange(field: keyof CategoryValues, value: string) {
     setValues((previous) => ({
       ...previous,
       [field]: value,
@@ -92,7 +82,7 @@ function OrganizationForm({
     return organizations.some(
       (item) =>
         item.id !== organizationId &&
-        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+        item.code.trim().toLowerCase() === code.trim().toLowerCase(),
     );
   }
 
@@ -113,7 +103,7 @@ function OrganizationForm({
 
     setErrors(categoryErrors);
     return Object.keys(categoryErrors).every(
-      (key) => !categoryErrors[key as keyof CategoryErrors]
+      (key) => !categoryErrors[key as keyof CategoryErrors],
     );
   }
 
@@ -144,11 +134,7 @@ function OrganizationForm({
 
     // Kiem tra ten to chuc truoc khi chuyen sang ma
     if (fieldName === "name") {
-      const nameError = validateCategoryField(
-        "name",
-        value,
-        "tổ chức"
-      );
+      const nameError = validateCategoryField("name", value, "tổ chức");
 
       setErrors((previous) => ({
         ...previous,
@@ -170,11 +156,7 @@ function OrganizationForm({
 
     // Kiem tra ma to chuc truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      const codeError = validateCategoryField(
-        "code",
-        value,
-        "tổ chức"
-      );
+      const codeError = validateCategoryField("code", value, "tổ chức");
 
       if (codeError) {
         setErrors((previous) => ({
@@ -198,7 +180,7 @@ function OrganizationForm({
       }));
 
       const descriptionInput = event.currentTarget.querySelector(
-        'textarea[name="description"]'
+        'textarea[name="description"]',
       );
 
       if (descriptionInput instanceof HTMLTextAreaElement) {
@@ -226,8 +208,8 @@ function OrganizationForm({
         previous.map((item) =>
           item.id === currentOrganization.id
             ? { ...item, ...savedValues }
-            : item
-        )
+            : item,
+        ),
       );
     } else if (mode === "create") {
       setOrganizations((previous) => [

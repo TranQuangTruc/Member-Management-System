@@ -66,7 +66,9 @@ const boards: BoardRecord[] = clubs.flatMap((club) =>
     id: `${club.id}-${index + 1}`,
     clubId: club.id,
     code: `BDH${club.id}-${index + 1}`,
-    fullName: index ? `Nguyễn Văn ${String.fromCharCode(65 + index)}` : "Nguyễn Văn A",
+    fullName: index
+      ? `Nguyễn Văn ${String.fromCharCode(65 + index)}`
+      : "Nguyễn Văn A",
     gender: "male" as const,
     birthday: "1990-05-20",
     phone: "0903123456",
@@ -81,7 +83,8 @@ const customers: ClubCustomer[] = clubs.flatMap((club) =>
       id: `${club.id}-${kind}-${index + 1}`,
       clubId: club.id,
       kind,
-      partnerType: kind === "partner" ? partnerKinds[index % partnerKinds.length] : "",
+      partnerType:
+        kind === "partner" ? partnerKinds[index % partnerKinds.length] : "",
       loginCode: `${kind === "partner" ? "DT" : kind === "individual" ? "CN" : "DV"}${club.id}${index + 1}`,
       cardCode: `THE${club.id}${index + 1}`,
       nameVi:
@@ -120,7 +123,9 @@ const customers: ClubCustomer[] = clubs.flatMap((club) =>
       industry: industryOptions[index % industryOptions.length].value,
       field: fieldOptions[index % fieldOptions.length].value,
       markets: [marketOptions[index % marketOptions.length].value],
-      targetCustomers: [targetCustomerOptions[index % targetCustomerOptions.length].value],
+      targetCustomers: [
+        targetCustomerOptions[index % targetCustomerOptions.length].value,
+      ],
       category: index % 3 ? "vn" : "intl",
       emailRegion: "vn",
       isActive: index % 3 !== 2,
@@ -147,19 +152,29 @@ const publish = (next: ClubSnapshot) => {
   listeners.forEach((listener) => listener());
 };
 // Sao chép dữ liệu form để hủy chỉnh sửa không làm thay đổi danh sách.
-export const cloneClub = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-// Tìm Club đúng ID, không dùng bản ghi đầu tiên khi ID không tồn tại.
+export const cloneClub = <T>(value: T): T =>
+  JSON.parse(JSON.stringify(value)) as T;
+// Tìm Club đúng ID hoặc code, không dùng bản ghi đầu tiên khi ID không tồn tại.
 export const getClub = (id?: string) => {
-  const record = snapshot.clubs.find((item) => item.id === id);
+  const record = snapshot.clubs.find(
+    (item) =>
+      item.id === id || (id && item.code.toLowerCase() === id.toLowerCase()),
+  );
   return record ? cloneClub(record) : undefined;
 };
 // Tìm ban điều hành trong đúng Club.
 export const getBoard = (clubId?: string, id?: string) => {
-  const record = snapshot.boards.find((item) => item.clubId === clubId && item.id === id);
+  const record = snapshot.boards.find(
+    (item) => item.clubId === clubId && item.id === id,
+  );
   return record ? cloneClub(record) : undefined;
 };
 // Tìm khách hàng trong đúng Club và tab.
-export const getClubCustomer = (clubId?: string, kind?: string, id?: string) => {
+export const getClubCustomer = (
+  clubId?: string,
+  kind?: string,
+  id?: string,
+) => {
   const record = snapshot.customers.find(
     (item) => item.clubId === clubId && item.kind === kind && item.id === id,
   );
@@ -168,7 +183,10 @@ export const getClubCustomer = (clubId?: string, kind?: string, id?: string) => 
 // Thêm câu lạc bộ bằng ID độc lập với mã người dùng nhập.
 export const addClub = (values: ClubValues) => {
   const id = `club-${sequence++}`;
-  publish({ ...snapshot, clubs: [...snapshot.clubs, { ...cloneClub(values), id }] });
+  publish({
+    ...snapshot,
+    clubs: [...snapshot.clubs, { ...cloneClub(values), id }],
+  });
   return id;
 };
 // Xóa Club cùng dữ liệu mock thuộc Club đó, không tác động module khác.
@@ -185,16 +203,25 @@ export const removeClub = (id: string) => {
 export const addBoard = (clubId: string, values: BoardValues) => {
   if (!getClub(clubId)) return undefined;
   const id = `board-${sequence++}`;
-  publish({ ...snapshot, boards: [...snapshot.boards, { ...cloneClub(values), clubId, id }] });
+  publish({
+    ...snapshot,
+    boards: [...snapshot.boards, { ...cloneClub(values), clubId, id }],
+  });
   return id;
 };
 // Cập nhật ban điều hành theo cặp Club/ID.
-export const updateBoard = (clubId: string, id: string, values: BoardValues) => {
+export const updateBoard = (
+  clubId: string,
+  id: string,
+  values: BoardValues,
+) => {
   if (!getBoard(clubId, id)) return false;
   publish({
     ...snapshot,
     boards: snapshot.boards.map((item) =>
-      item.id === id && item.clubId === clubId ? { ...cloneClub(values), clubId, id } : item,
+      item.id === id && item.clubId === clubId
+        ? { ...cloneClub(values), clubId, id }
+        : item,
     ),
   });
   return true;
@@ -204,7 +231,9 @@ export const removeBoard = (clubId: string, id: string) => {
   if (!getBoard(clubId, id)) return false;
   publish({
     ...snapshot,
-    boards: snapshot.boards.filter((item) => !(item.clubId === clubId && item.id === id)),
+    boards: snapshot.boards.filter(
+      (item) => !(item.clubId === clubId && item.id === id),
+    ),
   });
   return true;
 };
@@ -219,7 +248,10 @@ export const addClubCustomer = (
   const id = `customer-${sequence++}`;
   publish({
     ...snapshot,
-    customers: [...snapshot.customers, { ...cloneClub(values), clubId, kind, partnerType, id }],
+    customers: [
+      ...snapshot.customers,
+      { ...cloneClub(values), clubId, kind, partnerType, id },
+    ],
   });
   return id;
 };
@@ -242,12 +274,17 @@ export const updateClubCustomer = (
   return true;
 };
 // Xóa khách hàng khỏi Club hiện tại.
-export const removeClubCustomer = (clubId: string, kind: CustomerKind, id: string) => {
+export const removeClubCustomer = (
+  clubId: string,
+  kind: CustomerKind,
+  id: string,
+) => {
   if (!getClubCustomer(clubId, kind, id)) return false;
   publish({
     ...snapshot,
     customers: snapshot.customers.filter(
-      (item) => !(item.clubId === clubId && item.kind === kind && item.id === id),
+      (item) =>
+        !(item.clubId === clubId && item.kind === kind && item.id === id),
     ),
   });
   return true;

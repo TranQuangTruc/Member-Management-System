@@ -10,7 +10,7 @@ const EnterpriseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
-    location.state?.customer ?? null
+    location.state?.customer ?? null,
   );
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import FormSection from "../../features/Customers/FormSection/FormSection";
 import {
@@ -8,8 +8,13 @@ import {
   getClubSnapshot,
   subscribeClubs,
 } from "../../data/clubs.mock";
-import { industryOptions, fieldOptions, marketOptions } from "../../constants/options";
-import type { ClubMode, ClubValues } from "../../types/typesClub";
+import { createClub, getClubByCode } from "../../services/clubService";
+import {
+  industryOptions,
+  fieldOptions,
+  marketOptions,
+} from "../../constants/options";
+import type { ClubMode, ClubRecord, ClubValues } from "../../types/typesClub";
 import type { Errors } from "../../types/typesCustomer";
 import { updateClubErrors, validateClub } from "../../utils/club";
 import { TODAY } from "../../utils/validate/validateCommon";
@@ -33,7 +38,13 @@ const basicFields: Field[] = [
   { name: "decision", label: "Quyết định thành lập" },
 ];
 // Chung form thêm và chi tiết; không thêm hành động sửa Club khi Figma chưa có.
-const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: ClubValues }) => {
+const ClubFields = ({
+  mode,
+  initialValues,
+}: {
+  mode: ClubMode;
+  initialValues: ClubValues;
+}) => {
   const navigate = useNavigate();
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
@@ -44,10 +55,15 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
     const nextValues = { ...values, [name]: value };
     setValues(nextValues);
     const checked = validate(nextValues);
-    setErrors((current) => updateClubErrors(current, checked, { [name]: value }));
+    setErrors((current) =>
+      updateClubErrors(current, checked, { [name]: value }),
+    );
   };
   // Áp dụng cùng kiểm tra cho từng ô liên hệ; thêm một dòng trống chưa tạo lỗi required.
-  const changeContacts = (contacts: ClubValues["contacts"], changes: Record<string, string> = {}) => {
+  const changeContacts = (
+    contacts: ClubValues["contacts"],
+    changes: Record<string, string> = {},
+  ) => {
     if (readOnly) return;
     const next = { ...values, contacts };
     setValues(next);
@@ -84,6 +100,7 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
       validate={validate}
       onClose={() => navigate("/clubs")}
       onSave={() => {
+        void createClub(values).catch(() => {});
         addClub(values);
         navigate("/clubs");
         return undefined;
@@ -91,7 +108,9 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
       className={styles["club-form"]}
     >
       <div className={styles["form-columns"]}>
-        <FormSection title="1. Thông tin cơ bản">{fields(basicFields)}</FormSection>
+        <FormSection title="1. Thông tin cơ bản">
+          {fields(basicFields)}
+        </FormSection>
         <div className={styles.column}>
           <FormSection title="2. Ngành - Lĩnh vực">
             {fields([
@@ -134,11 +153,28 @@ const ClubFields = ({ mode, initialValues }: { mode: ClubMode; initialValues: Cl
     </FormShell>
   );
 };
-// Xác thực ID trước khi cấp dữ liệu cho form.
+// Xác thực ID trước khi cấp dữ liệu cho form và tải chi tiết từ API nếu có.
 const ClubForm = ({ mode }: { mode: ClubMode }) => {
   const { clubId } = useParams();
+  const [apiClub, setApiClub] = useState<ClubRecord | null>(null);
   useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  const club = getClub(clubId);
+  const club = apiClub ?? getClub(clubId);
+
+  // Tải chi tiết câu lạc bộ từ MSW API
+  useEffect(() => {
+    let active = true;
+    if (clubId && mode !== "create") {
+      getClubByCode(clubId)
+        .then((data) => {
+          if (active && data) setApiClub(data);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
+  }, [clubId, mode]);
+
   if (mode !== "create" && !club) return <ClubNotice />;
   return (
     <ClubFields

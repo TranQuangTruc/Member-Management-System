@@ -38,7 +38,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() =>
-    Boolean(localStorage.getItem("accessToken"))
+    Boolean(localStorage.getItem("accessToken")),
   );
 
   useEffect(() => {

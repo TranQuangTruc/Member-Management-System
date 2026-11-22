@@ -1,4 +1,9 @@
-import type { Contact, EnterpriseFormValues, FormMode, Gender } from "./typesCustomer";
+import type {
+  Contact,
+  EnterpriseFormValues,
+  FormMode,
+  Gender,
+} from "./typesCustomer";
 
 export type ClubMode = FormMode;
 export type CustomerKind = "enterprise" | "individual" | "partner";

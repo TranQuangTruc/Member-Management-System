@@ -37,7 +37,7 @@ export const validateEmail = (value?: string | null): string | undefined => {
 /** Kiểm tra mã đăng nhập / mã đối tác (không chứa khoảng trắng hoặc ký tự đặc biệt) */
 export const validateLoginCode = (
   value?: string | null,
-  label: string = "Mã đăng nhập"
+  label: string = "Mã đăng nhập",
 ): string | undefined => {
   if (typeof value !== "string" || isBlank(value)) return undefined;
   if (!LOGIN_CODE_REGEX.test(value.trim())) {
@@ -49,7 +49,7 @@ export const validateLoginCode = (
 /** Kiểm tra mật khẩu (tối thiểu minLength ký tự, mặc định 6) */
 export const validatePassword = (
   value?: string | null,
-  minLength: number = 6
+  minLength: number = 6,
 ): string | undefined => {
   if (typeof value !== "string" || isBlank(value)) return undefined;
   if (value.length < minLength) {
@@ -61,7 +61,7 @@ export const validatePassword = (
 /** Kiểm tra ngày không được vượt quá ngày hiện tại */
 export const validateDateNotFuture = (
   value?: string | null,
-  label: string = "Ngày"
+  label: string = "Ngày",
 ): string | undefined => {
   if (typeof value !== "string" || isBlank(value)) return undefined;
   if (value > TODAY) {
@@ -78,7 +78,7 @@ export const validateDateNotFuture = (
  */
 export const validateCommonField = (
   fieldName: string,
-  value: any
+  value: any,
 ): string | undefined => {
   const lower = fieldName.toLowerCase();
 
@@ -127,7 +127,7 @@ export const checkRequired = (
   errors: Errors,
   key: string,
   value?: string | null,
-  message: string = "Trường này là bắt buộc"
+  message: string = "Trường này là bắt buộc",
 ) => {
   if (isBlank(value)) errors[key] = message;
 };
@@ -135,7 +135,7 @@ export const checkRequired = (
 export const checkPhone = (
   errors: Errors,
   key: string,
-  value?: string | null
+  value?: string | null,
 ) => {
   const err = validatePhone(value);
   if (err) errors[key] = err;
@@ -144,7 +144,7 @@ export const checkPhone = (
 export const checkEmail = (
   errors: Errors,
   key: string,
-  value?: string | null
+  value?: string | null,
 ) => {
   const err = validateEmail(value);
   if (err) errors[key] = err;
@@ -154,7 +154,7 @@ export const checkLoginCode = (
   errors: Errors,
   key: string,
   value?: string | null,
-  label: string = "Mã đăng nhập"
+  label: string = "Mã đăng nhập",
 ) => {
   const err = validateLoginCode(value, label);
   if (err) errors[key] = err;
@@ -164,7 +164,7 @@ export const checkPassword = (
   errors: Errors,
   key: string,
   value?: string | null,
-  minLength: number = 6
+  minLength: number = 6,
 ) => {
   const err = validatePassword(value, minLength);
   if (err) errors[key] = err;
@@ -174,7 +174,7 @@ export const checkDate = (
   errors: Errors,
   key: string,
   value?: string | null,
-  message: string = "Ngày không được lớn hơn ngày hiện tại"
+  message: string = "Ngày không được lớn hơn ngày hiện tại",
 ) => {
   if (typeof value === "string" && !isBlank(value) && value > TODAY) {
     errors[key] = message;

@@ -123,4 +123,3 @@ export const initialEnterprises: EnterpriseBackendDto[] = [
     isActive: true,
   },
 ];
-

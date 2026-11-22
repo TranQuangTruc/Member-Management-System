@@ -1,4 +1,3 @@
-
 import { useContext, useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -39,14 +38,14 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
   if (!categoryContext) {
     throw new Error(
-      "BusinessCategoryForm phai nam trong BusinessCategoryLayout"
+      "BusinessCategoryForm phai nam trong BusinessCategoryLayout",
     );
   }
 
   const { businessCategories, setBusinessCategories } = categoryContext;
 
   const currentCategory = businessCategories.find(
-    (item) => item.id === businessCategoryId
+    (item) => item.id === businessCategoryId,
   );
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
@@ -71,10 +70,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
   }, [mode, currentCategory]);
 
   // Cap nhat gia tri va kiem tra loi cua truong dang nhap
-  function handleChange(
-    field: keyof CategoryValues,
-    value: string
-  ) {
+  function handleChange(field: keyof CategoryValues, value: string) {
     setValues((previous) => ({
       ...previous,
       [field]: value,
@@ -93,7 +89,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     return businessCategories.some(
       (item) =>
         item.id !== businessCategoryId &&
-        item.code.trim().toLowerCase() === code.trim().toLowerCase()
+        item.code.trim().toLowerCase() === code.trim().toLowerCase(),
     );
   }
 
@@ -115,7 +111,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     setErrors(categoryErrors);
 
     return Object.keys(categoryErrors).every(
-      (key) => !categoryErrors[key as keyof CategoryErrors]
+      (key) => !categoryErrors[key as keyof CategoryErrors],
     );
   }
 
@@ -146,11 +142,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
     // Kiem tra ten doanh nghiep truoc khi chuyen sang ma
     if (fieldName === "name") {
-      const nameError = validateCategoryField(
-        "name",
-        value,
-        "doanh nghiệp"
-      );
+      const nameError = validateCategoryField("name", value, "doanh nghiệp");
 
       setErrors((previous) => ({
         ...previous,
@@ -172,11 +164,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
     // Kiem tra ma doanh nghiep truoc khi chuyen sang mo ta
     if (fieldName === "code") {
-      const codeError = validateCategoryField(
-        "code",
-        value,
-        "doanh nghiệp"
-      );
+      const codeError = validateCategoryField("code", value, "doanh nghiệp");
 
       if (codeError) {
         setErrors((previous) => ({
@@ -200,7 +188,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       }));
 
       const descriptionInput = event.currentTarget.querySelector(
-        'textarea[name="description"]'
+        'textarea[name="description"]',
       );
 
       if (descriptionInput instanceof HTMLTextAreaElement) {
@@ -226,10 +214,8 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     if (mode === "edit" && currentCategory) {
       setBusinessCategories((previous) =>
         previous.map((item) =>
-          item.id === currentCategory.id
-            ? { ...item, ...savedValues }
-            : item
-        )
+          item.id === currentCategory.id ? { ...item, ...savedValues } : item,
+        ),
       );
     } else if (mode === "create") {
       setBusinessCategories((previous) => [

@@ -27,7 +27,7 @@ export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
 // Lấy thông tin chi tiết một vai trò theo ID.
 export const getRoleById = async (
   id: number | string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<Role> => {
   try {
     const res = await fetch(`/api/Role/${id}`, {
@@ -57,7 +57,7 @@ export const getRoleById = async (
 export const postRole = async (
   code: string,
   name: string,
-  permisions: string[] | null
+  permisions: string[] | null,
 ): Promise<Role> => {
   const res = await fetch("/api/Role", {
     method: "POST",
@@ -93,7 +93,7 @@ export const putRole = async (
   id: number,
   code: string,
   name: string,
-  permisions: string[] | null
+  permisions: string[] | null,
 ): Promise<Role> => {
   const res = await fetch(`/api/Role/${id}`, {
     method: "PUT",

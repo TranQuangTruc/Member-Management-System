@@ -27,17 +27,17 @@ export const partnerHandlers = [
           (item) =>
             item.name?.toLowerCase().includes(searchText!) ||
             item.partnerName?.toLowerCase().includes(searchText!) ||
-            item.loginCode?.toLowerCase().includes(searchText!)
+            item.loginCode?.toLowerCase().includes(searchText!),
         );
       }
 
       if (ent === 1) {
         filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác doanh nghiệp"
+          (item) => item.partnerType === "Đối tác doanh nghiệp",
         );
       } else if (ent === 2) {
         filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác cá nhân"
+          (item) => item.partnerType === "Đối tác cá nhân",
         );
       }
 
@@ -52,7 +52,7 @@ export const partnerHandlers = [
       const start = (page - 1) * size;
 
       return HttpResponse.json(filtered.slice(start, start + size));
-    }
+    },
   ),
 
   // 2. Đếm số lượng đối tác: GET /api/Partner/partners/count/:ent/:intl
@@ -74,17 +74,17 @@ export const partnerHandlers = [
           (item) =>
             item.name?.toLowerCase().includes(searchText!) ||
             item.partnerName?.toLowerCase().includes(searchText!) ||
-            item.loginCode?.toLowerCase().includes(searchText!)
+            item.loginCode?.toLowerCase().includes(searchText!),
         );
       }
 
       if (ent === 1) {
         filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác doanh nghiệp"
+          (item) => item.partnerType === "Đối tác doanh nghiệp",
         );
       } else if (ent === 2) {
         filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác cá nhân"
+          (item) => item.partnerType === "Đối tác cá nhân",
         );
       }
 
@@ -96,6 +96,56 @@ export const partnerHandlers = [
 
       // getCountPartner kiểm tra: typeof data === "number" ? data : data?.count ?? 0
       return HttpResponse.json(filtered.length);
-    }
+    },
   ),
+
+  // 3. Thêm mới đối tác: POST /api/Partner
+  http.post("/api/Partner", async ({ request }) => {
+    const body = (await request.json()) as any;
+    const newPartner: PartnerBackendDto = {
+      loginCode: body.loginCode || `DT${Date.now().toString().slice(-4)}`,
+      cardCode: body.cardCode || body.loginCode || "",
+      partnerName: body.partnerName || body.name || "",
+      name: body.partnerName || body.name || "",
+      partnerType: body.partnerType || "Đối tác doanh nghiệp",
+      isInternational: Boolean(body.isInternational),
+      operationalStatus:
+        body.operationalStatus !== undefined
+          ? Boolean(body.operationalStatus)
+          : true,
+      isActive:
+        body.operationalStatus !== undefined
+          ? Boolean(body.operationalStatus)
+          : true,
+    };
+    partners.unshift(newPartner);
+    return HttpResponse.json(newPartner, { status: 200 });
+  }),
+
+  // 4. Lấy chi tiết đối tác: GET /api/Partner/:loginCode
+  http.get("/api/Partner/:loginCode", ({ params }) => {
+    const loginCode = String(params.loginCode || "").toLowerCase();
+    const found = partners.find(
+      (p) => p.loginCode?.toLowerCase() === loginCode,
+    );
+    if (found) return HttpResponse.json(found);
+    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+  }),
+
+  // 5. Cập nhật đối tác: PUT /api/Partner/:loginCode
+  http.put("/api/Partner/:loginCode", async ({ params, request }) => {
+    const loginCode = String(params.loginCode || "").toLowerCase();
+    const body = (await request.json()) as any;
+    const index = partners.findIndex(
+      (p) => p.loginCode?.toLowerCase() === loginCode,
+    );
+    if (index !== -1) {
+      partners[index] = {
+        ...partners[index],
+        ...body,
+      };
+      return HttpResponse.json(partners[index]);
+    }
+    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+  }),
 ];

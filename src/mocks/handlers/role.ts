@@ -7,7 +7,12 @@ export const roleHandlers = [
   // 1. Lấy toàn bộ danh sách vai trò: GET /api/Role
   http.get("/api/Role", async () => {
     await delay(100);
-    return HttpResponse.json(roles);
+    return HttpResponse.json(
+      roles.map((r) => ({
+        ...r,
+        permissionIds: r.permisions || [],
+      })),
+    );
   }),
 
   // 2. Lấy chi tiết vai trò theo ID: GET /api/Role/:id
@@ -18,19 +23,28 @@ export const roleHandlers = [
     if (!found) {
       return new HttpResponse("Không tìm thấy vai trò", { status: 404 });
     }
-    return HttpResponse.json(found);
+    return HttpResponse.json({
+      ...found,
+      permissionIds: found.permisions || [],
+    });
   }),
 
   // 3. Tạo mới vai trò: POST /api/Role
   http.post("/api/Role", async ({ request }) => {
     await delay(100);
-    const body = (await request.json()) as Partial<RoleBackendDto>;
+    const body = (await request.json()) as any;
     const code = body.code?.trim().toUpperCase() || "";
     const name = body.name?.trim() || "";
-    const permisions = Array.isArray(body.permisions) ? body.permisions : [];
+    const permisions = Array.isArray(body.permisions)
+      ? body.permisions
+      : Array.isArray(body.permissionIds)
+        ? body.permissionIds
+        : [];
 
     if (!code || !name) {
-      return new HttpResponse("Mã và tên vai trò không được để trống", { status: 400 });
+      return new HttpResponse("Mã và tên vai trò không được để trống", {
+        status: 400,
+      });
     }
 
     if (roles.some((r) => r.code.toUpperCase() === code)) {
@@ -45,7 +59,13 @@ export const roleHandlers = [
       permisions,
     };
     roles.push(newRole);
-    return HttpResponse.json(newRole, { status: 200 });
+    return HttpResponse.json(
+      {
+        ...newRole,
+        permissionIds: permisions,
+      },
+      { status: 200 },
+    );
   }),
 
   // 4. Cập nhật vai trò: PUT /api/Role/:id
@@ -57,13 +77,19 @@ export const roleHandlers = [
       return new HttpResponse("Không tìm thấy vai trò", { status: 404 });
     }
 
-    const body = (await request.json()) as Partial<RoleBackendDto>;
+    const body = (await request.json()) as any;
     const code = body.code?.trim().toUpperCase() || roles[index].code;
     const name = body.name?.trim() || roles[index].name;
-    const permisions = Array.isArray(body.permisions) ? body.permisions : roles[index].permisions;
+    const permisions = Array.isArray(body.permisions)
+      ? body.permisions
+      : Array.isArray(body.permissionIds)
+        ? body.permissionIds
+        : roles[index].permisions;
 
     if (roles.some((r) => r.id !== id && r.code.toUpperCase() === code)) {
-      return new HttpResponse("Mã vai trò đã tồn tại ở vai trò khác", { status: 400 });
+      return new HttpResponse("Mã vai trò đã tồn tại ở vai trò khác", {
+        status: 400,
+      });
     }
 
     roles[index] = {
@@ -72,7 +98,13 @@ export const roleHandlers = [
       name,
       permisions,
     };
-    return HttpResponse.json(roles[index], { status: 200 });
+    return HttpResponse.json(
+      {
+        ...roles[index],
+        permissionIds: permisions,
+      },
+      { status: 200 },
+    );
   }),
 
   // 5. Xóa vai trò: DELETE /api/Role (hỗ trợ cả query param ?roleId=... và path param /:id)
@@ -103,4 +135,3 @@ export const roleHandlers = [
     return HttpResponse.json(true, { status: 200 });
   }),
 ];
-

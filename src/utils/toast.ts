@@ -14,7 +14,11 @@ type ToastListener = (toast: ToastItem) => void;
 const listeners = new Set<ToastListener>();
 
 export const toast = {
-  success: (message: string, titleOrDuration?: string | number, duration?: number) => {
+  success: (
+    message: string,
+    titleOrDuration?: string | number,
+    duration?: number,
+  ) => {
     let title = "Thành công";
     let dur = 3000;
     if (typeof titleOrDuration === "number") {
@@ -31,7 +35,11 @@ export const toast = {
       duration: dur,
     });
   },
-  error: (message: string, titleOrDuration?: string | number, duration?: number) => {
+  error: (
+    message: string,
+    titleOrDuration?: string | number,
+    duration?: number,
+  ) => {
     let title = "Thất bại";
     let dur = 3500;
     if (typeof titleOrDuration === "number") {
@@ -48,7 +56,11 @@ export const toast = {
       duration: dur,
     });
   },
-  warning: (message: string, titleOrDuration?: string | number, duration?: number) => {
+  warning: (
+    message: string,
+    titleOrDuration?: string | number,
+    duration?: number,
+  ) => {
     let title = "Cảnh báo";
     let dur = 3000;
     if (typeof titleOrDuration === "number") {
@@ -65,7 +77,11 @@ export const toast = {
       duration: dur,
     });
   },
-  info: (message: string, titleOrDuration?: string | number, duration?: number) => {
+  info: (
+    message: string,
+    titleOrDuration?: string | number,
+    duration?: number,
+  ) => {
     let title = "Thông tin";
     let dur = 3000;
     if (typeof titleOrDuration === "number") {

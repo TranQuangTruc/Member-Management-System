@@ -77,10 +77,12 @@ describe("MSW Phase 3 - Finance, Membership Fees & Sponsorship Specification", (
       const paidYears = new Set(
         initialPayments
           .filter((p) => p.loginCode.toLowerCase() === loginCode.toLowerCase())
-          .map((p) => p.year)
+          .map((p) => p.year),
       );
 
-      const unpaidFees = initialMemberFees.filter((f) => !paidYears.has(f.year));
+      const unpaidFees = initialMemberFees.filter(
+        (f) => !paidYears.has(f.year),
+      );
       expect(Array.isArray(unpaidFees)).toBe(true);
 
       const statuses: PaymentStatusDto[] = initialMemberFees.map((f) => ({
@@ -100,13 +102,17 @@ describe("MSW Phase 3 - Finance, Membership Fees & Sponsorship Specification", (
       const duplicateCode = "BCH01";
 
       const isAlreadyPaid = payments.some(
-        (p) => p.year === duplicateYear && p.loginCode.toLowerCase() === duplicateCode.toLowerCase()
+        (p) =>
+          p.year === duplicateYear &&
+          p.loginCode.toLowerCase() === duplicateCode.toLowerCase(),
       );
       expect(isAlreadyPaid).toBe(true);
 
       const newRecordYear = 2027;
       const isNewAvailable = !payments.some(
-        (p) => p.year === newRecordYear && p.loginCode.toLowerCase() === duplicateCode.toLowerCase()
+        (p) =>
+          p.year === newRecordYear &&
+          p.loginCode.toLowerCase() === duplicateCode.toLowerCase(),
       );
       expect(isNewAvailable).toBe(true);
     });
@@ -133,7 +139,11 @@ describe("MSW Phase 3 - Finance, Membership Fees & Sponsorship Specification", (
 
       const q1Sponsors = initialSponsors.filter((s) => {
         const d = new Date(s.sponsorDate);
-        return d.getFullYear() === year && d.getMonth() >= startMonth && d.getMonth() <= endMonth;
+        return (
+          d.getFullYear() === year &&
+          d.getMonth() >= startMonth &&
+          d.getMonth() <= endMonth
+        );
       });
 
       expect(q1Sponsors.length).toBeGreaterThan(0);
@@ -152,7 +162,7 @@ describe("MSW Phase 3 - Finance, Membership Fees & Sponsorship Specification", (
       expect(rangeFiltered.length).toBeGreaterThan(0);
 
       const searched = rangeFiltered.filter((s) =>
-        s.memberName.toLowerCase().includes(query.toLowerCase())
+        s.memberName.toLowerCase().includes(query.toLowerCase()),
       );
       expect(searched.length).toBe(1);
       expect(searched[0].memberCode).toBe("DN001");
@@ -178,7 +188,9 @@ describe("MSW Phase 3 - Finance, Membership Fees & Sponsorship Specification", (
       list.push(newSponsor);
 
       expect(list.some((s) => s.id === nextId)).toBe(true);
-      expect(list.find((s) => s.id === nextId)?.memberName).toBe("Công ty Cổ phần VNG");
+      expect(list.find((s) => s.id === nextId)?.memberName).toBe(
+        "Công ty Cổ phần VNG",
+      );
     });
   });
 });

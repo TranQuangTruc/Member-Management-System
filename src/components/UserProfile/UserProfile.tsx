@@ -10,11 +10,7 @@ interface UserProfileProps {
   className?: string;
 }
 
-const UserProfile = ({
-  user,
-  onProfileClick,
-  className,
-}: UserProfileProps) => {
+const UserProfile = ({ user, onProfileClick, className }: UserProfileProps) => {
   return (
     <div
       className={`${styles["user-profile"]} ${className ?? ""}`}
@@ -27,13 +23,9 @@ const UserProfile = ({
       />
 
       <div className={styles["user-info"]}>
-        <p className={styles["user-name"]}>
-          {user.name}
-        </p>
+        <p className={styles["user-name"]}>{user.name}</p>
 
-        <p className={styles["user-role"]}>
-          {user.role}
-        </p>
+        <p className={styles["user-role"]}>{user.role}</p>
       </div>
     </div>
   );

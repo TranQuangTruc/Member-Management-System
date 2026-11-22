@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import Button from "../../components/Button/Button";
 import Status from "../../components/Status/Status";
@@ -15,8 +14,7 @@ type MembershipFeeDetailModalProps = {
   onClose: () => void;
 };
 
-const formatAmount = (amount: number) =>
-  `${amount.toLocaleString("vi-VN")}đ`;
+const formatAmount = (amount: number) => `${amount.toLocaleString("vi-VN")}đ`;
 
 // Các cột thông tin hội phí theo năm.
 const columns: TableColumn<PaymentYearStatus>[] = [
@@ -71,10 +69,7 @@ const MembershipFeeDetailModal = ({
         setIsLoading(true);
         setError("");
 
-        const data = await getPaymentStatus(
-          loginCode,
-          controller.signal,
-        );
+        const data = await getPaymentStatus(loginCode, controller.signal);
 
         if (!controller.signal.aborted) {
           setFees(data);

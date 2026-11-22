@@ -28,7 +28,7 @@ export const meetingHandlers = [
       }
 
       return HttpResponse.json(filtered);
-    }
+    },
   ),
 
   // 2. Thêm mới lịch họp: POST /api/Meeting
@@ -58,7 +58,9 @@ export const meetingHandlers = [
     const meetingId = Number(params.meetingId);
     const index = meetings.findIndex((m) => m.meetingId === meetingId);
     if (index === -1) {
-      return new HttpResponse("Không tìm thấy cuộc họp để cập nhật", { status: 404 });
+      return new HttpResponse("Không tìm thấy cuộc họp để cập nhật", {
+        status: 404,
+      });
     }
     const body = (await request.json()) as Partial<MeetingDto>;
     meetings[index] = {
@@ -66,9 +68,14 @@ export const meetingHandlers = [
       meetingTitle: body.meetingTitle?.trim() || meetings[index].meetingTitle,
       meetingStart: body.meetingStart || meetings[index].meetingStart,
       meetingDuration: body.meetingDuration || meetings[index].meetingDuration,
-      meetingOrganizer: body.meetingOrganizer?.trim() || meetings[index].meetingOrganizer,
-      meetingLocation: body.meetingLocation?.trim() || meetings[index].meetingLocation,
-      meetingAbstraction: body.meetingAbstraction !== undefined ? body.meetingAbstraction : meetings[index].meetingAbstraction,
+      meetingOrganizer:
+        body.meetingOrganizer?.trim() || meetings[index].meetingOrganizer,
+      meetingLocation:
+        body.meetingLocation?.trim() || meetings[index].meetingLocation,
+      meetingAbstraction:
+        body.meetingAbstraction !== undefined
+          ? body.meetingAbstraction
+          : meetings[index].meetingAbstraction,
       meetingType: body.meetingType || meetings[index].meetingType,
       meetingOptions: body.meetingOptions || meetings[index].meetingOptions,
     };
@@ -83,14 +90,19 @@ export const meetingHandlers = [
     if (index !== -1) {
       meetings.splice(index, 1);
     }
-    return HttpResponse.json({ success: true, message: "Deleted" }, { status: 200 });
+    return HttpResponse.json(
+      { success: true, message: "Deleted" },
+      { status: 200 },
+    );
   }),
 
   // 5. Đăng ký tham gia cuộc họp: POST /api/Meeting/joinmeeting
   http.post("/api/Meeting/joinmeeting", async ({ request }) => {
     await delay(100);
     const body = (await request.json()) as JoinMeetingDto;
-    const meeting = meetings.find((m) => m.meetingId === Number(body.meetingId));
+    const meeting = meetings.find(
+      (m) => m.meetingId === Number(body.meetingId),
+    );
     if (meeting) {
       if (!meeting.joinMeetings) meeting.joinMeetings = [];
       meeting.joinMeetings.push({
@@ -102,4 +114,3 @@ export const meetingHandlers = [
     return HttpResponse.json({ success: true, message: "Tham gia thành công" });
   }),
 ];
-

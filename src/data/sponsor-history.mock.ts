@@ -193,7 +193,9 @@ const getSeedSponsorHistory = (
 ): SponsorHistoryRecord[] => {
   if (!id) return [];
 
-  const entity = getEntities(type).find((item) => item.id === id || item.code === id) || {
+  const entity = getEntities(type).find(
+    (item) => item.id === id || item.code === id,
+  ) || {
     id,
     name: `Khách hàng ${id}`,
     code: id,
@@ -220,7 +222,9 @@ export const getSponsorSnapshot = (): SponsorChanges => changes;
 
 export const subscribeSponsors = (listener: () => void): (() => void) => {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 };
 
 export const getSponsorHistory = (
@@ -230,8 +234,9 @@ export const getSponsorHistory = (
 ): SponsorHistoryRecord[] => {
   if (!id) return [];
   return [
-    ...snapshot.added.filter((record) => record.entityType === type && record.entityId === id),
+    ...snapshot.added.filter(
+      (record) => record.entityType === type && record.entityId === id,
+    ),
     ...getSeedSponsorHistory(type, id),
   ].filter((record) => !snapshot.removedIds.has(record.id));
 };
-

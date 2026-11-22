@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Status from "../../components/Status/Status";
 import {
   addClub,
@@ -7,7 +7,12 @@ import {
   removeClub,
   subscribeClubs,
 } from "../../data/clubs.mock";
-import { fieldOptions, marketOptions, industryOptions } from "../../constants/options";
+import { getClubs, deleteClub } from "../../services/clubService";
+import {
+  fieldOptions,
+  marketOptions,
+  industryOptions,
+} from "../../constants/options";
 import type { ClubRecord } from "../../types/typesClub";
 import { clubLabel, validateClub } from "../../utils/club";
 import { normalizeText } from "../../utils/search";
@@ -27,11 +32,15 @@ const csvHeaders = [
 // Chấp nhận mã hoặc nhãn option trong CSV, không tự chọn giá trị không tồn tại.
 const optionValue = (options: typeof fieldOptions, label: string) =>
   options.find((item) =>
-    [normalizeText(item.label), normalizeText(item.value)].includes(normalizeText(label)),
+    [normalizeText(item.label), normalizeText(item.value)].includes(
+      normalizeText(label),
+    ),
   )?.value ?? "";
 // Kiểm tra toàn bộ file trước khi tạo bất kỳ bản ghi nào.
 const prepareImport = (rows: Record<string, string>[]) => {
-  const codes = new Set(getClubSnapshot().clubs.map((item) => normalizeText(item.code)));
+  const codes = new Set(
+    getClubSnapshot().clubs.map((item) => normalizeText(item.code)),
+  );
   const records = rows.map((row, index) => {
     const values = {
       ...emptyClub(),
@@ -54,19 +63,45 @@ const prepareImport = (rows: Record<string, string>[]) => {
   });
   return () => records.forEach(addClub);
 };
-// Danh sách theo frame 1:9389, cùng nguồn dữ liệu với các form Club.
+// Danh sách theo frame 1:9389, kết nối API MSW /api/Club.
 const Club = () => {
   const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
   const { hasPermission } = usePermission();
+  const [apiClubs, setApiClubs] = useState<ClubRecord[]>([]);
+
+  // Tải danh sách câu lạc bộ từ MSW API
+  useEffect(() => {
+    let active = true;
+    const fetchClubs = async () => {
+      try {
+        const data = await getClubs();
+        if (active && data.length > 0) {
+          setApiClubs(data);
+        }
+      } catch {
+        // Fallback sang snapshot
+      }
+    };
+    void fetchClubs();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const clubList = apiClubs.length > 0 ? apiClubs : snapshot.clubs;
+
   // Đếm một lần để bảng và tìm kiếm dùng cùng số thành viên của từng Club.
   const memberCounts = new Map<string, number>();
   for (const customer of snapshot.customers) {
-    memberCounts.set(customer.clubId, (memberCounts.get(customer.clubId) ?? 0) + 1);
+    memberCounts.set(
+      customer.clubId,
+      (memberCounts.get(customer.clubId) ?? 0) + 1,
+    );
   }
   return (
     <ClubList
       title="Danh sách câu lạc bộ"
-      records={snapshot.clubs}
+      records={clubList}
       columns={[
         { key: "nameVi", title: "Tên câu lạc bộ", dataIndex: "nameVi" },
         {
@@ -85,8 +120,7 @@ const Club = () => {
           title: "Số lượng thành viên",
           width: "max(152px, calc(190px * var(--s)))",
           align: "center",
-          render: (_value, club) =>
-            memberCounts.get(club.id) ?? 0,
+          render: (_value, club) => memberCounts.get(club.id) ?? 0,
         },
         {
           key: "isActive",
@@ -123,8 +157,16 @@ const Club = () => {
         },
       ]}
       menu={(club) => [
-        { key: "detail", label: "Chi tiết câu lạc bộ", path: `/clubs/${club.id}` },
-        { key: "committee", label: "Ban điều hành", path: `/clubs/${club.id}/committee` },
+        {
+          key: "detail",
+          label: "Chi tiết câu lạc bộ",
+          path: `/clubs/${club.id}`,
+        },
+        {
+          key: "committee",
+          label: "Ban điều hành",
+          path: `/clubs/${club.id}/committee`,
+        },
         {
           key: "customers",
           label: "Danh sách khách hàng",
@@ -138,7 +180,13 @@ const Club = () => {
       canCreate={hasPermission("2.5")}
       canExport={hasPermission("2.1")}
       deleteMessage="Bạn có muốn xóa câu lạc bộ này?"
-      onDelete={(club) => removeClub(club.id)}
+      onDelete={(club) => {
+        void deleteClub(club.code).catch(() => {});
+        setApiClubs((prev) =>
+          prev.filter((c) => c.id !== club.id && c.code !== club.code),
+        );
+        return removeClub(club.id);
+      }}
       csvHeaders={csvHeaders}
       csvRow={(club) => [
         club.code,

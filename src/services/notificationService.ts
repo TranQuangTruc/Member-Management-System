@@ -1,4 +1,7 @@
-import { buildNotificationPayload, validateNotificationForm } from "../utils/notification";
+import {
+  buildNotificationPayload,
+  validateNotificationForm,
+} from "../utils/notification";
 import type {
   NotificationDto,
   NotificationFormValues,
@@ -7,7 +10,10 @@ import type {
 
 const PAGE_SIZE = 100;
 
-const request = async (path: string, init: RequestInit = {}): Promise<unknown> => {
+const request = async (
+  path: string,
+  init: RequestInit = {},
+): Promise<unknown> => {
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
   const token = localStorage.getItem("accessToken");
@@ -33,7 +39,9 @@ const fromDto = (item: NotificationDto): NotificationItem => ({
   status: item.status.toLowerCase() === "sent" ? "sent" : "unsent",
 });
 
-export const getNotifications = async (signal?: AbortSignal): Promise<NotificationItem[]> => {
+export const getNotifications = async (
+  signal?: AbortSignal,
+): Promise<NotificationItem[]> => {
   const items = new Map<string, NotificationItem>();
   // API chỉ trả từng trang, không có tổng số; tải hết để giữ bộ lọc theo ngày gửi của giao diện.
   for (let page = 1; ; page += 1) {
@@ -43,12 +51,18 @@ export const getNotifications = async (signal?: AbortSignal): Promise<Notificati
       // Wildcard của Notification khác wildcard dùng trong API Search.
       searchText: "__@_@__",
     });
-    const data = await request(`/api/Notification/${page}/${PAGE_SIZE}?${query}`, { signal });
-    if (!Array.isArray(data)) throw new Error("Danh sách thông báo không hợp lệ.");
+    const data = await request(
+      `/api/Notification/${page}/${PAGE_SIZE}?${query}`,
+      { signal },
+    );
+    if (!Array.isArray(data))
+      throw new Error("Danh sách thông báo không hợp lệ.");
     const size = items.size;
-    for (const item of data as NotificationDto[]) items.set(String(item.id), fromDto(item));
+    for (const item of data as NotificationDto[])
+      items.set(String(item.id), fromDto(item));
     if (data.length < PAGE_SIZE) return Array.from(items.values());
-    if (items.size === size) throw new Error("Không thể tải tiếp trang thông báo.");
+    if (items.size === size)
+      throw new Error("Không thể tải tiếp trang thông báo.");
   }
 };
 
@@ -69,11 +83,12 @@ export const createNotification = async (
   const errors = validateNotificationForm(values, "create");
   const message = Object.values(errors)[0];
   if (message) throw new Error(message);
-  if (!creator.trim()) throw new Error("Vui lòng đăng nhập lại trước khi tạo thông báo.");
-  const data = await request("/api/Notification", {
+  if (!creator.trim())
+    throw new Error("Vui lòng đăng nhập lại trước khi tạo thông báo.");
+  const data = (await request("/api/Notification", {
     method: "POST",
     body: JSON.stringify(buildNotificationPayload(values, creator)),
-  }) as NotificationDto;
+  })) as NotificationDto;
   if (!data || !Number.isSafeInteger(data.id) || data.id <= 0) {
     throw new Error("Không thể xác nhận thông báo đã được lưu.");
   }
@@ -85,7 +100,10 @@ export const deleteNotification = async (id: string): Promise<boolean> => {
   if (!Number.isSafeInteger(numericId) || numericId <= 0) {
     throw new Error("Mã thông báo không hợp lệ.");
   }
-  const deleted = await request(`/api/Notification/${numericId}`, { method: "DELETE" });
-  if (deleted !== true) throw new Error("Không thể xóa thông báo. Vui lòng tải lại danh sách.");
+  const deleted = await request(`/api/Notification/${numericId}`, {
+    method: "DELETE",
+  });
+  if (deleted !== true)
+    throw new Error("Không thể xóa thông báo. Vui lòng tải lại danh sách.");
   return true;
 };

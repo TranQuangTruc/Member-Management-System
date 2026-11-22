@@ -4,6 +4,7 @@ import {
   getEnterpriseNumber,
   getInternationalNumber,
   mapApiToFormPartner,
+  mapFormToApiPartner,
 } from "../utils/mapper/mapperPartner";
 
 export interface getListPartnerProps {
@@ -33,7 +34,7 @@ export const getListPartner = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy danh sách đối tác thất bại");
@@ -65,11 +66,48 @@ export const getCountPartner = async ({
         "Content-Type": "application/json",
       },
       signal,
-    }
+    },
   );
   if (!res.ok) {
     throw new Error("Lấy số lượng đối tác thất bại");
   }
   const data = await res.json();
-  return typeof data === "number" ? data : data?.count ?? 0;
+  return typeof data === "number" ? data : (data?.count ?? 0);
+};
+
+// Thêm mới đối tác qua API MSW
+export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
+  const payload = mapFormToApiPartner(partner);
+  const res = await fetch("/api/Partner", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Thêm đối tác thất bại");
+  const data = await res.json();
+  return mapApiToFormPartner(data);
+};
+
+// Cập nhật đối tác qua API MSW
+export const updatePartnerApi = async (
+  loginCode: string,
+  partner: Partner,
+): Promise<Partner> => {
+  const payload = mapFormToApiPartner(partner);
+  const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Cập nhật đối tác thất bại");
+  const data = await res.json();
+  return mapApiToFormPartner(data);
+};
+
+// Lấy thông tin đối tác theo mã qua API MSW
+export const getPartnerByCode = async (loginCode: string): Promise<Partner> => {
+  const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`);
+  if (!res.ok) throw new Error("Lấy thông tin đối tác thất bại");
+  const data = await res.json();
+  return mapApiToFormPartner(data);
 };

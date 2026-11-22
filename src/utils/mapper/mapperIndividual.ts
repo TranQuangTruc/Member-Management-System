@@ -43,14 +43,16 @@ export const mapFormToApiIndividual = (dataFe: IndividualFormValues) => {
     unit: dataFe.unit || null,
     industry: dataFe.industry || null,
     field: dataFe.field || null,
-    boardTitle: isBoard ? (dataFe.boardTitle || null) : null,
-    boardTerm: isBoard ? (dataFe.boardTerm || null) : null,
+    boardTitle: isBoard ? dataFe.boardTitle || null : null,
+    boardTerm: isBoard ? dataFe.boardTerm || null : null,
     isActive: Boolean(dataFe.isActive),
   };
 };
 
 // Chuyển dữ liệu phản hồi API cá nhân sang dữ liệu form.
-export const mapApiToFormIndividual = (dataBe: IndividualBackendDto): IndividualFormValues => {
+export const mapApiToFormIndividual = (
+  dataBe: IndividualBackendDto,
+): IndividualFormValues => {
   const handleGender = (gender?: number | string | null): Gender => {
     if (gender === 0 || gender === "0" || gender === "male") return "male";
     if (gender === 1 || gender === "1" || gender === "female") return "female";
@@ -73,7 +75,7 @@ export const mapApiToFormIndividual = (dataBe: IndividualBackendDto): Individual
     unit: dataBe.unit ?? "",
     industry: dataBe.industry ?? "",
     field: dataBe.field ?? "",
-    isBoard: (dataBe.isBoard === true || dataBe.isBoard === "yes") ? "yes" : "no",
+    isBoard: dataBe.isBoard === true || dataBe.isBoard === "yes" ? "yes" : "no",
     boardTitle: dataBe.boardTitle ?? "",
     boardTerm: dataBe.boardTerm ?? "",
     isActive: Boolean(dataBe.isActive),

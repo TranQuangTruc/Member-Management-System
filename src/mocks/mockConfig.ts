@@ -22,7 +22,10 @@ export const mockConfig = {
   partner: getMockFlag("partner", process.env.REACT_APP_MOCK_PARTNER),
   committee: getMockFlag("committee", process.env.REACT_APP_MOCK_COMMITTEE),
   role: getMockFlag("role", process.env.REACT_APP_MOCK_ROLE),
-  adminAccount: getMockFlag("adminAccount", process.env.REACT_APP_MOCK_ADMIN_ACCOUNT),
+  adminAccount: getMockFlag(
+    "adminAccount",
+    process.env.REACT_APP_MOCK_ADMIN_ACCOUNT,
+  ),
   auth: getMockFlag("auth", process.env.REACT_APP_MOCK_AUTH),
   activity: getMockFlag("activity", process.env.REACT_APP_MOCK_ACTIVITY),
   meeting: getMockFlag("meeting", process.env.REACT_APP_MOCK_MEETING),
@@ -32,13 +35,16 @@ export const mockConfig = {
   sponsor: getMockFlag("sponsor", process.env.REACT_APP_MOCK_SPONSOR),
   category: getMockFlag("category", process.env.REACT_APP_MOCK_CATEGORY),
   club: getMockFlag("club", process.env.REACT_APP_MOCK_CLUB),
-  notification: getMockFlag("notification", process.env.REACT_APP_MOCK_NOTIFICATION),
+  notification: getMockFlag(
+    "notification",
+    process.env.REACT_APP_MOCK_NOTIFICATION,
+  ),
   document: getMockFlag("document", process.env.REACT_APP_MOCK_DOCUMENT),
 };
 
 // Kiểm tra endpoint có được chuyển tiếp (passthrough) ra backend thật hay không
 export const shouldPassthrough = (
-  feature: keyof typeof mockConfig
+  feature: keyof typeof mockConfig,
 ): boolean => {
   if (isTestEnv) {
     return false;

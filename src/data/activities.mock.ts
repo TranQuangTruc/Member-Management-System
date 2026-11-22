@@ -19,7 +19,7 @@ export const audienceOptions: Array<{
 ];
 
 export const audienceValues = audienceOptions.flatMap((option) =>
-  option.value === "all" ? [] : [option.value]
+  option.value === "all" ? [] : [option.value],
 );
 
 const now = new Date();
@@ -47,7 +47,7 @@ let nextGuest = 100;
 const localDate = (date: Date): string => {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate()
+    date.getDate(),
   )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
@@ -135,7 +135,7 @@ const activities: ActivityRecord[] = activityNames.map((name, index) => {
       joinedAt:
         !upcoming && personIndex < 70
           ? localDate(
-              new Date(new Date(startsAt).getTime() + personIndex * 60000)
+              new Date(new Date(startsAt).getTime() + personIndex * 60000),
             )
           : "",
     })),

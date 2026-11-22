@@ -1,4 +1,3 @@
-
 import type {
   PaymentRequest,
   PaymentSummary,
@@ -8,7 +7,7 @@ import type {
 
 // Lấy danh sách tình trạng đóng hội phí.
 export const getPayments = async (
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<PaymentSummary[]> => {
   const res = await fetch("/api/Payment", {
     method: "GET",
@@ -26,7 +25,7 @@ export const getPayments = async (
 // Lấy danh sách năm chưa đóng phí của thành viên.
 export const getUnpaidFeeYears = async (
   loginCode: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<UnpaidFeeYear[]> => {
   const res = await fetch(
     `/api/Payment/yearnotpay/${encodeURIComponent(loginCode)}`,
@@ -47,7 +46,7 @@ export const getUnpaidFeeYears = async (
 // Lấy trạng thái đóng hội phí theo từng năm của thành viên.
 export const getPaymentStatus = async (
   loginCode: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<PaymentYearStatus[]> => {
   const res = await fetch(
     `/api/Payment/paystatus/${encodeURIComponent(loginCode)}`,
@@ -66,9 +65,7 @@ export const getPaymentStatus = async (
 };
 
 // Gửi thông tin thanh toán hội phí.
-export const createPayment = async (
-  payment: PaymentRequest,
-): Promise<void> => {
+export const createPayment = async (payment: PaymentRequest): Promise<void> => {
   const res = await fetch("/api/Payment", {
     method: "POST",
     headers: {

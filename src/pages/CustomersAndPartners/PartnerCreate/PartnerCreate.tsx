@@ -1,9 +1,9 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import Button from "../../../components/Button/Button";
 import { addPartner } from "../../../data/partners.mock";
+import { addPartnerApi } from "../../../services/apiPartner";
 import type { PersonalInfoValues } from "../../../features/PartnerCreate/PersonalInfoSection";
 import type { IndustryInfoValues } from "../../../features/PartnerCreate/IndustrySection";
 
@@ -39,7 +39,7 @@ const PartnerCreate = () => {
 
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [additionalContacts, setAdditionalContacts] = useState<ContactInfo[]>(
-    []
+    [],
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -74,12 +74,10 @@ const PartnerCreate = () => {
    */
   const updateValue = <K extends keyof FormValues>(
     key: K,
-    value: FormValues[K]
+    value: FormValues[K],
   ) => {
     const normalizedValue =
-      key === "companyPhone" ||
-      key === "leaderPhone" ||
-      key === "contactPhone"
+      key === "companyPhone" || key === "leaderPhone" || key === "contactPhone"
         ? formatPhoneInput(String(value))
         : value;
 
@@ -93,10 +91,9 @@ const PartnerCreate = () => {
    */
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
-    value: string
+    value: string,
   ) => {
-    const normalizedValue =
-      field === "phone" ? formatPhoneInput(value) : value;
+    const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
 
     setValues((prev) => ({
       ...prev,
@@ -106,8 +103,7 @@ const PartnerCreate = () => {
       },
     }));
 
-    const errorField =
-      field === "loginCode" ? "partnerCode" : String(field);
+    const errorField = field === "loginCode" ? "partnerCode" : String(field);
 
     const error = validateCommonField(errorField, normalizedValue);
     const key = `personalInfo.${field}`;
@@ -124,7 +120,7 @@ const PartnerCreate = () => {
    */
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
-    value: string | string[]
+    value: string | string[],
   ) => {
     setValues((prev) => ({
       ...prev,
@@ -145,17 +141,14 @@ const PartnerCreate = () => {
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
-    value: string
+    value: string,
   ) => {
-    const normalizedValue =
-      field === "phone" ? formatPhoneInput(value) : value;
+    const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
 
     setAdditionalContacts((prev) =>
       prev.map((contact, i) =>
-        i === index
-          ? { ...contact, [field]: normalizedValue }
-          : contact
-      )
+        i === index ? { ...contact, [field]: normalizedValue } : contact,
+      ),
     );
 
     const key = `additionalContacts.${index}.${field}`;
@@ -165,7 +158,7 @@ const PartnerCreate = () => {
   /**
    * Validate va luu thong tin doi tac.
    */
-  const handleSave = () => {
+  const handleSave = async () => {
     const nextErrors = validatePartner(values, additionalContacts);
     setErrors(nextErrors);
 
@@ -189,14 +182,22 @@ const PartnerCreate = () => {
       ? values.personalInfo.cardCode
       : values.cardCode;
 
-    addPartner({
+    const newPartner = {
       loginCode: partnerCode.trim(),
       cardCode: cardCode.trim(),
       name: partnerName.trim(),
-      partnerType: isIndividual ? "individual" : "company",
-      category: category as "vn" | "intl",
+      partnerType: (isIndividual ? "individual" : "company") as
+        "individual" | "company",
+      category: (category as "vn" | "intl") || "vn",
       isActive: true,
-    });
+    };
+
+    try {
+      await addPartnerApi(newPartner);
+    } catch {
+      // Fallback local
+    }
+    addPartner(newPartner);
     toast.success(`Đã thêm đối tác ${partnerCode} - ${partnerName}`);
 
     navigate(LIST_PATH);
@@ -225,11 +226,7 @@ const PartnerCreate = () => {
         />
 
         <div className={styles.actions}>
-          <Button
-            text="Hủy"
-            primary={false}
-            onClick={() => navigate(-1)}
-          />
+          <Button text="Hủy" primary={false} onClick={() => navigate(-1)} />
           <Button text="Thêm" onClick={handleSave} />
         </div>
       </div>

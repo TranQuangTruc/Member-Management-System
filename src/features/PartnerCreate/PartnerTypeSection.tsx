@@ -1,4 +1,3 @@
-
 import Radio from "../../components/Radio/Radio";
 import styles from "../../pages/CustomersAndPartners/PartnerCreate/PartnerCreate.module.css";
 

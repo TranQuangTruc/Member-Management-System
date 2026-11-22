@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 
 type PaginationHoldOptions = {
   page: number;
@@ -20,44 +26,62 @@ export default function usePaginationHold(options: PaginationHoldOptions) {
     direction.current = null;
   }, []);
 
-  const startHold = useCallback((event: PointerEvent<HTMLButtonElement>, step: -1 | 1) => {
-    if (!latest.current.enabled || event.button !== 0 || event.isPrimary === false) return;
-    stopHold();
-    repeated.current = false;
-    direction.current = step;
+  const startHold = useCallback(
+    (event: PointerEvent<HTMLButtonElement>, step: -1 | 1) => {
+      if (
+        !latest.current.enabled ||
+        event.button !== 0 ||
+        event.isPrimary === false
+      )
+        return;
+      stopHold();
+      repeated.current = false;
+      direction.current = step;
 
-    const advance = () => {
-      const { page, totalPages, onChange, enabled } = latest.current;
-      const movement = direction.current;
-      if (!enabled || movement === null || page + movement < 1 || page + movement > totalPages) {
-        stopHold();
+      const advance = () => {
+        const { page, totalPages, onChange, enabled } = latest.current;
+        const movement = direction.current;
+        if (
+          !enabled ||
+          movement === null ||
+          page + movement < 1 ||
+          page + movement > totalPages
+        ) {
+          stopHold();
+          return;
+        }
+        repeated.current = true;
+        onChange(page + movement);
+        timer.current = window.setTimeout(advance, 200);
+      };
+
+      timer.current = window.setTimeout(advance, 500);
+    },
+    [stopHold],
+  );
+
+  const clickArrow = useCallback(
+    (event: MouseEvent<HTMLButtonElement>, step: -1 | 1) => {
+      stopHold();
+      // Trình duyệt phát sinh click khi thả sau một lần nhấn giữ.
+      if (repeated.current && event.detail !== 0) {
+        repeated.current = false;
         return;
       }
-      repeated.current = true;
-      onChange(page + movement);
-      timer.current = window.setTimeout(advance, 200);
-    };
-
-    timer.current = window.setTimeout(advance, 500);
-  }, [stopHold]);
-
-  const clickArrow = useCallback((event: MouseEvent<HTMLButtonElement>, step: -1 | 1) => {
-    stopHold();
-    // Trình duyệt phát sinh click khi thả sau một lần nhấn giữ.
-    if (repeated.current && event.detail !== 0) {
       repeated.current = false;
-      return;
-    }
-    repeated.current = false;
-    const { page, totalPages, onChange } = latest.current;
-    const nextPage = page + step;
-    if (nextPage >= 1 && nextPage <= totalPages) onChange(nextPage);
-  }, [stopHold]);
+      const { page, totalPages, onChange } = latest.current;
+      const nextPage = page + step;
+      if (nextPage >= 1 && nextPage <= totalPages) onChange(nextPage);
+    },
+    [stopHold],
+  );
 
   useEffect(() => {
-    if (!options.enabled ||
+    if (
+      !options.enabled ||
       (direction.current === -1 && options.page <= 1) ||
-      (direction.current === 1 && options.page >= options.totalPages)) {
+      (direction.current === 1 && options.page >= options.totalPages)
+    ) {
       stopHold();
     }
   }, [options.enabled, options.page, options.totalPages, stopHold]);

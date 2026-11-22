@@ -7,7 +7,10 @@ import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Search from "../../../components/Search/Search";
 
-import type { MainContext, PageAction } from "../../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../../utils/search";
 
 import infoIcon from "../../../assets/icons/fi_info.svg";

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import {
-  useNavigate,
-  useOutletContext,
-  useLocation,
-} from "react-router-dom";
+import { useNavigate, useOutletContext, useLocation } from "react-router-dom";
 
 import Input from "../../components/Input/Input";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import { usePermission } from "../../hooks/usePermission";
 
@@ -47,23 +46,20 @@ const Contact = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
 
-  const [contactData, setContactData] =
-    useState<ContactInfo>(() => {
-      const savedInfo = location.state?.contactInfo as
-        | Partial<ContactInfo>
-        | undefined;
+  const [contactData, setContactData] = useState<ContactInfo>(() => {
+    const savedInfo = location.state?.contactInfo as
+      Partial<ContactInfo> | undefined;
 
-      return {
-        ...initialContactInfo,
-        ...savedInfo,
-      };
-    });
+    return {
+      ...initialContactInfo,
+      ...savedInfo,
+    };
+  });
 
   // Nhan thong tin tu trang chinh sua va xoa state khoi lich su.
   useEffect(() => {
     const savedInfo = location.state?.contactInfo as
-      | Partial<ContactInfo>
-      | undefined;
+      Partial<ContactInfo> | undefined;
 
     if (!savedInfo) return;
 

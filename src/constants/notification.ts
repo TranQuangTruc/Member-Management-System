@@ -63,4 +63,3 @@ export const editorColors = [
   "#0bda06",
   "#0083b3",
 ];
-

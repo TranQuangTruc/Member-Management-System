@@ -8,15 +8,14 @@ import {
   validateEmail,
 } from "./validateCommon";
 
-const WEBSITE_REGEX =
-  /^(https?:\/\/)?([\w-]+\.)+[a-zA-Z]{2,}(\/\S*)?$/;
+const WEBSITE_REGEX = /^(https?:\/\/)?([\w-]+\.)+[a-zA-Z]{2,}(\/\S*)?$/;
 
 /**
  * Validate tung truong thong tin lien he khi dang nhap lieu (Real-time).
  */
 export const validateContactField = (
   fieldName: string,
-  value: any
+  value: any,
 ): string | undefined => {
   if (fieldName === "hotline") {
     return validatePhone(value);

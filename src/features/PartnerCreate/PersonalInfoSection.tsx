@@ -24,9 +24,7 @@ export type PersonalInfoValues = {
   organization: string;
 };
 
-type PersonalInfoErrors = Partial<
-  Record<keyof PersonalInfoValues, string>
->;
+type PersonalInfoErrors = Partial<Record<keyof PersonalInfoValues, string>>;
 
 type Props = {
   values: PersonalInfoValues;

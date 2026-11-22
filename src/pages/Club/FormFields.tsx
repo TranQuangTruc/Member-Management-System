@@ -1,4 +1,9 @@
-import { useId, type ReactNode, type Dispatch, type SetStateAction } from "react";
+import {
+  useId,
+  type ReactNode,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import Input from "../../components/Input/Input";
 import Select from "../../components/Select/Select";
 import Radio from "../../components/Radio/Radio";
@@ -9,7 +14,10 @@ import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../constants/options";
 import { emptyContact } from "../../constants/initialValues";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import { formatPhoneInput, unformatMoneyInput } from "../../utils/formatCustomer";
+import {
+  formatPhoneInput,
+  unformatMoneyInput,
+} from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
 import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
@@ -34,7 +42,13 @@ type FieldsProps = {
 };
 
 // Render các schema riêng bằng controls chung; không sao chép form giữa các chế độ.
-export const FormFields = ({ fields, values, errors, readOnly, onChange }: FieldsProps) => {
+export const FormFields = ({
+  fields,
+  values,
+  errors,
+  readOnly,
+  onChange,
+}: FieldsProps) => {
   const prefix = useId();
   return (
     <>
@@ -48,7 +62,9 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
           const label = (
             <>
               {field.label}
-              {field.required && <span className={inputStyles["input-required"]}> *</span>}
+              {field.required && (
+                <span className={inputStyles["input-required"]}> *</span>
+              )}
             </>
           );
           return (
@@ -70,7 +86,11 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
                     {label}
                   </span>
                 ) : (
-                  <label id={`${id}-label`} htmlFor={id} className={inputStyles["input-label"]}>
+                  <label
+                    id={`${id}-label`}
+                    htmlFor={id}
+                    className={inputStyles["input-label"]}
+                  >
                     {label}
                   </label>
                 ))}
@@ -93,7 +113,9 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
                     multiple={field.multiple}
                     readOnly={readOnly}
                     required={field.required}
-                    placeholder={field.placeholder ?? `Chọn ${field.label.toLowerCase()}`}
+                    placeholder={
+                      field.placeholder ?? `Chọn ${field.label.toLowerCase()}`
+                    }
                     onChange={(next) => onChange(field.name, next)}
                   />
                 )}
@@ -116,14 +138,29 @@ export const FormFields = ({ fields, values, errors, readOnly, onChange }: Field
             id={id}
             name={field.name}
             label={field.label}
-            value={field.type === "number" && !readOnly && text ? unformatMoneyInput(text) : text}
-            type={field.type === "number" && readOnly ? "text" : field.type ?? "text"}
+            value={
+              field.type === "number" && !readOnly && text
+                ? unformatMoneyInput(text)
+                : text
+            }
+            type={
+              field.type === "number" && readOnly
+                ? "text"
+                : (field.type ?? "text")
+            }
             max={field.max}
             readOnly={readOnly}
             required={field.required}
-            placeholder={field.placeholder ?? `Nhập ${field.label.toLowerCase()}`}
+            placeholder={
+              field.placeholder ?? `Nhập ${field.label.toLowerCase()}`
+            }
             error={errors[field.name]}
-            onChange={(next) => onChange(field.name, field.type === "tel" ? formatPhoneInput(next) : next)}
+            onChange={(next) =>
+              onChange(
+                field.name,
+                field.type === "tel" ? formatPhoneInput(next) : next,
+              )
+            }
           />
         );
       })}
@@ -159,7 +196,9 @@ export const ClubContacts = ({
           required={required}
           onChange={(field, value) =>
             onChange(
-              values.map((item, row) => (row === index ? { ...item, [field]: value } : item)),
+              values.map((item, row) =>
+                row === index ? { ...item, [field]: value } : item,
+              ),
               { [`contacts.${index}.${field}`]: value },
             )
           }
@@ -242,7 +281,11 @@ export const FormShell = ({
         </div>
       )}
       <div className={styles["form-footer"]}>
-        <Button text={readOnly ? "Đóng" : "Hủy"} primary={false} onClick={onClose} />
+        <Button
+          text={readOnly ? "Đóng" : "Hủy"}
+          primary={false}
+          onClick={onClose}
+        />
         {!readOnly && <Button text={saveLabel} type="submit" />}
       </div>
     </form>

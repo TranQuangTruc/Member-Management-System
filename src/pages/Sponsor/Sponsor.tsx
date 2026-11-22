@@ -2,16 +2,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import DateRangePicker, { type DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
+import DateRangePicker, {
+  type DateRangeValue,
+} from "../../components/DateRangePicker/DateRangePicker";
 import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import SponsorModal from "../../features/Sponsor/SponsorModal";
-import type { MainContext, PageAction } from "../../layouts/MainScreen/MainScreen";
+import type {
+  MainContext,
+  PageAction,
+} from "../../layouts/MainScreen/MainScreen";
 import { usePermission } from "../../hooks/usePermission";
 import { useTableParams } from "../../hooks/useTableParams";
-import { addSponsor, deleteSponsor, getCountSponsor, getListSponsor } from "../../services/apiSponsor";
-import type { SponsorCustomer, SponsorDisplayRecord, SponsorRecord } from "../../types/typesDonation";
+import {
+  addSponsor,
+  deleteSponsor,
+  getCountSponsor,
+  getListSponsor,
+} from "../../services/apiSponsor";
+import type {
+  SponsorCustomer,
+  SponsorDisplayRecord,
+  SponsorRecord,
+} from "../../types/typesDonation";
 import { loadSponsorCustomers } from "../../utils/sponsor";
 import { mapSponsorList } from "../../utils/mapper/mapperSponsor";
 import { toDateKey } from "../../utils/date";
@@ -32,20 +46,34 @@ const Sponsor = () => {
   const canAdd = canRead && hasPermission("9.3");
   const canDelete = canRead && hasPermission("9.2");
   const {
-    page, setPage, search, searchInput, setSearchInput, flushSearch, filters,
+    page,
+    setPage,
+    search,
+    searchInput,
+    setSearchInput,
+    flushSearch,
+    filters,
   } = useTableParams({ defaultFilters });
   const memberCode = filters.memberCode.trim() || "All";
   // Mặc định một tháng gần nhất; giữ ngày hợp lệ khi tháng trước ngắn hơn.
   const [dateRange, setDateRange] = useState<DateRangeValue>(() => {
     const today = new Date();
     const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    const lastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    const lastDay = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      0,
+    ).getDate();
     start.setDate(Math.min(today.getDate(), lastDay));
     return { startDate: toDateKey(start), endDate: toDateKey(today) };
   });
   // Dùng toàn bộ miền DateTime khi người dùng chưa giới hạn ngày.
-  const from = dateRange.startDate ? `${dateRange.startDate}T00:00:00Z` : "0001-01-01T00:00:00Z";
-  const to = dateRange.endDate ? `${dateRange.endDate}T23:59:59.999Z` : "9999-12-31T23:59:59.9999999Z";
+  const from = dateRange.startDate
+    ? `${dateRange.startDate}T00:00:00Z`
+    : "0001-01-01T00:00:00Z";
+  const to = dateRange.endDate
+    ? `${dateRange.endDate}T23:59:59.999Z`
+    : "9999-12-31T23:59:59.9999999Z";
   const [records, setRecords] = useState<SponsorRecord[]>([]);
   const [customers, setCustomers] = useState<SponsorCustomer[]>([]);
   const [total, setTotal] = useState<number | null>(null);
@@ -60,12 +88,16 @@ const Sponsor = () => {
   const deletingRef = useRef(false);
   const pageActive = useRef(false);
   const sponsors = mapSponsorList(records, customers);
-  const selectedRecord = sponsors.find((record) => record.id === selectedInfoId);
+  const selectedRecord = sponsors.find(
+    (record) => record.id === selectedInfoId,
+  );
 
   // Chỉ cập nhật trang sau thao tác ghi khi người dùng vẫn ở màn hình này.
   useEffect(() => {
     pageActive.current = true;
-    return () => { pageActive.current = false; };
+    return () => {
+      pageActive.current = false;
+    };
   }, []);
 
   // Đóng các thao tác đang mở nếu quyền tương ứng không còn hiệu lực.
@@ -86,7 +118,11 @@ const Sponsor = () => {
         if (!controller.signal.aborted) setCustomers(response);
       } catch (requestError) {
         if (!controller.signal.aborted) {
-          toast.error(requestError instanceof Error ? requestError.message : "Không thể tải người tài trợ.");
+          toast.error(
+            requestError instanceof Error
+              ? requestError.message
+              : "Không thể tải người tài trợ.",
+          );
         }
       }
     };
@@ -95,44 +131,67 @@ const Sponsor = () => {
   }, [canRead]);
 
   // Tải danh sách và bỏ kết quả khi người dùng đã đổi trang hoặc phạm vi.
-  const fetchList = useCallback(async (signal: AbortSignal) => {
-    setRecords([]);
-    setError("");
-    if (!canRead) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const params = { memberCode, from, to, searchText: search, signal };
-      const response = await getListSponsor({ ...params, pageNumber: page, pageSize: PAGE_SIZE });
-      if (!signal.aborted) {
-        setRecords(response);
+  const fetchList = useCallback(
+    async (signal: AbortSignal) => {
+      setRecords([]);
+      setError("");
+      if (!canRead) {
+        setLoading(false);
+        return;
       }
-    } catch (requestError) {
-      if (!signal.aborted) {
-        const message = requestError instanceof Error ? requestError.message : "Không thể tải danh sách tài trợ.";
-        setError(message);
-        toast.error(message);
+      setLoading(true);
+      try {
+        const params = { memberCode, from, to, searchText: search, signal };
+        const response = await getListSponsor({
+          ...params,
+          pageNumber: page,
+          pageSize: PAGE_SIZE,
+        });
+        if (!signal.aborted) {
+          setRecords(response);
+        }
+      } catch (requestError) {
+        if (!signal.aborted) {
+          const message =
+            requestError instanceof Error
+              ? requestError.message
+              : "Không thể tải danh sách tài trợ.";
+          setError(message);
+          toast.error(message);
+        }
+      } finally {
+        if (!signal.aborted) setLoading(false);
       }
-    } finally {
-      if (!signal.aborted) setLoading(false);
-    }
-  }, [memberCode, from, to, search, page, canRead]);
+    },
+    [memberCode, from, to, search, page, canRead],
+  );
 
   // Tải tổng số bản ghi theo bộ lọc, không gọi lại khi chỉ đổi trang.
-  const fetchCount = useCallback(async (signal: AbortSignal) => {
-    setTotal(null);
-    if (!canRead) return;
-    try {
-      const response = await getCountSponsor({ memberCode, from, to, searchText: search, signal });
-      if (!signal.aborted) setTotal(response.count);
-    } catch (requestError) {
-      if (!signal.aborted) {
-        toast.error(requestError instanceof Error ? requestError.message : "Không thể tải số lượng tài trợ.");
+  const fetchCount = useCallback(
+    async (signal: AbortSignal) => {
+      setTotal(null);
+      if (!canRead) return;
+      try {
+        const response = await getCountSponsor({
+          memberCode,
+          from,
+          to,
+          searchText: search,
+          signal,
+        });
+        if (!signal.aborted) setTotal(response.count);
+      } catch (requestError) {
+        if (!signal.aborted) {
+          toast.error(
+            requestError instanceof Error
+              ? requestError.message
+              : "Không thể tải số lượng tài trợ.",
+          );
+        }
       }
-    }
-  }, [memberCode, from, to, search, canRead]);
+    },
+    [memberCode, from, to, search, canRead],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -161,8 +220,18 @@ const Sponsor = () => {
 
   useEffect(() => {
     const actions: PageAction[] = [];
-    if (canAdd) actions.push({ type: "add", text: "Thêm mới", onClick: () => setIsAddOpen(true) });
-    if (canRead) actions.push({ type: "export", text: "Xuất file (.csv)", onClick: handleExport });
+    if (canAdd)
+      actions.push({
+        type: "add",
+        text: "Thêm mới",
+        onClick: () => setIsAddOpen(true),
+      });
+    if (canRead)
+      actions.push({
+        type: "export",
+        text: "Xuất file (.csv)",
+        onClick: handleExport,
+      });
     setActions(actions);
     return () => setActions([]);
   }, [setActions, handleExport, canAdd, canRead]);
@@ -172,12 +241,16 @@ const Sponsor = () => {
     if (!canAdd) throw new Error("Bạn không có quyền thêm tài trợ.");
     const response = await addSponsor(input);
     if (!response || typeof response !== "object") {
-      throw new Error("Chưa xác nhận được kết quả thêm tài trợ. Vui lòng kiểm tra danh sách trước khi gửi lại.");
+      throw new Error(
+        "Chưa xác nhận được kết quả thêm tài trợ. Vui lòng kiểm tra danh sách trước khi gửi lại.",
+      );
     }
     if ("msg" in response) {
-      throw new Error(response.msg === "Member code does not exist"
-        ? "Mã thành viên không tồn tại."
-        : response.msg || "Không thể thêm tài trợ.");
+      throw new Error(
+        response.msg === "Member code does not exist"
+          ? "Mã thành viên không tồn tại."
+          : response.msg || "Không thể thêm tài trợ.",
+      );
     }
     if (!response.id) throw new Error("Thông tin tài trợ trả về không hợp lệ.");
     if (!pageActive.current) return;
@@ -208,7 +281,11 @@ const Sponsor = () => {
       toast.success("Đã xóa tài trợ thành công.");
     } catch (requestError) {
       if (pageActive.current) {
-        toast.error(requestError instanceof Error ? requestError.message : "Không thể xóa tài trợ.");
+        toast.error(
+          requestError instanceof Error
+            ? requestError.message
+            : "Không thể xóa tài trợ.",
+        );
       }
     } finally {
       deletingRef.current = false;
@@ -221,55 +298,182 @@ const Sponsor = () => {
     0,
   );
   const rows: SponsorRow[] = sponsors.length
-    ? [...sponsors, { id: -1, total: true }] : [];
+    ? [...sponsors, { id: -1, total: true }]
+    : [];
   const columns: TableColumn<SponsorRow>[] = [
-    { key: "index", title: "STT", width: "5%", align: "center",
-      render: (_value, record, index) => record.total ? "" : (page - 1) * PAGE_SIZE + index + 1 },
-    { key: "customer", title: "Tên Khách hàng", width: "19%",
-      render: (_value, record) => record.total ? "" : record.customerName },
-    { key: "product", title: "Sản phẩm tài trợ", width: "22%",
-      render: (_value, record) => record.total ? "Tổng cộng (VNĐ)" : record.product },
-    { key: "unit", title: "Đơn vị", width: "8%", render: (_value, record) => record.total ? "" : record.unit },
-    { key: "quantity", title: "Số lượng", width: "8%", align: "center", render: (_value, record) => record.total ? "" : record.quantity },
-    { key: "amount", title: "Thành tiền (VNĐ)", width: "17%", align: "right",
-      render: (_value, record) => record.total ? totalAmount.toLocaleString("vi-VN")
-        : record.unitPrice !== undefined && record.quantity !== undefined
-          ? (record.unitPrice * record.quantity).toLocaleString("vi-VN") : undefined },
-    { key: "date", title: "Ngày tài trợ", width: "12%", align: "center", render: (_value, record) => record.total ? "" : record.date },
     {
-      key: "actions", title: "Hành động", width: "9%", align: "center",
-      render: (_value, record) => record.total ? "" : <div className={styles.rowActions}>
-        {canRead && <button type="button" className={styles.iconButton} aria-label={"Chi tiết tài trợ " + record.id}
-          onClick={() => setSelectedInfoId(record.id)}><img src={infoIcon} alt="" /></button>}
-        {canDelete && <button type="button" className={styles.iconButton} aria-label={"Xóa tài trợ " + record.id}
-          onClick={() => setSelectedDeleteId(record.id)}><img src={deleteIcon} alt="" /></button>}
-      </div>,
+      key: "index",
+      title: "STT",
+      width: "5%",
+      align: "center",
+      render: (_value, record, index) =>
+        record.total ? "" : (page - 1) * PAGE_SIZE + index + 1,
+    },
+    {
+      key: "customer",
+      title: "Tên Khách hàng",
+      width: "19%",
+      render: (_value, record) => (record.total ? "" : record.customerName),
+    },
+    {
+      key: "product",
+      title: "Sản phẩm tài trợ",
+      width: "22%",
+      render: (_value, record) =>
+        record.total ? "Tổng cộng (VNĐ)" : record.product,
+    },
+    {
+      key: "unit",
+      title: "Đơn vị",
+      width: "8%",
+      render: (_value, record) => (record.total ? "" : record.unit),
+    },
+    {
+      key: "quantity",
+      title: "Số lượng",
+      width: "8%",
+      align: "center",
+      render: (_value, record) => (record.total ? "" : record.quantity),
+    },
+    {
+      key: "amount",
+      title: "Thành tiền (VNĐ)",
+      width: "17%",
+      align: "right",
+      render: (_value, record) =>
+        record.total
+          ? totalAmount.toLocaleString("vi-VN")
+          : record.unitPrice !== undefined && record.quantity !== undefined
+            ? (record.unitPrice * record.quantity).toLocaleString("vi-VN")
+            : undefined,
+    },
+    {
+      key: "date",
+      title: "Ngày tài trợ",
+      width: "12%",
+      align: "center",
+      render: (_value, record) => (record.total ? "" : record.date),
+    },
+    {
+      key: "actions",
+      title: "Hành động",
+      width: "9%",
+      align: "center",
+      render: (_value, record) =>
+        record.total ? (
+          ""
+        ) : (
+          <div className={styles.rowActions}>
+            {canRead && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={"Chi tiết tài trợ " + record.id}
+                onClick={() => setSelectedInfoId(record.id)}
+              >
+                <img src={infoIcon} alt="" />
+              </button>
+            )}
+            {canDelete && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={"Xóa tài trợ " + record.id}
+                onClick={() => setSelectedDeleteId(record.id)}
+              >
+                <img src={deleteIcon} alt="" />
+              </button>
+            )}
+          </div>
+        ),
     },
   ];
 
-  const emptyText = !canRead ? "Bạn không có quyền xem tài trợ."
-    : error ? "Không thể tải dữ liệu tài trợ."
-      : search.trim() || dateRange.startDate || dateRange.endDate || filters.memberCode
+  const emptyText = !canRead
+    ? "Bạn không có quyền xem tài trợ."
+    : error
+      ? "Không thể tải dữ liệu tài trợ."
+      : search.trim() ||
+          dateRange.startDate ||
+          dateRange.endDate ||
+          filters.memberCode
         ? "Không tìm thấy tài trợ phù hợp với bộ lọc."
         : "Chưa có dữ liệu tài trợ.";
 
-  return <section className={"content " + styles.page} aria-labelledby="sponsor-title">
-    <h1 id="sponsor-title" className="h1">Danh sách tài trợ</h1>
-    <div className={styles.toolbar}>
-      <DateRangePicker label="Ngày tài trợ" value={dateRange} onChange={(value) => { setDateRange(value); setPage(1); }} />
-      <Search value={searchInput} placeholder="Từ khóa" className={styles.search} onChange={setSearchInput}
-        onKeyDown={(event) => { if (event.key === "Enter") flushSearch(); }} />
-    </div>
-    <Table columns={columns} data={loading ? [] : rows} rowKey="id" className={styles.table} hasTotalRow={rows.length > 0} loading={loading} emptyText={emptyText} />
-    {total !== null && <Pagination total={total} currentPage={page} pageSize={PAGE_SIZE}
-      onChange={setPage} hideOnSinglePage={false} className={styles.pagination} />}
-    <SponsorModal open={(canAdd && isAddOpen) || (canRead && Boolean(selectedRecord))} record={selectedRecord} memberCode={memberCode === "All" ? "" : memberCode} customers={customers}
-      onClose={() => { setIsAddOpen(false); setSelectedInfoId(null); }} onSubmit={handleAdd} />
-    {createPortal(<ConfirmModal open={canDelete && selectedDeleteId !== null}
-      message={deleting ? "Đang xóa tài trợ..." : "Bạn chắc chắn muốn xóa tài trợ này?"}
-      onCancel={() => { if (!deletingRef.current) setSelectedDeleteId(null); }}
-      onConfirm={handleDelete} />, document.body)}
-  </section>;
+  return (
+    <section
+      className={"content " + styles.page}
+      aria-labelledby="sponsor-title"
+    >
+      <h1 id="sponsor-title" className="h1">
+        Danh sách tài trợ
+      </h1>
+      <div className={styles.toolbar}>
+        <DateRangePicker
+          label="Ngày tài trợ"
+          value={dateRange}
+          onChange={(value) => {
+            setDateRange(value);
+            setPage(1);
+          }}
+        />
+        <Search
+          value={searchInput}
+          placeholder="Từ khóa"
+          className={styles.search}
+          onChange={setSearchInput}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") flushSearch();
+          }}
+        />
+      </div>
+      <Table
+        columns={columns}
+        data={loading ? [] : rows}
+        rowKey="id"
+        className={styles.table}
+        hasTotalRow={rows.length > 0}
+        loading={loading}
+        emptyText={emptyText}
+      />
+      {total !== null && (
+        <Pagination
+          total={total}
+          currentPage={page}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+          hideOnSinglePage={false}
+          className={styles.pagination}
+        />
+      )}
+      <SponsorModal
+        open={(canAdd && isAddOpen) || (canRead && Boolean(selectedRecord))}
+        record={selectedRecord}
+        memberCode={memberCode === "All" ? "" : memberCode}
+        customers={customers}
+        onClose={() => {
+          setIsAddOpen(false);
+          setSelectedInfoId(null);
+        }}
+        onSubmit={handleAdd}
+      />
+      {createPortal(
+        <ConfirmModal
+          open={canDelete && selectedDeleteId !== null}
+          message={
+            deleting
+              ? "Đang xóa tài trợ..."
+              : "Bạn chắc chắn muốn xóa tài trợ này?"
+          }
+          onCancel={() => {
+            if (!deletingRef.current) setSelectedDeleteId(null);
+          }}
+          onConfirm={handleDelete}
+        />,
+        document.body,
+      )}
+    </section>
+  );
 };
 
 export default Sponsor;

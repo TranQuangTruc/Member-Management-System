@@ -9,7 +9,12 @@ import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
 import { usePermission } from "../../../hooks/usePermission";
 import { toast } from "../../../utils/toast";
-import { getRole, getRoleById, postRole, putRole } from "../../../services/apiRole";
+import {
+  getRole,
+  getRoleById,
+  postRole,
+  putRole,
+} from "../../../services/apiRole";
 
 import type { Role } from "../../../types/typesRole";
 
@@ -135,7 +140,10 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     let error = "";
     const trimmed = value.trim();
     if (!trimmed) {
-      error = field === "code" ? "Vui lòng nhập mã vai trò" : "Vui lòng nhập tên vai trò";
+      error =
+        field === "code"
+          ? "Vui lòng nhập mã vai trò"
+          : "Vui lòng nhập tên vai trò";
     } else if (field === "code" && checkDuplicateCode(trimmed)) {
       error = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
     }
@@ -156,7 +164,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
       permissionIds: checked
         ? Array.from(new Set([...current.permissionIds, ...groupPermissionIds]))
         : current.permissionIds.filter(
-            (permId) => !groupPermissionIds.includes(permId)
+            (permId) => !groupPermissionIds.includes(permId),
           ),
     }));
   };
@@ -212,7 +220,10 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     const trimmed = value.trim();
     let error = "";
     if (!trimmed) {
-      error = field === "name" ? "Vui lòng nhập tên vai trò" : "Vui lòng nhập mã vai trò";
+      error =
+        field === "name"
+          ? "Vui lòng nhập tên vai trò"
+          : "Vui lòng nhập mã vai trò";
     } else if (field === "code" && checkDuplicateCode(trimmed)) {
       error = "Mã vai trò đã tồn tại, vui lòng chọn mã khác";
     }
@@ -233,7 +244,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
           roleId,
           values.code.trim(),
           values.name.trim(),
-          values.permissionIds
+          values.permissionIds,
         );
         navigate(`/settings/users/roles/${id}`);
         return;
@@ -242,7 +253,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
         await postRole(
           values.code.trim(),
           values.name.trim(),
-          values.permissionIds
+          values.permissionIds,
         );
         navigate("/settings/users");
       }
@@ -332,7 +343,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                 {systemPermissionGroups.map((group) => {
                   const groupPermissionIds = group.permissions.map((p) => p.id);
                   const selectedCount = groupPermissionIds.filter((id) =>
-                    values.permissionIds.includes(id)
+                    values.permissionIds.includes(id),
                   ).length;
                   const isAllSelected =
                     group.permissions.length > 0 &&
@@ -367,13 +378,13 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                               id={`permission-${permission.id}`}
                               label={permission.title}
                               checked={values.permissionIds.includes(
-                                permission.id
+                                permission.id,
                               )}
                               disabled={isView}
                               onChange={(event) =>
                                 handleTogglePermission(
                                   permission.id,
-                                  event.target.checked
+                                  event.target.checked,
                                 )
                               }
                             />

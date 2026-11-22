@@ -26,10 +26,14 @@ export const updateClubErrors = (
   changes: Record<string, string | string[]>,
 ): Errors => {
   const next = Object.fromEntries(
-    Object.keys(current).filter((key) => checked[key]).map((key) => [key, checked[key]]),
+    Object.keys(current)
+      .filter((key) => checked[key])
+      .map((key) => [key, checked[key]]),
   );
   Object.entries(changes).forEach(([key, value]) => {
-    const filled = Array.isArray(value) ? value.length > 0 : Boolean(value.trim());
+    const filled = Array.isArray(value)
+      ? value.length > 0
+      : Boolean(value.trim());
     if (filled && checked[key]) next[key] = checked[key];
     else delete next[key];
   });
@@ -37,14 +41,21 @@ export const updateClubErrors = (
 };
 
 // Đọc nhãn option dùng chung mà không làm thay đổi giá trị được lưu.
-export const clubLabel = (options: Array<{ value: string; label: string }>, value: string) =>
-  options.find((option) => option.value === value)?.label ?? value;
+export const clubLabel = (
+  options: Array<{ value: string; label: string }>,
+  value: string,
+) => options.find((option) => option.value === value)?.label ?? value;
 
 // Kiểm tra header CSV theo tên cột; bỏ cột STT khi đối chiếu dữ liệu.
-export const clubCsvRows = (rows: string[][], headers: string[]): Record<string, string>[] => {
+export const clubCsvRows = (
+  rows: string[][],
+  headers: string[],
+): Record<string, string>[] => {
   if (rows.length < 2) throw new Error("File CSV không có dữ liệu.");
   const normalized = rows[0].map(normalizeText);
-  const indexes = headers.map((header) => normalized.indexOf(normalizeText(header)));
+  const indexes = headers.map((header) =>
+    normalized.indexOf(normalizeText(header)),
+  );
   const missing = headers.filter((_header, index) => indexes[index] < 0);
   if (missing.length) throw new Error(`File thiếu cột: ${missing.join(", ")}.`);
   return rows.slice(1).map((row, index) => {
@@ -72,7 +83,10 @@ const validClubDate = (value: string): boolean => {
   );
 };
 // Dùng quy tắc chung cho các trường đơn và kiểm tra thêm lựa chọn, ngày thực tế của Club.
-const checkClubFields = (values: object, required: Record<string, string>): Errors => {
+const checkClubFields = (
+  values: object,
+  required: Record<string, string>,
+): Errors => {
   const errors: Errors = {};
   const fields = values as Record<string, unknown>;
   Object.entries(required).forEach(([key, label]) => {
@@ -81,7 +95,12 @@ const checkClubFields = (values: object, required: Record<string, string>): Erro
     if (Array.isArray(value)) {
       if (!value.length) errors[key] = message;
     } else {
-      checkRequired(errors, key, typeof value === "string" ? value : undefined, message);
+      checkRequired(
+        errors,
+        key,
+        typeof value === "string" ? value : undefined,
+        message,
+      );
     }
   });
   Object.entries(fields).forEach(([key, value]) => {
@@ -130,10 +149,9 @@ const checkContacts = (
     {},
     ...values.contacts.map((contact, index) =>
       Object.fromEntries(
-        Object.entries(checkClubFields(contact, required)).map(([key, error]) => [
-          `contacts.${index}.${key}`,
-          error,
-        ]),
+        Object.entries(checkClubFields(contact, required)).map(
+          ([key, error]) => [`contacts.${index}.${key}`, error],
+        ),
       ),
     ),
   );
@@ -152,8 +170,15 @@ export const validateClub = (values: ClubValues): Errors => ({
 export const validateBoard = (values: BoardValues): Errors => {
   const errors = checkClubFields(values, {});
   const fields = [
-    values.code, values.fullName, values.gender, values.birthday, values.phone,
-    values.unit, values.position, values.clubTitle, values.terms,
+    values.code,
+    values.fullName,
+    values.gender,
+    values.birthday,
+    values.phone,
+    values.unit,
+    values.position,
+    values.clubTitle,
+    values.terms,
   ];
   if (fields.every((value) => !value.trim()))
     errors.submit = "Vui lòng nhập thông tin ban điều hành.";
@@ -167,10 +192,15 @@ export const validateClubCustomer = (
   clubId: string,
 ): Errors => {
   // Các trường bắt buộc phụ thuộc loại khách hàng và loại đối tác.
-  const required: Record<string, string> = { loginCode: "Mã đăng nhập", cardCode: "Mã thẻ" };
-  if (kind === "enterprise" || partnerType === "company") required.nameVi = "Tên doanh nghiệp";
+  const required: Record<string, string> = {
+    loginCode: "Mã đăng nhập",
+    cardCode: "Mã thẻ",
+  };
+  if (kind === "enterprise" || partnerType === "company")
+    required.nameVi = "Tên doanh nghiệp";
   else required.fullName = "Họ và tên";
-  if (kind !== "partner") Object.assign(required, { industry: "Ngành", field: "Lĩnh vực" });
+  if (kind !== "partner")
+    Object.assign(required, { industry: "Ngành", field: "Lĩnh vực" });
   if (kind === "individual")
     Object.assign(required, {
       birthday: "Ngày sinh",
@@ -192,8 +222,12 @@ export const validateClubCustomer = (
       emailRegion: "Phân loại email",
     });
   if (kind === "partner" && partnerType === "company")
-    Object.assign(required, { category: "Phân loại", organisationId: "Doanh nghiệp" });
-  if (kind === "enterprise" && values.hasClub === "yes") required.clubs = "Câu lạc bộ";
+    Object.assign(required, {
+      category: "Phân loại",
+      organisationId: "Doanh nghiệp",
+    });
+  if (kind === "enterprise" && values.hasClub === "yes")
+    required.clubs = "Câu lạc bộ";
 
   // Kiểm tra riêng thông tin lãnh đạo của doanh nghiệp và đối tác doanh nghiệp.
   const leaderRequired: Record<string, string> =
@@ -205,14 +239,18 @@ export const validateClubCustomer = (
           gender: "Giới tính",
           email: "Email",
         }
-      : { fullName: "Họ và tên", phone: "Số điện thoại", gender: "Giới tính", email: "Email" };
+      : {
+          fullName: "Họ và tên",
+          phone: "Số điện thoại",
+          gender: "Giới tính",
+          email: "Email",
+        };
   const leaderErrors =
     kind === "enterprise" || partnerType === "company"
       ? Object.fromEntries(
-          Object.entries(checkClubFields(values.leader, leaderRequired)).map(([key, error]) => [
-            `leader.${key}`,
-            error,
-          ]),
+          Object.entries(checkClubFields(values.leader, leaderRequired)).map(
+            ([key, error]) => [`leader.${key}`, error],
+          ),
         )
       : {};
 
