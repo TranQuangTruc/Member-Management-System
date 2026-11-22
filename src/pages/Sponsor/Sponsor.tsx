@@ -14,6 +14,7 @@ import { addSponsor, deleteSponsor, getCountSponsor, getListSponsor } from "../.
 import type { SponsorCustomer, SponsorDisplayRecord, SponsorRecord } from "../../types/typesDonation";
 import { loadSponsorCustomers } from "../../utils/sponsor";
 import { mapSponsorList } from "../../utils/mapper/mapperSponsor";
+import { toDateKey } from "../../utils/date";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -34,7 +35,14 @@ const Sponsor = () => {
     page, setPage, search, searchInput, setSearchInput, flushSearch, filters,
   } = useTableParams({ defaultFilters });
   const memberCode = filters.memberCode.trim() || "All";
-  const [dateRange, setDateRange] = useState<DateRangeValue>({ startDate: "", endDate: "" });
+  // Mặc định một tháng gần nhất; giữ ngày hợp lệ khi tháng trước ngắn hơn.
+  const [dateRange, setDateRange] = useState<DateRangeValue>(() => {
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const lastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    start.setDate(Math.min(today.getDate(), lastDay));
+    return { startDate: toDateKey(start), endDate: toDateKey(today) };
+  });
   // Dùng toàn bộ miền DateTime khi người dùng chưa giới hạn ngày.
   const from = dateRange.startDate ? `${dateRange.startDate}T00:00:00Z` : "0001-01-01T00:00:00Z";
   const to = dateRange.endDate ? `${dateRange.endDate}T23:59:59.999Z` : "9999-12-31T23:59:59.9999999Z";
@@ -208,6 +216,10 @@ const Sponsor = () => {
     }
   };
 
+  const totalAmount = sponsors.reduce(
+    (sum, record) => sum + (record.quantity ?? 0) * (record.unitPrice ?? 0),
+    0,
+  );
   const rows: SponsorRow[] = sponsors.length
     ? [...sponsors, { id: -1, total: true }] : [];
   const columns: TableColumn<SponsorRow>[] = [
@@ -220,8 +232,9 @@ const Sponsor = () => {
     { key: "unit", title: "Đơn vị", width: "8%", render: (_value, record) => record.total ? "" : record.unit },
     { key: "quantity", title: "Số lượng", width: "8%", align: "center", render: (_value, record) => record.total ? "" : record.quantity },
     { key: "amount", title: "Thành tiền (VNĐ)", width: "17%", align: "right",
-      render: (_value, record) => !record.total && record.unitPrice !== undefined && record.quantity !== undefined
-        ? (record.unitPrice * record.quantity).toLocaleString("vi-VN") : undefined },
+      render: (_value, record) => record.total ? totalAmount.toLocaleString("vi-VN")
+        : record.unitPrice !== undefined && record.quantity !== undefined
+          ? (record.unitPrice * record.quantity).toLocaleString("vi-VN") : undefined },
     { key: "date", title: "Ngày tài trợ", width: "12%", align: "center", render: (_value, record) => record.total ? "" : record.date },
     {
       key: "actions", title: "Hành động", width: "9%", align: "center",

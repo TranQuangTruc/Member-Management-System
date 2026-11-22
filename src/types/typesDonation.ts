@@ -96,6 +96,5 @@ export type SponsorFormValues = {
   sponsorDate: string;
   product: string;
   unit: string;
-  programCode: string;
   attachments: File[];
 };

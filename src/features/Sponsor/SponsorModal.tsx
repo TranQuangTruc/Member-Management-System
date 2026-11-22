@@ -83,7 +83,6 @@ const initialValues: SponsorFormValues = {
   loginCode: "",
   sponsorDate: "",
   sponsorContent: "",
-  programCode: "",
   product: "",
   unit: "",
   quantity: "",
@@ -332,16 +331,6 @@ const SponsorForm = ({
             readOnly={pending}
             onChange={(value) => handleChange("sponsorContent", value)}
             error={errors.sponsorContent}
-            className={styles.field}
-          />
-          <Input
-            label="Mã chương trình"
-            required
-            placeholder="Nhập mã chương trình"
-            value={values.programCode}
-            readOnly={pending}
-            onChange={(value) => handleChange("programCode", value)}
-            error={errors.programCode}
             className={styles.field}
           />
         </div>
