@@ -44,6 +44,16 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/*Giữ định dạng văn bản*/
+.content b,
+.content strong {
+  font-weight: 700;
+}
+
+.content i,
+.content em {
+  font-style: italic;
+}
 
 .content ul,
 .content ol {
