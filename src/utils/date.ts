@@ -1,6 +1,6 @@
 /** Các hàm xử lý ngày giờ dùng chung */
 
-type DateInput = Date | string;
+type DateInput = Date | string | number;
 
 const toDate = (d: DateInput): Date => (d instanceof Date ? d : new Date(d));
 
@@ -22,6 +22,15 @@ export const formatTime = (d: DateInput): string => {
 /** 09:32 - 14/08/2022 */
 export const formatDateTime = (d: DateInput): string =>
   `${formatTime(d)} - ${formatDate(d)}`;
+
+// Chuyển đổi ngày giờ về múi giờ Việt Nam theo định dạng toLocaleString vi-VN.
+export const formatVietnamDateTime = (d?: DateInput | null): string => {
+  if (!d) return "";
+  if (typeof d === "string" && /^\d{2}\/\d{2}\/\d{4}/.test(d)) return d;
+  const date = d instanceof Date ? d : new Date(d);
+  if (isNaN(date.getTime())) return String(d);
+  return date.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+};
 
 /** yyyy-mm-dd (giờ local) - dùng làm key gom sự kiện và value của input date */
 export const toDateKey = (d: DateInput): string => {

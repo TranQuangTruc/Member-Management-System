@@ -26,6 +26,15 @@ const UserIndex = () => {
   return <Navigate to="/403" replace />;
 };
 
+export type FormMode = "create" | "view" | "edit";
+
+export type UserRouteHandle = {
+  title?: string;
+  hideTabs?: boolean;
+  actionType?: "role" | "account";
+  mode?: FormMode;
+  breadcrumbs: { label: string; to?: string }[];
+};
 export const userRoutes: RouteObject[] = [
   {
     path: "settings/users",
@@ -41,11 +50,13 @@ export const userRoutes: RouteObject[] = [
       ],
     },
     children: [
-      // Quan ly vai tro
+      // 1. Quan ly vai tro
       {
         index: true,
         element: <UserIndex />,
         handle: {
+          title: "Quản lý vai trò",
+          actionType: "role",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -57,10 +68,13 @@ export const userRoutes: RouteObject[] = [
         path: "create",
         element: (
           <ProtectedRoute permision="13.4">
-            <RoleForm />
+            <RoleForm mode="create" />
           </ProtectedRoute>
         ),
         handle: {
+          title: "Thêm vai trò",
+          hideTabs: true,
+          mode: "create",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -77,6 +91,9 @@ export const userRoutes: RouteObject[] = [
           </ProtectedRoute>
         ),
         handle: {
+          title: "Chi tiết vai trò",
+          hideTabs: true,
+          mode: "view",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -89,10 +106,13 @@ export const userRoutes: RouteObject[] = [
         path: "roles/:id/edit",
         element: (
           <ProtectedRoute permision="13.3">
-            <RoleForm />
+            <RoleForm mode="edit" />
           </ProtectedRoute>
         ),
         handle: {
+          title: "Chỉnh sửa vai trò",
+          hideTabs: true,
+          mode: "edit",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -102,7 +122,7 @@ export const userRoutes: RouteObject[] = [
         },
       },
 
-      // Tai khoan quan tri
+      // 2. Tai khoan quan tri
       {
         path: "accounts",
         element: (
@@ -111,6 +131,8 @@ export const userRoutes: RouteObject[] = [
           </ProtectedRoute>
         ),
         handle: {
+          title: "Danh sách người dùng",
+          actionType: "account",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -129,6 +151,9 @@ export const userRoutes: RouteObject[] = [
           </ProtectedRoute>
         ),
         handle: {
+          title: "Thêm người dùng",
+          hideTabs: true,
+          mode: "create",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -148,6 +173,9 @@ export const userRoutes: RouteObject[] = [
           </ProtectedRoute>
         ),
         handle: {
+          title: "Chi tiết người dùng",
+          hideTabs: true,
+          mode: "view",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },
@@ -167,6 +195,9 @@ export const userRoutes: RouteObject[] = [
           </ProtectedRoute>
         ),
         handle: {
+          title: "Chỉnh sửa người dùng",
+          hideTabs: true,
+          mode: "edit",
           breadcrumbs: [
             { label: "Cài đặt", to: "/settings" },
             { label: "Quản lý người dùng", to: "/settings/users" },

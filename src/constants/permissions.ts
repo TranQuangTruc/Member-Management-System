@@ -22,8 +22,8 @@ export const systemPermissionGroups: PermissionGroup[] = [
     permissions: [
       { id: "2.1", title: "Xem danh sách" },
       { id: "2.2", title: "Xóa câu lạc bộ" },
-      { id: "2.3", title: "Cập nhật câu lạc bộ" },
-      { id: "2.4", title: "Quản lý thành viên" },
+      { id: "2.3", title: "Cập nhật câu lạc bộ" }, //Ban điều hành
+      { id: "2.4", title: "Quản lý thành viên" }, //Danh sách khách hàng
       { id: "2.5", title: "Thêm câu lạc bộ" },
     ],
   },

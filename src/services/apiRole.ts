@@ -1,23 +1,64 @@
 import { toast } from "../utils/toast";
+import type { Role } from "../types/typesRole";
 
-export const getRole = async () => {
+// Lấy danh sách tất cả các vai trò từ hệ thống.
+export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
   const res = await fetch("/api/Role", {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
     },
+    signal,
   });
   if (!res.ok) {
     throw new Error("Lấy danh sách vai trò thất bại");
   }
-  return await res.json();
+  const data = await res.json();
+  return Array.isArray(data)
+    ? data.map((item: any) => ({
+        id: item.id,
+        code: item.code,
+        name: item.name,
+        permissionIds: item.permissionIds ?? item.permisions ?? [],
+      }))
+    : [];
 };
 
+// Lấy thông tin chi tiết một vai trò theo ID.
+export const getRoleById = async (
+  id: number | string,
+  signal?: AbortSignal
+): Promise<Role> => {
+  try {
+    const res = await fetch(`/api/Role/${id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      signal,
+    });
+    if (res.ok) {
+      const item = await res.json();
+      return {
+        id: item.id,
+        code: item.code,
+        name: item.name,
+        permissionIds: item.permissionIds ?? item.permisions ?? [],
+      };
+    }
+  } catch (err) {}
+  const list = await getRole(signal);
+  const found = list.find((r) => String(r.id) === String(id));
+  if (found) return found;
+  throw new Error("Không tìm thấy vai trò");
+};
+
+// Tạo mới một vai trò và phân quyền.
 export const postRole = async (
   code: string,
   name: string,
   permisions: string[] | null
-) => {
+): Promise<Role> => {
   const res = await fetch("/api/Role", {
     method: "POST",
     headers: {
@@ -39,10 +80,49 @@ export const postRole = async (
     throw new Error("Thêm vai trò thất bại");
   }
   toast.success("Thêm vai trò thành công");
-  return data;
+  return {
+    id: data.id,
+    code: data.code ?? code,
+    name: data.name ?? name,
+    permissionIds: data.permissionIds ?? data.permisions ?? permisions ?? [],
+  };
 };
 
-export const deleteRole = async (roleId: number) => {
+// Cập nhật thông tin và phân quyền của vai trò.
+export const putRole = async (
+  id: number,
+  code: string,
+  name: string,
+  permisions: string[] | null
+): Promise<Role> => {
+  const res = await fetch(`/api/Role/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      id,
+      code,
+      name,
+      permisions,
+    }),
+  });
+  if (!res.ok) {
+    toast.error("Cập nhật vai trò thất bại");
+    throw new Error("Cập nhật vai trò thất bại");
+  }
+  const data = await res.json().catch(() => ({ id, code, name, permisions }));
+  toast.success("Cập nhật vai trò thành công");
+  return {
+    id: data.id ?? id,
+    code: data.code ?? code,
+    name: data.name ?? name,
+    permissionIds: data.permissionIds ?? data.permisions ?? permisions ?? [],
+  };
+};
+
+// Xóa một vai trò khỏi hệ thống theo ID.
+export const deleteRole = async (roleId: number): Promise<boolean> => {
   const res = await fetch(`/api/Role?roleId=${roleId}`, {
     method: "DELETE",
     headers: {
@@ -50,8 +130,9 @@ export const deleteRole = async (roleId: number) => {
     },
   });
   if (!res.ok) {
+    toast.error("Xóa vai trò thất bại");
     throw new Error("Xóa vai trò thất bại");
   }
-  toast.success(`Đã xóa vai trò ${roleId}`);
-  return await res.json();
+  toast.success("Đã xóa vai trò thành công");
+  return true;
 };
