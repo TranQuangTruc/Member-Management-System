@@ -21,6 +21,19 @@ export const mockConfig = {
   individual: getMockFlag("individual", process.env.REACT_APP_MOCK_INDIVIDUAL),
   partner: getMockFlag("partner", process.env.REACT_APP_MOCK_PARTNER),
   committee: getMockFlag("committee", process.env.REACT_APP_MOCK_COMMITTEE),
+  role: getMockFlag("role", process.env.REACT_APP_MOCK_ROLE),
+  adminAccount: getMockFlag("adminAccount", process.env.REACT_APP_MOCK_ADMIN_ACCOUNT),
+  auth: getMockFlag("auth", process.env.REACT_APP_MOCK_AUTH),
+  activity: getMockFlag("activity", process.env.REACT_APP_MOCK_ACTIVITY),
+  meeting: getMockFlag("meeting", process.env.REACT_APP_MOCK_MEETING),
+  search: getMockFlag("search", process.env.REACT_APP_MOCK_SEARCH),
+  memberFee: getMockFlag("memberFee", process.env.REACT_APP_MOCK_MEMBER_FEE),
+  payment: getMockFlag("payment", process.env.REACT_APP_MOCK_PAYMENT),
+  sponsor: getMockFlag("sponsor", process.env.REACT_APP_MOCK_SPONSOR),
+  category: getMockFlag("category", process.env.REACT_APP_MOCK_CATEGORY),
+  club: getMockFlag("club", process.env.REACT_APP_MOCK_CLUB),
+  notification: getMockFlag("notification", process.env.REACT_APP_MOCK_NOTIFICATION),
+  document: getMockFlag("document", process.env.REACT_APP_MOCK_DOCUMENT),
 };
 
 // Kiểm tra endpoint có được chuyển tiếp (passthrough) ra backend thật hay không

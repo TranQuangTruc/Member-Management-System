@@ -1,7 +1,18 @@
+import { activityHandlers } from "./handlers/activity";
+import { adminAccountHandlers } from "./handlers/adminAccount";
+import { authHandlers } from "./handlers/auth";
+import { categoryHandlers } from "./handlers/category";
 import { committeeHandlers } from "./handlers/committee";
+import { documentHandlers } from "./handlers/document";
 import { enterpriseCustomerHandlers } from "./handlers/enterpriseCustomer";
 import { individualCustomerHandlers } from "./handlers/individualCustomer";
+import { meetingHandlers } from "./handlers/meeting";
+import { memberFeeHandlers } from "./handlers/memberFee";
+import { notificationHandlers } from "./handlers/notification";
 import { partnerHandlers } from "./handlers/partner";
+import { roleHandlers } from "./handlers/role";
+import { searchHandlers } from "./handlers/search";
+import { sponsorHandlers } from "./handlers/sponsor";
 import { isTestEnv, mockConfig } from "./mockConfig";
 
 export const handlers = [
@@ -9,4 +20,15 @@ export const handlers = [
   ...(isTestEnv || mockConfig.enterprise ? enterpriseCustomerHandlers : []),
   ...(isTestEnv || mockConfig.individual ? individualCustomerHandlers : []),
   ...(isTestEnv || mockConfig.partner ? partnerHandlers : []),
+  ...(isTestEnv || mockConfig.role ? roleHandlers : []),
+  ...(isTestEnv || mockConfig.adminAccount ? adminAccountHandlers : []),
+  ...(isTestEnv || mockConfig.auth ? authHandlers : []),
+  ...(isTestEnv || mockConfig.activity ? activityHandlers : []),
+  ...(isTestEnv || mockConfig.meeting ? meetingHandlers : []),
+  ...(isTestEnv || mockConfig.search ? searchHandlers : []),
+  ...(isTestEnv || mockConfig.memberFee || mockConfig.payment ? memberFeeHandlers : []),
+  ...(isTestEnv || mockConfig.sponsor ? sponsorHandlers : []),
+  ...(isTestEnv || mockConfig.category || mockConfig.club ? categoryHandlers : []),
+  ...(isTestEnv || mockConfig.notification ? notificationHandlers : []),
+  ...(isTestEnv || mockConfig.document ? documentHandlers : []),
 ];
