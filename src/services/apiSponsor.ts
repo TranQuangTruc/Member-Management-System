@@ -116,7 +116,9 @@ export const getCountSponsor = async ({
   to,
   searchText,
   signal,
-}: Omit<GetSponsorsParams, "pageNumber" | "pageSize">): Promise<{ count: number }> => {
+}: Omit<GetSponsorsParams, "pageNumber" | "pageSize">): Promise<{
+  count: number;
+}> => {
   const response = await fetch(
     `/api/Sponsor/admin/count/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodeURIComponent(memberCode.trim())}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
     { method: "GET", signal },
@@ -140,4 +142,20 @@ export const deleteSponsor = async (
     throw new Error(`Xóa tài trợ thất bại (HTTP ${response.status}).`);
   }
   return response.json();
+};
+
+// Tải tệp đính kèm theo ID tài trợ và tên tệp
+export const downloadSponsor = async (
+  id: number,
+  fileName: string,
+  signal?: AbortSignal,
+): Promise<Blob> => {
+  const response = await fetch(
+    `/api/Sponsor/download/${id}/${encodeURIComponent(fileName)}`,
+    { method: "GET", signal },
+  );
+  if (!response.ok) {
+    throw new Error(`Tải tệp tài trợ thất bại (HTTP ${response.status}).`);
+  }
+  return response.blob();
 };

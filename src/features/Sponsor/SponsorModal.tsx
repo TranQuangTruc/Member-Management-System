@@ -15,6 +15,7 @@ import type {
   SponsorProfileResponse,
 } from "../../types/typesDonation";
 import { getProfile } from "../../services/apiAuth";
+import { downloadSponsor } from "../../services/apiSponsor";
 import { mapSponsorForm } from "../../utils/mapper/mapperSponsor";
 import {
   SPONSOR_FILE_ACCEPT,
@@ -486,6 +487,24 @@ const SponsorDetail = ({
     record.quantity !== undefined && record.unitPrice !== undefined
       ? record.quantity * record.unitPrice
       : undefined;
+
+  // Tải tệp từ server và lưu với tên được trả về trong danh sách file.
+  const handleDownload = async (fileName: string) => {
+    try {
+      const blob = await downloadSponsor(record.id, fileName);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể tải tệp tài trợ.");
+    }
+  };
+
   return (
     <div className={styles.body}>
       <div className={styles.fields}>
@@ -574,13 +593,40 @@ const SponsorDetail = ({
             onChange={() => {}}
             className={styles.field}
           />
-          <Input
-            label="Đính kèm"
-            value=""
-            readOnly
-            onChange={() => {}}
-            className={styles.field}
-          />
+          {record.fileNames?.length ? (
+            <div
+              className={`${styles.field} ${inputStyles["input-position-left"]}`}
+              role="group"
+              aria-label="Đính kèm"
+            >
+              <span className={inputStyles["input-label"]}>Đính kèm</span>
+              <span className={`${styles.attachmentLinks} ${styles.boxedLinks}`}>
+                {record.fileNames.map((fileName) => (
+                  <a
+                    key={fileName}
+                    className={styles.attachmentLink}
+                    href={`/api/Sponsor/download/${record.id}/${encodeURIComponent(fileName)}`}
+                    download={fileName}
+                    title={fileName}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      void handleDownload(fileName);
+                    }}
+                  >
+                    {fileName}
+                  </a>
+                ))}
+              </span>
+            </div>
+          ) : (
+            <Input
+              label="Đính kèm"
+              value=""
+              readOnly
+              onChange={() => {}}
+              className={styles.field}
+            />
+          )}
         </div>
       </div>
       <div className={styles.actions}>

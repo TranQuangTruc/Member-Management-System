@@ -59,7 +59,10 @@ export interface SponsorHistoryParams extends SponsorYearParams {
   quarter: number;
 }
 
-export type SponsorRecord = Omit<SponsorPayload, "id" | "member"> & { id: number };
+export type SponsorRecord = Omit<SponsorPayload, "id" | "member"> & {
+  id: number;
+  fileNames?: string[] | null;
+};
 
 export type SponsorResult = SponsorRecord | { msg: string };
 
