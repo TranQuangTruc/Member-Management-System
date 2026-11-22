@@ -56,13 +56,22 @@ const GuestTable = ({
   const currentPage = pageNumber(guests.length, page, pageSize);
 
   // Table dựng cả bảng và card; mỗi phiên bản cần ID riêng để nhãn trỏ đúng ô nhập.
-  const renderField = (guest: ActivityGuest, field: "name" | "email", mobile = false) => {
+  const renderField = (
+    guest: ActivityGuest,
+    field: "name" | "email",
+    mobile = false,
+  ) => {
     const inputId = `${guest.id}-${field}-${mobile ? "mobile" : "table"}`;
     const label = field === "name" ? "Họ và tên" : "Email";
     return (
       <div className={styles["guest-field"]}>
-        <label htmlFor={inputId} className={mobile ? inputStyles["input-label"] : styles["sr-only"]}>
-          {label}{!mobile && ` người tham dự ${guests.findIndex((item) => item.id === guest.id) + 1}`}
+        <label
+          htmlFor={inputId}
+          className={mobile ? inputStyles["input-label"] : styles["sr-only"]}
+        >
+          {label}
+          {!mobile &&
+            ` người tham dự ${guests.findIndex((item) => item.id === guest.id) + 1}`}
         </label>
         <Input
           id={inputId}
@@ -96,11 +105,14 @@ const GuestTable = ({
       title: "STT",
       width: "max(56px, calc(80px * var(--s)))",
       align: "center",
-      render: (_value, _guest, index) => readOnly ? (currentPage - 1) * pageSize + index + 1 : (
-        <div className={styles["guest-cell"]}>
-          {(currentPage - 1) * pageSize + index + 1}
-        </div>
-      ),
+      render: (_value, _guest, index) =>
+        readOnly ? (
+          (currentPage - 1) * pageSize + index + 1
+        ) : (
+          <div className={styles["guest-cell"]}>
+            {(currentPage - 1) * pageSize + index + 1}
+          </div>
+        ),
     },
     {
       key: "name",
@@ -127,9 +139,7 @@ const GuestTable = ({
       width: "max(112px, calc(144px * var(--s)))",
       align: "center",
       render: (_value, guest) => (
-        <div className={styles["guest-cell"]}>
-          {renderRemove(guest)}
-        </div>
+        <div className={styles["guest-cell"]}>{renderRemove(guest)}</div>
       ),
     });
 
@@ -158,16 +168,22 @@ const GuestTable = ({
           data={pageItems(guests, currentPage, pageSize)}
           rowKey="id"
           className={`${styles["guest-table"]} ${!readOnly ? styles["editable-guests"] : ""}`}
-          renderMobileCard={readOnly ? undefined : (guest, index) => (
-            <div className={styles["guest-card"]}>
-              <div className={styles["guest-card-heading"]}>
-                <span>Người tham dự {(currentPage - 1) * pageSize + index + 1}</span>
-                {renderRemove(guest)}
-              </div>
-              {renderField(guest, "name", true)}
-              {renderField(guest, "email", true)}
-            </div>
-          )}
+          renderMobileCard={
+            readOnly
+              ? undefined
+              : (guest, index) => (
+                  <div className={styles["guest-card"]}>
+                    <div className={styles["guest-card-heading"]}>
+                      <span>
+                        Người tham dự {(currentPage - 1) * pageSize + index + 1}
+                      </span>
+                      {renderRemove(guest)}
+                    </div>
+                    {renderField(guest, "name", true)}
+                    {renderField(guest, "email", true)}
+                  </div>
+                )
+          }
         />
       </div>
       {(showPagination || guests.length > pageSize) && (
@@ -186,7 +202,7 @@ const GuestTable = ({
 type FormProps = {
   mode: ActivityMode;
   initialValues: ActivityValues;
-  onSave: (values: ActivityValues) => string | undefined;
+  onSave: (values: ActivityValues) => Promise<string | undefined>;
   onClose: () => void;
   onParticipants?: () => void;
 };
@@ -243,7 +259,11 @@ const ActivityForm = ({
   }, [selectedFile]);
 
   // Báo lỗi định dạng của ô vừa nhập; ô trống chỉ báo bắt buộc khi submit.
-  const changeValues = (next: ActivityValues, changes: Record<string, string> = {}, checkTimes = false) => {
+  const changeValues = (
+    next: ActivityValues,
+    changes: Record<string, string> = {},
+    checkTimes = false,
+  ) => {
     if (readOnly) return;
     setValues(next);
     setErrors((current) => {
@@ -256,18 +276,19 @@ const ActivityForm = ({
         if (value.trim() && checked[key]) remaining[key] = checked[key];
         else delete remaining[key];
       });
-      if (checkTimes) Object.assign(remaining, validateTimes(next, mode === "create"));
+      if (checkTimes)
+        Object.assign(remaining, validateTimes(next, mode === "create"));
       return remaining;
     });
   };
 
   // Kiểm tra dữ liệu trước khi chuyển cho page thêm hoặc cập nhật cùng nguồn mock.
-  const handleSave = () => {
+  const handleSave = async () => {
     if (readOnly) return;
     const nextErrors = validateActivity(values, mode === "create");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    const error = onSave({
+    const error = await onSave({
       ...values,
       name: values.name.trim(),
       guests: values.guests.map((guest) => ({
@@ -281,7 +302,9 @@ const ActivityForm = ({
 
   // Chưa báo required khi Enter chuyển ô trống; giữ focus khi có lỗi định dạng.
   const validateField = (name: string, input: HTMLInputElement) => {
-    const error = input.value.trim() ? validateActivity(values, mode === "create")[name] : undefined;
+    const error = input.value.trim()
+      ? validateActivity(values, mode === "create")[name]
+      : undefined;
     setErrors((current) => {
       const next = { ...current };
       if (error) next[name] = error;
@@ -307,9 +330,11 @@ const ActivityForm = ({
           )}
         </label>
         <div
-          className={dateField && !readOnly
-            ? `${styles["date-control"]} ${!values[key] ? styles["date-empty"] : ""}`
-            : undefined}
+          className={
+            dateField && !readOnly
+              ? `${styles["date-control"]} ${!values[key] ? styles["date-empty"] : ""}`
+              : undefined
+          }
         >
           <Input
             id={`${fieldId}-${key}`}
@@ -318,7 +343,13 @@ const ActivityForm = ({
               readOnly && dateField ? formatDateTime(values[key]) : values[key]
             }
             type={!readOnly && dateField ? "datetime-local" : "text"}
-            onChange={(value) => changeValues({ ...values, [key]: value }, { [key]: value }, dateField)}
+            onChange={(value) =>
+              changeValues(
+                { ...values, [key]: value },
+                { [key]: value },
+                dateField,
+              )
+            }
             placeholder={placeholder}
             required={key === "name"}
             readOnly={readOnly}
