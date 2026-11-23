@@ -1,8 +1,9 @@
 import { http, HttpResponse, delay } from "msw";
-import { initialMeetings } from "../data/meeting.mock";
-import type { MeetingDto, JoinMeetingDto } from "../../services/apiMeeting";
+import { initialMeetings, initialJoinMeetings } from "../data/meeting.mock";
+import type { Meeting, JoinMeeting } from "../../services/generated";
 
-let meetings: MeetingDto[] = [...initialMeetings];
+let meetings: Meeting[] = [...initialMeetings];
+let joinMeetings: JoinMeeting[] = [...initialJoinMeetings];
 
 export const meetingHandlers = [
   // 1. Lấy danh sách cuộc họp theo tháng/năm/loại: GET /api/Meeting/:month/:year/:memberCode/:type
@@ -22,6 +23,7 @@ export const meetingHandlers = [
 
       if (month && year) {
         filtered = filtered.filter((m) => {
+          if (!m.meetingStart) return false;
           const d = new Date(m.meetingStart);
           return d.getFullYear() === year && d.getMonth() + 1 === month;
         });
@@ -34,9 +36,10 @@ export const meetingHandlers = [
   // 2. Thêm mới lịch họp: POST /api/Meeting
   http.post("/api/Meeting", async ({ request }) => {
     await delay(100);
-    const body = (await request.json()) as Partial<MeetingDto>;
-    const nextId = Math.max(0, ...meetings.map((m) => m.meetingId || 0)) + 1;
-    const newMeeting: MeetingDto = {
+    const body = (await request.json()) as Partial<Meeting>;
+    const nextId =
+      Math.max(0, ...meetings.map((m) => m.meetingId || 0)) + 1;
+    const newMeeting: Meeting = {
       meetingId: nextId,
       meetingTitle: body.meetingTitle?.trim() || "Cuộc họp mới",
       meetingStart: body.meetingStart || new Date().toISOString(),
@@ -46,7 +49,6 @@ export const meetingHandlers = [
       meetingAbstraction: body.meetingAbstraction?.trim() || "",
       meetingType: body.meetingType || "meeting",
       meetingOptions: body.meetingOptions || [],
-      joinMeetings: [],
     };
     meetings.unshift(newMeeting);
     return HttpResponse.json(newMeeting, { status: 201 });
@@ -62,7 +64,7 @@ export const meetingHandlers = [
         status: 404,
       });
     }
-    const body = (await request.json()) as Partial<MeetingDto>;
+    const body = (await request.json()) as Partial<Meeting>;
     meetings[index] = {
       ...meetings[index],
       meetingTitle: body.meetingTitle?.trim() || meetings[index].meetingTitle,
@@ -99,18 +101,12 @@ export const meetingHandlers = [
   // 5. Đăng ký tham gia cuộc họp: POST /api/Meeting/joinmeeting
   http.post("/api/Meeting/joinmeeting", async ({ request }) => {
     await delay(100);
-    const body = (await request.json()) as JoinMeetingDto;
-    const meeting = meetings.find(
-      (m) => m.meetingId === Number(body.meetingId),
-    );
-    if (meeting) {
-      if (!meeting.joinMeetings) meeting.joinMeetings = [];
-      meeting.joinMeetings.push({
-        memberCode: body.memberCode,
-        meetingId: body.meetingId,
-        registerDate: body.registerDate || new Date().toISOString(),
-      });
-    }
+    const body = (await request.json()) as JoinMeeting;
+    joinMeetings.push({
+      memberCode: body.memberCode,
+      meetingId: Number(body.meetingId),
+      registerDate: body.registerDate || new Date().toISOString(),
+    });
     return HttpResponse.json({ success: true, message: "Tham gia thành công" });
   }),
 ];

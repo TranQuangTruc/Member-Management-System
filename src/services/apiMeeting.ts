@@ -1,31 +1,20 @@
 import { toWildcard, WILDCARD } from "../types/api";
 import { toast } from "../utils/toast";
+import type {
+  Meeting as ApiMeeting,
+  JoinMeeting as ApiJoinMeeting,
+} from "./generated";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
 // meeting: lịch họp, event: lịch sự kiện
 export type MeetingType = "meeting" | "event";
 
-// Dữ liệu cuộc họp / sự kiện theo backend (POST, PUT, GET dùng chung).
-export interface MeetingDto {
-  meetingId?: number;
-  meetingTitle: string;
-  meetingStart: string; // ISO
-  meetingDuration: number;
-  meetingOrganizer: string;
-  meetingLocation: string;
-  meetingAbstraction: string;
-  meetingType: MeetingType;
-  meetingOptions: string[];
-  joinMeetings?: unknown[];
-}
+// Dữ liệu cuộc họp / sự kiện theo Swagger OpenAPI
+export type MeetingDto = ApiMeeting;
 
-// Dữ liệu đăng ký tham gia cuộc họp.
-export interface JoinMeetingDto {
-  memberCode: string;
-  meetingId: number;
-  registerDate: string; // ISO
-}
+// Dữ liệu đăng ký tham gia cuộc họp theo Swagger OpenAPI
+export type JoinMeetingDto = ApiJoinMeeting;
 
 // Một member trả về từ API Search (dùng để chọn người tham dự).
 export interface SearchMemberDto {
@@ -105,7 +94,7 @@ export const putMeeting = async (meetingId: number, meeting: MeetingDto) => {
     toast.error(message);
     throw new Error(message);
   }
-  toast.success(meeting.meetingTitle, "Đã cập nhập");
+  toast.success(meeting.meetingTitle ?? "", "Đã cập nhập");
   return res.json().catch(() => null);
 };
 

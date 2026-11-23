@@ -10,9 +10,6 @@ import { meetingFromForm } from "../meeting";
 
 const MINUTE_MS = 60 * 1000;
 
-// Một bản ghi đăng ký tham gia trả về từ backend (chỉ đọc memberCode).
-type JoinMeetingBackend = { memberCode?: string | null };
-
 // Chuyển thời lượng (phút) của backend thành thời gian kết thúc ISO.
 const durationToEnd = (start: string, duration?: number | null): string => {
   const minutes = Number(duration);
@@ -29,15 +26,12 @@ const endToDuration = (start: string, end?: string): number => {
 
 // Chuyển MeetingDto của backend sang Meeting của Frontend.
 export const mapApiToMeeting = (data: MeetingDto): Meeting => {
-  // Backend trả người được mời ở meetingOptions (mảng memberCode).
-  // joinMeetings giữ lại làm dự phòng nếu backend trả dạng object.
-  const joins = (data.joinMeetings ?? []) as JoinMeetingBackend[];
   const attendeeIds = Array.from(
     new Set([
       ...(data.meetingOptions ?? []),
-      ...joins.map((j) => j.memberCode),
     ]),
   ).filter((code): code is string => !!code);
+  const start = data.meetingStart ?? "";
   return {
     id: String(data.meetingId ?? ""),
     type: data.meetingType === "event" ? "event" : "meeting",
@@ -45,8 +39,8 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
     title: data.meetingTitle ?? "",
     content: data.meetingAbstraction ?? "",
     location: data.meetingLocation ?? "",
-    start: data.meetingStart,
-    end: durationToEnd(data.meetingStart, data.meetingDuration),
+    start,
+    end: durationToEnd(start, data.meetingDuration),
     attendeeIds,
     extraEmails: [],
   };

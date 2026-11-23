@@ -1,3 +1,5 @@
+import type { Sponsor as ApiSponsor } from "../services/generated";
+
 export type SponsorHistoryType =
   "committee" | "partner" | "enterprise" | "individual";
 
@@ -19,22 +21,8 @@ export type SponsorHistoryRecord = {
   attachments?: File[];
 };
 
-// Dữ liệu gửi đến API tài trợ.
-export type SponsorPayload = {
-  id?: number;
-  memberCode?: string | null;
-  memberName?: string | null;
-  quantity?: number;
-  unitPrice?: number;
-  sponsorContent?: string | null;
-  productName?: string | null;
-  unitCalculation?: string | null;
-  sponsorDate?: string;
-  member?: {
-    loginCode?: string | null;
-    memberType: string;
-  };
-};
+// Dữ liệu gửi đến API tài trợ từ Swagger OpenAPI
+export type SponsorPayload = ApiSponsor;
 
 export interface GetSponsorsParams {
   memberCode: string;
