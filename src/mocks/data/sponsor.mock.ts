@@ -9,16 +9,54 @@ export interface SponsorBackendDto {
   unitCalculation: string;
   sponsorDate: string;
   files: string[];
+  fileNames?: string[] | null;
   recipient?: string;
   createdDate?: string;
   updatedDate?: string;
 }
 
+// PDF mẫu cho tệp đính kèm của các bản ghi giả lập có sẵn.
+export const sampleSponsorPdf = [
+  "%PDF-1.4",
+  "1 0 obj",
+  "<< /Type /Catalog /Pages 2 0 R >>",
+  "endobj",
+  "2 0 obj",
+  "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+  "endobj",
+  "3 0 obj",
+  "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 120] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+  "endobj",
+  "4 0 obj",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  "endobj",
+  "5 0 obj",
+  "<< /Length 62 >>",
+  "stream",
+  "BT /F1 12 Tf 24 65 Td (HCA Sponsor - sample attachment) Tj ET",
+  "endstream",
+  "endobj",
+  "xref",
+  "0 6",
+  "0000000000 65535 f ",
+  "0000000009 00000 n ",
+  "0000000058 00000 n ",
+  "0000000115 00000 n ",
+  "0000000241 00000 n ",
+  "0000000311 00000 n ",
+  "trailer",
+  "<< /Size 6 /Root 1 0 R >>",
+  "startxref",
+  "422",
+  "%%EOF",
+  "",
+].join("\n");
+
 export const initialSponsors: SponsorBackendDto[] = [
   {
     id: 1,
     memberCode: "DN001",
-    memberName: "Công ty Cổ phần Phần mềm FPT",
+    memberName: "Công ty Cổ phần Công nghệ Alta",
     quantity: 1,
     unitPrice: 50000000,
     sponsorContent: "Tài trợ Kim Cương Diễn đàn Chuyển đổi số HCA 2026",
@@ -33,7 +71,7 @@ export const initialSponsors: SponsorBackendDto[] = [
   {
     id: 2,
     memberCode: "DN002",
-    memberName: "Tập đoàn Công nghệ CMC",
+    memberName: "Tập đoàn Giải pháp Số FPT",
     quantity: 50,
     unitPrice: 1000000,
     sponsorContent: "Tài trợ áo đồng phục và quà tặng Hội thao HCA 2026",
@@ -63,7 +101,7 @@ export const initialSponsors: SponsorBackendDto[] = [
   {
     id: 4,
     memberCode: "DN003",
-    memberName: "Công ty TNHH Phần mềm DTS",
+    memberName: "Công ty TNHH Phần mềm VNG",
     quantity: 100,
     unitPrice: 350000,
     sponsorContent: "Tài trợ tài liệu và sổ tay hội thảo AI Summit 2026",
@@ -108,7 +146,7 @@ export const initialSponsors: SponsorBackendDto[] = [
   {
     id: 7,
     memberCode: "DN001",
-    memberName: "Công ty Cổ phần Phần mềm FPT",
+    memberName: "Công ty Cổ phần Công nghệ Alta",
     quantity: 1,
     unitPrice: 50000000,
     sponsorContent: "Tài trợ Hội thảo Trí tuệ nhân tạo GenAI HCA 2026",
@@ -123,7 +161,7 @@ export const initialSponsors: SponsorBackendDto[] = [
   {
     id: 8,
     memberCode: "DN002",
-    memberName: "Tập đoàn Công nghệ CMC",
+    memberName: "Tập đoàn Giải pháp Số FPT",
     quantity: 30,
     unitPrice: 1000000,
     sponsorContent: "Tài trợ Gian hàng Công nghệ Đổi mới Sáng tạo",
@@ -153,7 +191,7 @@ export const initialSponsors: SponsorBackendDto[] = [
   {
     id: 10,
     memberCode: "DN003",
-    memberName: "Công ty TNHH Phần mềm DTS",
+    memberName: "Công ty TNHH Phần mềm VNG",
     quantity: 50,
     unitPrice: 300000,
     sponsorContent: "Tài trợ Giải thưởng Lập trình Hackathon HCA 2026",
