@@ -4,6 +4,8 @@ import type { CustomerPartner, IndividualPartner } from "../../services/generate
 
 let partners: PartnerMockItem[] = [...initialPartners];
 
+export const getMockPartners = (): PartnerMockItem[] => [...partners];
+
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
 const getPartnerName = (item: PartnerMockItem): string => {

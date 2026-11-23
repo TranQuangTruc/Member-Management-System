@@ -4,7 +4,6 @@
   gap: var(--sp-16);
   min-width: 0;
 }
-/*ô tìm kiếm*/
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -13,41 +12,11 @@
   min-width: 0;
 }
 
-.search {
-  margin-left: auto;
-  width: calc(350px * var(--s));
-  max-width: 100%;
-}
-
-.search > * {
-  width: 100%;
-}
-
 .filters {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-16);
-}
-
-.selectionToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-16);
-}
-
-.selectionCount,
-.selectionHint {
-  margin: 0;
-  font-family: var(--font);
-  font-size: var(--fs-14);
-  line-height: 1.5;
-}
-
-.selectionCount {
-  font-weight: 600;
 }
 
 .error {
