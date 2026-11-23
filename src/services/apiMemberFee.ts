@@ -14,10 +14,11 @@ export const getMemberFee = async (
     const data = await withSignal(promise, signal);
     const list = Array.isArray(data) ? data : [];
     const code = memberCode?.trim().toLowerCase();
-    const filtered =
+    const filtered = (
       code && code !== "all"
         ? list.filter((p: any) => p.loginCode?.toLowerCase() === code)
-        : list;
+        : list
+    ).filter((p: any) => p.year != null && !isNaN(Number(p.year)));
     const start = (pageNumber - 1) * pageSize;
     return filtered.slice(start, start + pageSize);
   } catch (error) {

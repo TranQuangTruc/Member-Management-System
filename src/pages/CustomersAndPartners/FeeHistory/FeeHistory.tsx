@@ -280,6 +280,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         if (Array.isArray(payments)) {
           payments.forEach((p: any, index: number) => {
             const pYear = Number(p.year);
+            if (!pYear || isNaN(pYear)) return;
             handledYears.add(pYear);
             records.push({
               id: `fee-paid-${pYear}-${index}`,
@@ -300,6 +301,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         if (Array.isArray(statuses)) {
           statuses.forEach((s: any) => {
             const sYear = Number(s.year);
+            if (!sYear || isNaN(sYear)) return;
             if (!handledYears.has(sYear) && !s.isPaid) {
               records.push({
                 id: `fee-unpaid-${sYear}`,
