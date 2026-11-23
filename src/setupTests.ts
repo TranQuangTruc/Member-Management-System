@@ -2,6 +2,10 @@
 import "@testing-library/jest-dom";
 import { TextDecoder, TextEncoder } from "util";
 import { ReadableStream, TransformStream } from "stream/web";
+import { OpenAPI } from "./services/generated";
+
+OpenAPI.ENCODE_PATH = encodeURIComponent;
+OpenAPI.TOKEN = async () => localStorage.getItem("accessToken") || "";
 
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;

@@ -5,8 +5,9 @@ import {
   ActivityMutationDto,
   mapApiToActivity,
 } from "../utils/mapper/mapperActivity";
+import { handleApiError, withSignal } from "./apiHelper";
+import { EventService } from "./generated";
 
-// Tham số lấy danh sách hoạt động.
 export interface GetListActivityProps {
   from: string;
   to: string;
@@ -16,7 +17,6 @@ export interface GetListActivityProps {
   signal?: AbortSignal;
 }
 
-// Tham số lấy số lượng hoạt động.
 export interface GetCountActivityProps {
   from: string;
   to: string;
@@ -24,7 +24,6 @@ export interface GetCountActivityProps {
   signal?: AbortSignal;
 }
 
-// Lấy danh sách hoạt động theo thời gian và phân trang.
 export const getListActivity = async ({
   from,
   to,
@@ -33,151 +32,92 @@ export const getListActivity = async ({
   searchText,
   signal,
 }: GetListActivityProps): Promise<ActivityRecord[]> => {
-  const search = searchText?.trim() || WILDCARD;
-  const params = new URLSearchParams({ searchText: search });
-
-  const res = await fetch(
-    `/api/Event/events/${encodeURIComponent(from)}/${encodeURIComponent(
+  // Lấy danh sách hoạt động sự kiện có phân trang qua EventService
+  try {
+    const promise = EventService.getApiEventEvents(
+      from,
       to,
-    )}/${pageNumber}/${pageSize}?${params.toString()}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-
-  if (!res.ok) {
-    throw new Error("Lấy danh sách hoạt động thất bại");
+      pageNumber,
+      pageSize,
+      searchText?.trim() || WILDCARD,
+    );
+    const data: ActivityBackendDto[] = await withSignal(promise, signal);
+    return Array.isArray(data) ? data.map(mapApiToActivity) : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách hoạt động thất bại");
   }
-
-  const data: ActivityBackendDto[] = await res.json();
-
-  return Array.isArray(data) ? data.map(mapApiToActivity) : [];
 };
 
-// Lấy số lượng hoạt động theo thời gian.
 export const getCountActivity = async ({
   from,
   to,
   searchText,
   signal,
 }: GetCountActivityProps): Promise<number> => {
-  const search = searchText?.trim() || WILDCARD;
-  const params = new URLSearchParams({ searchText: search });
-
-  const res = await fetch(
-    `/api/Event/count/${encodeURIComponent(from)}/${encodeURIComponent(
+  // Lấy tổng số lượng hoạt động sự kiện qua EventService
+  try {
+    const promise = EventService.getApiEventCount(
+      from,
       to,
-    )}?${params.toString()}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-
-  if (!res.ok) {
-    throw new Error("Lấy số lượng hoạt động thất bại");
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    return typeof data === "number" ? data : (data?.count ?? 0);
+  } catch (error) {
+    return handleApiError(error, "Lấy số lượng hoạt động thất bại");
   }
-
-  const data = await res.json();
-
-  return typeof data === "number" ? data : (data?.count ?? 0);
 };
 
-// Lấy hoạt động theo loại thành viên.
 export const getActivityByMemberType = async (
   memberType: string,
 ): Promise<unknown> => {
-  const res = await fetch(
-    `/api/Event/eventbymembertype/${encodeURIComponent(memberType)}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-  );
-
-  if (!res.ok) {
-    throw new Error("Lấy hoạt động theo loại thành viên thất bại");
+  // Lấy hoạt động theo loại thành viên qua EventService
+  try {
+    return await EventService.getApiEventEventbymembertype(memberType);
+  } catch (error) {
+    return handleApiError(error, "Lấy hoạt động theo loại thành viên thất bại");
   }
-
-  return res.json();
 };
 
-// Gửi yêu cầu tham gia hoạt động.
 export const joinActivity = async (
   payload: Record<string, unknown>,
 ): Promise<unknown> => {
-  const res = await fetch("/api/Event/joinevent", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw new Error("Tham gia hoạt động thất bại");
+  // Gửi yêu cầu đăng ký tham gia hoạt động qua EventService
+  try {
+    return await EventService.postApiEventJoinevent(payload as any);
+  } catch (error) {
+    return handleApiError(error, "Tham gia hoạt động thất bại");
   }
-
-  return res.json();
 };
 
-// Thêm hoạt động mới.
 export const addActivity = async (
   payload: ActivityMutationDto,
 ): Promise<unknown> => {
-  const res = await fetch("/api/Event", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw new Error("Thêm hoạt động thất bại");
+  // Thêm hoạt động sự kiện mới qua EventService
+  try {
+    return await EventService.postApiEvent(payload as any);
+  } catch (error) {
+    return handleApiError(error, "Thêm hoạt động thất bại");
   }
-
-  return res.json().catch(() => null);
 };
 
-// Cập nhật thông tin hoạt động.
 export const updateActivity = async (
   eventId: number,
   payload: ActivityMutationDto,
 ): Promise<unknown> => {
-  const res = await fetch(`/api/Event/${eventId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    throw new Error("Cập nhật hoạt động thất bại");
+  // Cập nhật thông tin hoạt động sự kiện qua EventService
+  try {
+    return await EventService.putApiEvent(eventId, payload as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật hoạt động thất bại");
   }
-
-  return res.json().catch(() => null);
 };
 
-// Xóa hoạt động theo ID.
 export const deleteActivity = async (eventId: number): Promise<unknown> => {
-  const res = await fetch(`/api/Event/${eventId}`, {
-    method: "DELETE",
-  });
-
-  if (!res.ok) {
-    throw new Error("Xóa hoạt động thất bại");
+  // Xóa hoạt động sự kiện theo mã ID qua EventService
+  try {
+    return await EventService.deleteApiEvent(eventId);
+  } catch (error) {
+    return handleApiError(error, "Xóa hoạt động thất bại");
   }
-
-  return res.status === 204 ? null : res.json();
 };

@@ -1,7 +1,9 @@
-import { WILDCARD } from "../types/api";
+import { toWildcard, WILDCARD } from "../types/api";
 import type { SearchMemberDto } from "./apiMeeting";
 import type { Attendee } from "../types/typesMeeting";
 import { mapNotificationRecipient } from "../utils/notificationRecipients";
+import { withSignal } from "./apiHelper";
+import { SearchService } from "./generated";
 
 export interface NotificationRecipientQuery {
   memberType: number;
@@ -13,43 +15,23 @@ export interface NotificationRecipientQuery {
   pageNumber: number;
   pageSize: number;
 }
-// Tạo URL cho hai API và mã hóa ký tự đặc biệt trong tham số
-const searchPath = (
-  query: NotificationRecipientQuery,
-  count: boolean,
-): string => {
-  const segments = [
-    query.memberType,
-    query.field,
-    query.market,
-    query.targetCustomer,
-    query.size,
-    query.pageNumber,
-    query.pageSize,
-  ].map((value) => encodeURIComponent(String(value)));
-  const search = new URLSearchParams({ searchText: query.searchText });
-  return `/api/Search/${count ? "count/" : ""}${segments.join("/")}?${search}`;
-};
-
-const request = async (
-  query: NotificationRecipientQuery,
-  count: boolean,
-  signal?: AbortSignal,
-): Promise<unknown> => {
-  const response = await fetch(searchPath(query, count), {
-    headers: { "Content-Type": "application/json" },
-    signal,
-  });
-  if (!response.ok)
-    throw new Error("Không thể tải danh sách người nhận. Vui lòng thử lại.");
-  return response.json();
-};
 
 export const getNotificationRecipientPage = async (
   query: NotificationRecipientQuery,
   signal?: AbortSignal,
 ): Promise<Attendee[]> => {
-  const data = await request(query, false, signal);
+  // Lấy danh sách người nhận thông báo có phân trang qua SearchService
+  const promise = SearchService.getApiSearch(
+    query.memberType,
+    toWildcard(query.field),
+    toWildcard(query.market),
+    toWildcard(query.targetCustomer),
+    toWildcard(query.size),
+    query.pageNumber,
+    query.pageSize,
+    query.searchText || WILDCARD,
+  );
+  const data = await withSignal(promise, signal);
   if (!Array.isArray(data))
     throw new Error("Danh sách người nhận không hợp lệ.");
   return (data as SearchMemberDto[]).map((member) =>
@@ -61,25 +43,25 @@ export const getNotificationRecipientCount = async (
   query: NotificationRecipientQuery,
   signal?: AbortSignal,
 ): Promise<number> => {
-  const data = (await request(query, true, signal)) as {
-    count?: unknown;
-  } | null;
-  if (
-    !data ||
-    typeof data.count !== "number" ||
-    !Number.isSafeInteger(data.count) ||
-    data.count < 0
-  ) {
-    // khi count sai báo lỗi
-    throw new Error("Tổng số người nhận không hợp lệ.");
-  }
-  return data.count;
+  // Đếm tổng số lượng người nhận thông báo qua SearchService
+  const promise = SearchService.getApiSearchCount(
+    query.memberType,
+    toWildcard(query.field),
+    toWildcard(query.market),
+    toWildcard(query.targetCustomer),
+    toWildcard(query.size),
+    String(query.pageNumber),
+    String(query.pageSize),
+    query.searchText || WILDCARD,
+  );
+  const data = await withSignal(promise, signal);
+  return typeof data === "number" ? data : (data?.count ?? 0);
 };
 
-// Trang chi tiết vẫn cần ghép mọi mã người nhận đã lưu; giữ luồng tải đầy đủ cho nơi gọi này.
 export const getNotificationRecipients = async (
   signal?: AbortSignal,
 ): Promise<Attendee[]> => {
+  // Lấy danh sách toàn bộ người nhận thông báo
   const recipients = new Map<string, Attendee>();
   const query: NotificationRecipientQuery = {
     memberType: 0,

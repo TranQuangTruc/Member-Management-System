@@ -1,97 +1,86 @@
 import { WILDCARD } from "../types/api";
 import { CommitteeMemberFormState } from "../types/typesCommittee";
 import {
-  appendFormData,
   getStatusNumber,
   mapApiToFormCommittee,
   mapFormToApiCommittee,
 } from "../utils/mapper/mapperCommittee";
 import { toast } from "../utils/toast";
+import { handleApiError, withSignal } from "./apiHelper";
+import { MemberService } from "./generated";
 
 export const getCommittee = async (loginCode: string) => {
-  // Lấy chi tiết thông tin ban chấp hành theo mã
-  const res = await fetch(
-    `/api/Member/member/${encodeURIComponent(loginCode)}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy thông tin BCH thất bại");
+  // Lấy chi tiết thông tin ban chấp hành theo mã qua service tự sinh
+  try {
+    const data = await MemberService.getApiMemberMember(loginCode);
+    return mapApiToFormCommittee(data);
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin BCH thất bại");
   }
-  const data = await res.json();
-  return mapApiToFormCommittee(data);
 };
 
 export const addCommittee = async (
   committe: CommitteeMemberFormState,
   avatarFile: File | null,
 ) => {
-  // Thêm mới ban chấp hành kèm tệp ảnh đại diện nếu có
+  // Thêm mới ban chấp hành kèm tệp ảnh đại diện qua service tự sinh
   const committeFormData = mapFormToApiCommittee(committe);
-  const formData = new FormData();
-  appendFormData(formData, committeFormData);
-  if (avatarFile) {
-    formData.append("avatarImage", avatarFile);
+  const payload: Record<string, any> = { ...committeFormData };
+  if (Array.isArray(payload.incumbency)) {
+    payload.incumbency = payload.incumbency.join("; ");
   }
-  const res = await fetch("/api/Member", {
-    method: "POST",
-    body: formData,
-  });
-  if (!res.ok) {
+  if (payload.incumbency) {
+    payload.Incumbency = payload.incumbency;
+  }
+  if (avatarFile) {
+    payload.avatarImage = avatarFile;
+    payload.AvatarImage = avatarFile;
+  }
+  try {
+    const result = await MemberService.postApiMember(payload);
+    toast.success(
+      `Đã thêm ban chấp hành ${committe.loginCode} - ${committe.fullName}`,
+    );
+    return result ?? "added";
+  } catch (error) {
     toast.error(
       `Thêm ban chấp hành thất bại ${committe.loginCode} - ${committe.fullName}`,
     );
-    throw new Error("Thêm khách hàng thất bại");
+    return handleApiError(error, "Thêm khách hàng thất bại");
   }
-  const result = await res.text().catch(() => "added");
-  toast.success(
-    `Đã thêm ban chấp hành ${committe.loginCode} - ${committe.fullName}`,
-  );
-  return result;
 };
 
 export const updateCommittee = async (
   committee: CommitteeMemberFormState,
   avatarFile: File | null,
 ) => {
-  // Cập nhật thông tin ban chấp hành
+  // Cập nhật thông tin ban chấp hành qua service tự sinh
   const committeeUpdate = mapFormToApiCommittee(committee);
-  const formData = new FormData();
-  appendFormData(formData, committeeUpdate);
+  const payload: Record<string, any> = { ...committeeUpdate };
+  if (Array.isArray(payload.incumbency)) {
+    payload.incumbency = payload.incumbency.join("; ");
+  }
+  if (payload.incumbency) {
+    payload.Incumbency = payload.incumbency;
+  }
   if (avatarFile) {
-    formData.append("avatarImage", avatarFile);
+    payload.avatarImage = avatarFile;
+    payload.AvatarImage = avatarFile;
   }
-  const res = await fetch(
-    `/api/Member/${encodeURIComponent(committee.loginCode)}`,
-    {
-      method: "PUT",
-      body: formData,
-    },
-  );
-  if (!res.ok) {
-    toast.error(
-      `${committeeUpdate.loginCode} - ${committeeUpdate.fullName}`,
-      "Cập nhập thất bại",
-    );
-    throw new Error("Cập nhập khách hàng thất bại");
-  }
-  if (res.status === 204) {
+  try {
+    const data = await MemberService.putApiMember(committee.loginCode, payload);
     toast.success(
       `${committee.loginCode} - ${committee.fullName}`,
       "Đã cập nhập",
     );
-    return committee;
+    return data ? mapApiToFormCommittee(data) : committee;
+  } catch (error) {
+    toast.error(
+      `${committeeUpdate.loginCode} - ${committeeUpdate.fullName}`,
+      "Cập nhập thất bại",
+    );
+    return handleApiError(error, "Cập nhập khách hàng thất bại");
   }
-  const data = await res.json().catch(() => null);
-  toast.success(
-    `${committee.loginCode} - ${committee.fullName}`,
-    "Đã cập nhập",
-  );
-  return data ? mapApiToFormCommittee(data) : committee;
 };
 
 export interface getListCommitteeProps {
@@ -109,25 +98,22 @@ export const getListCommittee = async ({
   pageSize = 6,
   signal,
 }: getListCommitteeProps = {}): Promise<CommitteeMemberFormState[]> => {
-  // Lấy danh sách ban chấp hành có phân trang và tìm kiếm
+  // Lấy danh sách ban chấp hành có phân trang và tìm kiếm qua service tự sinh
   const memberType = 0;
-  const s = encodeURIComponent(searchText?.trim() || WILDCARD);
   const statusParam = getStatusNumber(status);
-  const res = await fetch(
-    `/api/Member/members/${memberType}/${statusParam}?searchText=${s}&pageNumber=${pageNumber}&pageSize=${pageSize}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy danh sách ban chấp hành thất bại");
+  try {
+    const promise = MemberService.getApiMemberMembers(
+      memberType,
+      statusParam,
+      searchText?.trim() || WILDCARD,
+      pageNumber,
+      pageSize,
+    );
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data.map(mapApiToFormCommittee) : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách ban chấp hành thất bại");
   }
-  const data = await res.json().catch(() => []);
-  return Array.isArray(data) ? data.map(mapApiToFormCommittee) : [];
 };
 
 export interface getCountCommitteeProps {
@@ -141,24 +127,19 @@ export const getCountCommittee = async ({
   searchText,
   signal,
 }: getCountCommitteeProps = {}): Promise<number> => {
-  // Lấy tổng số lượng ban chấp hành theo tiêu chí tìm kiếm
+  // Lấy tổng số lượng ban chấp hành theo tiêu chí tìm kiếm qua service tự sinh
   const memberType = 0;
-  const s = encodeURIComponent(searchText?.trim() || WILDCARD);
   const statusParam = getStatusNumber(status);
-  const res = await fetch(
-    `/api/Member/count/bch/${memberType}/${statusParam}?searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy số lượng ban chấp hành thất bại");
+  try {
+    const promise = MemberService.getApiMemberCountBch(
+      memberType,
+      statusParam,
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    if (typeof data === "number") return data;
+    return data?.count ?? data?.total ?? 0;
+  } catch (error) {
+    return handleApiError(error, "Lấy số lượng ban chấp hành thất bại");
   }
-  const data = await res.json().catch(() => 0);
-  if (typeof data === "number") return data;
-  return data?.count ?? data?.total ?? 0;
 };

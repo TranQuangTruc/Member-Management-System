@@ -1,10 +1,18 @@
 import { http, HttpResponse, delay } from "msw";
-import { initialPartners } from "../data/partner.mock";
-import type { PartnerBackendDto } from "../../utils/mapper/mapperPartner";
+import { initialPartners, PartnerMockItem } from "../data/partner.mock";
+import type { CustomerPartner, IndividualPartner } from "../../services/generated";
 
-let partners: PartnerBackendDto[] = [...initialPartners];
+let partners: PartnerMockItem[] = [...initialPartners];
 
 const isWildcard = (val?: string | null) => val === "___@_@___";
+
+const getPartnerName = (item: PartnerMockItem): string => {
+  return "nameVi" in item ? item.nameVi : item.fullName;
+};
+
+const isEnterprisePartner = (item: PartnerMockItem): boolean => {
+  return "nameVi" in item && Boolean(item.nameVi);
+};
 
 export const partnerHandlers = [
   // 1. Danh sách đối tác phân trang: GET /api/Partner/partners/:pageNumber/:pageSize/:ent/:intl
@@ -25,20 +33,15 @@ export const partnerHandlers = [
       if (!isWildcard(searchText)) {
         filtered = filtered.filter(
           (item) =>
-            item.name?.toLowerCase().includes(searchText!) ||
-            item.partnerName?.toLowerCase().includes(searchText!) ||
+            getPartnerName(item).toLowerCase().includes(searchText!) ||
             item.loginCode?.toLowerCase().includes(searchText!),
         );
       }
 
       if (ent === 1) {
-        filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác doanh nghiệp",
-        );
+        filtered = filtered.filter(isEnterprisePartner);
       } else if (ent === 2) {
-        filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác cá nhân",
-        );
+        filtered = filtered.filter((item) => !isEnterprisePartner(item));
       }
 
       if (intl === 1) {
@@ -72,20 +75,15 @@ export const partnerHandlers = [
       if (!isWildcard(searchText)) {
         filtered = filtered.filter(
           (item) =>
-            item.name?.toLowerCase().includes(searchText!) ||
-            item.partnerName?.toLowerCase().includes(searchText!) ||
+            getPartnerName(item).toLowerCase().includes(searchText!) ||
             item.loginCode?.toLowerCase().includes(searchText!),
         );
       }
 
       if (ent === 1) {
-        filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác doanh nghiệp",
-        );
+        filtered = filtered.filter(isEnterprisePartner);
       } else if (ent === 2) {
-        filtered = filtered.filter(
-          (item) => item.partnerType === "Đối tác cá nhân",
-        );
+        filtered = filtered.filter((item) => !isEnterprisePartner(item));
       }
 
       if (intl === 1) {
@@ -94,7 +92,6 @@ export const partnerHandlers = [
         filtered = filtered.filter((item) => item.isInternational === false);
       }
 
-      // getCountPartner kiểm tra: typeof data === "number" ? data : data?.count ?? 0
       return HttpResponse.json(filtered.length);
     },
   ),
@@ -102,22 +99,36 @@ export const partnerHandlers = [
   // 3. Thêm mới đối tác: POST /api/Partner
   http.post("/api/Partner", async ({ request }) => {
     const body = (await request.json()) as any;
-    const newPartner: PartnerBackendDto = {
-      loginCode: body.loginCode || `DT${Date.now().toString().slice(-4)}`,
-      cardCode: body.cardCode || body.loginCode || "",
-      partnerName: body.partnerName || body.name || "",
-      name: body.partnerName || body.name || "",
-      partnerType: body.partnerType || "Đối tác doanh nghiệp",
-      isInternational: Boolean(body.isInternational),
-      operationalStatus:
-        body.operationalStatus !== undefined
-          ? Boolean(body.operationalStatus)
-          : true,
-      isActive:
-        body.operationalStatus !== undefined
-          ? Boolean(body.operationalStatus)
-          : true,
-    };
+    const isComp = Boolean(body.nameVi) || body.partnerType === "company";
+    const newPartner: PartnerMockItem = isComp
+      ? ({
+          loginCode: body.loginCode || `DT${Date.now().toString().slice(-4)}`,
+          cardCode: body.cardCode || body.loginCode || "",
+          nameVi: body.nameVi || body.partnerName || body.name || "",
+          headOffice: body.headOffice || "",
+          leaderEmail: body.leaderEmail || "",
+          isInternational: Boolean(body.isInternational),
+          isOperating:
+            body.isOperating !== undefined
+              ? Boolean(body.isOperating)
+              : body.operationalStatus !== undefined
+                ? Boolean(body.operationalStatus)
+                : true,
+        } as CustomerPartner)
+      : ({
+          loginCode: body.loginCode || `DT${Date.now().toString().slice(-4)}`,
+          cardCode: body.cardCode || body.loginCode || "",
+          fullName: body.fullName || body.partnerName || body.name || "",
+          email: body.email || "",
+          isInternational: Boolean(body.isInternational),
+          isOperating:
+            body.isOperating !== undefined
+              ? Boolean(body.isOperating)
+              : body.operationalStatus !== undefined
+                ? Boolean(body.operationalStatus)
+                : true,
+        } as IndividualPartner);
+
     partners.unshift(newPartner);
     return HttpResponse.json(newPartner, { status: 200 });
   }),

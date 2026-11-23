@@ -149,13 +149,17 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
   describe("addPartnerApi()", () => {
     const mockPartner: Partner = {
       loginCode: "DT02",
+      cardCode: "THE_DT02",
       name: "Hiệp hội Mới",
-    } as any;
+      partnerType: "company",
+      category: "vn",
+      isActive: true,
+    };
 
     test("4.1 Thành công: Gửi POST JSON và nhận kết quả đối tác", async () => {
       global.fetch = jest.fn().mockResolvedValue(
         createMockResponse({
-          body: { loginCode: "DT02", partnerName: "Hiệp hội Mới" },
+          body: { loginCode: "DT02", nameVi: "Hiệp hội Mới", isOperating: true },
           status: 200,
         })
       );
@@ -183,13 +187,13 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
       );
     });
 
-    test("4.4 KỊCH BẢN 2 (Kiểm tra Payload): Request POST gửi đúng JSON body với loginCode và partnerName", async () => {
+    test("4.4 KỊCH BẢN 2 (Kiểm tra Payload): Request POST gửi đúng JSON body với loginCode và nameVi", async () => {
       let sentBody: any = null;
       global.fetch = jest.fn().mockImplementation((_, init?: RequestInit) => {
         sentBody = JSON.parse(init?.body as string);
         return Promise.resolve(
           createMockResponse({
-            body: { loginCode: "DT02", partnerName: "Hiệp hội Mới" },
+            body: { loginCode: "DT02", nameVi: "Hiệp hội Mới", isOperating: true },
             status: 200,
           })
         );
@@ -198,7 +202,7 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
       await addPartnerApi(mockPartner);
       expect(sentBody).toBeDefined();
       expect(sentBody.loginCode).toBe("DT02");
-      expect(sentBody.partnerName).toBe("Hiệp hội Mới");
+      expect(sentBody.nameVi).toBe("Hiệp hội Mới");
     });
   });
 
@@ -208,13 +212,21 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
   describe("updatePartnerApi()", () => {
     const mockPartner: Partner = {
       loginCode: "DT01",
-      nameVi: "Hiệp hội VINASA Cập Nhật",
-    } as any;
+      cardCode: "THE_DT01",
+      name: "Hiệp hội VINASA Cập Nhật",
+      partnerType: "company",
+      category: "vn",
+      isActive: true,
+    };
 
     test("5.1 Thành công: Cập nhật đối tác và nhận kết quả", async () => {
       global.fetch = jest.fn().mockResolvedValue(
         createMockResponse({
-          body: { loginCode: "DT01", partnerName: "Hiệp hội VINASA Cập Nhật" },
+          body: {
+            loginCode: "DT01",
+            nameVi: "Hiệp hội VINASA Cập Nhật",
+            isOperating: true,
+          },
           status: 200,
         })
       );

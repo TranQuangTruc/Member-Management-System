@@ -1,6 +1,6 @@
-import type { CommitteeBackendDto } from "../../utils/mapper/mapperCommittee";
+import type { ExecutiveCommitee } from "../../services/generated";
 
-export const initialCommittees: CommitteeBackendDto[] = [
+export const initialCommittees: ExecutiveCommitee[] = [
   {
     loginCode: "BCH01",
     cardCode: "THE_BCH01",
@@ -12,7 +12,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Đại học Quốc gia TP.HCM",
     organisationRole: "Phó Hiệu trưởng",
     position: "Chủ tịch",
-    incumbency: "NK 1; NK 2",
+    incumbency: ["NK 1", "NK 2"],
     operationStatus: true,
     avatarUrl: "",
   },
@@ -27,7 +27,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Tập đoàn Alta Group",
     organisationRole: "Giám đốc điều hành",
     position: "Phó chủ tịch",
-    incumbency: "NK 2",
+    incumbency: ["NK 2"],
     operationStatus: true,
     avatarUrl: "",
   },
@@ -42,7 +42,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Công ty Cổ phần Công nghệ Thông tin",
     organisationRole: "Tổng Giám đốc",
     position: "Tổng thư ký",
-    incumbency: "NK 1; NK 2",
+    incumbency: ["NK 1", "NK 2"],
     operationStatus: true,
     avatarUrl: "",
   },
@@ -57,7 +57,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Viện Nghiên cứu Đổi mới Sáng tạo",
     organisationRole: "Trưởng phòng Hợp tác Quốc tế",
     position: "Ủy viên BCH",
-    incumbency: "NK 2",
+    incumbency: ["NK 2"],
     operationStatus: true,
     avatarUrl: "",
   },
@@ -72,7 +72,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Hội Tin học TP.HCM",
     organisationRole: "Chánh Văn phòng",
     position: "Ủy viên BCH",
-    incumbency: "NK 1",
+    incumbency: ["NK 1"],
     operationStatus: false,
     avatarUrl: "",
   },
@@ -87,7 +87,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Khu Công viên Phần mềm Quang Trung",
     organisationRole: "Phó Giám đốc",
     position: "Ủy viên BCH",
-    incumbency: "NK 2",
+    incumbency: ["NK 2"],
     operationStatus: true,
     avatarUrl: "",
   },
@@ -102,7 +102,7 @@ export const initialCommittees: CommitteeBackendDto[] = [
     organisationName: "Hiệp hội Doanh nghiệp",
     organisationRole: "Trưởng Ban Xúc tiến Thương mại",
     position: "Ủy viên BCH",
-    incumbency: "NK 2",
+    incumbency: ["NK 2"],
     operationStatus: true,
     avatarUrl: "",
   },
