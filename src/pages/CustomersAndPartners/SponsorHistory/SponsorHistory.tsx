@@ -14,7 +14,7 @@ import type {
   SponsorHistoryType,
 } from "../../../types/typesDonation";
 
-import { getSponsorHistoryByYear } from "../../../services/apiSponsor";
+import { getListSponsor } from "../../../services/apiSponsor";
 import { searchItems } from "../../../utils/search";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 
@@ -45,19 +45,24 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     [],
   );
 
-  // Tải danh sách lịch sử tài trợ từ API MSW theo mã đối tượng
+  // Tải danh sách lịch sử tài trợ từ API quản trị theo mã đối tượng
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     const loadHistory = async () => {
       if (!id) return;
       try {
-        const records = await getSponsorHistoryByYear({
+        const records = await getListSponsor({
           memberCode: id,
-          year: 0,
+          from: "0001-01-01T00:00:00Z",
+          to: "9999-12-31T23:59:59.9999999Z",
+          pageNumber: 1,
+          pageSize: 6,
+          searchText: "__@_@__",
+          signal: controller.signal,
         });
-        if (!active) return;
+        if (controller.signal.aborted) return;
         const mapped: SponsorHistoryRecord[] = (records || []).map(
-          (s: any) => ({
+          (s) => ({
             id: String(s.id),
             entityId: id,
             entityType: type,
@@ -67,20 +72,22 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
             unit: s.unitCalculation || "VNĐ",
             quantity: Number(s.quantity) || 1,
             amount: (Number(s.quantity) || 1) * (Number(s.unitPrice) || 0),
-            recipient: s.recipient || "Ban Thư ký HCA",
-            attachment: s.files?.[0] ? s.files[0].split("/").pop() : undefined,
-            attachmentUrl: s.files?.[0],
+            recipient: (s as any).recipient || "Ban Thư ký HCA",
+            attachment:
+              s.fileNames?.[0] ||
+              (s.files?.[0] ? String(s.files[0]).split("/").pop() : undefined),
+            attachmentUrl: s.files?.[0] ? String(s.files[0]) : undefined,
             unitPrice: s.unitPrice,
           }),
         );
         setSponsorHistory(mapped);
       } catch {
-        if (active) setSponsorHistory([]);
+        if (!controller.signal.aborted) setSponsorHistory([]);
       }
     };
     void loadHistory();
     return () => {
-      active = false;
+      controller.abort();
     };
   }, [id, type]);
 
