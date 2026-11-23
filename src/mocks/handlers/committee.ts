@@ -4,6 +4,8 @@ import type { ExecutiveCommitee } from "../../services/generated";
 
 let committees: ExecutiveCommitee[] = [...initialCommittees];
 
+export const getMockCommittees = (): ExecutiveCommitee[] => [...committees];
+
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const committeeHandlers = [

@@ -4,6 +4,8 @@ import type { IndividualCustomer } from "../../services/generated";
 
 let individuals: IndividualCustomer[] = [...initialIndividuals];
 
+export const getMockIndividuals = (): IndividualCustomer[] => [...individuals];
+
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const individualCustomerHandlers = [

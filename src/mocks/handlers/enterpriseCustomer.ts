@@ -4,6 +4,8 @@ import type { EnterpriseBackendDto } from "../../utils/mapper/mapperEnterprise";
 
 let enterprises: EnterpriseBackendDto[] = [...initialEnterprises];
 
+export const getMockEnterprises = (): EnterpriseBackendDto[] => [...enterprises];
+
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const enterpriseCustomerHandlers = [

@@ -1,40 +1,41 @@
 import { http, HttpResponse, delay } from "msw";
-import { initialEnterprises } from "../data/enterprise.mock";
-import { initialIndividuals } from "../data/individual.mock";
-import { initialCommittees } from "../data/committee.mock";
+import { getMockEnterprises } from "./enterpriseCustomer";
+import { getMockIndividuals } from "./individualCustomer";
+import { getMockCommittees } from "./committee";
 import type { SearchMemberDto } from "../../services/apiMeeting";
 
-const toStr = (val: unknown): string => {
-  if (Array.isArray(val)) return val.join(", ");
-  return val ? String(val) : "";
+const toStr = (value: unknown): string => {
+  if (Array.isArray(value)) return value.join("; ");
+  return value == null ? "" : String(value);
 };
 
-const allSearchMembers: SearchMemberDto[] = [
-  ...initialEnterprises.map((e) => ({
-    loginCode: String(e.loginCode || ""),
-    memberName: String(e.nameVi || e.loginCode || ""),
-    email: String(e.email || ""),
-    memberType: "Doanh nghiệp",
-    field: toStr(e.field),
-    market: toStr(e.markets),
-    targetCustomers: toStr(e.targetCustomers),
-    size: toStr(e.size),
+// Đọc dữ liệu hiện tại để Search thấy các thay đổi từ màn hình Khách hàng.
+const getSearchMembers = (): SearchMemberDto[] => [
+  ...getMockEnterprises().map((enterprise) => ({
+    loginCode: String(enterprise.loginCode || ""),
+    memberName: String(enterprise.nameVi || enterprise.loginCode || ""),
+    email: String(enterprise.email || ""),
+    memberType: "Enterprise",
+    field: toStr(enterprise.field),
+    market: toStr(enterprise.markets),
+    targetCustomers: toStr(enterprise.targetCustomers),
+    size: toStr(enterprise.size),
   })),
-  ...initialIndividuals.map((i) => ({
-    loginCode: String(i.loginCode || ""),
-    memberName: String(i.fullName || i.loginCode || ""),
-    email: String(i.email || ""),
-    memberType: "Cá nhân",
-    field: toStr(i.field),
+  ...getMockIndividuals().map((individual) => ({
+    loginCode: String(individual.loginCode || ""),
+    memberName: String(individual.fullName || individual.loginCode || ""),
+    email: String(individual.email || ""),
+    memberType: "Individual",
+    field: toStr(individual.field),
     market: "",
     targetCustomers: "",
     size: "",
   })),
-  ...initialCommittees.map((c) => ({
-    loginCode: String(c.loginCode || ""),
-    memberName: String(c.fullName || c.loginCode || ""),
-    email: String(c.email || ""),
-    memberType: "Ban chấp hành",
+  ...getMockCommittees().map((committee) => ({
+    loginCode: String(committee.loginCode || ""),
+    memberName: String(committee.fullName || committee.loginCode || ""),
+    email: String(committee.email || ""),
+    memberType: "Executive",
     field: "",
     market: "",
     targetCustomers: "",
@@ -42,97 +43,93 @@ const allSearchMembers: SearchMemberDto[] = [
   })),
 ];
 
-const isWildcard = (val?: string | null) =>
-  !val ||
-  val === "*" ||
-  val === "___@_@___" ||
-  val === "__@_@__" ||
-  val === "__@@__" ||
-  val === "all" ||
-  val === "All" ||
-  val === "Tất cả";
+const isWildcard = (value: string): boolean =>
+  ["", "*", "___@_@___", "__@_@__", "__@@__", "all", "tất cả"].includes(
+    value.trim().toLowerCase(),
+  );
+
+const matchesValue = (value: string, filter: string): boolean =>
+  isWildcard(filter) ||
+  value
+    .split(/[;,]/)
+    .some((entry) => entry.trim().toLowerCase() === filter.trim().toLowerCase());
+
+type SearchFilters = {
+  memberType: string;
+  field: string;
+  market: string;
+  targetCustomer: string;
+  size: string;
+};
+
+const memberTypeCodes: Record<string, string> = {
+  Executive: "1",
+  Enterprise: "2",
+  Individual: "3",
+};
+
+// Danh sách và count dùng cùng điều kiện; chỉ phân trang sau khi lọc.
+const filterSearchMembers = (
+  members: SearchMemberDto[],
+  filters: SearchFilters,
+  searchText: string,
+): SearchMemberDto[] => {
+  const keyword = searchText.trim().toLowerCase();
+  return members.filter(
+    (member) =>
+      (filters.memberType === "0" ||
+        matchesValue(memberTypeCodes[member.memberType] || "", filters.memberType)) &&
+      matchesValue(member.field, filters.field) &&
+      matchesValue(member.market, filters.market) &&
+      matchesValue(member.targetCustomers, filters.targetCustomer) &&
+      matchesValue(member.size, filters.size) &&
+      (isWildcard(keyword) ||
+        [member.memberName, member.loginCode, member.email].some((value) =>
+          value.toLowerCase().includes(keyword),
+        )),
+  );
+};
+
+const getFilteredMembers = (
+  params: Record<string, string | readonly string[]>,
+  request: Request,
+): SearchMemberDto[] =>
+  filterSearchMembers(
+    getSearchMembers(),
+    {
+      memberType: String(params.memberType),
+      field: String(params.field),
+      market: String(params.market),
+      targetCustomer: String(params.targetCustomer),
+      size: String(params.size),
+    },
+    new URL(request.url).searchParams.get("searchText") || "",
+  );
 
 export const searchHandlers = [
-  // Tìm kiếm hội viên đa năng: GET /api/Search/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize
   http.get(
     "/api/Search/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize",
     async ({ params, request }) => {
       await delay(100);
-      const url = new URL(request.url);
-      const searchText = url.searchParams
-        .get("searchText")
-        ?.trim()
-        .toLowerCase();
+      const filtered = getFilteredMembers(params, request);
       const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
       const pageSize = Math.max(1, Number(params.pageSize) || 6);
-
-      let filtered = [...allSearchMembers];
-
-      if (!isWildcard(searchText)) {
-        filtered = filtered.filter(
-          (m) =>
-            m.memberName.toLowerCase().includes(searchText!) ||
-            m.loginCode.toLowerCase().includes(searchText!) ||
-            m.email.toLowerCase().includes(searchText!),
-        );
-      }
-
       const start = (pageNumber - 1) * pageSize;
-      const paginated = filtered.slice(start, start + pageSize);
-
-      return HttpResponse.json(paginated);
+      return HttpResponse.json(filtered.slice(start, start + pageSize));
     },
   ),
-
-  // Đếm số lượng kết quả tìm kiếm với đầy đủ tham số phân trang: GET /api/Search/count/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize
   http.get(
     "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize",
-    async ({ request }) => {
+    async ({ params, request }) => {
       await delay(50);
-      const url = new URL(request.url);
-      const searchText = url.searchParams
-        .get("searchText")
-        ?.trim()
-        .toLowerCase();
-
-      let filtered = [...allSearchMembers];
-
-      if (!isWildcard(searchText)) {
-        filtered = filtered.filter(
-          (m) =>
-            m.memberName.toLowerCase().includes(searchText!) ||
-            m.loginCode.toLowerCase().includes(searchText!) ||
-            m.email.toLowerCase().includes(searchText!),
-        );
-      }
-
-      return HttpResponse.json({ count: filtered.length });
+      return HttpResponse.json({ count: getFilteredMembers(params, request).length });
     },
   ),
-
-  // Đếm số lượng kết quả tìm kiếm: GET /api/Search/count/:memberType/:field/:market/:targetCustomer/:size
   http.get(
     "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size",
-    async ({ request }) => {
+    async ({ params, request }) => {
       await delay(50);
-      const url = new URL(request.url);
-      const searchText = url.searchParams
-        .get("searchText")
-        ?.trim()
-        .toLowerCase();
-
-      let filtered = [...allSearchMembers];
-
-      if (!isWildcard(searchText)) {
-        filtered = filtered.filter(
-          (m) =>
-            m.memberName.toLowerCase().includes(searchText!) ||
-            m.loginCode.toLowerCase().includes(searchText!) ||
-            m.email.toLowerCase().includes(searchText!),
-        );
-      }
-
-      return HttpResponse.json({ count: filtered.length });
+      return HttpResponse.json({ count: getFilteredMembers(params, request).length });
     },
   ),
 ];
