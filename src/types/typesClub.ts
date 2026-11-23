@@ -31,7 +31,40 @@ export interface ClubValues {
 
 export interface ClubRecord extends ClubValues {
   id: string;
+  memberCount?: number | null;
 }
+
+export interface ClubContactDto {
+  fullName?: string | null;
+  position?: string | null;
+  phone?: string | null;
+  gender?: number;
+  email: string;
+  birthday?: string | null;
+}
+
+export interface ClubDto {
+  code: string;
+  nameVi: string;
+  nameEn?: string | null;
+  shortName?: string | null;
+  address?: string | null;
+  taxCode?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  fanpage?: string | null;
+  foundedDate?: string | null;
+  decision?: string | null;
+  industry?: string | null;
+  field?: string | null;
+  market?: string | null;
+  memberCount?: number | null;
+  contacts?: ClubContactDto[] | null;
+  isActive: boolean;
+}
+
+export type ClubPayload = Omit<ClubDto, "memberCount">;
 
 export interface BoardValues {
   code: string;

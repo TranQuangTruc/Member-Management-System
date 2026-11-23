@@ -1,14 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import FormSection from "../../features/Customers/FormSection/FormSection";
-import {
-  addClub,
-  emptyClub,
-  getClub,
-  getClubSnapshot,
-  subscribeClubs,
-} from "../../data/clubs.mock";
-import { createClub, getClubByCode } from "../../services/clubService";
+import { emptyClub, emptyContact } from "../../constants/initialValues";
+import { createClub, getClubs } from "../../services/apiClub";
 import {
   industryOptions,
   fieldOptions,
@@ -19,8 +13,12 @@ import type { Errors } from "../../types/typesCustomer";
 import { updateClubErrors, validateClub } from "../../utils/club";
 import { TODAY } from "../../utils/validate/validateCommon";
 import { normalizeText } from "../../utils/search";
+import { mapFormToApiClub } from "../../utils/mapper/mapperClub";
+import { usePermission } from "../../hooks/usePermission";
+import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
+import { useClubs } from "./useClubs";
 import styles from "./Club.module.css";
 
 const basicFields: Field[] = [
@@ -41,14 +39,19 @@ const basicFields: Field[] = [
 const ClubFields = ({
   mode,
   initialValues,
+  clubs,
 }: {
   mode: ClubMode;
   initialValues: ClubValues;
+  clubs: ClubRecord[];
 }) => {
   const navigate = useNavigate();
+  const { hasPermission } = usePermission();
+  const saveController = useRef<AbortController | null>(null);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
-  const readOnly = mode === "view";
+  const readOnly = mode !== "create";
+  useEffect(() => () => saveController.current?.abort(), []);
   // Kiểm tra định dạng ngay theo giá trị mới, không báo required khi vừa xóa ô nhập.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
@@ -74,12 +77,34 @@ const ClubFields = ({
     const next = validateClub(nextValues);
     if (
       mode === "create" &&
-      getClubSnapshot().clubs.some(
+      clubs.some(
         (club) => normalizeText(club.code) === normalizeText(nextValues.code),
       )
     )
       next.code = "Mã câu lạc bộ đã tồn tại.";
     return next;
+  };
+  // Chỉ thông báo thành công khi GET xác nhận mã vừa gửi đã được lưu.
+  const save = async () => {
+    if (!hasPermission("2.5")) throw new Error("Bạn không có quyền thêm câu lạc bộ.");
+    const controller = new AbortController();
+    saveController.current = controller;
+    try {
+      const payload = mapFormToApiClub(values);
+      await createClub(payload);
+      if (controller.signal.aborted) return undefined;
+      const stored = await getClubs(controller.signal);
+      if (!stored.some((club) => club.code === payload.code)) {
+        throw new Error("Chưa xác nhận được câu lạc bộ đã lưu. Vui lòng kiểm tra danh sách trước khi gửi lại.");
+      }
+      if (!controller.signal.aborted) {
+        toast.success("Đã thêm câu lạc bộ thành công.");
+        navigate("/clubs");
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) throw error;
+    }
+    return undefined;
   };
   // Ghép schema với controls dùng chung.
   const fields = (items: Field[]) => (
@@ -99,12 +124,7 @@ const ClubFields = ({
       setErrors={setErrors}
       validate={validate}
       onClose={() => navigate("/clubs")}
-      onSave={() => {
-        void createClub(values).catch(() => {});
-        addClub(values);
-        navigate("/clubs");
-        return undefined;
-      }}
+      onSave={save}
       className={styles["club-form"]}
     >
       <div className={styles["form-columns"]}>
@@ -143,7 +163,7 @@ const ClubFields = ({
           </FormSection>
           <ClubContacts
             title="4. Phụ trách kết nối"
-            values={values.contacts}
+            values={values.contacts.length ? values.contacts : [emptyContact()]}
             errors={errors}
             readOnly={readOnly}
             onChange={changeContacts}
@@ -153,33 +173,19 @@ const ClubFields = ({
     </FormShell>
   );
 };
-// Xác thực ID trước khi cấp dữ liệu cho form và tải chi tiết từ API nếu có.
+// Đọc chi tiết theo code trong danh sách API; không dùng dữ liệu Club giả lập dự phòng.
 const ClubForm = ({ mode }: { mode: ClubMode }) => {
   const { clubId } = useParams();
-  const [apiClub, setApiClub] = useState<ClubRecord | null>(null);
-  useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  const club = apiClub ?? getClub(clubId);
-
-  // Tải chi tiết câu lạc bộ từ MSW API
-  useEffect(() => {
-    let active = true;
-    if (clubId && mode !== "create") {
-      getClubByCode(clubId)
-        .then((data) => {
-          if (active && data) setApiClub(data);
-        })
-        .catch(() => {});
-    }
-    return () => {
-      active = false;
-    };
-  }, [clubId, mode]);
-
+  const { clubs, loading, error } = useClubs();
+  const club = clubs.find((item) => item.code === clubId);
+  if (loading) return <ClubNotice title="Đang tải dữ liệu" message="Đang tải thông tin câu lạc bộ." />;
+  if (error) return <ClubNotice title="Không thể tải dữ liệu" message="Vui lòng mở lại trang để thử lại." />;
   if (mode !== "create" && !club) return <ClubNotice />;
   return (
     <ClubFields
       key={`${clubId ?? "new"}-${mode}`}
       mode={mode}
+      clubs={clubs}
       initialValues={club ?? emptyClub()}
     />
   );
