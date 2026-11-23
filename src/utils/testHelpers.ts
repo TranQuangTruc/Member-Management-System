@@ -47,7 +47,11 @@ export const createMockResponse = ({
       return Promise.resolve(JSON.stringify(body));
     },
     headers: new Headers({
-      "Content-Type": isHtml ? "text/html" : "application/json",
+      "Content-Type": isHtml
+        ? "text/html"
+        : body === undefined
+          ? "text/plain"
+          : "application/json",
     }),
   } as unknown as Response;
 };
