@@ -36,7 +36,6 @@ export const getProfile = async (loginCode: string) => {
   try {
     const data = await AuthenticateService.getApiAuthenticateProfile(loginCode);
     if (!data || data.memberCode === null) {
-      toast.error("Không thể lấy thông tin cá nhân");
       throw new Error("Không thể lấy thông tin profile");
     }
     return data;

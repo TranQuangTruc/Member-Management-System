@@ -26,6 +26,12 @@ export const addCommittee = async (
   // Thêm mới ban chấp hành kèm tệp ảnh đại diện qua service tự sinh
   const committeFormData = mapFormToApiCommittee(committe);
   const payload: Record<string, any> = { ...committeFormData };
+  if (Array.isArray(payload.incumbency)) {
+    payload.incumbency = payload.incumbency.join("; ");
+  }
+  if (payload.incumbency) {
+    payload.Incumbency = payload.incumbency;
+  }
   if (avatarFile) {
     payload.avatarImage = avatarFile;
     payload.AvatarImage = avatarFile;
@@ -51,6 +57,12 @@ export const updateCommittee = async (
   // Cập nhật thông tin ban chấp hành qua service tự sinh
   const committeeUpdate = mapFormToApiCommittee(committee);
   const payload: Record<string, any> = { ...committeeUpdate };
+  if (Array.isArray(payload.incumbency)) {
+    payload.incumbency = payload.incumbency.join("; ");
+  }
+  if (payload.incumbency) {
+    payload.Incumbency = payload.incumbency;
+  }
   if (avatarFile) {
     payload.avatarImage = avatarFile;
     payload.AvatarImage = avatarFile;

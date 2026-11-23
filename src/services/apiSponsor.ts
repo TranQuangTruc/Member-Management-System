@@ -127,7 +127,8 @@ export const deleteSponsor = async (
   // Xóa bản ghi tài trợ theo ID qua SponsorService
   try {
     const promise = SponsorService.deleteApiSponsor(id);
-    return await withSignal(promise, signal);
+    const result = await withSignal(promise, signal);
+    return result !== false;
   } catch (error) {
     return handleApiError(error, "Xóa tài trợ thất bại.");
   }

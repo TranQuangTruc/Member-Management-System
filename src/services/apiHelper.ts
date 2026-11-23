@@ -4,7 +4,7 @@ import { ApiError, CancelablePromise } from "./generated";
 export const withSignal = <T>(
   promise: CancelablePromise<T>,
   signal?: AbortSignal,
-): CancelablePromise<T> => {
+): Promise<T> => {
   if (signal) {
     if (signal.aborted) {
       promise.cancel();
@@ -12,7 +12,18 @@ export const withSignal = <T>(
       signal.addEventListener("abort", () => promise.cancel(), { once: true });
     }
   }
-  return promise;
+  return promise.catch((err) => {
+    if (
+      err &&
+      typeof err === "object" &&
+      (err.name === "CancelError" || err.name === "AbortError")
+    ) {
+      const abortError = new Error("The user aborted a request.");
+      abortError.name = "AbortError";
+      throw abortError;
+    }
+    throw err;
+  }) as Promise<T>;
 };
 
 // Chuẩn hóa lỗi API giữa ApiError và các lỗi hệ thống khác

@@ -70,7 +70,11 @@ export const putMemberFee = async (
 export const deleteMemberFee = async (id: number) => {
   // Xóa bản ghi phí theo ID qua MemberFeeService
   try {
-    return await MemberFeeService.deleteApiMemberFee(id);
+    const result = await MemberFeeService.deleteApiMemberFee(id);
+    if (result === false || result === "false") {
+      throw new Error(`Xóa hội phí ${id} thất bại`);
+    }
+    return result;
   } catch (error) {
     toast.error("Xóa phí thất bại");
     return handleApiError(error, "Xóa phí thất bại");

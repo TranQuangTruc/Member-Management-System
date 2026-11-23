@@ -116,6 +116,7 @@ export const deleteRole = async (roleId: number): Promise<boolean> => {
   // Xóa vai trò theo mã roleId qua RoleService
   try {
     await RoleService.deleteApiRole(roleId);
+    toast.success("Đã xóa vai trò thành công");
     return true;
   } catch (error) {
     return handleApiError(error, "Xóa vai trò thất bại");
