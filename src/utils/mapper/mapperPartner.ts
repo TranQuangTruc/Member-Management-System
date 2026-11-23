@@ -33,17 +33,33 @@ export const mapFormToApiPartner = (
 
 export const mapApiToFormPartner = (dataBe: PartnerApiDto): Partner => {
   // Chuyển dữ liệu phản hồi API CustomerPartner hoặc IndividualPartner sang dữ liệu form
-  const isCompany = "nameVi" in dataBe && Boolean(dataBe.nameVi);
-  const name = isCompany
-    ? (dataBe as CustomerPartner).nameVi
-    : (dataBe as IndividualPartner).fullName;
+  const raw = dataBe as any;
+  const isCompany =
+    raw.partnerType === "company" ||
+    raw.partnerType === "Đối tác doanh nghiệp" ||
+    "nameVi" in raw ||
+    "headOffice" in raw ||
+    "leaderEmail" in raw;
+  const name =
+    (isCompany ? raw.nameVi : raw.fullName) ||
+    raw.nameVi ||
+    raw.fullName ||
+    raw.partnerName ||
+    raw.name ||
+    "";
   const partnerType: PartnerType = isCompany ? "company" : "individual";
-  const category = dataBe.isInternational ? "intl" : "vn";
-  const isActive = Boolean(dataBe.isOperating);
+  const category = raw.isInternational ? "intl" : "vn";
+  const isActive = Boolean(
+    raw.isOperating !== undefined
+      ? raw.isOperating
+      : raw.operationalStatus !== undefined
+        ? raw.operationalStatus
+        : raw.isActive,
+  );
 
   return {
-    loginCode: dataBe.loginCode ?? "",
-    cardCode: dataBe.cardCode ?? "",
+    loginCode: raw.loginCode ?? "",
+    cardCode: raw.cardCode ?? "",
     name: name ?? "",
     partnerType,
     category,

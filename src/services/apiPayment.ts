@@ -45,6 +45,20 @@ export const getPaymentStatus = async (
   }
 };
 
+export const getPaymentMobile = async (
+  loginCode: string,
+  year: number,
+  signal?: AbortSignal,
+) => {
+  // Tra cứu chi tiết thanh toán theo mã hội viên và năm qua PaymentService
+  try {
+    const promise = PaymentService.getApiPaymentMobile(loginCode, year);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin thanh toán thất bại.");
+  }
+};
+
 export const createPayment = async (payment: PaymentRequest): Promise<void> => {
   // Gửi thông tin thanh toán hội phí qua PaymentService
   try {
