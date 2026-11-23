@@ -1,25 +1,21 @@
 import { LoginApiResponse } from "../types/auth";
+import { AuthenticateService } from "./generated";
 
 const loginApi = async (userEmail: string, password: string) => {
-  const res = await fetch(`/api/Authenticate`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      userEmail,
-      password,
-    }),
-  });
-  if (!res.ok) {
+  // Đăng nhập hệ thống qua AuthenticateService
+  try {
+    const data: LoginApiResponse =
+      await AuthenticateService.postApiAuthenticate({
+        userEmail,
+        password,
+      });
+    if (data?.token) {
+      localStorage.setItem("accessToken", data.token);
+    }
+    return data;
+  } catch (error) {
     return null;
   }
-  const data: LoginApiResponse = await res.json();
-  // console.log(data);
-  if (data?.token) {
-    localStorage.setItem("accessToken", data.token);
-  }
-  return data;
 };
 
 export default loginApi;

@@ -1,11 +1,12 @@
 import { toWildcard, WILDCARD } from "../types/api";
 import { toast } from "../utils/toast";
-import type {
-  Meeting as ApiMeeting,
-  JoinMeeting as ApiJoinMeeting,
+import { handleApiError, withSignal } from "./apiHelper";
+import {
+  MeetingService,
+  SearchService,
+  type JoinMeeting as ApiJoinMeeting,
+  type Meeting as ApiMeeting,
 } from "./generated";
-
-const JSON_HEADERS = { "Content-Type": "application/json" };
 
 // meeting: lịch họp, event: lịch sự kiện
 export type MeetingType = "meeting" | "event";
@@ -28,13 +29,6 @@ export interface SearchMemberDto {
   size: string;
 }
 
-// Đọc nội dung lỗi từ phản hồi để đưa vào Error.
-const readError = async (res: Response, fallback: string) => {
-  const text = await res.text().catch(() => "");
-  return text || fallback;
-};
-
-//getListMeeting: lịch trong tháng (memberCode = All: tất cả member)
 export interface getListMeetingProps {
   month: number;
   year: number;
@@ -42,6 +36,7 @@ export interface getListMeetingProps {
   memberCode?: string;
   signal?: AbortSignal;
 }
+
 export const getListMeeting = async ({
   month,
   year,
@@ -49,104 +44,76 @@ export const getListMeeting = async ({
   memberCode = "All",
   signal,
 }: getListMeetingProps): Promise<MeetingDto[]> => {
-  const res = await fetch(
-    `/api/Meeting/${month}/${year}/${memberCode}/${type}`,
-    {
-      method: "GET",
-      headers: JSON_HEADERS,
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy danh sách lịch thất bại");
+  // Lấy danh sách lịch họp hoặc sự kiện trong tháng qua service tự sinh
+  try {
+    const promise = MeetingService.getApiMeeting(
+      month,
+      year,
+      memberCode,
+      type,
+    );
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách lịch thất bại");
   }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
 };
 
-//addMeeting: thêm lịch họp / lịch sự kiện (meetingId = 0)
 export const addMeeting = async (
   meeting: MeetingDto,
 ): Promise<Partial<MeetingDto> | null> => {
-  const res = await fetch("/api/Meeting", {
-    method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify({ ...meeting, meetingId: 0 }),
-  });
-  if (!res.ok) {
-    const message = await readError(res, "Thêm lịch thất bại");
-    toast.error(message);
-    throw new Error(message);
+  // Thêm mới lịch họp hoặc sự kiện qua service tự sinh
+  try {
+    const result = await MeetingService.postApiMeeting({
+      ...meeting,
+      meetingId: 0,
+    });
+    toast.success(`Đã thêm ${meeting.meetingTitle}`);
+    return result ?? null;
+  } catch (error) {
+    toast.error("Thêm lịch thất bại");
+    return handleApiError(error, "Thêm lịch thất bại");
   }
-  toast.success(`Đã thêm ${meeting.meetingTitle}`);
-  return res.json().catch(() => null);
 };
 
-//putMeeting: cập nhật lịch
 export const putMeeting = async (meetingId: number, meeting: MeetingDto) => {
-  const res = await fetch(`/api/Meeting/${meetingId}`, {
-    method: "PUT",
-    headers: JSON_HEADERS,
-    body: JSON.stringify({ ...meeting, meetingId }),
-  });
-  if (!res.ok) {
-    const message = await readError(res, "Cập nhật thất bại");
-    toast.error(message);
-    throw new Error(message);
+  // Cập nhật thông tin lịch họp qua service tự sinh
+  try {
+    const result = await MeetingService.putApiMeeting(meetingId, {
+      ...meeting,
+      meetingId,
+    });
+    toast.success(meeting.meetingTitle ?? "", "Đã cập nhập");
+    return result ?? null;
+  } catch (error) {
+    toast.error("Cập nhật thất bại");
+    return handleApiError(error, "Cập nhật thất bại");
   }
-  toast.success(meeting.meetingTitle ?? "", "Đã cập nhập");
-  return res.json().catch(() => null);
 };
 
-//deleteMeeting: hủy (xóa) lịch
 export const deleteMeeting = async (meetingId: number, title?: string) => {
-  const res = await fetch(`/api/Meeting/${meetingId}`, {
-    method: "DELETE",
-    headers: JSON_HEADERS,
-  });
-  if (!res.ok) {
+  // Xóa hoặc hủy lịch họp qua service tự sinh
+  try {
+    const result = await MeetingService.deleteApiMeeting(meetingId);
+    toast.success(title ? `Đã hủy ${title}` : "Đã hủy lịch");
+    return result ?? null;
+  } catch (error) {
     toast.error("Hủy lịch thất bại");
-    throw new Error("Hủy lịch thất bại");
+    return handleApiError(error, "Hủy lịch thất bại");
   }
-  toast.success(title ? `Đã hủy ${title}` : "Đã hủy lịch");
-  return res.json().catch(() => null);
 };
 
-//joinMeeting: đăng ký 1 member tham gia cuộc họp
 export const joinMeeting = async (join: JoinMeetingDto) => {
-  const res = await fetch("/api/Meeting/joinmeeting", {
-    method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify(join),
-  });
-  if (!res.ok) {
-    throw new Error(await readError(res, "Đăng ký tham gia thất bại"));
+  // Đăng ký thành viên tham gia cuộc họp qua service tự sinh
+  try {
+    return await MeetingService.postApiMeetingJoinmeeting(join);
+  } catch (error) {
+    return handleApiError(error, "Đăng ký tham gia thất bại");
   }
-  return res.json().catch(() => null);
 };
 
-// Dựng đường dẫn API Search (dùng chung cho list và count).
-const buildSearchUrl = (
-  {
-    memberType = 0,
-    field,
-    market,
-    targetCustomer,
-    size,
-    pageNumber = 1,
-    pageSize = 6,
-    searchText,
-  }: getListMemberProps,
-  count = false,
-): string => {
-  const [f, m, t, s] = [field, market, targetCustomer, size].map(toWildcard);
-  const text = searchText?.trim() || WILDCARD;
-  return `/api/Search/${count ? "count/" : ""}${memberType}/${f}/${m}/${t}/${s}/${pageNumber}/${pageSize}?searchText=${text}`;
-};
-
-//getListMember: danh sách member để mời (API Search)
 export interface getListMemberProps {
-  memberType?: number; // 0: tất cả
+  memberType?: number;
   field?: string;
   market?: string;
   targetCustomer?: string;
@@ -156,35 +123,63 @@ export interface getListMemberProps {
   searchText?: string;
   signal?: AbortSignal;
 }
+
 export const getListMember = async ({
+  memberType = 0,
+  field,
+  market,
+  targetCustomer,
+  size,
+  pageNumber = 1,
+  pageSize = 6,
+  searchText,
   signal,
-  ...params
 }: getListMemberProps = {}): Promise<SearchMemberDto[]> => {
-  const res = await fetch(buildSearchUrl(params), {
-    method: "GET",
-    headers: JSON_HEADERS,
-    signal,
-  });
-  if (!res.ok) {
-    throw new Error("Lấy danh sách member thất bại");
+  // Tìm kiếm danh sách thành viên phục vụ mời họp qua SearchService
+  try {
+    const promise = SearchService.getApiSearch(
+      memberType,
+      toWildcard(field),
+      toWildcard(market),
+      toWildcard(targetCustomer),
+      toWildcard(size),
+      pageNumber,
+      pageSize,
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách member thất bại");
   }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
 };
 
-//getCountMember: tổng số member khớp bộ lọc (API Search/count)
 export const getCountMember = async ({
+  memberType = 0,
+  field,
+  market,
+  targetCustomer,
+  size,
+  pageNumber = 1,
+  pageSize = 6,
+  searchText,
   signal,
-  ...params
 }: getListMemberProps = {}): Promise<number> => {
-  const res = await fetch(buildSearchUrl(params, true), {
-    method: "GET",
-    headers: JSON_HEADERS,
-    signal,
-  });
-  if (!res.ok) {
-    throw new Error("Lấy số lượng member thất bại");
+  // Đếm tổng số lượng thành viên phù hợp tiêu chí tìm kiếm qua SearchService
+  try {
+    const promise = SearchService.getApiSearchCount(
+      memberType,
+      toWildcard(field),
+      toWildcard(market),
+      toWildcard(targetCustomer),
+      toWildcard(size),
+      String(pageNumber),
+      String(pageSize),
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    return typeof data === "number" ? data : (data?.count ?? 0);
+  } catch (error) {
+    return handleApiError(error, "Lấy số lượng member thất bại");
   }
-  const data = await res.json();
-  return typeof data === "number" ? data : (data?.count ?? 0);
 };

@@ -1,4 +1,6 @@
 import { toast } from "../utils/toast";
+import { handleApiError, withSignal } from "./apiHelper";
+import { AdminAccountService } from "./generated";
 
 export type AdminAccountResponse = {
   username: string;
@@ -24,39 +26,37 @@ export interface GetListAdminAccountProps {
   signal?: AbortSignal;
 }
 
-// Lấy danh sách tài khoản quản trị từ hệ thống.
 export const getListAdminAccount = async ({
   signal,
 }: GetListAdminAccountProps = {}): Promise<AdminAccountResponse[]> => {
-  const res = await fetch("/api/AdminAccount", {
-    method: "GET",
-    signal,
-  });
-  if (!res.ok) {
-    throw new Error(
-      `Lấy danh sách tài khoản quản trị thất bại (${res.status}).`,
+  // Lấy danh sách tài khoản quản trị qua AdminAccountService
+  try {
+    const promise = AdminAccountService.getApiAdminAccount();
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data)
+      ? data.map((account) => ({
+          username: account.username,
+          fullName: account.fullName,
+          phone: account.phone,
+          role: account.role,
+          isActive: Boolean(account.isActive),
+          lastAccess: account.lastAccess,
+          avatar: account.avatar,
+        }))
+      : [];
+  } catch (error) {
+    return handleApiError(
+      error,
+      "Lấy danh sách tài khoản quản trị thất bại.",
     );
   }
-  const data: AdminAccountResponse[] = await res.json();
-  // Chỉ trả các trường cần dùng, loại bỏ password trong phản hồi BE.
-  return Array.isArray(data)
-    ? data.map((account) => ({
-        username: account.username,
-        fullName: account.fullName,
-        phone: account.phone,
-        role: account.role,
-        isActive: Boolean(account.isActive),
-        lastAccess: account.lastAccess,
-        avatar: account.avatar,
-      }))
-    : [];
 };
 
-// Lấy thông tin chi tiết một tài khoản quản trị theo username.
 export const getAdminAccountByUsername = async (
   username: string,
   signal?: AbortSignal,
 ): Promise<AdminAccountResponse> => {
+  // Lấy chi tiết tài khoản quản trị theo username
   const list = await getListAdminAccount({ signal });
   const found = list.find(
     (acc) => acc.username.toLowerCase() === username.toLowerCase(),
@@ -65,33 +65,30 @@ export const getAdminAccountByUsername = async (
   throw new Error("Không tìm thấy tài khoản quản trị");
 };
 
-// Thêm mới tài khoản quản trị kèm ảnh đại diện nếu có qua FormData.
 export const addAdminAccount = async (
   account: CreateAdminAccountPayload,
 ): Promise<string> => {
-  const formData = new FormData();
-  formData.append("UserName", account.username);
-  formData.append("Password", account.password);
-  formData.append("FullName", account.fullName);
-  formData.append("Phone", account.phone);
-  formData.append("RoleId", String(account.roleId));
-  formData.append("IsActive", String(account.isActive));
-  if (account.avatarImage) {
-    formData.append("AvatarImage", account.avatarImage);
+  // Thêm mới tài khoản quản trị kèm ảnh đại diện qua AdminAccountService
+  const payload = {
+    UserName: account.username,
+    Password: account.password,
+    FullName: account.fullName,
+    Phone: account.phone,
+    RoleId: Number(account.roleId),
+    IsActive: Boolean(account.isActive),
+    ...(account.avatarImage ? { AvatarImage: account.avatarImage } : {}),
+  };
+  try {
+    const result = await AdminAccountService.postApiAdminAccount(payload);
+    if (result?.username === null) {
+      toast.error(`Tài khoản đã tồn tại.`);
+      throw new Error(`Tài khoản đã tồn tại.`);
+    }
+    toast.success("Thêm tài khoản thành công");
+    return result;
+  } catch (error: any) {
+    if (error?.message?.includes("tồn tại")) throw error;
+    toast.error("Không thể thêm tài khoản.");
+    return handleApiError(error, "Không thể thêm tài khoản.");
   }
-  const res = await fetch("/api/AdminAccount", {
-    method: "POST",
-    body: formData,
-  });
-  const result = await res.json();
-  if (result.username === null) {
-    toast.error(`Tài khoản đã tồn tại.`);
-    throw new Error(`Tài khoản đã tồn tại. (${res.status}).`);
-  }
-  if (!res.ok) {
-    toast.error(`Không thể thêm tài khoản (${res.status}).`);
-    throw new Error(`Không thể thêm tài khoản (${res.status}).`);
-  }
-  toast.success("Thêm tài khoản thành công");
-  return result;
 };

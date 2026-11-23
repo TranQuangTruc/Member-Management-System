@@ -1,10 +1,13 @@
 import { toast } from "../utils/toast";
+import { handleApiError } from "./apiHelper";
+import { MemberFeeService } from "./generated";
 
 export const getMemberFee = async (
   memberCode?: string,
   pageNumber = 1,
   pageSize = 6,
 ) => {
+  // Lấy thông tin hội phí có phân trang
   const code = memberCode?.trim() || "All";
   const res = await fetch(
     `/api/MemberFee/admin/${code}/${pageNumber}/${pageSize}`,
@@ -27,24 +30,19 @@ export const postMemberFee = async (
   payingFeeDate: string,
   payingContent: string | null,
 ) => {
-  const res = await fetch("/api/MemberFee", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  // Thêm mới hội phí qua MemberFeeService
+  try {
+    const data = await MemberFeeService.postApiMemberFee({
       memberCode,
       amountMoney,
       payingFeeDate,
-      payingContent,
-    }),
-  });
-  if (!res.ok) {
+      payingContent: payingContent ?? undefined,
+    } as any);
+    return data;
+  } catch (error) {
     toast.error("Thêm hội phí thất bại");
-    throw new Error("Thêm hội phí thất bại");
+    return handleApiError(error, "Thêm hội phí thất bại");
   }
-  const data = await res.json();
-  return data;
 };
 
 export const putMemberFee = async (
@@ -54,37 +52,27 @@ export const putMemberFee = async (
   payingFeeDate: string,
   payingContent: string | null,
 ) => {
-  const res = await fetch(`/api/MemberFee/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
+  // Chỉnh sửa phí theo ID qua MemberFeeService
+  try {
+    const data = await MemberFeeService.putApiMemberFee(id, {
       memberCode,
       amountMoney,
       payingFeeDate,
-      payingContent,
-    }),
-  });
-  if (!res.ok) {
+      payingContent: payingContent ?? undefined,
+    } as any);
+    return data;
+  } catch (error) {
     toast.error("Chỉnh sửa phí thất bại");
-    throw new Error("Chỉnh sửa phí thất bại");
+    return handleApiError(error, "Chỉnh sửa phí thất bại");
   }
-  const data = await res.json();
-  return data;
 };
 
 export const deleteMemberFee = async (id: number) => {
-  const res = await fetch(`/api/MemberFee/${id}`, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  const data = await res.text();
-  if (!res.ok || data !== "true") {
-    toast.error(`Xóa hội phí ${id} thất bại`);
-    throw new Error(`Xóa hội phí ${id} thất bại`);
+  // Xóa bản ghi phí theo ID qua MemberFeeService
+  try {
+    return await MemberFeeService.deleteApiMemberFee(id);
+  } catch (error) {
+    toast.error("Xóa phí thất bại");
+    return handleApiError(error, "Xóa phí thất bại");
   }
-  return data;
 };

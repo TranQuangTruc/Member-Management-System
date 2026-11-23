@@ -9,6 +9,8 @@ import { OpenAPI } from "./services/generated";
 OpenAPI.BASE = "";
 OpenAPI.WITH_CREDENTIALS = true;
 OpenAPI.CREDENTIALS = "include";
+OpenAPI.ENCODE_PATH = encodeURIComponent;
+OpenAPI.TOKEN = async () => localStorage.getItem("accessToken") || "";
 
 async function enableMocking() {
   if (process.env.NODE_ENV !== "development") {

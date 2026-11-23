@@ -207,7 +207,11 @@ describe("Tab 2: Khách Hàng Doanh Nghiệp - apiEnterpriseCustomer.ts (Tiêu c
       expect(sentBody.loginCode).toBe("DN02");
       expect(sentBody.nameVi).toBe("Công ty Mới");
       expect(sentBody.taxCode).toBe("0309999999");
-      expect(sentHeaders["Content-Type"]).toBe("application/json");
+      const contentType =
+        sentHeaders instanceof Headers
+          ? sentHeaders.get("Content-Type")
+          : sentHeaders?.["Content-Type"];
+      expect(contentType).toBe("application/json");
     });
   });
 

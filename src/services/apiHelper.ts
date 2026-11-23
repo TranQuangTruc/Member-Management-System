@@ -1,0 +1,46 @@
+import { ApiError, CancelablePromise } from "./generated";
+
+// Gắn tín hiệu AbortSignal vào CancelablePromise để hủy yêu cầu khi cần
+export const withSignal = <T>(
+  promise: CancelablePromise<T>,
+  signal?: AbortSignal,
+): CancelablePromise<T> => {
+  if (signal) {
+    if (signal.aborted) {
+      promise.cancel();
+    } else {
+      signal.addEventListener("abort", () => promise.cancel(), { once: true });
+    }
+  }
+  return promise;
+};
+
+// Chuẩn hóa lỗi API giữa ApiError và các lỗi hệ thống khác
+export const handleApiError = (
+  error: unknown,
+  fallbackMessage: string,
+): never => {
+  if (
+    error &&
+    typeof error === "object" &&
+    ("name" in error || "message" in error)
+  ) {
+    const err = error as { name?: string; message?: string };
+    if (err.name === "AbortError" || err.name === "CancelError") {
+      const abortError = new Error("The user aborted a request.");
+      abortError.name = "AbortError";
+      throw abortError;
+    }
+    if (err instanceof TypeError) {
+      throw error;
+    }
+  }
+  if (error instanceof ApiError) {
+    throw new Error(fallbackMessage);
+  }
+  if (error instanceof Error) {
+    throw error;
+  }
+  throw new Error(fallbackMessage);
+};
+

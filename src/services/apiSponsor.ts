@@ -6,12 +6,14 @@ import type {
   SponsorResult,
   SponsorYearParams,
 } from "../types/typesDonation";
+import { handleApiError, withSignal } from "./apiHelper";
+import { SponsorService } from "./generated";
 
-// Thêm tài trợ bằng các trường API hỗ trợ.
 export const addSponsor = async (
   sponsor: FormData,
   signal?: AbortSignal,
 ): Promise<SponsorResult> => {
+  // Thêm mới tài trợ với dữ liệu tệp đính kèm FormData
   const response = await fetch("/api/Sponsor", {
     method: "POST",
     body: sponsor,
@@ -23,66 +25,52 @@ export const addSponsor = async (
   return response.json();
 };
 
-// Lấy lịch sử tài trợ theo mã thành viên, quý và năm.
 export const getSponsorHistory = async ({
   memberCode,
   quarter,
   year,
   signal,
 }: SponsorHistoryParams): Promise<SponsorRecord[]> => {
-  const encodedCode = encodeURIComponent(memberCode.trim());
-  const response = await fetch(
-    `/api/Sponsor/${encodedCode}/${quarter}/${year}`,
-    {
-      method: "GET",
-      signal,
-    },
-  );
-  if (!response.ok) {
-    throw new Error(`Lấy lịch sử tài trợ thất bại (HTTP ${response.status}).`);
+  // Lấy lịch sử tài trợ theo quý và năm qua SponsorService
+  try {
+    const promise = SponsorService.getApiSponsor(
+      memberCode.trim(),
+      quarter,
+      year,
+    );
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy lịch sử tài trợ thất bại.");
   }
-  return response.json();
 };
 
-// Lấy lịch sử tài trợ của thành viên theo năm.
 export const getSponsorHistoryByYear = async ({
   memberCode,
   year,
   signal,
 }: SponsorYearParams): Promise<SponsorRecord[]> => {
-  const encodedCode = encodeURIComponent(memberCode.trim());
-  const response = await fetch(`/api/Sponsor/${encodedCode}/${year}`, {
-    method: "GET",
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(
-      `Lấy lịch sử tài trợ theo năm thất bại (HTTP ${response.status}).`,
-    );
+  // Lấy lịch sử tài trợ cả năm qua SponsorService
+  try {
+    const promise = SponsorService.getApiSponsor1(memberCode.trim(), year);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy lịch sử tài trợ theo năm thất bại.");
   }
-  return response.json();
 };
 
-// Cập nhật tài trợ với cùng ID trong URL và body.
 export const updateSponsor = async (
   sponsor: SponsorPayload & { id: number },
   signal?: AbortSignal,
 ): Promise<SponsorResult> => {
-  const response = await fetch(`/api/Sponsor/${sponsor.id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(sponsor),
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`Cập nhật tài trợ thất bại (HTTP ${response.status}).`);
+  // Cập nhật thông tin tài trợ qua SponsorService
+  try {
+    const promise = SponsorService.putApiSponsor(sponsor.id, sponsor as any);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật tài trợ thất bại.");
   }
-  return response.json();
 };
 
-// Lấy danh sách tài trợ phân trang theo mã thành viên được cung cấp.
 export const getListSponsor = async ({
   memberCode,
   from,
@@ -92,24 +80,22 @@ export const getListSponsor = async ({
   pageSize = 6,
   signal,
 }: GetSponsorsParams): Promise<SponsorRecord[]> => {
-  const encodedCode = encodeURIComponent(memberCode.trim());
-
-  const response = await fetch(
-    `/api/Sponsor/admin/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodedCode}/${pageNumber}/${pageSize}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
-    {
-      method: "GET",
-      signal,
-    },
-  );
-  if (!response.ok) {
-    throw new Error(
-      `Lấy danh sách tài trợ thất bại (HTTP ${response.status}).`,
+  // Lấy danh sách tài trợ phân trang qua SponsorService
+  try {
+    const promise = SponsorService.getApiSponsorAdmin(
+      from,
+      to,
+      memberCode.trim(),
+      pageNumber,
+      pageSize,
+      searchText.trim() || "__@_@__",
     );
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách tài trợ thất bại.");
   }
-  return response.json();
 };
 
-// Lấy tổng số bản ghi theo cùng điều kiện của danh sách tài trợ.
 export const getCountSponsor = async ({
   memberCode,
   from,
@@ -119,37 +105,40 @@ export const getCountSponsor = async ({
 }: Omit<GetSponsorsParams, "pageNumber" | "pageSize">): Promise<{
   count: number;
 }> => {
-  const response = await fetch(
-    `/api/Sponsor/admin/count/${encodeURIComponent(from)}/${encodeURIComponent(to)}/${encodeURIComponent(memberCode.trim())}?${new URLSearchParams({ searchText: searchText.trim() || "__@_@__" })}`,
-    { method: "GET", signal },
-  );
-  if (!response.ok) {
-    throw new Error(`Lấy số lượng tài trợ thất bại (HTTP ${response.status}).`);
+  // Lấy tổng số lượng bản ghi tài trợ qua SponsorService
+  try {
+    const promise = SponsorService.getApiSponsorAdminCount(
+      from,
+      to,
+      memberCode.trim(),
+      searchText.trim() || "__@_@__",
+    );
+    const result = await withSignal(promise, signal);
+    return typeof result === "number" ? { count: result } : result;
+  } catch (error) {
+    return handleApiError(error, "Lấy số lượng tài trợ thất bại.");
   }
-  return response.json();
 };
 
-// Xóa tài trợ theo ID bản ghi.
 export const deleteSponsor = async (
   id: number,
   signal?: AbortSignal,
 ): Promise<boolean> => {
-  const response = await fetch(`/api/Sponsor/${id}`, {
-    method: "DELETE",
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`Xóa tài trợ thất bại (HTTP ${response.status}).`);
+  // Xóa bản ghi tài trợ theo ID qua SponsorService
+  try {
+    const promise = SponsorService.deleteApiSponsor(id);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Xóa tài trợ thất bại.");
   }
-  return response.json();
 };
 
-// Tải tệp đính kèm theo ID tài trợ và tên tệp
 export const downloadSponsor = async (
   id: number,
   fileName: string,
   signal?: AbortSignal,
 ): Promise<Blob> => {
+  // Tải tệp đính kèm tài trợ theo ID và tên tệp
   const response = await fetch(
     `/api/Sponsor/download/${id}/${encodeURIComponent(fileName)}`,
     { method: "GET", signal },
