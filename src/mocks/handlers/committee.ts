@@ -1,8 +1,8 @@
 import { http, HttpResponse, delay } from "msw";
 import { initialCommittees } from "../data/committee.mock";
-import type { CommitteeBackendDto } from "../../utils/mapper/mapperCommittee";
+import type { ExecutiveCommitee } from "../../services/generated";
 
-let committees: CommitteeBackendDto[] = [...initialCommittees];
+let committees: ExecutiveCommitee[] = [...initialCommittees];
 
 const isWildcard = (val?: string | null) => val === "___@_@___";
 

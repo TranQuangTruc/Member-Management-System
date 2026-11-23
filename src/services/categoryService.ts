@@ -1,3 +1,13 @@
+import { handleApiError, withSignal } from "./apiHelper";
+import {
+  CertificateService,
+  FieldService,
+  IndustryService,
+  MarketService,
+  OrganizationService,
+  TargetCustomerService,
+} from "./generated";
+
 export interface CategoryItem {
   id?: string;
   code: string;
@@ -11,320 +21,304 @@ export interface FieldItem extends CategoryItem {
   groups?: Array<{ id: string; name: string; description: string }>;
 }
 
-// Lấy danh sách ngành nghề từ API
 export const getIndustries = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  const query = searchText
-    ? `?searchText=${encodeURIComponent(searchText)}`
-    : "";
-  const res = await fetch(`/api/Industry${query}`, { signal });
-  if (!res.ok) throw new Error("Lấy danh sách ngành thất bại");
-  return res.json();
+  // Lấy danh sách ngành nghề từ API qua IndustryService
+  try {
+    const promise = IndustryService.getApiIndustry(searchText);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách ngành thất bại");
+  }
 };
 
-// Tạo mới ngành nghề
 export const createIndustry = async (data: {
   code: string;
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  const res = await fetch("/api/Industry", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Tạo ngành nghề thất bại");
-  return res.json();
+  // Tạo mới ngành nghề qua IndustryService
+  try {
+    return await IndustryService.postApiIndustry(data as any);
+  } catch (error) {
+    return handleApiError(error, "Tạo ngành nghề thất bại");
+  }
 };
 
-// Cập nhật ngành nghề theo mã
 export const updateIndustry = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  const res = await fetch(`/api/Industry/${encodeURIComponent(code)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Cập nhật ngành nghề thất bại");
-  return res.json();
+  // Cập nhật ngành nghề theo mã qua IndustryService
+  try {
+    return await IndustryService.putApiIndustry(code, data as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật ngành nghề thất bại");
+  }
 };
 
-// Xóa ngành nghề theo mã
 export const deleteIndustry = async (code: string): Promise<boolean> => {
-  const res = await fetch(`/api/Industry/${encodeURIComponent(code)}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Xóa ngành nghề thất bại");
-  return true;
+  // Xóa ngành nghề theo mã qua IndustryService
+  try {
+    await IndustryService.deleteApiIndustry(code);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa ngành nghề thất bại");
+  }
 };
 
-// Lấy danh sách lĩnh vực hoạt động từ API
 export const getFields = async (params?: {
   industryCode?: string;
   searchText?: string;
   signal?: AbortSignal;
 }): Promise<FieldItem[]> => {
-  const query = new URLSearchParams();
-  if (params?.industryCode) query.set("industryCode", params.industryCode);
-  if (params?.searchText) query.set("searchText", params.searchText);
-  const qStr = query.toString() ? `?${query.toString()}` : "";
-  const res = await fetch(`/api/Field${qStr}`, { signal: params?.signal });
-  if (!res.ok) throw new Error("Lấy danh sách lĩnh vực thất bại");
-  return res.json();
+  // Lấy danh sách lĩnh vực hoạt động từ API qua FieldService
+  try {
+    const promise = FieldService.getApiField(
+      params?.industryCode,
+      params?.searchText,
+    );
+    return await withSignal(promise, params?.signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách lĩnh vực thất bại");
+  }
 };
 
-// Tạo mới lĩnh vực hoạt động
 export const createField = async (data: {
   code: string;
   name: string;
   description?: string;
   industryCode: string;
 }): Promise<FieldItem> => {
-  const res = await fetch("/api/Field", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Tạo lĩnh vực thất bại");
-  return res.json();
+  // Tạo mới lĩnh vực hoạt động qua FieldService
+  try {
+    return await FieldService.postApiField(data as any);
+  } catch (error) {
+    return handleApiError(error, "Tạo lĩnh vực thất bại");
+  }
 };
 
-// Cập nhật lĩnh vực hoạt động theo mã
 export const updateField = async (
   code: string,
   data: { name: string; description?: string; industryCode?: string },
 ): Promise<FieldItem> => {
-  const res = await fetch(`/api/Field/${encodeURIComponent(code)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Cập nhật lĩnh vực thất bại");
-  return res.json();
+  // Cập nhật lĩnh vực hoạt động theo mã qua FieldService
+  try {
+    return await FieldService.putApiField(code, data as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật lĩnh vực thất bại");
+  }
 };
 
-// Xóa lĩnh vực hoạt động theo mã
 export const deleteField = async (code: string): Promise<boolean> => {
-  const res = await fetch(`/api/Field/${encodeURIComponent(code)}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Xóa lĩnh vực thất bại");
-  return true;
+  // Xóa lĩnh vực hoạt động theo mã qua FieldService
+  try {
+    await FieldService.deleteApiField(code);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa lĩnh vực thất bại");
+  }
 };
 
-// Lấy danh sách thị trường từ API
 export const getMarkets = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  const query = searchText
-    ? `?searchText=${encodeURIComponent(searchText)}`
-    : "";
-  const res = await fetch(`/api/Market${query}`, { signal });
-  if (!res.ok) throw new Error("Lấy danh sách thị trường thất bại");
-  return res.json();
+  // Lấy danh sách thị trường từ API qua MarketService
+  try {
+    const promise = MarketService.getApiMarket(searchText);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách thị trường thất bại");
+  }
 };
 
-// Tạo mới thị trường
 export const createMarket = async (data: {
   code: string;
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  const res = await fetch("/api/Market", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Tạo thị trường thất bại");
-  return res.json();
+  // Tạo mới thị trường qua MarketService
+  try {
+    return await MarketService.postApiMarket(data as any);
+  } catch (error) {
+    return handleApiError(error, "Tạo thị trường thất bại");
+  }
 };
 
-// Cập nhật thị trường theo mã
 export const updateMarket = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  const res = await fetch(`/api/Market/${encodeURIComponent(code)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Cập nhật thị trường thất bại");
-  return res.json();
+  // Cập nhật thị trường theo mã qua MarketService
+  try {
+    return await MarketService.putApiMarket(code, data as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật thị trường thất bại");
+  }
 };
 
-// Xóa thị trường theo mã
 export const deleteMarket = async (code: string): Promise<boolean> => {
-  const res = await fetch(`/api/Market/${encodeURIComponent(code)}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Xóa thị trường thất bại");
-  return true;
+  // Xóa thị trường theo mã qua MarketService
+  try {
+    await MarketService.deleteApiMarket(code);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa thị trường thất bại");
+  }
 };
 
-// Lấy danh sách khách hàng mục tiêu từ API
 export const getTargetCustomers = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  const query = searchText
-    ? `?searchText=${encodeURIComponent(searchText)}`
-    : "";
-  const res = await fetch(`/api/TargetCustomer${query}`, { signal });
-  if (!res.ok) throw new Error("Lấy danh sách khách hàng mục tiêu thất bại");
-  return res.json();
+  // Lấy danh sách khách hàng mục tiêu từ API qua TargetCustomerService
+  try {
+    const promise = TargetCustomerService.getApiTargetCustomer(searchText);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách khách hàng mục tiêu thất bại");
+  }
 };
 
-// Tạo mới khách hàng mục tiêu
 export const createTargetCustomer = async (data: {
   code: string;
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  const res = await fetch("/api/TargetCustomer", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Tạo khách hàng mục tiêu thất bại");
-  return res.json();
+  // Tạo mới khách hàng mục tiêu qua TargetCustomerService
+  try {
+    return await TargetCustomerService.postApiTargetCustomer(data as any);
+  } catch (error) {
+    return handleApiError(error, "Tạo khách hàng mục tiêu thất bại");
+  }
 };
 
-// Cập nhật khách hàng mục tiêu theo mã
 export const updateTargetCustomer = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  const res = await fetch(`/api/TargetCustomer/${encodeURIComponent(code)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Cập nhật khách hàng mục tiêu thất bại");
-  return res.json();
+  // Cập nhật khách hàng mục tiêu theo mã qua TargetCustomerService
+  try {
+    return await TargetCustomerService.putApiTargetCustomer(code, data as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật khách hàng mục tiêu thất bại");
+  }
 };
 
-// Xóa khách hàng mục tiêu theo mã
 export const deleteTargetCustomer = async (code: string): Promise<boolean> => {
-  const res = await fetch(`/api/TargetCustomer/${encodeURIComponent(code)}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Xóa khách hàng mục tiêu thất bại");
-  return true;
+  // Xóa khách hàng mục tiêu theo mã qua TargetCustomerService
+  try {
+    await TargetCustomerService.deleteApiTargetCustomer(code);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa khách hàng mục tiêu thất bại");
+  }
 };
 
-// Lấy danh sách chứng chỉ từ API
 export const getCertificates = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  const query = searchText
-    ? `?searchText=${encodeURIComponent(searchText)}`
-    : "";
-  const res = await fetch(`/api/Certificate${query}`, { signal });
-  if (!res.ok) throw new Error("Lấy danh sách chứng chỉ thất bại");
-  return res.json();
+  // Lấy danh sách chứng chỉ từ API qua CertificateService
+  try {
+    const promise = CertificateService.getApiCertificate(searchText);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách chứng chỉ thất bại");
+  }
 };
 
-// Tạo mới chứng chỉ
 export const createCertificate = async (data: {
   code: string;
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  const res = await fetch("/api/Certificate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Tạo chứng chỉ thất bại");
-  return res.json();
+  // Tạo mới chứng chỉ qua CertificateService
+  try {
+    return await CertificateService.postApiCertificate(data as any);
+  } catch (error) {
+    return handleApiError(error, "Tạo chứng chỉ thất bại");
+  }
 };
 
-// Cập nhật chứng chỉ theo mã
 export const updateCertificate = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  const res = await fetch(`/api/Certificate/${encodeURIComponent(code)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Cập nhật chứng chỉ thất bại");
-  return res.json();
+  // Cập nhật chứng chỉ theo mã qua CertificateService
+  try {
+    return await CertificateService.putApiCertificate(code, data as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật chứng chỉ thất bại");
+  }
 };
 
-// Xóa chứng chỉ theo mã
 export const deleteCertificate = async (code: string): Promise<boolean> => {
-  const res = await fetch(`/api/Certificate/${encodeURIComponent(code)}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Xóa chứng chỉ thất bại");
-  return true;
+  // Xóa chứng chỉ theo mã qua CertificateService
+  try {
+    await CertificateService.deleteApiCertificate(code);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa chứng chỉ thất bại");
+  }
 };
 
-// Lấy danh sách tổ chức liên kết từ API
 export const getOrganizations = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  const query = searchText
-    ? `?searchText=${encodeURIComponent(searchText)}`
-    : "";
-  const res = await fetch(`/api/Organization${query}`, { signal });
-  if (!res.ok) throw new Error("Lấy danh sách tổ chức thất bại");
-  return res.json();
+  // Lấy danh sách tổ chức liên kết từ API qua OrganizationService
+  try {
+    const promise = OrganizationService.getApiOrganization(searchText);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách tổ chức thất bại");
+  }
 };
 
-// Tạo mới tổ chức liên kết
 export const createOrganization = async (data: {
   code: string;
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  const res = await fetch("/api/Organization", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Tạo tổ chức thất bại");
-  return res.json();
+  // Tạo mới tổ chức liên kết qua OrganizationService
+  try {
+    return await OrganizationService.postApiOrganization(data as any);
+  } catch (error) {
+    return handleApiError(error, "Tạo tổ chức thất bại");
+  }
 };
 
-// Cập nhật tổ chức liên kết theo mã
 export const updateOrganization = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  const res = await fetch(`/api/Organization/${encodeURIComponent(code)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) throw new Error("Cập nhật tổ chức thất bại");
-  return res.json();
+  // Cập nhật tổ chức liên kết theo mã qua OrganizationService
+  try {
+    return await OrganizationService.putApiOrganization(code, data as any);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật tổ chức thất bại");
+  }
 };
 
-// Xóa tổ chức liên kết theo mã
 export const deleteOrganization = async (code: string): Promise<boolean> => {
-  const res = await fetch(`/api/Organization/${encodeURIComponent(code)}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Xóa tổ chức thất bại");
-  return true;
+  // Xóa tổ chức liên kết theo mã qua OrganizationService
+  try {
+    await OrganizationService.deleteApiOrganization(code);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa tổ chức thất bại");
+  }
 };
 
-// Lấy danh sách phân loại doanh nghiệp từ API
 export const getBusinessCategories = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
+  // Lấy danh sách phân loại doanh nghiệp từ API (endpoint không nằm trong Swagger)
   const query = searchText
     ? `?searchText=${encodeURIComponent(searchText)}`
     : "";

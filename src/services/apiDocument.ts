@@ -1,3 +1,6 @@
+import { handleApiError, withSignal } from "./apiHelper";
+import { DocumentService } from "./generated";
+
 export type DocumentResponse = {
   fileName: string;
   fileUpload: null;
@@ -17,64 +20,49 @@ export interface GetListDocumentProps {
 export const getListDocument = async ({
   signal,
 }: GetListDocumentProps = {}): Promise<DocumentResponse[]> => {
-  const res = await fetch("/api/Document", {
-    method: "GET",
-    signal,
-  });
-
-  if (!res.ok) {
-    throw new Error(`Lấy danh sách tài liệu thất bại (${res.status}).`);
+  // Lấy danh sách tài liệu qua DocumentService
+  try {
+    const promise = DocumentService.getApiDocument();
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách tài liệu thất bại.");
   }
-
-  const data: DocumentResponse[] = await res.json();
-  return data;
 };
 
 export const addDocument = async (
   document: CreateDocumentPayload,
 ): Promise<string> => {
-  const formData = new FormData();
-
-  formData.append("FileName", document.fileName);
-  formData.append("FileUpload", document.fileUpload);
-  formData.append("FileExtension", document.fileExtension);
-
-  const res = await fetch("/api/Document", {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!res.ok) {
-    throw new Error(`Thêm tài liệu thất bại (${res.status}).`);
+  // Thêm mới tài liệu kèm tệp tải lên qua DocumentService
+  try {
+    const payload = {
+      FileName: document.fileName,
+      FileUpload: document.fileUpload,
+      FileExtension: document.fileExtension,
+    };
+    return await DocumentService.postApiDocument(payload);
+  } catch (error) {
+    return handleApiError(error, "Thêm tài liệu thất bại.");
   }
-
-  return res.text();
 };
 
-export const deleteDocument = async (fileName: string): Promise<string> => {
-  const query = new URLSearchParams({ fileName });
-
-  const res = await fetch(`/api/Document?${query}`, {
-    method: "DELETE",
-  });
-
-  if (!res.ok) {
-    throw new Error(`Xóa tài liệu thất bại (${res.status}).`);
+export const deleteDocument = async (fileName: string): Promise<void> => {
+  // Xóa tài liệu theo tên tệp qua DocumentService
+  try {
+    await DocumentService.deleteApiDocument(fileName);
+  } catch (error) {
+    return handleApiError(error, "Xóa tài liệu thất bại.");
   }
-
-  return res.text();
 };
 
 export const downloadDocument = async (fileName: string): Promise<Blob> => {
+  // Tải tệp tài liệu theo tên tệp
   const query = new URLSearchParams({ fileName });
-
   const res = await fetch(`/api/Document/download?${query}`, {
     method: "GET",
   });
-
   if (!res.ok) {
     throw new Error(`Tải tài liệu thất bại (${res.status}).`);
   }
-
   return res.blob();
 };

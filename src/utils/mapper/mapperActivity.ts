@@ -4,43 +4,19 @@ import type {
   ActivityValues,
   Audience,
 } from "../../types/typesActivity";
+import type {
+  Event as ApiEvent,
+  JoinEvent as ApiJoinEvent,
+} from "../../services/generated";
 
-// Cấu trúc Event nhận từ Backend.
-export interface ActivityBackendDto {
-  eventId: number;
-  eventTitle: string;
-  eventStart: string;
-  eventEnd: string;
-  eventOrganizer: string;
-  eventLocation: string;
-  eventAbstraction: string;
-  eventOptions: string[];
-  joinEvents: ActivityJoinBackendDto[] | null;
-}
+// Cấu trúc Event nhận từ Backend Swagger OpenAPI
+export type ActivityBackendDto = ApiEvent;
 
-// Cấu trúc người tham gia trả về từ Backend.
-export interface ActivityJoinBackendDto {
-  memberCode?: string;
-  eventId?: number;
-  registerDate?: string;
-  event?: ActivityBackendDto | null;
-  member?: Record<string, unknown>;
-  [key: string]: unknown;
-}
+// Cấu trúc người tham gia trả về từ Backend Swagger OpenAPI
+export type ActivityJoinBackendDto = ApiJoinEvent;
 
-// Payload tạo hoặc cập nhật Event.
-export interface ActivityMutationDto {
-  eventId: number;
-  eventTitle: string;
-  eventStart: string;
-  eventEnd: string;
-  eventOrganizer: string;
-  eventLocation: string;
-  eventAbstraction: string;
-  eventOptions: string[];
-  joinEvents: ActivityJoinBackendDto[];
-  joint: unknown[];
-}
+// Payload tạo hoặc cập nhật Event theo Backend Swagger OpenAPI
+export type ActivityMutationDto = ApiEvent;
 
 // Chuyển thời gian từ API sang datetime-local theo giờ máy.
 const formatLocalDateTime = (value?: string | null): string => {
@@ -79,7 +55,6 @@ export const mapFormToApiActivity = (
   eventAbstraction: values.content.trim(),
   eventOptions: [...values.audience],
   joinEvents: [],
-  joint: [],
 });
 
 // Đoán nhóm đối tượng từ loại thành viên backend trả về; không khớp thì xếp "individual".
@@ -94,23 +69,41 @@ const toAudience = (memberType: unknown): Audience => {
   return "individual";
 };
 
-const text = (value: unknown): string =>
-  typeof value === "string" ? value : "";
-
 // Chuyển một bản ghi đăng ký tham gia của Backend sang người tham gia ở Frontend.
 const mapJoinToParticipant = (
   join: ActivityJoinBackendDto,
   index: number,
 ): ActivityParticipant => {
-  const member = (join.member ?? {}) as Record<string, unknown>;
-  const code = join.memberCode ?? text(member.loginCode);
+  const member = join.member;
+  const ind = member?.individualCustomer;
+  const exec = member?.executiveCommitee;
+  const ent = member?.enterpriseCustomer;
+  const cp = member?.customerPartner;
+  const ip = member?.individualPartner;
+
+  const code = join.memberCode ?? member?.loginCode ?? "";
+  const name =
+    ind?.fullName ??
+    exec?.fullName ??
+    ent?.nameVi ??
+    cp?.nameVi ??
+    ip?.fullName ??
+    "";
+  const email =
+    ind?.email ??
+    exec?.email ??
+    ent?.email ??
+    cp?.leaderEmail ??
+    ip?.email ??
+    "";
+
   const joinedAt = formatLocalDateTime(join.registerDate);
   return {
     id: `${join.eventId ?? "event"}-${code || index}`,
     code,
-    name: text(member.memberName) || text(member.name),
-    email: text(member.email),
-    audience: toAudience(member.memberType),
+    name,
+    email,
+    audience: toAudience(member?.memberType),
     // Backend chỉ lưu thời điểm đăng ký: có registerDate thì coi là đã tham gia.
     attended: Boolean(joinedAt),
     joinedAt,

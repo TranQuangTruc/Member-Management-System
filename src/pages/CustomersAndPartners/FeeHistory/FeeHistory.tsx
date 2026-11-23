@@ -14,7 +14,8 @@ import { useTableParams } from "../../../hooks/useTableParams";
 import { getCommittee } from "../../../services/apiCommittee";
 import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
 import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
-import { getListPartner } from "../../../services/apiPartner";
+import { getListPartner, getPartnerByCode } from "../../../services/apiPartner";
+import type { Partner } from "../../../types/typesPartner";
 import { getPaymentStatus } from "../../../services/apiPayment";
 import { getMemberFee } from "../../../services/apiMemberFee";
 
@@ -198,9 +199,10 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     }
   }, [variant, id]);
 
-  // Tải thông tin đối tượng và lịch sử hội phí tương ứng từ MSW API
+  // Tải thông tin đối tượng và lịch sử hội phí tương ứng từ API
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     setMemberRequest({ id, status: "loading" });
 
     const loadData = async () => {
@@ -214,47 +216,58 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         if (variant === "committee") {
           const res = await getCommittee(id);
           if (res && res.loginCode) {
+            const isActive = res.activityStatus === "active";
             memberSummary = {
               name: res.fullName,
               email: res.email,
               activityStatus: {
-                label:
-                  res.activityStatus === "active"
-                    ? "Đang hoạt động"
-                    : "Ngưng hoạt động",
-                type: res.activityStatus === "active" ? "success" : "error",
+                label: isActive ? "Đang hoạt động" : "Ngưng hoạt động",
+                type: isActive ? "success" : "error",
               },
             };
           }
         } else if (variant === "enterprise") {
           const res = await getEnterpriseCustomer(id);
           if (res) {
+            const isActive = res.isActive !== false;
             memberSummary = {
               name: res.nameVi || id,
               email: res.email || "",
-              activityStatus: { label: "Đang hoạt động", type: "success" },
+              activityStatus: {
+                label: isActive ? "Đang hoạt động" : "Ngưng hoạt động",
+                type: isActive ? "success" : "error",
+              },
             };
           }
         } else if (variant === "individual") {
           const res = await getIndividualCustomer(id);
           if (res) {
+            const isActive = res.isActive !== false;
             memberSummary = {
               name: res.fullName || id,
               email: res.email || "",
-              activityStatus: { label: "Đang hoạt động", type: "success" },
+              activityStatus: {
+                label: isActive ? "Đang hoạt động" : "Ngưng hoạt động",
+                type: isActive ? "success" : "error",
+              },
             };
           }
         } else if (variant === "partner") {
-          const partners = await getListPartner({ searchText: id });
-          const matched = partners.find(
-            (p) =>
-              p.loginCode?.toLowerCase() === id.toLowerCase() ||
-              p.cardCode?.toLowerCase() === id.toLowerCase(),
-          );
+          let matched: Partner | undefined;
+          try {
+            matched = await getPartnerByCode(id);
+          } catch {
+            const partners = await getListPartner({ searchText: id, pageSize: 50 });
+            matched = partners.find(
+              (p) =>
+                p.loginCode?.toLowerCase() === id.toLowerCase() ||
+                p.cardCode?.toLowerCase() === id.toLowerCase(),
+            );
+          }
           if (matched) {
             memberSummary = {
               name: matched.name || id,
-              email: "",
+              email: (matched as any).email || (matched as any).leaderEmail || "",
               activityStatus: {
                 label: matched.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
                 type: matched.isActive ? "success" : "error",
@@ -267,8 +280,8 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
 
         // Tải lịch sử đóng phí từ Payment và MemberFee
         const [statuses, payments] = await Promise.all([
-          getPaymentStatus(id).catch(() => []),
-          getMemberFee(id, 1, 100).catch(() => []),
+          getPaymentStatus(id, controller.signal).catch(() => []),
+          getMemberFee(id, 1, 100, controller.signal).catch(() => []),
         ]);
 
         if (!active) return;
@@ -280,6 +293,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         if (Array.isArray(payments)) {
           payments.forEach((p: any, index: number) => {
             const pYear = Number(p.year);
+            if (!pYear || isNaN(pYear)) return;
             handledYears.add(pYear);
             records.push({
               id: `fee-paid-${pYear}-${index}`,
@@ -296,19 +310,25 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           });
         }
 
-        // Thêm các năm chưa nộp từ bảng trạng thái
+        // Thêm các năm từ bảng trạng thái đóng phí API (cả năm đã đóng và chưa đóng)
         if (Array.isArray(statuses)) {
           statuses.forEach((s: any) => {
             const sYear = Number(s.year);
-            if (!handledYears.has(sYear) && !s.isPaid) {
+            if (!sYear || isNaN(sYear)) return;
+            if (!handledYears.has(sYear)) {
+              handledYears.add(sYear);
               records.push({
-                id: `fee-unpaid-${sYear}`,
+                id: s.isPaid ? `fee-paid-${sYear}` : `fee-unpaid-${sYear}`,
                 year: String(sYear),
                 paidDate: null,
                 amount: Number(s.amountOfMoney) || null,
-                content: `Chưa hoàn thành hội phí năm ${sYear}`,
-                recipient: null,
-                status: { label: "Chưa hoàn thành", type: "warning" },
+                content: s.isPaid
+                  ? `Nộp hội phí năm ${sYear}`
+                  : `Chưa hoàn thành hội phí năm ${sYear}`,
+                recipient: "Ban Thư ký HCA",
+                status: s.isPaid
+                  ? { label: "Hoàn thành", type: "success" }
+                  : { label: "Chưa hoàn thành", type: "warning" },
                 note: null,
               });
             }
@@ -332,21 +352,22 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     void loadData();
     return () => {
       active = false;
+      controller.abort();
     };
   }, [id, variant, retry]);
 
-  const yearOptions = useMemo(
-    () =>
-      isCommittee
-        ? [
-            YEAR_OPTIONS[0],
-            ...Array.from(new Set(feeRecords.map((record) => record.year)))
-              .sort((left, right) => Number(right) - Number(left))
-              .map((year) => ({ label: year, value: year })),
-          ]
-        : YEAR_OPTIONS,
-    [isCommittee, feeRecords],
-  );
+  const yearOptions = useMemo(() => {
+    const yearsFromRecords = Array.from(
+      new Set(feeRecords.map((record) => record.year)),
+    ).sort((left, right) => Number(right) - Number(left));
+
+    const options = [
+      { label: "Tất cả", value: "" },
+      ...yearsFromRecords.map((year) => ({ label: year, value: year })),
+    ];
+
+    return options.length > 1 ? options : YEAR_OPTIONS;
+  }, [feeRecords]);
   const activeYear = yearOptions.some((option) => option.value === filters.year)
     ? filters.year
     : "";

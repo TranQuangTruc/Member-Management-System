@@ -6,6 +6,8 @@ import {
   mapApiToFormPartner,
   mapFormToApiPartner,
 } from "../utils/mapper/mapperPartner";
+import { handleApiError, withSignal } from "./apiHelper";
+import { PartnerService } from "./generated";
 
 export interface getListPartnerProps {
   pageNumber?: number;
@@ -24,25 +26,20 @@ export const getListPartner = async ({
   searchText,
   signal,
 }: getListPartnerProps = {}): Promise<Partner[]> => {
-  // Lấy danh sách đối tác có phân trang và bộ lọc
-  const ent = getEnterpriseNumber(isEnterprise);
-  const intl = getInternationalNumber(isInternational);
-  const s = encodeURIComponent(searchText?.trim() || WILDCARD);
-  const res = await fetch(
-    `/api/Partner/partners/${pageNumber}/${pageSize}/${ent}/${intl}?searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy danh sách đối tác thất bại");
+  // Lấy danh sách đối tác có phân trang và bộ lọc qua service tự sinh
+  try {
+    const promise = PartnerService.getApiPartnerPartners(
+      pageNumber,
+      pageSize,
+      getEnterpriseNumber(isEnterprise),
+      getInternationalNumber(isInternational),
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data.map(mapApiToFormPartner) : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách đối tác thất bại");
   }
-  const data = await res.json().catch(() => []);
-  return Array.isArray(data) ? data.map(mapApiToFormPartner) : [];
 };
 
 export interface getCountPartnerProps {
@@ -58,26 +55,19 @@ export const getCountPartner = async ({
   searchText,
   signal,
 }: getCountPartnerProps = {}): Promise<number> => {
-  // Lấy tổng số lượng đối tác theo bộ lọc
-  const ent = getEnterpriseNumber(isEnterprise);
-  const intl = getInternationalNumber(isInternational);
-  const s = encodeURIComponent(searchText?.trim() || WILDCARD);
-  const res = await fetch(
-    `/api/Partner/count/${ent}/${intl}?searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy số lượng đối tác thất bại");
+  // Lấy tổng số lượng đối tác theo bộ lọc qua service tự sinh
+  try {
+    const promise = PartnerService.getApiPartnerPartnersCount(
+      getEnterpriseNumber(isEnterprise),
+      getInternationalNumber(isInternational),
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    if (typeof data === "number") return data;
+    return data?.count ?? data?.total ?? 0;
+  } catch (error) {
+    return handleApiError(error, "Lấy số lượng đối tác thất bại");
   }
-  const data = await res.json().catch(() => 0);
-  if (typeof data === "number") return data;
-  return data?.count ?? data?.total ?? 0;
 };
 
 export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
@@ -90,9 +80,7 @@ export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
   });
   if (!res.ok) throw new Error("Thêm đối tác thất bại");
   const dataResult =
-    res.status === 204
-      ? null
-      : await res.json().catch(() => null);
+    res.status === 204 ? null : await res.json().catch(() => null);
   return dataResult ? mapApiToFormPartner(dataResult) : partner;
 };
 

@@ -1,8 +1,8 @@
 import { http, HttpResponse, delay } from "msw";
 import { initialIndividuals } from "../data/individual.mock";
-import type { IndividualBackendDto } from "../../utils/mapper/mapperIndividual";
+import type { IndividualCustomer } from "../../services/generated";
 
-let individuals: IndividualBackendDto[] = [...initialIndividuals];
+let individuals: IndividualCustomer[] = [...initialIndividuals];
 
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
@@ -95,7 +95,7 @@ export const individualCustomerHandlers = [
 
   // 4. Thêm mới: POST /api/Individual
   http.post("/api/Individual", async ({ request }) => {
-    const body = (await request.json()) as IndividualBackendDto;
+    const body = (await request.json()) as IndividualCustomer;
     if (individuals.some((item) => item.loginCode === body.loginCode)) {
       return new HttpResponse("Mã đăng nhập đã tồn tại", { status: 400 });
     }
@@ -105,7 +105,7 @@ export const individualCustomerHandlers = [
 
   // 5. Cập nhật: PUT /api/Individual/:loginCode
   http.put("/api/Individual/:loginCode", async ({ params, request }) => {
-    const body = (await request.json()) as IndividualBackendDto;
+    const body = (await request.json()) as IndividualCustomer;
     const index = individuals.findIndex(
       (item) => item.loginCode === params.loginCode,
     );
