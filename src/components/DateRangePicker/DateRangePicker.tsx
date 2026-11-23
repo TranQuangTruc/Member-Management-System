@@ -18,6 +18,7 @@ export type DateRangePickerProps = {
   label?: string;
   disabled?: boolean;
   className?: string;
+  allowClear?: boolean;
 };
 
 const formatDate = (value: string) => {
@@ -65,6 +66,7 @@ type DateFieldProps = {
   calendarId: string;
   expanded: boolean;
   onOpen: () => void;
+  resetKey: number;
 };
 
 const DateField = ({
@@ -78,12 +80,14 @@ const DateField = ({
   calendarId,
   expanded,
   onOpen,
+  resetKey,
 }: DateFieldProps) => {
   const [text, setText] = useState(() => formatDate(value));
   const [touched, setTouched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
   const emittedValue = useRef(value);
+  const lastReset = useRef(resetKey);
   const pendingCaret = useRef<number | null>(null);
   const parsed = parseDateInput(text);
   const error = !text
@@ -96,12 +100,13 @@ const DateField = ({
   const showError = Boolean(error && (touched || text.length === 10));
 
   useEffect(() => {
-    if (value !== emittedValue.current) {
+    if (value !== emittedValue.current || resetKey !== lastReset.current) {
       setText(formatDate(value));
       setTouched(false);
       emittedValue.current = value;
+      lastReset.current = resetKey;
     }
-  }, [value]);
+  }, [value, resetKey]);
 
   useLayoutEffect(() => {
     if (pendingCaret.current !== null) {
@@ -236,11 +241,13 @@ const DateRangePicker = ({
   label = "Thời gian",
   disabled = false,
   className = "",
+  allowClear = false,
 }: DateRangePickerProps) => {
   const id = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
   const [activeField, setActiveField] =
     useState<keyof DateRangeValue>("startDate");
   const [visibleMonth, setVisibleMonth] = useState(() =>
@@ -374,6 +381,7 @@ const DateRangePicker = ({
               disabled={disabled}
               calendarId={calendarId}
               expanded={isOpen}
+              resetKey={resetKey}
               onOpen={() => openCalendar(index === 0 ? "startDate" : "endDate")}
               onChange={(date) => onChange({ ...value, [key]: date })}
             />
@@ -497,6 +505,21 @@ const DateRangePicker = ({
               );
             })}
           </div>
+          {allowClear && (
+            <button
+              type="button"
+              className={styles.clearButton}
+              aria-label="Xóa khoảng ngày"
+              onClick={() => {
+                onChange({ startDate: "", endDate: "" });
+                // Xóa cả nội dung ngày đang nhập dở hoặc chưa hợp lệ.
+                setResetKey((previous) => previous + 1);
+                closeCalendar();
+              }}
+            >
+              Clear
+            </button>
+          )}
         </div>
       )}
     </div>

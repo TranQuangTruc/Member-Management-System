@@ -241,6 +241,14 @@
   color: var(--color-white);
 }
 
+.clearButton {
+  min-height: var(--sp-36);
+  margin-top: var(--sp-08);
+  color: var(--color-blue-500);
+  font-size: var(--fs-14);
+}
+
+.clearButton:focus-visible,
 .day:focus-visible,
 .monthButton:focus-visible {
   outline: var(--sp-02) solid var(--color-blue-600);

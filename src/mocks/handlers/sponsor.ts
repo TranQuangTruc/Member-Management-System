@@ -1,8 +1,16 @@
 import { http, HttpResponse, passthrough } from "msw";
 import { shouldPassthrough } from "../mockConfig";
-import { initialSponsors, type SponsorBackendDto } from "../data/sponsor.mock";
+import {
+  initialSponsors,
+  sampleSponsorPdf,
+  type SponsorBackendDto,
+} from "../data/sponsor.mock";
 
-let sponsors: SponsorBackendDto[] = [...initialSponsors];
+let sponsors: SponsorBackendDto[] = initialSponsors.map((sponsor) => ({
+  ...sponsor,
+  fileNames: sponsor.files.map((path) => path.substring(path.lastIndexOf("/") + 1)),
+}));
+const sponsorFiles = new Map<number, Map<string, File>>();
 
 // Khởi tạo và thiết lập các bộ bắt HTTP request cho Quản lý Tài trợ
 export const sponsorHandlers = [
@@ -19,6 +27,7 @@ export const sponsorHandlers = [
     let unitCalculation = "VNĐ";
     let sponsorDate = new Date().toISOString();
     const files: string[] = [];
+    const uploadedFiles = new Map<string, File>();
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
@@ -49,13 +58,15 @@ export const sponsorHandlers = [
         formData.get("SponsorDate") || formData.get("sponsorDate");
       if (dateVal) sponsorDate = String(dateVal);
 
-      const uploadedFiles = [
+      const filesToUpload = [
         ...formData.getAll("Files"),
         ...formData.getAll("files"),
       ];
-      uploadedFiles.forEach((file, index) => {
+      filesToUpload.forEach((file, index) => {
         if (file instanceof File) {
-          files.push(`/app/Uploads/Sponsors/${Date.now()}/${file.name}`);
+          const fileName = `${index + 1}-${file.name}`;
+          uploadedFiles.set(fileName, file);
+          files.push(`/app/Uploads/Sponsors/${Date.now()}/${fileName}`);
         } else {
           files.push(
             `/app/Uploads/Sponsors/${Date.now()}/attachment_${index + 1}.pdf`,
@@ -97,12 +108,16 @@ export const sponsorHandlers = [
       unitCalculation,
       sponsorDate,
       files,
+      fileNames: files.map((path) => path.substring(path.lastIndexOf("/") + 1)),
       recipient: "Ban Thư ký HCA",
       createdDate: new Date().toISOString(),
       updatedDate: new Date().toISOString(),
     };
 
     sponsors.unshift(newSponsor);
+    if (uploadedFiles.size) {
+      sponsorFiles.set(nextId, uploadedFiles);
+    }
     return HttpResponse.json(newSponsor, { status: 200 });
   }),
 
@@ -146,7 +161,28 @@ export const sponsorHandlers = [
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
     sponsors.splice(index, 1);
+    sponsorFiles.delete(id);
     return HttpResponse.json(true, { status: 200 });
+  }),
+
+  // Route tệp phải đứng trước route lịch sử có cùng số đoạn đường dẫn.
+  http.get("/api/Sponsor/download/:id/:fileName", ({ params }) => {
+    if (shouldPassthrough("sponsor")) return passthrough();
+    const id = Number(params.id);
+    const fileName = String(params.fileName);
+    const sponsor = sponsors.find((record) => record.id === id);
+    if (!sponsor?.fileNames?.includes(fileName)) {
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    }
+    const file = sponsorFiles.get(id)?.get(fileName);
+    return new HttpResponse(file ?? sampleSponsorPdf, {
+      headers: {
+        "Content-Type": file
+          ? file.type || "application/octet-stream"
+          : "application/pdf",
+        "Content-Disposition": `attachment; filename="${encodeURIComponent(fileName)}"`,
+      },
+    });
   }),
 
   // Lấy danh sách tài trợ phân trang cho quản trị viên theo khoảng ngày và mã hội viên
