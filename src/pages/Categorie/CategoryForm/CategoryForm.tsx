@@ -21,6 +21,8 @@ type CategoryFormProps = {
   itemName: string;
   values: CategoryValues;
   errors: CategoryErrors;
+  submitting?: boolean;
+  actionError?: string | null;
   onChange: (field: keyof CategoryValues, value: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
@@ -29,13 +31,14 @@ type CategoryFormProps = {
   onKeyDown: (event: KeyboardEvent<HTMLFormElement>) => void;
 };
 
-// Hien thi form dung chung cho cac tab danh muc
 function CategoryForm({
   mode,
   title,
   itemName,
   values,
   errors,
+  submitting = false,
+  actionError,
   onChange,
   onSubmit,
   onCancel,
@@ -44,10 +47,17 @@ function CategoryForm({
   onKeyDown,
 }: CategoryFormProps) {
   const isReadOnly = mode === "detail";
+  const isEdit = mode === "edit";
 
   return (
     <section className={styles["form-page"]}>
       <h2 className={styles["form-title"]}>{title}</h2>
+
+      {actionError && (
+        <p role="alert" style={{ color: "#cf1322", marginBottom: "12px" }}>
+          {actionError}
+        </p>
+      )}
 
       <form
         className={styles["category-form"]}
@@ -64,7 +74,7 @@ function CategoryForm({
               onChange={(value) => onChange("name", value)}
               placeholder={`Nhập tên ${itemName}`}
               required
-              readOnly={isReadOnly}
+              readOnly={isReadOnly || submitting}
               error={errors.name}
             />
 
@@ -75,7 +85,7 @@ function CategoryForm({
               onChange={(value) => onChange("code", value)}
               placeholder={`Nhập mã ${itemName}`}
               required
-              readOnly={isReadOnly}
+              readOnly={isReadOnly || isEdit || submitting}
               error={errors.code}
             />
           </div>
@@ -95,18 +105,27 @@ function CategoryForm({
               value={values.description}
               onChange={(event) => onChange("description", event.target.value)}
               placeholder={isReadOnly ? "-" : "Nhập mô tả"}
-              readOnly={isReadOnly}
+              readOnly={isReadOnly || submitting}
             />
           </div>
         </div>
 
         <div className={styles["form-actions"]}>
-          <Button text="Hủy" primary={false} onClick={onCancel} />
+          <Button
+            text={isReadOnly ? "Đóng" : "Hủy"}
+            primary={false}
+            disabled={submitting}
+            onClick={onCancel}
+          />
 
           {mode === "detail" ? (
             canEdit && <Button text="Chỉnh sửa" onClick={onEdit} />
           ) : (
-            <Button text="Lưu" type="submit" />
+            <Button
+              text={submitting ? "Đang lưu..." : "Lưu"}
+              type="submit"
+              disabled={submitting}
+            />
           )}
         </div>
       </form>

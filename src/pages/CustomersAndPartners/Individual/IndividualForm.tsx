@@ -12,8 +12,6 @@ import {
   activeOptions,
   boardTermOptions,
   boardTitleOptions,
-  fieldOptions,
-  industryOptions,
   yesNoOptions,
 } from "../../../constants/options";
 import {
@@ -31,6 +29,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import styles from "./IndividualForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
@@ -76,6 +75,8 @@ const IndividualForm = ({
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+
+  const { industries, fields } = useCategoryOptions(values.industry);
 
   // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof IndividualFormValues>(
@@ -271,15 +272,18 @@ const IndividualForm = ({
               <Select
                 label="Ngành"
                 placeholder={"Chọn ngành"}
-                options={industryOptions}
+                options={industries}
                 value={values.industry}
-                onChange={(v) => set("industry", asString(v))}
+                onChange={(v) => {
+                  set("industry", asString(v));
+                  set("field", "");
+                }}
                 readOnly={readOnly}
               />
               <Select
                 label="Lĩnh vực"
                 placeholder={"Chọn lĩnh vực"}
-                options={fieldOptions}
+                options={fields}
                 value={values.field}
                 onChange={(v) => set("field", asString(v))}
                 readOnly={readOnly}

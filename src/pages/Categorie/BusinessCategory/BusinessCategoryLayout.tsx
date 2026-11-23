@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { Category } from "../../../types/typesCategory";
@@ -12,35 +12,34 @@ export type BusinessCategoryContextType = {
 export const BusinessCategoryContext =
   createContext<BusinessCategoryContextType | null>(null);
 
-// Quan ly state va cung cap du lieu danh muc doanh nghiep
+// Quản lý state và cung cấp dữ liệu danh mục doanh nghiệp
 function BusinessCategoryLayout() {
   const mainContext = useOutletContext<MainContext>();
   const [businessCategories, setBusinessCategories] = useState<Category[]>([]);
+  const fetchedRef = useRef(false);
 
-  // Tải danh mục doanh nghiệp từ MSW API
+  // Tải danh mục doanh nghiệp từ API
   useEffect(() => {
-    let active = true;
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
+
     const fetchBusinessCategories = async () => {
       try {
         const data = await getBusinessCategories();
-        if (active) {
-          setBusinessCategories(
-            data.map((item, index) => ({
-              id: item.code || String(index + 1),
-              code: item.code,
-              name: item.name,
-              description: item.description || "",
-            })),
-          );
-        }
+        setBusinessCategories(
+          data.map((item, index) => ({
+            id: item.code || String(index + 1),
+            code: item.code,
+            name: item.name,
+            description: item.description || "",
+          })),
+        );
       } catch {
-        if (active) setBusinessCategories([]);
+        setBusinessCategories([]);
       }
     };
+
     void fetchBusinessCategories();
-    return () => {
-      active = false;
-    };
   }, []);
 
   const categoryContext: BusinessCategoryContextType = {

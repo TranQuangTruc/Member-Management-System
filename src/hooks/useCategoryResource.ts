@@ -1,0 +1,174 @@
+import { useCallback, useEffect, useState } from "react";
+
+export interface BaseCategoryDto {
+  code: string;
+  name: string;
+  description?: string | null;
+}
+
+export interface CategoryResourceOptions<
+  TItem extends { id: string; code: string },
+  TCreatePayload,
+  TUpdatePayload = TCreatePayload,
+> {
+  resourceLabel: string;
+  list: (signal?: AbortSignal) => Promise<unknown[]>;
+  mapItem: (raw: any, index: number) => TItem;
+  create?: (payload: TCreatePayload) => Promise<unknown>;
+  update?: (code: string, payload: TUpdatePayload) => Promise<unknown>;
+  remove?: (code: string) => Promise<unknown>;
+}
+
+const extractErrorMessage = (err: unknown, fallback: string): string => {
+  if (err && typeof err === "object") {
+    const anyErr = err as {
+      body?: { message?: string; title?: string };
+      message?: string;
+    };
+
+    if (anyErr.body?.message) return anyErr.body.message;
+    if (anyErr.body?.title) return anyErr.body.title;
+    if (anyErr.message) return anyErr.message;
+  }
+
+  return fallback;
+};
+
+export function useCategoryResource<
+  TItem extends { id: string; code: string },
+  TCreatePayload,
+  TUpdatePayload = TCreatePayload,
+>({
+  resourceLabel,
+  list,
+  mapItem,
+  create,
+  update,
+  remove,
+}: CategoryResourceOptions<TItem, TCreatePayload, TUpdatePayload>) {
+  const [items, setItems] = useState<TItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+
+  const reload = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const rawList = await list(signal);
+        if (signal?.aborted) return;
+
+        const mapped = Array.isArray(rawList)
+          ? rawList.map((item, idx) => mapItem(item, idx))
+          : [];
+
+        setItems(mapped);
+      } catch (err) {
+        if (signal?.aborted || (err as Error)?.name === "AbortError") return;
+
+        setItems([]);
+        setError(
+          extractErrorMessage(
+            err,
+            `Không thể tải danh sách ${resourceLabel}. Vui lòng thử lại.`,
+          ),
+        );
+      } finally {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [list, mapItem, resourceLabel],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void reload(controller.signal);
+    return () => controller.abort();
+  }, [reload]);
+
+  const createItem = useCallback(
+    async (payload: TCreatePayload): Promise<boolean> => {
+      if (!create) return false;
+      setSubmitting(true);
+      setActionError(null);
+
+      try {
+        await create(payload);
+        await reload();
+        return true;
+      } catch (err) {
+        setActionError(
+          extractErrorMessage(err, `Thêm ${resourceLabel} thất bại.`),
+        );
+        return false;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [create, reload, resourceLabel],
+  );
+
+  const updateItem = useCallback(
+    async (code: string, payload: TUpdatePayload): Promise<boolean> => {
+      if (!update) return false;
+      setSubmitting(true);
+      setActionError(null);
+
+      try {
+        await update(code, payload);
+        await reload();
+        return true;
+      } catch (err) {
+        setActionError(
+          extractErrorMessage(err, `Cập nhật ${resourceLabel} thất bại.`),
+        );
+        return false;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [update, reload, resourceLabel],
+  );
+
+  const deleteItem = useCallback(
+    async (code: string): Promise<boolean> => {
+      if (!remove) return false;
+      setSubmitting(true);
+      setActionError(null);
+
+      try {
+        await remove(code);
+        await reload();
+        return true;
+      } catch (err) {
+        setActionError(
+          extractErrorMessage(err, `Xóa ${resourceLabel} thất bại.`),
+        );
+        return false;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [remove, reload, resourceLabel],
+  );
+
+  const clearActionError = useCallback(() => setActionError(null), []);
+
+  return {
+    items,
+    loading,
+    error,
+    actionError,
+    clearActionError,
+    submitting,
+    reload,
+    createItem,
+    updateItem,
+    deleteItem,
+  };
+}

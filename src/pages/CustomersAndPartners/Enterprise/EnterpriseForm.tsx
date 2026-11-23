@@ -14,13 +14,8 @@ import {
 } from "../../../constants/initialValues";
 import {
   activeOptions,
-  certificateOptions,
   clubOptions,
-  fieldOptions,
-  industryOptions,
-  marketOptions,
   sizeOptions,
-  targetCustomerOptions,
 } from "../../../constants/options";
 import type {
   Contact,
@@ -42,6 +37,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import styles from "./EnterpriseForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 
@@ -99,6 +95,14 @@ const EnterpriseForm = ({
   );
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+
+  const {
+    industries,
+    fields,
+    markets,
+    targetCustomers,
+    certificates,
+  } = useCategoryOptions(values.industry);
 
   /* ---------------------------- cập nhật state ---------------------------- */
   // Xóa lỗi của một trường khi người dùng bắt đầu sửa lại trường đó.
@@ -195,6 +199,7 @@ const EnterpriseForm = ({
       setLoading(false);
     }
   };
+
   /* --------------------------------- render --------------------------------- */
   // Trả về placeholder; ở chế độ chỉ xem thì hiển thị "-".
   const ph = (text: string) => (readOnly ? "-" : text);
@@ -349,15 +354,18 @@ const EnterpriseForm = ({
               <Select
                 label="Ngành"
                 placeholder={ph("Chọn ngành")}
-                options={industryOptions}
+                options={industries}
                 value={values.industry}
-                onChange={(v) => set("industry", asString(v))}
+                onChange={(v) => {
+                  set("industry", asString(v));
+                  set("field", "");
+                }}
                 readOnly={readOnly}
               />
               <Select
                 label="Lĩnh vực"
                 placeholder={ph("Chọn lĩnh vực")}
-                options={fieldOptions}
+                options={fields}
                 value={values.field}
                 onChange={(v) => set("field", asString(v))}
                 readOnly={readOnly}
@@ -369,7 +377,7 @@ const EnterpriseForm = ({
                 multiple
                 label="Thị trường"
                 placeholder={ph("Chọn thị trường")}
-                options={marketOptions}
+                options={markets}
                 value={values.markets}
                 onChange={(v) => set("markets", asArray(v))}
                 readOnly={readOnly}
@@ -381,7 +389,7 @@ const EnterpriseForm = ({
                 multiple
                 label="Khách hàng mục tiêu"
                 placeholder={ph("Chọn khách hàng mục tiêu")}
-                options={targetCustomerOptions}
+                options={targetCustomers}
                 value={values.targetCustomers}
                 onChange={(v) => set("targetCustomers", asArray(v))}
                 readOnly={readOnly}
@@ -406,7 +414,7 @@ const EnterpriseForm = ({
               <Select
                 label="Chứng chỉ"
                 placeholder={ph("Chọn chứng chỉ")}
-                options={certificateOptions}
+                options={certificates}
                 value={values.certificate}
                 onChange={(v) => set("certificate", asString(v))}
                 readOnly={readOnly}

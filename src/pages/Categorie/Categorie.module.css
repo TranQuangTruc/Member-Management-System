@@ -259,6 +259,34 @@
   height: var(--sp-24);
 }
 
+.statusText {
+  padding: var(--sp-12) 0;
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--color-gray-600);
+}
+
+.errorBanner {
+  padding: var(--sp-12) var(--sp-16);
+  margin-bottom: var(--sp-12);
+  border-radius: var(--r-08);
+  background-color: var(--color-orange-50);
+  border: 1px solid var(--color-orange-200);
+  color: var(--color-red-500);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-12);
+  font-size: var(--fs-14);
+}
+
+.fieldError {
+  display: block;
+  margin-top: var(--sp-04);
+  color: var(--DC2626);
+  font-size: var(--fs-12);
+}
+
 /* Cùng mốc tablet với Activity/Club; chỉ bảng cuộn, không kéo rộng cả trang. */
 @media (max-width: 1199px) {
   .page table {
