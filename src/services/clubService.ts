@@ -36,30 +36,13 @@ export const getClubByCode = async (
   code: string,
   signal?: AbortSignal,
 ): Promise<ClubRecord> => {
-  // Lấy chi tiết một câu lạc bộ theo mã
-  const res = await fetch(`/api/Club/${encodeURIComponent(code)}`, { signal });
-  if (!res.ok) throw new Error("Lấy thông tin câu lạc bộ thất bại");
-  const item = await res.json();
-  return {
-    id: item.code,
-    code: item.code,
-    nameVi: item.nameVi || "",
-    nameEn: item.nameEn || "",
-    shortName: item.shortName || "",
-    address: item.address || "",
-    taxCode: item.taxCode || "",
-    phone: item.phone || "",
-    email: item.email || "",
-    website: item.website || "",
-    fanpage: item.fanpage || "",
-    foundedDate: item.foundedDate ? item.foundedDate.split("T")[0] : "",
-    decision: item.decision || "",
-    industry: item.industry || "",
-    field: item.field || "",
-    market: item.market || "",
-    contacts: item.contacts || [],
-    isActive: item.isActive !== undefined ? item.isActive : true,
-  };
+  // Lấy chi tiết một câu lạc bộ theo mã qua ClubService
+  const list = await getClubs(signal);
+  const found = list.find(
+    (c) => c.code.toLowerCase() === code.trim().toLowerCase(),
+  );
+  if (!found) throw new Error("Không tìm thấy câu lạc bộ");
+  return found;
 };
 
 export const createClub = async (club: ClubValues): Promise<ClubRecord> => {

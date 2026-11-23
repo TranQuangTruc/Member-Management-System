@@ -1,27 +1,28 @@
 import { toast } from "../utils/toast";
-import { handleApiError } from "./apiHelper";
-import { MemberFeeService } from "./generated";
+import { handleApiError, withSignal } from "./apiHelper";
+import { MemberFeeService, PaymentService } from "./generated";
 
 export const getMemberFee = async (
   memberCode?: string,
   pageNumber = 1,
   pageSize = 6,
+  signal?: AbortSignal,
 ) => {
-  // Lấy thông tin hội phí có phân trang
-  const code = memberCode?.trim() || "All";
-  const res = await fetch(
-    `/api/MemberFee/admin/${code}/${pageNumber}/${pageSize}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy thông tin hội phí thất bại");
+  // Lấy lịch sử hội phí của hội viên qua PaymentService tự sinh
+  try {
+    const promise = PaymentService.getApiPayment();
+    const data = await withSignal(promise, signal);
+    const list = Array.isArray(data) ? data : [];
+    const code = memberCode?.trim().toLowerCase();
+    const filtered =
+      code && code !== "all"
+        ? list.filter((p: any) => p.loginCode?.toLowerCase() === code)
+        : list;
+    const start = (pageNumber - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin hội phí thất bại");
   }
-  return await res.json();
 };
 
 export const postMemberFee = async (

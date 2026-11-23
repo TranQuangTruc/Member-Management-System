@@ -25,25 +25,7 @@ export const getRoleById = async (
   id: number | string,
   signal?: AbortSignal,
 ): Promise<Role> => {
-  // Lấy thông tin chi tiết một vai trò theo ID
-  try {
-    const res = await fetch(`/api/Role/${id}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    });
-    if (res.ok) {
-      const item = await res.json();
-      return {
-        id: item.id,
-        code: item.code,
-        name: item.name,
-        permissionIds: item.permissionIds ?? item.permisions ?? [],
-      };
-    }
-  } catch (err) {}
+  // Lấy thông tin chi tiết một vai trò theo ID qua RoleService
   const list = await getRole(signal);
   const found = list.find((r) => String(r.id) === String(id));
   if (found) return found;
