@@ -1,6 +1,9 @@
 import { http, HttpResponse, delay } from "msw";
 import { initialAdminAccounts } from "../data/adminAccount.mock";
 import { initialRoles } from "../data/role.mock";
+import { initialEnterprises } from "../data/enterprise.mock";
+import { initialIndividuals } from "../data/individual.mock";
+import { initialCommittees } from "../data/committee.mock";
 
 export const authHandlers = [
   // 1. Đăng nhập trang quản trị: POST /api/Authenticate
@@ -65,11 +68,23 @@ export const authHandlers = [
     const found = initialAdminAccounts.find(
       (a) => a.userName.toLowerCase() === code.toLowerCase(),
     );
-    if (!found) {
-      return new HttpResponse("Không tìm thấy thông tin hồ sơ", {
-        status: 404,
+    if (found) return HttpResponse.json(found);
+
+    // Dùng cùng dữ liệu hội viên với Search để lấy mã khi thêm tài trợ.
+    const member = [
+      ...initialEnterprises,
+      ...initialIndividuals,
+      ...initialCommittees,
+    ].find((item) => item.loginCode?.toLowerCase() === code.toLowerCase());
+    if (member) {
+      const fullName = "nameVi" in member ? member.nameVi
+        : "fullName" in member ? member.fullName : "";
+      return HttpResponse.json({
+        memberCode: member.loginCode,
+        fullName,
+        email: member.email,
       });
     }
-    return HttpResponse.json(found);
+    return new HttpResponse("Không tìm thấy thông tin hồ sơ", { status: 404 });
   }),
 ];

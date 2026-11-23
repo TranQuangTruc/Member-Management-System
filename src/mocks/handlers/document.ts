@@ -7,6 +7,9 @@ import {
 
 let documents: DocumentBackendDto[] = [...initialDocuments];
 
+// Giữ nội dung tệp đã upload để download trả đúng dữ liệu gốc trong phiên mock.
+const uploadedFiles = new Map<string, File>();
+
 // Tìm kiếm tài liệu theo tên gốc hoặc tên đầy đủ kèm phần mở rộng.
 const findDocIndex = (name: string): number => {
   const query = name.toLowerCase().trim();
@@ -27,10 +30,10 @@ export const documentHandlers = [
     return HttpResponse.json(
       documents.map((d) => {
         let name = d.fileName;
-        const ext = d.fileExtension.startsWith(".")
-          ? d.fileExtension
-          : `.${d.fileExtension}`;
-        if (name.toLowerCase().endsWith(ext.toLowerCase())) {
+        const ext = d.fileExtension
+          ? `.${d.fileExtension.replace(/^\.+/, "")}`
+          : "";
+        if (ext && name.toLowerCase().endsWith(ext.toLowerCase())) {
           name = name.slice(0, -ext.length);
         }
         return {
@@ -47,29 +50,18 @@ export const documentHandlers = [
   http.post("/api/Document", async ({ request }) => {
     if (shouldPassthrough("document")) return passthrough();
     const formData = await request.formData();
-    const file = formData.get("file") || formData.get("FileUpload");
-    let fileName = String(
-      formData.get("FileName") || formData.get("fileName") || "",
-    );
-    let fileExtension = String(
-      formData.get("FileExtension") || formData.get("fileExtension") || "",
-    );
-
-    if (file instanceof File && !fileName) {
-      const dotIdx = file.name.lastIndexOf(".");
-      fileName = dotIdx !== -1 ? file.name.slice(0, dotIdx) : file.name;
-      if (!fileExtension)
-        fileExtension = dotIdx !== -1 ? file.name.slice(dotIdx) : ".pdf";
+    const file = formData.get("FileUpload") || formData.get("file");
+    if (!(file instanceof File)) {
+      return new HttpResponse("Missing FileUpload", { status: 400 });
     }
 
-    if (!fileName) {
-      fileName = `Document_${Date.now()}`;
-    }
-    if (!fileExtension) {
-      fileExtension = ".pdf";
-    }
-
-    const fullFileName = `${fileName}${fileExtension}`;
+    const fullFileName = file.name;
+    const dotIndex = fullFileName.lastIndexOf(".");
+    const hasExtension = dotIndex > 0;
+    const fileName = hasExtension
+      ? fullFileName.slice(0, dotIndex)
+      : fullFileName;
+    const fileExtension = hasExtension ? fullFileName.slice(dotIndex) : "";
     const filePath = `/app/Documents/${fullFileName}`;
 
     const newDoc: DocumentBackendDto = {
@@ -77,10 +69,11 @@ export const documentHandlers = [
       filePath,
       fileExtension,
       uploadDate: new Date().toISOString(),
-      sizeBytes: file instanceof File ? file.size : 1024,
+      sizeBytes: file.size,
     };
 
-    const existingIndex = findDocIndex(fileName);
+    uploadedFiles.set(filePath, file);
+    const existingIndex = documents.findIndex((doc) => doc.filePath === filePath);
     if (existingIndex !== -1) {
       documents[existingIndex] = newDoc;
     } else {
@@ -106,16 +99,18 @@ export const documentHandlers = [
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
     const doc = documents[index];
-    const downloadName = doc.fileName
-      .toLowerCase()
-      .endsWith(doc.fileExtension.toLowerCase())
-      ? doc.fileName
-      : `${doc.fileName}${doc.fileExtension}`;
+    const content = uploadedFiles.get(doc.filePath);
+    if (!content) {
+      return new HttpResponse(
+        "Không có nội dung tệp trong phiên mock. Vui lòng upload lại.",
+        { status: 404 },
+      );
+    }
 
-    return new HttpResponse(`Mock binary content of ${downloadName}`, {
+    return new HttpResponse(content, {
       headers: {
-        "Content-Type": "application/octet-stream",
-        "Content-Disposition": `attachment; filename="${encodeURIComponent(downloadName)}"`,
+        "Content-Type": content.type || "application/octet-stream",
+        "Content-Disposition": `attachment; filename="${encodeURIComponent(content.name)}"`,
       },
     });
   }),
@@ -132,6 +127,7 @@ export const documentHandlers = [
     if (index === -1) {
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     }
+    uploadedFiles.delete(documents[index].filePath);
     documents.splice(index, 1);
     return new HttpResponse("true", {
       headers: { "Content-Type": "text/plain" },

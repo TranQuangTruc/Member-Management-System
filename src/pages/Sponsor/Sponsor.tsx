@@ -29,6 +29,7 @@ import type {
 import { loadSponsorCustomers } from "../../utils/sponsor";
 import { mapSponsorList } from "../../utils/mapper/mapperSponsor";
 import { toDateKey } from "../../utils/date";
+import { date, exportTableCsv } from "../../utils/downloadCsvCustomer";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -76,6 +77,7 @@ const Sponsor = () => {
     : "9999-12-31T23:59:59.9999999Z";
   const [records, setRecords] = useState<SponsorRecord[]>([]);
   const [customers, setCustomers] = useState<SponsorCustomer[]>([]);
+  const [customersLoaded, setCustomersLoaded] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -91,6 +93,7 @@ const Sponsor = () => {
   const selectedRecord = sponsors.find(
     (record) => record.id === selectedInfoId,
   );
+  const needsCustomers = isAddOpen || selectedInfoId !== null;
 
   // Chỉ cập nhật trang sau thao tác ghi khi người dùng vẫn ở màn hình này.
   useEffect(() => {
@@ -107,15 +110,22 @@ const Sponsor = () => {
     if (!canDelete) setSelectedDeleteId(null);
   }, [canRead, canAdd, canDelete]);
 
-  // Dùng chung dữ liệu Search để hiển thị khách hàng và chọn người tài trợ trong form.
+  // Chỉ tải Search khi mở form; dùng lại dữ liệu cho các lần mở tiếp theo.
   useEffect(() => {
-    setCustomers([]);
-    if (!canRead) return;
+    if (!canRead) {
+      setCustomers([]);
+      setCustomersLoaded(false);
+      return;
+    }
+    if (!needsCustomers || customersLoaded) return;
     const controller = new AbortController();
     const fetchCustomers = async () => {
       try {
         const response = await loadSponsorCustomers(controller.signal);
-        if (!controller.signal.aborted) setCustomers(response);
+        if (!controller.signal.aborted) {
+          setCustomers(response);
+          setCustomersLoaded(true);
+        }
       } catch (requestError) {
         if (!controller.signal.aborted) {
           toast.error(
@@ -128,7 +138,7 @@ const Sponsor = () => {
     };
     void fetchCustomers();
     return () => controller.abort();
-  }, [canRead]);
+  }, [canRead, needsCustomers, customersLoaded]);
 
   // Tải danh sách và bỏ kết quả khi người dùng đã đổi trang hoặc phạm vi.
   const fetchList = useCallback(
@@ -212,11 +222,46 @@ const Sponsor = () => {
     if (page > lastPage) setPage(lastPage);
   }, [page, total, setPage]);
 
-  // Chưa có API xuất toàn bộ nên không xuất CSV từ trang đang xem.
-  const handleExport = useCallback(() => {
+  // Xuất toàn bộ tài trợ theo bộ lọc hiện tại, không phụ thuộc trang đang xem.
+  const handleExport = useCallback(async () => {
     if (!canRead) return;
-    toast.info("Chức năng xuất CSV chưa được hỗ trợ.");
-  }, [canRead]);
+    await exportTableCsv<SponsorRecord>({
+      filename: `danh-sach-tai-tro-${date}.csv`,
+      headers: [
+        "STT",
+        "Tên Khách hàng",
+        "Sản phẩm tài trợ",
+        "Đơn vị",
+        "Số lượng",
+        "Thành tiền (VNĐ)",
+        "Ngày tài trợ",
+      ],
+      fetchData: async () => {
+        const params = { memberCode, from, to, searchText: search };
+        const { count } = await getCountSponsor(params);
+        if (!count) return [];
+        return getListSponsor({
+          ...params,
+          pageNumber: 1,
+          pageSize: count,
+        });
+      },
+      mapRow: (item, index) => {
+        const record = mapSponsorList([item], customers)[0];
+        return [
+          String(index + 1),
+          record.customerName ?? "",
+          record.product ?? "",
+          record.unit ?? "",
+          record.quantity === undefined ? "" : String(record.quantity),
+          record.quantity !== undefined && record.unitPrice !== undefined
+            ? String(record.quantity * record.unitPrice)
+            : "",
+          record.date ?? "",
+        ];
+      },
+    });
+  }, [canRead, memberCode, from, to, search, customers]);
 
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -412,6 +457,7 @@ const Sponsor = () => {
         <DateRangePicker
           label="Ngày tài trợ"
           value={dateRange}
+          allowClear
           onChange={(value) => {
             setDateRange(value);
             setPage(1);
@@ -442,7 +488,6 @@ const Sponsor = () => {
           currentPage={page}
           pageSize={PAGE_SIZE}
           onChange={setPage}
-          hideOnSinglePage={false}
           className={styles.pagination}
         />
       )}

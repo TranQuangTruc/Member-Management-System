@@ -129,6 +129,32 @@ export const useTableParams = <T extends Record<string, string>>({
     [defaultFilters, setSearchParams],
   );
 
+  const setMultipleFilters = useCallback(
+    (updates: Partial<T>) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+
+          // Gộp các điều kiện trong một lần cập nhật để tránh ghi mất nhau.
+          for (const key of Object.keys(updates) as Array<keyof T>) {
+            const value = updates[key];
+
+            if (!value || value === defaultFilters[key]) {
+              next.delete(String(key));
+            } else {
+              next.set(String(key), value);
+            }
+          }
+
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [defaultFilters, setSearchParams],
+  );
+
   // Đặt lại toàn bộ tìm kiếm, bộ lọc và số trang về mặc định.
   const resetAll = useCallback(() => {
     setSearchParams(
@@ -154,6 +180,7 @@ export const useTableParams = <T extends Record<string, string>>({
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
     resetAll,
   };
 };
