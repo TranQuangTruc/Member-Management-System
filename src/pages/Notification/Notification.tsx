@@ -63,7 +63,7 @@ const Notification: React.FC = () => {
     setSearchInput,
     filters,
     setFilter,
-    setFilters,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       channel: "",
@@ -280,7 +280,7 @@ const Notification: React.FC = () => {
               label="Thời gian gửi"
               value={dateRange}
               onChange={(value) =>
-                setFilters({
+                setMultipleFilters({
                   startDate: value.startDate,
                   endDate: value.endDate,
                 })

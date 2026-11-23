@@ -2,6 +2,7 @@ import { http, HttpResponse, delay } from "msw";
 import { getMockEnterprises } from "./enterpriseCustomer";
 import { getMockIndividuals } from "./individualCustomer";
 import { getMockCommittees } from "./committee";
+import { getMockPartners } from "./partner";
 import type { SearchMemberDto } from "../../services/apiMeeting";
 
 const toStr = (value: unknown): string => {
@@ -41,6 +42,31 @@ const getSearchMembers = (): SearchMemberDto[] => [
     targetCustomers: "",
     size: "",
   })),
+  ...getMockPartners().map((partner): SearchMemberDto => {
+    if ("nameVi" in partner) {
+      return {
+        loginCode: partner.loginCode,
+        memberName: partner.nameVi || partner.loginCode,
+        email: partner.leaderEmail || "",
+        memberType: "CustomerPartner",
+        field: "",
+        market: "",
+        targetCustomers: "",
+        size: "",
+      };
+    }
+
+    return {
+      loginCode: partner.loginCode,
+      memberName: partner.fullName || partner.loginCode,
+      email: partner.email || "",
+      memberType: "IndividualPartner",
+      field: toStr(partner.field),
+      market: "",
+      targetCustomers: "",
+      size: "",
+    };
+  }),
 ];
 
 const isWildcard = (value: string): boolean =>
@@ -66,6 +92,8 @@ const memberTypeCodes: Record<string, string> = {
   Executive: "1",
   Enterprise: "2",
   Individual: "3",
+  CustomerPartner: "4",
+  IndividualPartner: "5",
 };
 
 // Danh sách và count dùng cùng điều kiện; chỉ phân trang sau khi lọc.

@@ -123,7 +123,7 @@ export const useTableParams = <T extends Record<string, string>>({
     [defaultFilters, setSearchParams],
   );
 
-  const setFilters = useCallback(
+  const setMultipleFilters = useCallback(
     (updates: Partial<T>) => {
       setSearchParams(
         (prev) => {
@@ -174,7 +174,7 @@ export const useTableParams = <T extends Record<string, string>>({
     flushSearch,
     filters,
     setFilter,
-    setFilters,
+    setMultipleFilters,
     resetAll,
   };
 };
