@@ -18,6 +18,7 @@ import { parseCsv } from "../../utils/parseCsvCustomer";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { clubCsvRows } from "../../utils/club";
 import { useTableParams } from "../../hooks/useTableParams";
+import { toast } from "../../utils/toast";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Club.module.css";
 
@@ -36,10 +37,12 @@ type ListProps<T> = {
   menu: (record: T) => ActionMenuOption[];
   addPath: string;
   deleteMessage: string;
-  onDelete: (record: T) => boolean;
+  onDelete: (record: T) => boolean | void;
   csvHeaders: string[];
   csvRow: (record: T) => string[];
-  prepareImport: (rows: Record<string, string>[]) => () => void;
+  prepareImport?: (rows: Record<string, string>[]) => () => void;
+  loading?: boolean;
+  error?: string;
   canCreate?: boolean;
   canExport?: boolean;
   children?: ReactNode;
@@ -61,6 +64,8 @@ const ClubList = <T extends { id: string }>({
   csvHeaders,
   csvRow,
   prepareImport,
+  loading = false,
+  error = "",
   canCreate = true,
   canExport = true,
   children,
@@ -85,6 +90,7 @@ const ClubList = <T extends { id: string }>({
     search,
     searchInput,
     setSearchInput,
+    flushSearch,
     filters: filterValues,
     setFilter,
   } = useTableParams({
@@ -113,6 +119,9 @@ const ClubList = <T extends { id: string }>({
     page,
     Math.max(1, Math.ceil(filtered.length / CLUB_PAGE_SIZE)),
   );
+  useEffect(() => {
+    if (!loading && page !== currentPage) setPage(currentPage);
+  }, [loading, page, currentPage, setPage]);
   const current = useRef({ filtered, csvHeaders, csvRow, prepareImport });
   useEffect(() => {
     const nav = headingRef.current?.querySelector("nav");
@@ -141,6 +150,10 @@ const ClubList = <T extends { id: string }>({
     const upload = async (file: File) => {
       setMessage("");
       setPendingImport(null);
+      if (!current.current.prepareImport) {
+        toast.info("Chức năng nhập danh sách câu lạc bộ chưa có API.");
+        return;
+      }
       try {
         if (
           !/\.csv$/i.test(file.name) ||
@@ -247,7 +260,7 @@ const ClubList = <T extends { id: string }>({
               text="Xác nhận"
               onClick={() => {
                 try {
-                  current.current.prepareImport(pendingImport.rows)();
+                  current.current.prepareImport?.(pendingImport.rows)();
                   setPendingImport(null);
                   setPage(1);
                 } catch (error) {
@@ -278,13 +291,16 @@ const ClubList = <T extends { id: string }>({
           <Search
             value={searchInput}
             onChange={setSearchInput}
+            onKeyDown={(event) => { if (event.key === "Enter") flushSearch(); }}
             className={styles["search-control"]}
           />
         </div>
         <div className={styles["table-scroll"]}>
           <Table
             columns={tableColumns}
-            data={filtered.slice(
+            loading={loading}
+            emptyText={error ? "Không thể tải dữ liệu câu lạc bộ." : "Không có dữ liệu phù hợp"}
+            data={loading ? [] : filtered.slice(
               (currentPage - 1) * CLUB_PAGE_SIZE,
               currentPage * CLUB_PAGE_SIZE,
             )}
@@ -293,20 +309,20 @@ const ClubList = <T extends { id: string }>({
           />
         </div>
       </div>
-      <div className={styles.pagination}>
+      {!loading && <div className={styles.pagination}>
         <Pagination
           total={filtered.length}
           currentPage={currentPage}
           pageSize={CLUB_PAGE_SIZE}
           onChange={setPage}
         />
-      </div>
+      </div>}
       <ConfirmModal
         open={Boolean(pendingDelete)}
         message={deleteMessage}
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => {
-          if (pendingDelete && !onDelete(pendingDelete))
+          if (pendingDelete && onDelete(pendingDelete) === false)
             setMessage("Bản ghi không còn tồn tại.");
           setPendingDelete(null);
         }}
