@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import IndividualForm from "./IndividualForm";
-import { IndividualFormValues } from "../../../types/typesCustomer";
+import { IndividualFormState } from "../../../types/typesCustomer";
 import {
   getIndividualCustomer,
   putIndividualCustomer,
@@ -13,7 +13,7 @@ const IndividualEdit = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const [customer, setCustomer] = useState<IndividualFormValues | null>(
+  const [customer, setCustomer] = useState<IndividualFormState | null>(
     location.state?.customer ?? null,
   );
 
@@ -33,7 +33,7 @@ const IndividualEdit = () => {
     handleLoadCustomer();
   }, [id, location.state]);
 
-  const handleEdit = async (value: IndividualFormValues) => {
+  const handleEdit = async (value: IndividualFormState) => {
     try {
       const data = await putIndividualCustomer(value);
       if (data.msg !== "Updated") {

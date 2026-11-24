@@ -1,0 +1,88 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
+import PartnerForm from "./PartnerForm";
+import {
+  buildPartnerPayload,
+  extractAdditionalContacts,
+  mapPartnerToForm,
+} from "../../../utils/mapper/mapperPartner";
+import type { ContactInfo, FormValues } from "../../../types/typesPartner";
+import {
+  getPartnerByCode,
+  updatePartnerApi,
+} from "../../../services/apiPartner";
+import type { Partner } from "../../../types/typesPartner";
+import styles from "./PartnerForm.module.css";
+
+// Trang chỉnh sửa thông tin đối tác theo mã đăng nhập.
+const PartnerEdit = () => {
+  // Trang cập nhật thông tin đối tác ở chế độ edit.
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [partner, setPartner] = useState<Partner | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    // Tải thông tin đối tác hiện tại từ API để điền vào form chỉnh sửa.
+    if (!id) return;
+    let active = true;
+    setLoading(true);
+
+    getPartnerByCode(id)
+      .then((data) => {
+        if (!active || !data) return;
+        setPartner(data);
+      })
+      .catch((err) => {
+        console.error("Lỗi tải thông tin đối tác để chỉnh sửa:", err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  const handleEdit = async (
+    values: FormValues,
+    additionalContacts: ContactInfo[],
+  ) => {
+    // Gửi yêu cầu cập nhật thông tin đối tác qua API và quay lại trang trước.
+    if (!id || !partner) return;
+    const updatedData = buildPartnerPayload(
+      values,
+      additionalContacts,
+      partner,
+    );
+    await updatePartnerApi(id, updatedData);
+    navigate(-1);
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>Đang tải thông tin đối tác...</h1>
+        </div>
+      </div>
+    );
+  }
+
+  if (!partner) return <CustomerNotFound />;
+
+  return (
+    <PartnerForm
+      key={id}
+      mode="edit"
+      initialValues={mapPartnerToForm(partner)}
+      initialContacts={extractAdditionalContacts(partner)}
+      onSubmit={handleEdit}
+    />
+  );
+};
+
+export default PartnerEdit;
+

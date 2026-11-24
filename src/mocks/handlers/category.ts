@@ -2,14 +2,12 @@ import { http, HttpResponse, passthrough } from "msw";
 import { shouldPassthrough } from "../mockConfig";
 import {
   initialCertificates,
-  initialClubs,
   initialFields,
   initialIndustries,
   initialMarkets,
   initialOrganizations,
   initialTargetCustomers,
   type CategoryBackendDto,
-  type ClubBackendDto,
   type FieldBackendDto,
   type IndustryBackendDto,
 } from "../data/category.mock";
@@ -20,7 +18,6 @@ let industries: IndustryBackendDto[] = [...initialIndustries];
 let fields: FieldBackendDto[] = [...initialFields];
 let markets: CategoryBackendDto[] = [...initialMarkets];
 let targetCustomers: CategoryBackendDto[] = [...initialTargetCustomers];
-let clubs: ClubBackendDto[] = [...initialClubs];
 let businessCategories: CategoryBackendDto[] = [
   {
     code: "DN86",
@@ -553,82 +550,6 @@ export const categoryHandlers = [
     if (index === -1)
       return new HttpResponse(null, { status: 404, statusText: "Not Found" });
     targetCustomers.splice(index, 1);
-    return new HttpResponse("true", {
-      headers: { "Content-Type": "text/plain" },
-    });
-  }),
-
-  // Lấy toàn bộ danh sách câu lạc bộ trực thuộc
-  http.get("/api/Club", () => {
-    if (shouldPassthrough("club")) return passthrough();
-    return HttpResponse.json(clubs);
-  }),
-
-  // Lấy chi tiết câu lạc bộ theo mã
-  http.get("/api/Club/:code", ({ params }) => {
-    if (shouldPassthrough("club")) return passthrough();
-    const code = String(params.code);
-    const club = clubs.find((c) => c.code.toLowerCase() === code.toLowerCase());
-    if (!club)
-      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
-    return HttpResponse.json(club);
-  }),
-
-  // Thêm mới câu lạc bộ chuyên đề
-  http.post("/api/Club", async ({ request }) => {
-    if (shouldPassthrough("club")) return passthrough();
-    const body = (await request.json()) as ClubBackendDto;
-    if (clubs.some((c) => c.code.toLowerCase() === body.code.toLowerCase())) {
-      return HttpResponse.json(
-        { message: "Mã câu lạc bộ đã tồn tại" },
-        { status: 400 },
-      );
-    }
-    const newClub: ClubBackendDto = {
-      code: body.code.trim(),
-      nameVi: body.nameVi.trim(),
-      nameEn: body.nameEn || "",
-      shortName: body.shortName || "",
-      address: body.address || "",
-      phone: body.phone || "",
-      email: body.email || "",
-      foundedDate: body.foundedDate || new Date().toISOString(),
-      industry: body.industry || "Công nghệ thông tin",
-      field: body.field || "",
-      market: body.market || "Toàn quốc",
-      isActive: body.isActive !== undefined ? body.isActive : true,
-    };
-    clubs.push(newClub);
-    return HttpResponse.json(newClub, { status: 200 });
-  }),
-
-  // Cập nhật câu lạc bộ theo mã
-  http.put("/api/Club/:code", async ({ params, request }) => {
-    if (shouldPassthrough("club")) return passthrough();
-    const code = String(params.code);
-    const body = (await request.json()) as Partial<ClubBackendDto>;
-    const index = clubs.findIndex(
-      (c) => c.code.toLowerCase() === code.toLowerCase(),
-    );
-    if (index === -1)
-      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
-    clubs[index] = {
-      ...clubs[index],
-      ...body,
-    };
-    return HttpResponse.json(clubs[index]);
-  }),
-
-  // Xóa câu lạc bộ theo mã
-  http.delete("/api/Club/:code", ({ params }) => {
-    if (shouldPassthrough("club")) return passthrough();
-    const code = String(params.code);
-    const index = clubs.findIndex(
-      (c) => c.code.toLowerCase() === code.toLowerCase(),
-    );
-    if (index === -1)
-      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
-    clubs.splice(index, 1);
     return new HttpResponse("true", {
       headers: { "Content-Type": "text/plain" },
     });

@@ -3,7 +3,7 @@ import type {
   EnterpriseFormValues,
   Errors,
   FormMode,
-  IndividualFormValues,
+  IndividualFormState,
 } from "../../types/typesCustomer";
 import {
   EMAIL_REGEX,
@@ -91,7 +91,7 @@ export const validateContactField = (
  * Validate regex cho từng trường của cá nhân khi người dùng đang nhập liệu (Real-time).
  */
 export const validateIndividualField = (
-  key: keyof IndividualFormValues,
+  key: keyof IndividualFormState,
   value: any,
   _mode: FormMode = "create",
 ): string | undefined => {
@@ -155,7 +155,7 @@ export const validateEnterprise = (
  * Validate form cá nhân khi submit.
  */
 export const validateIndividual = (
-  values: IndividualFormValues,
+  values: IndividualFormState,
   mode: FormMode = "create",
 ): Errors => {
   const errors: Errors = {};

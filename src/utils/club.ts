@@ -7,7 +7,6 @@ import type {
 } from "../types/typesClub";
 import type { Errors } from "../types/typesCustomer";
 import { checkRequired, validateCommonField } from "./validate/validateCommon";
-import { getClubSnapshot } from "../data/clubs.mock";
 import {
   certificateOptions,
   fieldOptions,
@@ -278,26 +277,13 @@ export const validateClubCustomer = (
         )
       : {};
 
-  // Câu lạc bộ và doanh nghiệp được chọn phải còn tồn tại và thuộc đúng phạm vi.
-  const snapshot = getClubSnapshot();
+  // Câu lạc bộ và doanh nghiệp được chọn phải thuộc đúng phạm vi.
   if (
     kind === "enterprise" &&
-    values.clubs.some((id) => !snapshot.clubs.some((club) => club.id === id))
+    Array.isArray(values.clubs) &&
+    values.clubs.length === 0
   )
-    leaderErrors.clubs = "Câu lạc bộ được chọn không còn tồn tại.";
-  if (
-    kind === "partner" &&
-    partnerType === "company" &&
-    values.organisationId &&
-    !snapshot.customers.some(
-      (customer) =>
-        customer.clubId === clubId &&
-        customer.kind === "enterprise" &&
-        customer.id === values.organisationId,
-    )
-  )
-    leaderErrors.organisationId =
-      "Doanh nghiệp không thuộc câu lạc bộ hiện tại hoặc không còn tồn tại.";
+    leaderErrors.clubs = "Vui lòng chọn ít nhất một câu lạc bộ.";
   return {
     ...checkClubFields(values, required),
     ...leaderErrors,

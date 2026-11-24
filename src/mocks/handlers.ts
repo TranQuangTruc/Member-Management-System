@@ -2,6 +2,7 @@ import { activityHandlers } from "./handlers/activity";
 import { adminAccountHandlers } from "./handlers/adminAccount";
 import { authHandlers } from "./handlers/auth";
 import { categoryHandlers } from "./handlers/category";
+import { clubHandlers } from "./handlers/club";
 import { committeeHandlers } from "./handlers/committee";
 import { documentHandlers } from "./handlers/document";
 import { enterpriseCustomerHandlers } from "./handlers/enterpriseCustomer";
@@ -30,9 +31,8 @@ export const handlers = [
     ? memberFeeHandlers
     : []),
   ...(isTestEnv || mockConfig.sponsor ? sponsorHandlers : []),
-  ...(isTestEnv || mockConfig.category || mockConfig.club
-    ? categoryHandlers
-    : []),
+  ...(isTestEnv || mockConfig.category ? categoryHandlers : []),
+  ...(isTestEnv || mockConfig.club ? clubHandlers : []),
   ...(isTestEnv || mockConfig.notification ? notificationHandlers : []),
   ...(isTestEnv || mockConfig.document ? documentHandlers : []),
 ];

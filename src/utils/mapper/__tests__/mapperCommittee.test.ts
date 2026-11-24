@@ -30,7 +30,7 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
   // 1. mapFormToApiCommittee
   // ---------------------------------------------------------------------------
   describe("mapFormToApiCommittee() - Chuyển đổi Form UI sang API Payload", () => {
-    test("1.1 Chuyển đổi chuẩn xác: map đúng trường, gender boolean true, incumbency mảng chuỗi", () => {
+    test("1.1 Chuyển đổi chuẩn xác: map đúng trường, gender boolean true, incumbency chuỗi nối dấu chấm phẩy", () => {
       const payload = mapFormToApiCommittee(sampleValidForm);
 
       expect(payload.loginCode).toBe("BCH01");
@@ -39,10 +39,9 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
       expect(payload.email).toBe("tuan.nguyen@dhqg.edu.vn");
       expect(payload.gender).toBe(true);
       expect(payload.leaderGender).toBe(true);
-      expect(payload.incumbency).toEqual([
-        "Khóa I (2020-2023)",
-        "Khóa II (2023-2026)",
-      ]);
+      expect(payload.incumbency).toBe(
+        "Khóa I (2020-2023); Khóa II (2023-2026)"
+      );
       expect(payload.operationStatus).toBe(true);
       expect(payload.avatarUrl).toBe("data:image/png;base64,iVBORw0KGgo...");
       expect(payload.dateOfBirth).toBe(new Date("1975-04-10").toISOString());

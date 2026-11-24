@@ -1,17 +1,15 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Radio from "../../../components/Radio/Radio";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
+import { emptyClubCustomer } from "../../../constants/initialValues";
 import {
+  getClubCustomerById,
+  getClubCustomers,
   addClubCustomer,
-  emptyClubCustomer,
-  getClub,
-  getClubCustomer,
-  getClubSnapshot,
-  subscribeClubs,
   updateClubCustomer,
-} from "../../../data/clubs.mock";
+} from "../../../services/apiClubCustomer";
 import {
   certificateOptions,
   fieldOptions,
@@ -21,20 +19,22 @@ import {
   sizeOptions,
   targetCustomerOptions,
   yesNoOptions,
+  type Option,
 } from "../../../constants/options";
 import type {
+  ClubCustomer,
   ClubCustomerValues,
   ClubMode,
   CustomerKind,
   PartnerKind,
 } from "../../../types/typesClub";
 import type { Contact, Errors } from "../../../types/typesCustomer";
-import { normalizeText } from "../../../utils/search";
 import { updateClubErrors, validateClubCustomer } from "../../../utils/club";
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { formatMoneyInput } from "../../../utils/formatCustomer";
 import { ClubContacts, FormFields, FormShell, type Field } from "../FormFields";
 import ClubNotice from "../ClubNotice";
+import { useClubs } from "../useClubs";
 import styles from "../Club.module.css";
 
 const regions = [
@@ -89,10 +89,27 @@ const CustomerFields = ({
   const [values, setValues] = useState(initialValues);
   const [partnerType, setPartnerType] = useState<PartnerKind>(initialPartner);
   const [errors, setErrors] = useState<Errors>({});
+  const [enterpriseOptions, setEnterpriseOptions] = useState<Option[]>([]);
+  const { clubs } = useClubs();
   const readOnly = mode === "view";
   const company = kind === "enterprise" || partnerType === "company";
-  const snapshot = getClubSnapshot();
   const listPath = `/clubs/${clubId}/customers/${kind}`;
+
+  useEffect(() => {
+    // Tải danh sách doanh nghiệp trong câu lạc bộ để chọn tổ chức liên kết
+    if (kind === "partner" && company) {
+      getClubCustomers(clubId, "enterprise")
+        .then((list) => {
+          setEnterpriseOptions(
+            list.map((record) => ({
+              value: record.id,
+              label: record.nameVi,
+            })),
+          );
+        })
+        .catch(() => {});
+    }
+  }, [clubId, kind, company]);
 
   // Hủy bản nháp và quay lại bước chọn loại đối tác, kể cả khi mở URL trực tiếp.
   const close = () => {
@@ -121,30 +138,25 @@ const CustomerFields = ({
         : value;
     changeValues({ ...values, [name]: nextValue }, { [name]: nextValue });
   };
-  // Kiểm tra các yêu cầu theo đúng loại khách hàng và tính duy nhất của mã trong Club.
+  // Kiểm tra các yêu cầu theo đúng loại khách hàng trong câu lạc bộ.
   const validate = (nextValues: ClubCustomerValues = values) => {
-    const checked = validateClubCustomer(nextValues, kind, partnerType, clubId);
-    if (
-      getClubSnapshot().customers.some(
-        (record) =>
-          record.clubId === clubId &&
-          record.id !== id &&
-          normalizeText(record.loginCode) ===
-            normalizeText(nextValues.loginCode),
-      )
-    )
-      checked.loginCode = "Mã đăng nhập đã tồn tại trong câu lạc bộ.";
-    return checked;
+    return validateClubCustomer(nextValues, kind, partnerType, clubId);
   };
-  // Chỉ đóng form sau khi ghi được đúng ID thuộc Club hiện tại.
-  const save = () => {
-    const saved =
-      mode === "edit"
-        ? Boolean(id && updateClubCustomer(clubId, kind, id, values))
-        : Boolean(addClubCustomer(clubId, kind, partnerType, values));
-    if (!saved) return "Câu lạc bộ hoặc khách hàng không còn tồn tại.";
-    navigate(listPath);
-    return undefined;
+  // Lưu thông tin khách hàng mới hoặc cập nhật thông tin qua API.
+  const save = async () => {
+    try {
+      if (mode === "edit" && id) {
+        await updateClubCustomer(clubId, kind, id, values);
+      } else {
+        await addClubCustomer(clubId, kind, partnerType, values);
+      }
+      navigate(listPath);
+      return undefined;
+    } catch (err: unknown) {
+      return err instanceof Error
+        ? err.message
+        : "Không thể lưu thông tin khách hàng.";
+    }
   };
   // Ghép các định nghĩa trường với component có sẵn, không nhân bản JSX của từng control.
   const fields = (items: Field[]) => (
@@ -404,16 +416,7 @@ const CustomerFields = ({
                   label: "Doanh nghiệp",
                   type: "select",
                   required: true,
-                  options: snapshot.customers
-                    .filter(
-                      (record) =>
-                        record.clubId === clubId &&
-                        record.kind === "enterprise",
-                    )
-                    .map((record) => ({
-                      value: record.id,
-                      label: record.nameVi,
-                    })),
+                  options: enterpriseOptions,
                 },
               ])}
             </FormSection>
@@ -448,9 +451,9 @@ const CustomerFields = ({
                           type: "select" as const,
                           required: true,
                           multiple: true,
-                          options: snapshot.clubs.map((club) => ({
-                            label: club.nameVi,
-                            value: club.id,
+                          options: clubs.map((c) => ({
+                            label: c.nameVi,
+                            value: c.id || c.code,
                           })),
                         },
                       ]
@@ -531,11 +534,46 @@ const CustomerForm = ({
   mode: ClubMode;
   kind: CustomerKind;
 }) => {
+  // Quản lý form thêm mới, xem chi tiết và chỉnh sửa khách hàng câu lạc bộ
   const { clubId = "", id } = useParams();
-  useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  const customer = getClubCustomer(clubId, kind, id);
-  if (!getClub(clubId) || (mode !== "create" && !customer))
-    return <ClubNotice />;
+  const [customer, setCustomer] = useState<ClubCustomer | null>(null);
+  const [loading, setLoading] = useState(mode !== "create");
+  const { clubs, loading: clubsLoading } = useClubs();
+
+  const club = clubs.find(
+    (c) =>
+      c.code.toLowerCase() === clubId.toLowerCase() ||
+      c.id.toLowerCase() === clubId.toLowerCase(),
+  );
+
+  useEffect(() => {
+    // Tải thông tin chi tiết khách hàng câu lạc bộ khi chỉnh sửa hoặc xem
+    if (mode === "create" || !id) return;
+    let active = true;
+    getClubCustomerById(clubId, kind, id)
+      .then((data) => {
+        if (active) setCustomer(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [clubId, kind, id, mode]);
+
+  if (clubsLoading || loading) {
+    return (
+      <ClubNotice
+        title="Đang tải dữ liệu"
+        message="Đang tải thông tin khách hàng..."
+      />
+    );
+  }
+
+  if (!club || (mode !== "create" && !customer)) return <ClubNotice />;
+
   return (
     <CustomerFields
       key={`${clubId}-${kind}-${id ?? "new"}-${mode}`}

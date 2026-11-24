@@ -3,6 +3,12 @@ import {
   mapApiToFormPartner,
   getEnterpriseNumber,
   getInternationalNumber,
+  formatGenderForForm,
+  createEmptyValues,
+  createEmptyContact,
+  mapPartnerToForm,
+  extractAdditionalContacts,
+  buildPartnerPayload,
 } from "../mapperPartner";
 import {
   CustomerPartner,
@@ -166,6 +172,65 @@ describe("Tab 4: Đối Tác - mapperPartner.ts (Kiểm thử tìm lỗi & Biên
       expect(getInternationalNumber("0")).toBe(0);
       expect(getInternationalNumber()).toBe(0);
       expect(getInternationalNumber(undefined)).toBe(0);
+    });
+  });
+
+  describe("Hàm mapper giữa Form và Partner UI Model", () => {
+    test("4.1 formatGenderForForm định dạng chính xác các kiểu dữ liệu", () => {
+      expect(formatGenderForForm(true)).toBe("male");
+      expect(formatGenderForForm(0)).toBe("male");
+      expect(formatGenderForForm("0")).toBe("male");
+      expect(formatGenderForForm("male")).toBe("male");
+
+      expect(formatGenderForForm(false)).toBe("female");
+      expect(formatGenderForForm(1)).toBe("female");
+      expect(formatGenderForForm("1")).toBe("female");
+      expect(formatGenderForForm("female")).toBe("female");
+
+      expect(formatGenderForForm(undefined)).toBe("");
+      expect(formatGenderForForm(null)).toBe("");
+    });
+
+    test("4.2 createEmptyValues và createEmptyContact trả về đối tượng khởi tạo hợp lệ", () => {
+      const emptyVals = createEmptyValues();
+      expect(emptyVals.partnerType).toBe("company");
+      expect(emptyVals.loginCode).toBe("");
+      expect(emptyVals.personalInfo).toBeDefined();
+
+      const emptyContact = createEmptyContact();
+      expect(emptyContact.name).toBe("");
+      expect(emptyContact.phone).toBe("");
+    });
+
+    test("4.3 mapPartnerToForm và extractAdditionalContacts chuyển đổi hai chiều chính xác", () => {
+      const partner: Partner = {
+        loginCode: "DT001",
+        cardCode: "CARD01",
+        name: "Công ty ABC",
+        partnerType: "company",
+        category: "vn",
+        isActive: true,
+        headOffice: "Hà Nội",
+        contacts: [
+          { fullName: "Nguyễn Văn A", phone: "0901234567", gender: "male" },
+          { fullName: "Trần Thị B", phone: "0912345678", gender: "female" },
+        ],
+      };
+
+      const formValues = mapPartnerToForm(partner);
+      expect(formValues.loginCode).toBe("DT001");
+      expect(formValues.companyNameVi).toBe("Công ty ABC");
+      expect(formValues.contactName).toBe("Nguyễn Văn A");
+
+      const additional = extractAdditionalContacts(partner);
+      expect(additional.length).toBe(1);
+      expect(additional[0].name).toBe("Trần Thị B");
+
+      const rebuilt = buildPartnerPayload(formValues, additional, partner);
+      expect(rebuilt.loginCode).toBe("DT001");
+      expect(rebuilt.name).toBe("Công ty ABC");
+      expect(rebuilt.contacts?.length).toBe(2);
+      expect(rebuilt.contacts?.[1].fullName).toBe("Trần Thị B");
     });
   });
 });

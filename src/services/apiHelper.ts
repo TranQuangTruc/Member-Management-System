@@ -2,14 +2,27 @@ import { ApiError, CancelablePromise } from "./generated";
 
 // Gắn tín hiệu AbortSignal vào CancelablePromise để hủy yêu cầu khi cần
 export const withSignal = <T>(
-  promise: CancelablePromise<T>,
+  promise: CancelablePromise<T> | Promise<T>,
   signal?: AbortSignal,
 ): Promise<T> => {
   if (signal) {
     if (signal.aborted) {
-      promise.cancel();
+      if ("cancel" in promise && typeof (promise as any).cancel === "function") {
+        (promise as any).cancel();
+      }
     } else {
-      signal.addEventListener("abort", () => promise.cancel(), { once: true });
+      signal.addEventListener(
+        "abort",
+        () => {
+          if (
+            "cancel" in promise &&
+            typeof (promise as any).cancel === "function"
+          ) {
+            (promise as any).cancel();
+          }
+        },
+        { once: true },
+      );
     }
   }
   return promise.catch((err) => {

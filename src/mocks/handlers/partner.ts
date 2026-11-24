@@ -1,18 +1,30 @@
 import { http, HttpResponse, delay } from "msw";
 import { initialPartners, PartnerMockItem } from "../data/partner.mock";
-import type { CustomerPartner, IndividualPartner } from "../../services/generated";
 
 let partners: PartnerMockItem[] = [...initialPartners];
 
-export const getMockPartners = (): PartnerMockItem[] => [...partners];
+export const getMockPartners = (): PartnerMockItem[] => {
+  // Lấy bản sao danh sách đối tác trong bộ nhớ mock.
+  return [...partners];
+};
 
-const isWildcard = (val?: string | null) => val === "___@_@___";
+export const resetMockPartners = (): void => {
+  // Đặt lại danh sách đối tác mock về trạng thái ban đầu.
+  partners = [...initialPartners];
+};
+
+const isWildcard = (val?: string | null) => {
+  // Kiểm tra chuỗi tìm kiếm có phải ký tự đại diện wildcard không.
+  return val === "___@_@___";
+};
 
 const getPartnerName = (item: PartnerMockItem): string => {
-  return "nameVi" in item ? item.nameVi : item.fullName;
+  // Lấy tên đối tác tương ứng dù là doanh nghiệp hay cá nhân.
+  return "nameVi" in item && item.nameVi ? item.nameVi : ("fullName" in item && item.fullName ? item.fullName : "");
 };
 
 const isEnterprisePartner = (item: PartnerMockItem): boolean => {
+  // Xác định đối tác có phải là loại doanh nghiệp hay không.
   return "nameVi" in item && Boolean(item.nameVi);
 };
 
@@ -102,37 +114,65 @@ export const partnerHandlers = [
   http.post("/api/Partner", async ({ request }) => {
     const body = (await request.json()) as any;
     const isComp = Boolean(body.nameVi) || body.partnerType === "company";
+    const loginCode = body.loginCode || `DT${Date.now().toString().slice(-4)}`;
+
+    if (partners.some((p) => p.loginCode?.toLowerCase() === loginCode.toLowerCase())) {
+      return new HttpResponse("Mã đối tác đã tồn tại", { status: 400 });
+    }
+
     const newPartner: PartnerMockItem = isComp
-      ? ({
-          loginCode: body.loginCode || `DT${Date.now().toString().slice(-4)}`,
-          cardCode: body.cardCode || body.loginCode || "",
+      ? {
+          loginCode,
+          cardCode: body.cardCode || loginCode,
           nameVi: body.nameVi || body.partnerName || body.name || "",
+          nameEn: body.nameEn || "",
+          shortName: body.shortName || "",
           headOffice: body.headOffice || "",
+          transactionOffice: body.transactionOffice || "",
+          taxCode: body.taxCode || "",
+          phone: body.phone || "",
+          website: body.website || "",
+          fanpage: body.fanpage || "",
           leaderEmail: body.leaderEmail || "",
+          leaderName: body.leaderName || "",
+          leaderPhone: body.leaderPhone || "",
+          leaderPosition: body.leaderPosition || "",
+          leaderGender: body.leaderGender !== undefined ? body.leaderGender : true,
           isInternational: Boolean(body.isInternational),
           isOperating:
             body.isOperating !== undefined
               ? Boolean(body.isOperating)
               : body.operationalStatus !== undefined
                 ? Boolean(body.operationalStatus)
-                : true,
-        } as CustomerPartner)
-      : ({
-          loginCode: body.loginCode || `DT${Date.now().toString().slice(-4)}`,
-          cardCode: body.cardCode || body.loginCode || "",
+                : body.isActive !== undefined
+                  ? Boolean(body.isActive)
+                  : true,
+          contacts: body.contacts || [],
+          additionalContacts: body.additionalContacts || [],
+        }
+      : {
+          loginCode,
+          cardCode: body.cardCode || loginCode,
           fullName: body.fullName || body.partnerName || body.name || "",
+          position: body.position || "",
+          phone: body.phone || "",
           email: body.email || "",
+          unit: body.unit || "",
+          industry: body.industry || "",
+          field: body.field || "",
           isInternational: Boolean(body.isInternational),
           isOperating:
             body.isOperating !== undefined
               ? Boolean(body.isOperating)
               : body.operationalStatus !== undefined
                 ? Boolean(body.operationalStatus)
-                : true,
-        } as IndividualPartner);
+                : body.isActive !== undefined
+                  ? Boolean(body.isActive)
+                  : true,
+        };
 
     partners.unshift(newPartner);
-    return HttpResponse.json(newPartner, { status: 200 });
+    return HttpResponse.json(newPartner, { status: 201 });
   }),
 
   // 4. Lấy chi tiết đối tác: GET /api/Partner/:loginCode
@@ -158,6 +198,19 @@ export const partnerHandlers = [
         ...body,
       };
       return HttpResponse.json(partners[index]);
+    }
+    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+  }),
+
+  // 6. Xóa đối tác: DELETE /api/Partner/:loginCode
+  http.delete("/api/Partner/:loginCode", ({ params }) => {
+    const loginCode = String(params.loginCode || "").toLowerCase();
+    const index = partners.findIndex(
+      (p) => p.loginCode?.toLowerCase() === loginCode,
+    );
+    if (index !== -1) {
+      partners.splice(index, 1);
+      return HttpResponse.json({ msg: "Deleted" });
     }
     return new HttpResponse(null, { status: 404, statusText: "Not Found" });
   }),

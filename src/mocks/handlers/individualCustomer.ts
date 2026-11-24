@@ -1,6 +1,6 @@
 import { http, HttpResponse, delay } from "msw";
 import { initialIndividuals } from "../data/individual.mock";
-import type { IndividualCustomer } from "../../services/generated";
+import { Gender, type IndividualCustomer } from "../../services/generated";
 
 let individuals: IndividualCustomer[] = [...initialIndividuals];
 
@@ -97,17 +97,30 @@ export const individualCustomerHandlers = [
 
   // 4. Thêm mới: POST /api/Individual
   http.post("/api/Individual", async ({ request }) => {
-    const body = (await request.json()) as IndividualCustomer;
+    const body = (await request.json()) as any;
     if (individuals.some((item) => item.loginCode === body.loginCode)) {
       return new HttpResponse("Mã đăng nhập đã tồn tại", { status: 400 });
     }
-    individuals.unshift(body);
+    const newIndividual: IndividualCustomer = {
+      ...body,
+      isBoard:
+        body.isBoard === "yes" ||
+        body.isBoard === "true" ||
+        body.isBoard === true,
+      gender:
+        body.gender === "female"
+          ? Gender._1
+          : body.gender === "male"
+            ? Gender._0
+            : undefined,
+    };
+    individuals.unshift(newIndividual);
     return new HttpResponse("Added", { status: 200 });
   }),
 
   // 5. Cập nhật: PUT /api/Individual/:loginCode
   http.put("/api/Individual/:loginCode", async ({ params, request }) => {
-    const body = (await request.json()) as IndividualCustomer;
+    const body = (await request.json()) as any;
     const index = individuals.findIndex(
       (item) => item.loginCode === params.loginCode,
     );
@@ -116,7 +129,24 @@ export const individualCustomerHandlers = [
         status: 404,
       });
     }
-    individuals[index] = { ...individuals[index], ...body };
+    individuals[index] = {
+      ...individuals[index],
+      ...body,
+      isBoard:
+        body.isBoard !== undefined
+          ? body.isBoard === "yes" ||
+            body.isBoard === "true" ||
+            body.isBoard === true
+          : individuals[index].isBoard,
+      gender:
+        body.gender !== undefined
+          ? body.gender === "female"
+            ? Gender._1
+            : body.gender === "male"
+              ? Gender._0
+              : undefined
+          : individuals[index].gender,
+    };
     return HttpResponse.json({ msg: "Updated" });
   }),
 
