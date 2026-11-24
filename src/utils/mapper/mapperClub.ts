@@ -19,7 +19,7 @@ export const mapApiToFormClub = (club: ClubDto): ClubRecord => ({
   industry: club.industry ?? "",
   field: club.field ?? "",
   market: club.market ?? "",
-  isActive: club.isActive,
+  isActive: club.isActive ?? false,
   memberCount: club.memberCount,
   contacts: (club.contacts ?? []).map((contact) => ({
     fullName: contact.fullName ?? "",
