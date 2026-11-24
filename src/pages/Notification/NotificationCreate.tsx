@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import styles from "./NotificationPage.module.css";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
 import { notificationRoutes } from "../../constants/notification";
-import { createNotification } from "../../services/notificationService";
+import { createNotification } from "../../services/apiNotification";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "../../utils/toast";
 import type { Attendee } from "../../types/typesMeeting";
