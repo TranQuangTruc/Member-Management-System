@@ -49,7 +49,7 @@ const Club = () => {
           title: "Số lượng thành viên",
           width: "max(152px, calc(190px * var(--s)))",
           align: "center",
-          dataIndex: "memberCount",
+          render: (_value, club) => club.memberCount ?? "--",
         },
         {
           key: "isActive",

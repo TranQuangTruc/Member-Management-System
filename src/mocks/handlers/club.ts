@@ -20,9 +20,30 @@ let boards: BoardRecord[] = [...initialMockBoards];
 let customers: ClubCustomer[] = [...initialMockCustomers];
 let sequence = 500;
 
+const countClubMembers = (club: ClubRecord): number => {
+  // Tính tổng số lượng thành viên (ban điều hành + khách hàng) của câu lạc bộ
+  const targetId = (club.id || "").toLowerCase();
+  const targetCode = (club.code || "").toLowerCase();
+  const cCount = customers.filter(
+    (c) =>
+      (c.clubId && c.clubId.toLowerCase() === targetId) ||
+      (c.clubId && c.clubId.toLowerCase() === targetCode),
+  ).length;
+  const bCount = boards.filter(
+    (b) =>
+      (b.clubId && b.clubId.toLowerCase() === targetId) ||
+      (b.clubId && b.clubId.toLowerCase() === targetCode),
+  ).length;
+  const total = cCount + bCount;
+  return total > 0 ? total : (club.memberCount ?? 0);
+};
+
 export const getMockClubs = (): ClubRecord[] => {
-  // Lấy danh sách câu lạc bộ hiện tại trong mock
-  return [...clubs];
+  // Lấy danh sách câu lạc bộ hiện tại trong mock kèm số lượng thành viên
+  return clubs.map((club) => ({
+    ...club,
+    memberCount: countClubMembers(club),
+  }));
 };
 
 export const getMockBoards = (): BoardRecord[] => {
@@ -36,16 +57,21 @@ export const getMockCustomers = (): ClubCustomer[] => {
 };
 
 export const findMockClub = (clubId?: string): ClubRecord | undefined => {
-  // Tìm câu lạc bộ theo id hoặc mã
+  // Tìm câu lạc bộ theo id hoặc mã kèm số lượng thành viên
   if (!clubId) return undefined;
   const target = clubId.trim().toLowerCase();
-  return clubs.find(
+  const found = clubs.find(
     (c) =>
       c.id?.toLowerCase() === target ||
       c.code?.toLowerCase() === target ||
       c.code?.toLowerCase().replace(/^clb0*/, "") ===
         target.replace(/^clb0*/, ""),
   );
+  if (!found) return undefined;
+  return {
+    ...found,
+    memberCount: countClubMembers(found),
+  };
 };
 
 export const findMockBoards = (clubId: string): BoardRecord[] => {

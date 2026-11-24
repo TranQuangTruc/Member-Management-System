@@ -27,6 +27,7 @@ export const initialMockClubs: ClubRecord[] = [
     industry: "it",
     field: "software-dev",
     market: "domestic",
+    memberCount: 19,
     isActive: true,
   },
   {
@@ -44,6 +45,7 @@ export const initialMockClubs: ClubRecord[] = [
     industry: "it",
     field: "software-dev",
     market: "global",
+    memberCount: 10,
     isActive: true,
   },
   {
@@ -61,6 +63,7 @@ export const initialMockClubs: ClubRecord[] = [
     industry: "commerce",
     field: "e-commerce",
     market: "domestic",
+    memberCount: 10,
     isActive: true,
   },
   {
@@ -78,6 +81,7 @@ export const initialMockClubs: ClubRecord[] = [
     industry: "it",
     field: "software-dev",
     market: "domestic",
+    memberCount: 6,
     isActive: true,
   },
 ];
