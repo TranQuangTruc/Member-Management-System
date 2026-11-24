@@ -6,13 +6,15 @@ export interface UseTableParamsOptions<T extends Record<string, string>> {
   defaultPage?: number;
   defaultFilters?: T;
   searchDebounceMs?: number;
+  maxWaitMs?: number;
 }
 
 // Hook đồng bộ phân trang, tìm kiếm và bộ lọc với query params trên URL.
 export const useTableParams = <T extends Record<string, string>>({
   defaultPage = 1,
   defaultFilters = {} as T,
-  searchDebounceMs = 500,
+  searchDebounceMs = 400,
+  maxWaitMs = 3000,
 }: UseTableParamsOptions<T> = {}) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -63,23 +65,27 @@ export const useTableParams = <T extends Record<string, string>>({
 
   const debouncedSetSearch = useMemo(
     () =>
-      debounce((val: string) => {
-        setSearchParams(
-          (prev) => {
-            const next = new URLSearchParams(prev);
-            const trimmed = val.trim();
-            if (!trimmed) {
-              next.delete("search");
-            } else {
-              next.set("search", trimmed);
-            }
-            next.delete("page");
-            return next;
-          },
-          { replace: true },
-        );
-      }, searchDebounceMs),
-    [searchDebounceMs, setSearchParams],
+      debounce(
+        (val: string) => {
+          setSearchParams(
+            (prev) => {
+              const next = new URLSearchParams(prev);
+              const trimmed = val.trim();
+              if (!trimmed) {
+                next.delete("search");
+              } else {
+                next.set("search", trimmed);
+              }
+              next.delete("page");
+              return next;
+            },
+            { replace: true },
+          );
+        },
+        searchDebounceMs,
+        maxWaitMs ? { maxWait: maxWaitMs } : undefined,
+      ),
+    [searchDebounceMs, maxWaitMs, setSearchParams],
   );
 
   useEffect(() => {
@@ -123,6 +129,32 @@ export const useTableParams = <T extends Record<string, string>>({
     [defaultFilters, setSearchParams],
   );
 
+  const setMultipleFilters = useCallback(
+    (updates: Partial<T>) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+
+          // Gộp các điều kiện trong một lần cập nhật để tránh ghi mất nhau.
+          for (const key of Object.keys(updates) as Array<keyof T>) {
+            const value = updates[key];
+
+            if (!value || value === defaultFilters[key]) {
+              next.delete(String(key));
+            } else {
+              next.set(String(key), value);
+            }
+          }
+
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [defaultFilters, setSearchParams],
+  );
+
   // Đặt lại toàn bộ tìm kiếm, bộ lọc và số trang về mặc định.
   const resetAll = useCallback(() => {
     setSearchParams(
@@ -148,6 +180,7 @@ export const useTableParams = <T extends Record<string, string>>({
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
     resetAll,
   };
 };

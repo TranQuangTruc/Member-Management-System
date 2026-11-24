@@ -5,9 +5,6 @@ import AttendeeTable from "../../Calendar/AttendeeTable/AttendeeTable";
 import CompactRecipients from "./CompactRecipients";
 import { emptyFilters } from "../../../constants/meeting";
 import { recipientFilterFields } from "../../../constants/notification";
-import Checkbox from "../../../components/Checkbox/Checkbox";
-import Search from "../../../components/Search/Search";
-import { searchItems } from "../../../utils/search";
 import Pagination from "../../../components/Pagination/Pagination";
 import useTableParams from "../../../hooks/useTableParams";
 import {
@@ -54,41 +51,24 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   extraError,
   compact = false,
 }) => {
-  const [showSelectedOnly, setShowSelectedOnly] = useState(false);
-  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   const {
     filters,
     setFilter,
     page,
     setPage,
-    search,
-    searchInput,
-    setSearchInput,
-    flushSearch,
   } = useTableParams({
     defaultFilters: emptyFilters,
   });
 
   const shown = useMemo(
-    () =>
-      searchItems(
-        filterNotificationRecipients(
-          showSelectedOnly
-            ? attendees.filter((recipient) => selectedIdSet.has(recipient.id))
-            : attendees,
-          filters,
-        ),
-        search,
-        (recipient) => [recipient.code, recipient.name, recipient.email],
-      ),
-    [attendees, filters, search, showSelectedOnly, selectedIdSet],
+    () => filterNotificationRecipients(attendees, filters),
+    [attendees, filters],
   );
   // Dùng cùng điều kiện cho API danh sách và API đếm tổng.
   const query = useMemo(
-    () =>
-      notificationRecipientQuery(filters, search, page, RECIPIENT_PAGE_SIZE),
-    [filters, search, page],
+    () => notificationRecipientQuery(filters, "", page, RECIPIENT_PAGE_SIZE),
+    [filters, page],
   );
   const queryKey = JSON.stringify(query);
   const criteriaKey = JSON.stringify(
@@ -105,7 +85,7 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!serverPagination || showSelectedOnly) return;
+    if (!serverPagination) return;
     if (!query) {
       setResult({ key: queryKey, items: [], total: 0 });
       setLoadError("");
@@ -150,7 +130,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
     return () => controller.abort();
   }, [
     serverPagination,
-    showSelectedOnly,
     query,
     queryKey,
     criteriaKey,
@@ -160,7 +139,7 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
     attempt,
   ]);
 
-  const remoteMode = serverPagination && !showSelectedOnly;
+  const remoteMode = serverPagination;
   const pending =
     remoteMode && (loading || (!loadError && result?.key !== queryKey));
   const totalRecipients = remoteMode
@@ -179,10 +158,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
       ? result.items
       : []
     : shown.slice(startIndex, startIndex + RECIPIENT_PAGE_SIZE);
-
-  const selectedOnPage = pageRecipients.filter((recipient) =>
-    selectedIdSet.has(recipient.id),
-  ).length;
 
   const handleFilter = (key: FilterKey, value: string) => setFilter(key, value);
 
@@ -222,38 +197,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
             );
           })}
         </div>
-        <div
-          className={styles.search}
-          role="search"
-          aria-label="Tìm người nhận"
-        >
-          <Search
-            value={searchInput}
-            onChange={setSearchInput}
-            placeholder="Từ khóa"
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                flushSearch();
-              }
-            }}
-          />
-        </div>
-      </div>
-
-      <div className={styles.selectionToolbar}>
-        <p className={styles.selectionCount} role="status">
-          Đã chọn {selectedIdSet.size} người · {selectedOnPage} người trên trang
-          hiện tại
-        </p>
-        <Checkbox
-          label="Xem người được chọn"
-          checked={showSelectedOnly}
-          onChange={(event) => {
-            setShowSelectedOnly(event.target.checked);
-            setPage(1);
-          }}
-        />
       </div>
 
       {pending ? (
