@@ -13,9 +13,13 @@ export const addIndividualCustomer = async (customer: IndividualFormState) => {
   const data = mapFormToApiIndividual(customer);
   try {
     const result = await IndividualService.postApiIndividual(data);
+    if (typeof result === "string") {
+      throw new Error(result);
+    }
     toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
     return result ?? "Added";
   } catch (error) {
+    toast.error(`${error}`);
     return handleApiError(error, "Thêm khách hàng cá nhân thất bại");
   }
 };
@@ -26,23 +30,23 @@ export const getIndividualCustomer = async (loginCode: string) => {
     const data = await IndividualService.getApiIndividualBylogincode(loginCode);
     return mapApiToFormIndividual(data);
   } catch (error) {
+    toast.error(`${error}`);
     return handleApiError(error, "Lấy thông tin khách hàng thất bại");
   }
 };
 
 export const putIndividualCustomer = async (customer: IndividualFormState) => {
   // Cập nhật thông tin khách hàng cá nhân qua service tự sinh
-  console.log(customer);
   const data = mapFormToApiIndividual(customer);
-  console.log(data);
   try {
     const result = await IndividualService.putApiIndividual(
       customer.loginCode,
-      data,
+      data
     );
     toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
     return result ?? { msg: "Updated" };
   } catch (error) {
+    toast.error(`${error}`);
     return handleApiError(error, "Cập nhật thất bại");
   }
 };
@@ -74,7 +78,7 @@ export const getListIndividual = async ({
       toWildcard(industry),
       toWildcard(field),
       toWildcard(boardTitle),
-      searchText?.trim() || WILDCARD,
+      searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
     return Array.isArray(data) ? data.map(mapApiToFormIndividual) : [];
@@ -104,7 +108,7 @@ export const getCountIndividual = async ({
       toWildcard(industry),
       toWildcard(field),
       toWildcard(boardTitle),
-      searchText?.trim() || WILDCARD,
+      searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
     if (typeof data === "number") return data;
@@ -118,9 +122,10 @@ export const deleteIndividualCustomer = async (loginCode: string) => {
   // Xóa khách hàng cá nhân theo mã qua service tự sinh
   try {
     const res = await IndividualService.deleteApiIndividual(loginCode);
+    toast.success(`Đã xóa khách hàng cá nhân ${loginCode} thành công!`);
     return res ?? { success: true };
   } catch (error) {
-    toast.error("Xóa khách hàng cá nhân thất bại");
+    toast.error(`Xóa khách hàng cá nhân ${loginCode} thất bại`);
     return handleApiError(error, "Xóa khách hàng cá nhân thất bại");
   }
 };

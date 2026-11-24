@@ -29,7 +29,7 @@ export const mapFormToApiIndividual = (
     phone: dataFe.phone?.trim() ?? "",
     email: dataFe.email?.trim() ?? "",
     position: dataFe.position ?? "",
-    isBoard: isBoard ? "true" : "false",
+    isBoard: isBoard ? "yes" : "no",
     gender: dataFe.gender || null,
     birthday: handleTime(dataFe.birthday),
     cardCode: dataFe.cardCode ?? "",

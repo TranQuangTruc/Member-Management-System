@@ -6,19 +6,22 @@ export type CommitteeBackendDto = ExecutiveCommitee;
 
 export const mapFormToApiCommittee = (
   dataFe: CommitteeMemberFormState,
-): ExecutiveCommitee => {
-  // Chuyển dữ liệu form ban chấp hành sang payload API ExecutiveCommitee
+) => {
+  // Chuyển dữ liệu form ban chấp hành sang payload API
   const handleGender = (gender?: string | null): boolean | undefined => {
+    // Chuyển đổi giá trị giới tính form sang boolean API
     if (gender === "male") return true;
     if (gender === "female") return false;
     return undefined;
   };
   const handleTime = (value?: string | null): string | undefined => {
+    // Định dạng chuỗi ngày tháng sang chuẩn ISO nếu hợp lệ
     if (!value || value.startsWith("0001-01-01")) return undefined;
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
   };
   const handleOperationStatus = (status?: string | null): boolean => {
+    // Chuyển đổi trạng thái hoạt động từ chuỗi sang boolean
     return status !== "inactive";
   };
   return {
@@ -33,7 +36,8 @@ export const mapFormToApiCommittee = (
     organisationName: dataFe.organisationName?.trim() || null,
     organisationRole: dataFe.organisationRole?.trim() || null,
     leaderPosition: dataFe.position?.trim() || null,
-    incumbency: dataFe.terms && dataFe.terms.length > 0 ? dataFe.terms : null,
+    incumbency:
+      dataFe.terms && dataFe.terms.length > 0 ? dataFe.terms.join("; ") : null,
     operationStatus: handleOperationStatus(dataFe.activityStatus),
     avatarUrl: dataFe.avatar?.startsWith("data:") ? dataFe.avatar : null,
   };

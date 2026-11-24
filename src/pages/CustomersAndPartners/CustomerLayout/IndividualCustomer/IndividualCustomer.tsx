@@ -211,7 +211,6 @@ const IndividualCustomer = () => {
     if (!deleteCode) return;
     try {
       await deleteIndividualCustomer(deleteCode);
-      toast.success(`Đã xóa khách hàng cá nhân ${deleteCode} thành công!`);
       const isLastItemOnPage = individuals.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
@@ -220,9 +219,6 @@ const IndividualCustomer = () => {
       await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng cá nhân:", err);
-      toast.error(
-        `Xóa khách hàng cá nhân thất bại: ${err instanceof Error ? err.message : String(err)}`,
-      );
     } finally {
       setDeleteCode(null);
     }
