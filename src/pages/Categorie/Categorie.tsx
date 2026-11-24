@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -37,6 +37,7 @@ import {
   deleteIndustry,
   deleteMarket,
   deleteTargetCustomer,
+  getFieldByCode,
   getFields,
   getIndustries,
   getMarkets,
@@ -71,16 +72,17 @@ export const categorieTabs = [
     path: "/settings/categories/organizations",
     permision: "20.1",
   },
-  {
-    label: "Doanh nghiệp",
-    path: "/settings/categories/enterprises",
-    permision: "21.1",
-  },
 ];
 
 export type Industry = {
   id: string;
   code: string;
+  name: string;
+  description: string;
+};
+
+export type FieldGroupRecord = {
+  id?: number;
   name: string;
   description: string;
 };
@@ -91,6 +93,7 @@ export type FieldRecord = {
   name: string;
   description: string;
   industryCode: string;
+  groups: FieldGroupRecord[];
 };
 
 type SimpleCategoryKind = "industry" | "market" | "targetCustomer";
@@ -101,6 +104,12 @@ type FieldPayload = {
   name: string;
   description: string;
   industryCode: string;
+  groups: Array<{
+    id?: number;
+    name: string;
+    description: string;
+    fieldCode: string;
+  }>;
 };
 
 const CATEGORY_PAGE_SIZE = 10;
@@ -175,6 +184,20 @@ const useCategoryPermission = () => {
       process.env.NODE_ENV === "development" ? true : hasPermission(code),
     [hasPermission],
   );
+};
+
+// Chặn focus khi click vào ô input/textarea ở chế độ Xem chi tiết
+const preventReadOnlyMouseFocus = (
+  readOnly: boolean,
+  event: MouseEvent<HTMLFormElement>,
+) => {
+  if (
+    readOnly &&
+    (event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement)
+  ) {
+    event.preventDefault();
+  }
 };
 
 // Component hiển thị trạng thái Loading / Error bằng class từ Categorie.module.css
@@ -598,6 +621,27 @@ export const FieldList = () => {
   );
 };
 
+// Icon dấu trừ tròn đỏ xóa nhóm con
+const RemoveCircleIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" stroke="#DC2626" strokeWidth="1.5" />
+    <path d="M8 12H16" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+// Icon dấu cộng tròn cam thêm nhóm con
+const AddCircleIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" stroke="#EA580C" strokeWidth="1.5" />
+    <path
+      d="M12 8V16M8 12H16"
+      stroke="#EA580C"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+);
+
 const FieldForm = ({
   mode,
   record,
@@ -635,15 +679,57 @@ const FieldForm = ({
   const [industryCode, setIndustryCode] = useState<string>(
     record?.industryCode ?? "",
   );
+  const [groups, setGroups] = useState<FieldGroupRecord[]>(() => {
+    if (record?.groups && record.groups.length > 0) {
+      return record.groups;
+    }
+    return readOnly
+      ? []
+      : [
+          { name: "", description: "" },
+          { name: "", description: "" },
+        ];
+  });
 
   const [errors, setErrors] = useState<
     Partial<Record<"name" | "code" | "industryCode", string>>
   >({});
 
+  const updateGroup = (
+    index: number,
+    field: "name" | "description",
+    value: string,
+  ) => {
+    setGroups((prev) =>
+      prev.map((item, idx) =>
+        idx === index ? { ...item, [field]: value } : item,
+      ),
+    );
+  };
+
+  const removeGroup = (index: number) => {
+    setGroups((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const addGroup = () => {
+    setGroups((prev) => [...prev, { name: "", description: "" }]);
+  };
+
+  // Chia nhóm con thành từng hàng 2 cột để hiển thị đúng layout panel
+  const groupRows: Array<Array<{ group: FieldGroupRecord; index: number }>> = [];
+  for (let i = 0; i < groups.length; i += 2) {
+    const row = [{ group: groups[i], index: i }];
+    if (i + 1 < groups.length) {
+      row.push({ group: groups[i + 1], index: i + 1 });
+    }
+    groupRows.push(row);
+  }
+
   return (
     <form
       className={`content ${styles.industryForm} ${styles.fieldForm}`}
       noValidate
+      onMouseDownCapture={(event) => preventReadOnlyMouseFocus(readOnly, event)}
       onSubmit={async (event) => {
         event.preventDefault();
         if (readOnly || submitting) return;
@@ -680,11 +766,22 @@ const FieldForm = ({
           return;
         }
 
+        const resolvedCode = isEdit && record ? record.code : trimmedCode;
+        const validGroups = groups
+          .filter((g) => g.name.trim() !== "")
+          .map((g) => ({
+            ...(g.id !== undefined ? { id: g.id } : {}),
+            name: g.name.trim(),
+            description: g.description.trim(),
+            fieldCode: resolvedCode,
+          }));
+
         const payload: FieldPayload = {
-          code: isEdit && record ? record.code : trimmedCode,
+          code: resolvedCode,
           name: trimmedName,
           description: description.trim(),
           industryCode,
+          groups: validGroups,
         };
 
         const ok =
@@ -744,7 +841,7 @@ const FieldForm = ({
           <Input
             label="Mô tả"
             name="description"
-            placeholder="Nhập mô tả lĩnh vực"
+            placeholder={readOnly ? "-" : "Nhập mô tả lĩnh vực"}
             value={description}
             readOnly={readOnly || submitting}
             onChange={setDescription}
@@ -781,6 +878,87 @@ const FieldForm = ({
         </div>
       </div>
 
+      {/* Khu vực Nhóm con */}
+      <div className={styles.groupSection}>
+        <span className={inputStyles["input-label"]}>Nhóm con</span>
+
+        <div className={styles.subgroupsPanel}>
+          {groupRows.length === 0 ? (
+            <p className={styles.statusText}>Chưa có nhóm con.</p>
+          ) : (
+            <div className={styles.subgroupsRows}>
+              {groupRows.map((row, rowIndex) => (
+                <div key={rowIndex} className={styles.subgroupRow}>
+                  {row.map(({ group, index }) => (
+                    <div key={index} className={styles.subgroup}>
+                      <div className={styles.subgroupHeader}>
+                        <span className={styles.subgroupTitle}>
+                          Nhóm con {index + 1}
+                        </span>
+
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            className={styles.iconButton}
+                            disabled={submitting}
+                            aria-label={`Xóa nhóm con ${index + 1}`}
+                            onClick={() => removeGroup(index)}
+                          >
+                            <RemoveCircleIcon />
+                          </button>
+                        )}
+                      </div>
+
+                      <div
+                        className={`${styles.formFields} ${styles.subgroupFields}`}
+                      >
+                        <div className={styles.subgroupInput}>
+                          <Input
+                            label="Tên nhóm"
+                            placeholder={readOnly ? "-" : "Nhập tên nhóm con"}
+                            value={group.name}
+                            readOnly={readOnly || submitting}
+                            onChange={(text) =>
+                              updateGroup(index, "name", text)
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.subgroupInput}>
+                          <Input
+                            label="Mô tả"
+                            placeholder={readOnly ? "-" : "Nhập mô tả nhóm"}
+                            value={group.description}
+                            readOnly={readOnly || submitting}
+                            onChange={(text) =>
+                              updateGroup(index, "description", text)
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!readOnly && (
+            <div className={styles.subgroupActions}>
+              <button
+                type="button"
+                className={styles.addSubgroup}
+                disabled={submitting}
+                onClick={addGroup}
+              >
+                <AddCircleIcon />
+                <span>Thêm nhóm con</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className={styles.formActions}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}
@@ -814,10 +992,38 @@ const FieldForm = ({
 
 export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
   const { fieldId } = useParams();
-  const { fieldResource } = useOutletContext<IndustryContext>();
-  const { items: fields, loading } = fieldResource;
+  const [record, setRecord] = useState<FieldRecord | undefined>(undefined);
+  const [loadingDetail, setLoadingDetail] = useState(mode !== "create");
+  const [notFound, setNotFound] = useState(false);
 
-  if (mode !== "create" && loading) {
+  useEffect(() => {
+    if (mode === "create" || !fieldId) {
+      setRecord(undefined);
+      setLoadingDetail(false);
+      setNotFound(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoadingDetail(true);
+    setNotFound(false);
+
+    getFieldByCode(fieldId, controller.signal)
+      .then((data) => {
+        setRecord(mapFieldItem(data, 0));
+        setLoadingDetail(false);
+      })
+      .catch((err) => {
+        if ((err as Error)?.name !== "AbortError") {
+          setNotFound(true);
+          setLoadingDetail(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [mode, fieldId]);
+
+  if (mode !== "create" && loadingDetail) {
     return (
       <section className={`content ${styles.industryForm}`}>
         <p role="status" className={styles.statusText}>
@@ -827,12 +1033,7 @@ export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
     );
   }
 
-  const record =
-    mode === "create"
-      ? undefined
-      : fields.find((field) => field.code === fieldId);
-
-  if (mode !== "create" && !record) {
+  if (mode !== "create" && (notFound || !record)) {
     return <MissingCategory label="lĩnh vực" path={fieldPath} />;
   }
 
@@ -891,6 +1092,7 @@ const CategoryForm = ({
     <form
       className={`content ${styles.industryForm}`}
       noValidate
+      onMouseDownCapture={(event) => preventReadOnlyMouseFocus(readOnly, event)}
       onSubmit={async (event) => {
         event.preventDefault();
         if (readOnly || submitting) return;
@@ -1108,6 +1310,13 @@ const mapFieldItem = (item: any, index: number): FieldRecord => ({
   name: item.name ?? "",
   description: item.description ?? "",
   industryCode: item.industryCode ?? "",
+  groups: Array.isArray(item.groups)
+    ? item.groups.map((g: any) => ({
+        id: g.id,
+        name: g.name ?? "",
+        description: g.description ?? "",
+      }))
+    : [],
 });
 
 const Categorie = () => {

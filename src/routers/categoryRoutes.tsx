@@ -17,10 +17,6 @@ import OrganizationLayout from "../pages/Categorie/Organization/OrganizationLayo
 import OrganizationPage from "../pages/Categorie/Organization/Organization";
 import OrganizationForm from "../pages/Categorie/Organization/OrganizationForm";
 
-import BusinessCategoryLayout from "../pages/Categorie/BusinessCategory/BusinessCategoryLayout";
-import BusinessCategoryPage from "../pages/Categorie/BusinessCategory/BusinessCategory";
-import BusinessCategoryForm from "../pages/Categorie/BusinessCategory/BusinessCategoryForm";
-
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 import { usePermission } from "../hooks/usePermission";
 
@@ -83,9 +79,6 @@ const CategoryIndex = () => {
   if (hasPermission("20.1")) {
     return <Navigate to="/settings/categories/organizations" replace />;
   }
-  if (hasPermission("21.1")) {
-    return <Navigate to="/settings/categories/enterprises" replace />;
-  }
 
   return <Navigate to="/403" replace />;
 };
@@ -95,15 +88,7 @@ export const categoryRoutes: RouteObject[] = [
     path: "settings/categories",
     element: (
       <CategoryGuard
-        anyPermisions={[
-          "15.1",
-          "16.1",
-          "17.1",
-          "18.1",
-          "19.1",
-          "20.1",
-          "21.1",
-        ]}
+        anyPermisions={["15.1", "16.1", "17.1", "18.1", "19.1", "20.1"]}
       >
         <Categorie />
       </CategoryGuard>
@@ -536,89 +521,6 @@ export const categoryRoutes: RouteObject[] = [
                 {
                   label: "Tổ chức",
                   to: "/settings/categories/organizations",
-                },
-                { label: "Chi tiết" },
-              ],
-            },
-          },
-        ],
-      },
-
-      // Danh muc doanh nghiep
-      {
-        path: "enterprises",
-        element: <BusinessCategoryLayout />,
-        handle: {
-          breadcrumbs: [
-            { label: "Cài đặt", to: "/settings/categories" },
-            { label: "Danh mục", to: "/settings/categories" },
-            {
-              label: "Doanh nghiệp",
-              to: "/settings/categories/enterprises",
-            },
-          ],
-        },
-        children: [
-          {
-            index: true,
-            element: (
-              <CategoryGuard permision="21.1">
-                <BusinessCategoryPage />
-              </CategoryGuard>
-            ),
-          },
-          {
-            path: "create",
-            element: (
-              <CategoryGuard permision="21.4">
-                <BusinessCategoryForm mode="create" />
-              </CategoryGuard>
-            ),
-            handle: {
-              breadcrumbs: [
-                { label: "Cài đặt", to: "/settings/categories" },
-                { label: "Danh mục", to: "/settings/categories" },
-                {
-                  label: "Doanh nghiệp",
-                  to: "/settings/categories/enterprises",
-                },
-                { label: "Thêm mới" },
-              ],
-            },
-          },
-          {
-            path: ":businessCategoryId/edit",
-            element: (
-              <CategoryGuard permision="21.3">
-                <BusinessCategoryForm mode="edit" />
-              </CategoryGuard>
-            ),
-            handle: {
-              breadcrumbs: [
-                { label: "Cài đặt", to: "/settings/categories" },
-                { label: "Danh mục", to: "/settings/categories" },
-                {
-                  label: "Doanh nghiệp",
-                  to: "/settings/categories/enterprises",
-                },
-                { label: "Chỉnh sửa" },
-              ],
-            },
-          },
-          {
-            path: ":businessCategoryId",
-            element: (
-              <CategoryGuard permision="21.1">
-                <BusinessCategoryForm mode="detail" />
-              </CategoryGuard>
-            ),
-            handle: {
-              breadcrumbs: [
-                { label: "Cài đặt", to: "/settings/categories" },
-                { label: "Danh mục", to: "/settings/categories" },
-                {
-                  label: "Doanh nghiệp",
-                  to: "/settings/categories/enterprises",
                 },
                 { label: "Chi tiết" },
               ],
