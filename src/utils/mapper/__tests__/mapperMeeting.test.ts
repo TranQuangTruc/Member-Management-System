@@ -85,4 +85,29 @@ describe("Lịch Họp & Sự Kiện - mapperMeeting.ts (Kiểm thử tìm lỗi
     expect(attendee.name).toBe("Tập đoàn FPT");
     expect(attendee.email).toBe("contact@fpt.com.vn");
   });
+
+  test("1.5 mapFormToMeetingDto gửi cả email ngoài danh sách vào meetingOptions", () => {
+    const dto = mapFormToMeetingDto(
+      {
+        title: "Họp",
+        host: "A",
+        programCode: "",
+        content: "",
+        location: "B",
+        startDate: "2030-01-01",
+        startHour: "08",
+        startMinute: "00",
+        endDate: "2030-01-01",
+        endHour: "09",
+        endMinute: "00",
+        attendeeIds: ["BCH01"],
+        extraEmails: [
+          { value: "a@gmail.com", checked: true },
+          { value: "b@gmail.com", checked: false },
+        ],
+      },
+      "meeting",
+    );
+    expect(dto.meetingOptions).toEqual(["BCH01", "a@gmail.com"]);
+  });
 });
