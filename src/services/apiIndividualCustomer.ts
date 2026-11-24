@@ -1,5 +1,5 @@
 import { toWildcard, WILDCARD } from "../types/api";
-import { IndividualFormValues } from "../types/typesCustomer";
+import { IndividualFormState } from "../types/typesCustomer";
 import {
   mapApiToFormIndividual,
   mapFormToApiIndividual,
@@ -8,11 +8,11 @@ import { toast } from "../utils/toast";
 import { handleApiError, withSignal } from "./apiHelper";
 import { IndividualService } from "./generated";
 
-export const addIndividualCustomer = async (customer: IndividualFormValues) => {
+export const addIndividualCustomer = async (customer: IndividualFormState) => {
   // Thêm mới khách hàng cá nhân qua service tự sinh
   const data = mapFormToApiIndividual(customer);
   try {
-    const result = await IndividualService.postApiIndividual(data as any);
+    const result = await IndividualService.postApiIndividual(data);
     toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
     return result ?? "Added";
   } catch (error) {
@@ -30,13 +30,13 @@ export const getIndividualCustomer = async (loginCode: string) => {
   }
 };
 
-export const putIndividualCustomer = async (customer: IndividualFormValues) => {
+export const putIndividualCustomer = async (customer: IndividualFormState) => {
   // Cập nhật thông tin khách hàng cá nhân qua service tự sinh
   const data = mapFormToApiIndividual(customer);
   try {
     const result = await IndividualService.putApiIndividual(
       customer.loginCode,
-      data as any,
+      data,
     );
     toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
     return result ?? { msg: "Updated" };

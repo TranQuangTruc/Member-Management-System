@@ -6,10 +6,10 @@ import {
   Gender as ApiGender,
   IndividualCustomer,
 } from "../../../services/generated";
-import type { IndividualFormValues } from "../../../types/typesCustomer";
+import type { IndividualFormState } from "../../../types/typesCustomer";
 
 describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm lỗi & Biên)", () => {
-  const sampleValidForm: IndividualFormValues = {
+  const sampleValidForm: IndividualFormState = {
     loginCode: "CN001",
     cardCode: "THE_CN01",
     fullName: "Nguyễn Văn Hùng",
@@ -31,22 +31,22 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
   // 1. mapFormToApiIndividual
   // ---------------------------------------------------------------------------
   describe("mapFormToApiIndividual() - Chuyển đổi Form UI sang API Payload", () => {
-    test("1.1 Chuyển đổi chuẩn xác: map đúng trường, isBoard boolean true, gender _0", () => {
+    test("1.1 Chuyển đổi chuẩn xác: map đúng trường, isBoard dạng chuỗi 'true', gender '0'", () => {
       const payload = mapFormToApiIndividual(sampleValidForm);
 
       expect(payload.loginCode).toBe("CN001");
       expect(payload.fullName).toBe("Nguyễn Văn Hùng");
       expect(payload.phone).toBe("0912345678");
       expect(payload.email).toBe("hung.nguyen@gmail.com");
-      expect(payload.gender).toBe(ApiGender._0);
-      expect(payload.isBoard).toBe(true);
+      expect(payload.gender).toBe("0");
+      expect(payload.isBoard).toBe("true");
       expect(payload.boardTitle).toBe("chairman");
       expect(payload.boardTerm).toBe("term-1");
       expect(payload.isActive).toBe(true);
       expect(payload.birthday).toBe(new Date("1988-05-12").toISOString());
     });
 
-    test("1.2 Xử lý Ban chấp hành: Khi isBoard = 'no' -> boardTitle và boardTerm phải là null", () => {
+    test("1.2 Xử lý Ban chấp hành: Khi isBoard = 'no' -> isBoard là 'false', boardTitle và boardTerm phải là null", () => {
       const payload = mapFormToApiIndividual({
         ...sampleValidForm,
         isBoard: "no",
@@ -54,27 +54,27 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
         boardTerm: "term-1",
       });
 
-      expect(payload.isBoard).toBe(false);
+      expect(payload.isBoard).toBe("false");
       expect(payload.boardTitle).toBeNull();
       expect(payload.boardTerm).toBeNull();
     });
 
-    test("1.3 Giới tính Nữ: gender = 'female' -> ApiGender._1", () => {
+    test("1.3 Giới tính Nữ: gender = 'female' -> '1'", () => {
       const payload = mapFormToApiIndividual({
         ...sampleValidForm,
         gender: "female",
       });
 
-      expect(payload.gender).toBe(ApiGender._1);
+      expect(payload.gender).toBe("1");
     });
 
-    test("1.4 Giới tính Rỗng / Chưa chọn: gender = '' -> undefined", () => {
+    test("1.4 Giới tính Rỗng / Chưa chọn: gender = '' -> null", () => {
       const payload = mapFormToApiIndividual({
         ...sampleValidForm,
         gender: "",
       });
 
-      expect(payload.gender).toBeUndefined();
+      expect(payload.gender).toBeNull();
     });
 
     test("1.5 CHỐT CHẶN NGÀY THÁNG LỖI: birthday = 'invalid-date' -> Không được ném RangeError sập app", () => {

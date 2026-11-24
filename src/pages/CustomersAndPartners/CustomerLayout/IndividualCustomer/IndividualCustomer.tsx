@@ -28,7 +28,7 @@ import {
   getCountIndividual,
   getListIndividual,
 } from "../../../../services/apiIndividualCustomer";
-import { IndividualFormValues } from "../../../../types/typesCustomer";
+import { IndividualFormState } from "../../../../types/typesCustomer";
 import {
   MainContext,
   PageAction,
@@ -59,7 +59,7 @@ const statusText = (isActive: boolean) =>
 
 // Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng.
 const handleToIndividualRow = (
-  individuals: IndividualFormValues[],
+  individuals: IndividualFormState[],
 ): IndividualRow[] => {
   return individuals.map((item) => ({
     loginCode: item.loginCode,
@@ -79,7 +79,7 @@ const handleToIndividualRow = (
 const IndividualCustomer = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
-  const [individuals, setIndividuals] = useState<IndividualFormValues[]>([]);
+  const [individuals, setIndividuals] = useState<IndividualFormState[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(false);
@@ -230,7 +230,7 @@ const IndividualCustomer = () => {
 
   // Xuất toàn bộ dữ liệu khách hàng cá nhân theo bộ lọc ra file CSV.
   const handleExportCsv = useCallback(async () => {
-    await exportTableCsv<IndividualFormValues>({
+    await exportTableCsv<IndividualFormState>({
       filename: `danh-sach-ca-nhan-${date}.csv`,
       headers: [
         "STT",

@@ -7,7 +7,7 @@ import {
   deleteIndividualCustomer,
 } from "../apiIndividualCustomer";
 import { createMockResponse } from "../../utils/testHelpers";
-import type { IndividualFormValues } from "../../types/typesCustomer";
+import type { IndividualFormState } from "../../types/typesCustomer";
 
 describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩn chất lượng Production)", () => {
   const originalFetch = global.fetch;
@@ -154,7 +154,7 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
   // 4. addIndividualCustomer (Thêm mới)
   // ---------------------------------------------------------------------------
   describe("addIndividualCustomer()", () => {
-    const mockForm: IndividualFormValues = {
+    const mockForm: IndividualFormState = {
       loginCode: "CN02",
       fullName: "Phạm Văn D",
       email: "d@gmail.com",
@@ -208,7 +208,7 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
   // 5. putIndividualCustomer (Cập nhật)
   // ---------------------------------------------------------------------------
   describe("putIndividualCustomer()", () => {
-    const mockForm: IndividualFormValues = {
+    const mockForm: IndividualFormState = {
       loginCode: "CN01",
       fullName: "Lê Văn C Cập Nhật",
     } as any;
