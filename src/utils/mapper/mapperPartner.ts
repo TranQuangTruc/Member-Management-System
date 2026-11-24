@@ -1,4 +1,10 @@
-import { Partner, PartnerType } from "../../types/typesPartner";
+import {
+  Partner,
+  PartnerCategory,
+  PartnerType,
+  FormValues,
+  ContactInfo,
+} from "../../types/typesPartner";
 import {
   CustomerPartner,
   IndividualPartner,
@@ -137,4 +143,209 @@ export const getInternationalNumber = (category?: number | string): number => {
   if (category === "intl" || category === "1") return 1;
   if (category === "vn" || category === "2") return 2;
   return 0;
+};
+
+export const createEmptyContact = (): ContactInfo => {
+  // Tạo đối tượng thông tin người liên hệ mặc định rỗng.
+  return {
+    name: "",
+    position: "",
+    phone: "",
+    gender: "",
+    email: "",
+  };
+};
+
+export const createEmptyValues = (): FormValues => {
+  // Tạo giá trị form đối tác mặc định rỗng.
+  return {
+    partnerType: "company",
+    loginCode: "",
+    cardCode: "",
+    companyNameVi: "",
+    companyNameEn: "",
+    companyNameShort: "",
+    category1: "",
+    headquartersAddress: "",
+    branchAddress: "",
+    taxCode: "",
+    companyPhone: "",
+    website: "",
+    leaderName: "",
+    leaderPosition: "",
+    leaderPhone: "",
+    leaderGender: "",
+    leaderEmail: "",
+    contactName: "",
+    contactPosition: "",
+    contactPhone: "",
+    contactGender: "",
+    contactEmail: "",
+    personalInfo: {
+      loginCode: "",
+      cardCode: "",
+      fullName: "",
+      position: "",
+      gender: "",
+      phone: "",
+      emailRegion: "",
+      organization: "",
+    },
+    industryInfo: {
+      industry: "",
+      field: "",
+    },
+    isActive: true,
+  };
+};
+
+export const formatGenderForForm = (g?: unknown): string => {
+  // Định dạng giá trị giới tính sang dạng chuỗi form.
+  if (g === true || g === 0 || String(g) === "0" || g === "male") return "male";
+  if (g === false || g === 1 || String(g) === "1" || g === "female") return "female";
+  return "";
+};
+
+export const mapPartnerToForm = (partner: Partner): FormValues => {
+  // Chuyển đổi dữ liệu đối tác sang FormValues cho form.
+  const values = createEmptyValues();
+
+  values.partnerType = partner.partnerType;
+  values.loginCode = partner.loginCode;
+  values.cardCode = partner.cardCode || "";
+  values.companyNameVi = partner.name;
+  values.category1 = partner.category;
+
+  // Chi tiết đối tác Doanh nghiệp
+  values.companyNameEn = partner.nameEn || "";
+  values.companyNameShort = partner.shortName || "";
+  values.headquartersAddress = partner.headOffice || "";
+  values.branchAddress = partner.transactionOffice || "";
+  values.taxCode = partner.taxCode || "";
+  values.companyPhone = partner.phone || "";
+  values.website = partner.website || "";
+  values.leaderName = partner.leaderName || "";
+  values.leaderPosition = partner.leaderPosition || "";
+  values.leaderPhone = partner.leaderPhone || "";
+  values.leaderGender = formatGenderForForm(partner.leaderGender);
+  values.leaderEmail = partner.leaderEmail || "";
+
+  // Người phụ trách liên hệ đầu tiên
+  const firstContact = partner.contacts?.[0];
+  if (firstContact) {
+    values.contactName = firstContact.fullName || "";
+    values.contactPosition = firstContact.position || "";
+    values.contactPhone = firstContact.phone || "";
+    values.contactGender = formatGenderForForm(firstContact.gender);
+    values.contactEmail = firstContact.email || "";
+  }
+
+  // Chi tiết đối tác Cá nhân
+  values.personalInfo = {
+    loginCode: partner.loginCode,
+    cardCode: partner.cardCode || "",
+    fullName: partner.name,
+    position: partner.position || "",
+    gender: formatGenderForForm(partner.gender),
+    phone: partner.phone || "",
+    emailRegion: partner.email || partner.category || "",
+    organization: partner.unit || "",
+  };
+
+  values.industryInfo = {
+    industry: partner.industry || "",
+    field: partner.field || "",
+  };
+
+  values.isActive = partner.isActive;
+
+  return values;
+};
+
+export const extractAdditionalContacts = (partner: Partner): ContactInfo[] => {
+  // Tách danh sách người phụ trách bổ sung từ dữ liệu đối tác.
+  if (!partner.contacts || partner.contacts.length <= 1) return [];
+  return partner.contacts.slice(1).map((c) => ({
+    name: c.fullName || "",
+    position: c.position || "",
+    phone: c.phone || "",
+    gender: formatGenderForForm(c.gender),
+    email: c.email || "",
+  }));
+};
+
+export const buildPartnerPayload = (
+  values: FormValues,
+  additionalContacts: ContactInfo[] = [],
+  existingPartner?: Partner | null,
+): Partner => {
+  // Chuyển đổi dữ liệu form và danh sách liên hệ sang model Partner đầy đủ.
+  const isIndividual = values.partnerType === "individual";
+  const code = isIndividual
+    ? values.personalInfo.loginCode
+    : values.loginCode;
+  const name = isIndividual
+    ? values.personalInfo.fullName
+    : values.companyNameVi;
+  const category = isIndividual
+    ? values.personalInfo.emailRegion
+    : values.category1;
+  const cardCode = isIndividual
+    ? values.personalInfo.cardCode
+    : values.cardCode;
+
+  const contactsList = [
+    ...(values.contactName || values.contactEmail
+      ? [
+          {
+            fullName: values.contactName,
+            position: values.contactPosition,
+            phone: values.contactPhone,
+            gender: values.contactGender,
+            email: values.contactEmail,
+          },
+        ]
+      : []),
+    ...additionalContacts.map((c) => ({
+      fullName: c.name,
+      position: c.position,
+      phone: c.phone,
+      gender: c.gender,
+      email: c.email,
+    })),
+  ];
+
+  return {
+    loginCode: code.trim(),
+    cardCode: cardCode.trim(),
+    name: name.trim(),
+    partnerType: (isIndividual ? "individual" : "company") as PartnerType,
+    category: ((category as PartnerCategory) || "vn"),
+    isActive: values.isActive ?? existingPartner?.isActive ?? true,
+    // Chi tiết doanh nghiệp
+    nameEn: values.companyNameEn,
+    shortName: values.companyNameShort,
+    headOffice: values.headquartersAddress,
+    transactionOffice: values.branchAddress,
+    taxCode: values.taxCode,
+    phone: isIndividual ? values.personalInfo.phone : values.companyPhone,
+    website: values.website,
+    leaderName: values.leaderName,
+    leaderPosition: values.leaderPosition,
+    leaderPhone: values.leaderPhone,
+    leaderGender: values.leaderGender,
+    leaderEmail: values.leaderEmail,
+    contacts: contactsList,
+    // Chi tiết cá nhân
+    position: values.personalInfo.position,
+    gender: values.personalInfo.gender,
+    email: isIndividual ? values.personalInfo.emailRegion : values.leaderEmail,
+    unit: values.personalInfo.organization,
+    industry: Array.isArray(values.industryInfo.industry)
+      ? values.industryInfo.industry.join(", ")
+      : values.industryInfo.industry,
+    field: Array.isArray(values.industryInfo.field)
+      ? values.industryInfo.field.join(", ")
+      : values.industryInfo.field,
+  };
 };

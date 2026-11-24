@@ -41,6 +41,58 @@ export interface Partner {
   gender?: string | boolean;
 }
 
+export type PersonalInfoValues = {
+  loginCode: string;
+  cardCode: string;
+  fullName: string;
+  position: string;
+  gender: string;
+  phone: string;
+  emailRegion: string;
+  organization: string;
+};
+
+export type IndustryInfoValues = {
+  industry: string | string[];
+  field: string | string[];
+};
+
+export type FormValues = {
+  partnerType: string;
+  loginCode: string;
+  cardCode: string;
+  companyNameVi: string;
+  companyNameEn: string;
+  companyNameShort: string;
+  category1: string;
+  headquartersAddress: string;
+  branchAddress: string;
+  taxCode: string;
+  companyPhone: string;
+  website: string;
+  leaderName: string;
+  leaderPosition: string;
+  leaderPhone: string;
+  leaderGender: string;
+  leaderEmail: string;
+  contactName: string;
+  contactPosition: string;
+  contactPhone: string;
+  contactGender: string;
+  contactEmail: string;
+  personalInfo: PersonalInfoValues;
+  industryInfo: IndustryInfoValues;
+  isActive?: boolean;
+};
+
+export type ContactInfo = {
+  name: string;
+  position: string;
+  phone: string;
+  gender: string;
+  email: string;
+};
+
 export type PartnerFormValues = Partner;
 
 export interface PartnerApi {

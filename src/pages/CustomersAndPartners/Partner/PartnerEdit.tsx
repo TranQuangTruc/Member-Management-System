@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
-import PartnerForm, {
+import PartnerForm from "./PartnerForm";
+import {
   buildPartnerPayload,
   extractAdditionalContacts,
   mapPartnerToForm,
-  type ContactInfo,
-  type FormValues,
-} from "./PartnerForm";
+} from "../../../utils/mapper/mapperPartner";
+import type { ContactInfo, FormValues } from "../../../types/typesPartner";
 import {
   getPartnerByCode,
   updatePartnerApi,

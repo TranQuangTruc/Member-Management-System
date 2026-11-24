@@ -1,9 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import PartnerForm, {
-  buildPartnerPayload,
-  type ContactInfo,
-  type FormValues,
-} from "./PartnerForm";
+import PartnerForm from "./PartnerForm";
+import { buildPartnerPayload } from "../../../utils/mapper/mapperPartner";
+import type { ContactInfo, FormValues } from "../../../types/typesPartner";
 import { addPartnerApi } from "../../../services/apiPartner";
 
 // Trang thêm mới đối tác sử dụng form chung ở chế độ create.
