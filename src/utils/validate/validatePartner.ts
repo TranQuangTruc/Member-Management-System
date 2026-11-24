@@ -1,7 +1,7 @@
 import type {
   ContactInfo,
   FormValues,
-} from "../../pages/CustomersAndPartners/PartnerCreate/PartnerForm";
+} from "../../pages/CustomersAndPartners/Partner/PartnerForm";
 import type { Errors } from "./validateCommon";
 import {
   checkRequired,
