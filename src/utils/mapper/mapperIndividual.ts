@@ -15,12 +15,6 @@ export const mapFormToApiIndividual = (
   dataFe: IndividualFormState,
 ): IndividualFormValues => {
   // Chuyển dữ liệu form khách hàng cá nhân sang payload API IndividualFormValues
-  const handleGender = (gender?: FormGender | null): string | null => {
-    if (gender === "male") return String(ApiGender._0);
-    if (gender === "female") return String(ApiGender._1);
-    return null;
-  };
-
   const handleTime = (value?: string | null): string | undefined => {
     if (!value) return undefined;
     const date = new Date(value);
@@ -36,7 +30,7 @@ export const mapFormToApiIndividual = (
     email: dataFe.email?.trim() ?? "",
     position: dataFe.position ?? "",
     isBoard: isBoard ? "true" : "false",
-    gender: handleGender(dataFe.gender),
+    gender: dataFe.gender || null,
     birthday: handleTime(dataFe.birthday),
     cardCode: dataFe.cardCode ?? "",
     unit: dataFe.unit || null,
@@ -52,9 +46,9 @@ export const mapApiToFormIndividual = (
   dataBe: IndividualCustomer,
 ): IndividualFormState => {
   // Chuyển dữ liệu phản hồi API IndividualCustomer sang dữ liệu form
-  const handleGender = (gender?: ApiGender | number | string | null): FormGender => {
-    if (gender === ApiGender._0 || gender === 0 || gender === "0") return "male";
-    if (gender === ApiGender._1 || gender === 1 || gender === "1") return "female";
+  const handleGender = (gender?: ApiGender | number | null): FormGender => {
+    if (gender === ApiGender._1 || gender === 1) return "female";
+    if (gender === ApiGender._0 || gender === 0) return "male";
     return "";
   };
 

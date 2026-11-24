@@ -32,7 +32,9 @@ export const getIndividualCustomer = async (loginCode: string) => {
 
 export const putIndividualCustomer = async (customer: IndividualFormState) => {
   // Cập nhật thông tin khách hàng cá nhân qua service tự sinh
+  console.log(customer);
   const data = mapFormToApiIndividual(customer);
+  console.log(data);
   try {
     const result = await IndividualService.putApiIndividual(
       customer.loginCode,

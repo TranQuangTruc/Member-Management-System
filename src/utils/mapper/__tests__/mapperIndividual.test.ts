@@ -31,14 +31,14 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
   // 1. mapFormToApiIndividual
   // ---------------------------------------------------------------------------
   describe("mapFormToApiIndividual() - Chuyển đổi Form UI sang API Payload", () => {
-    test("1.1 Chuyển đổi chuẩn xác: map đúng trường, isBoard dạng chuỗi 'true', gender '0'", () => {
+    test("1.1 Chuyển đổi chuẩn xác: map đúng trường, isBoard dạng chuỗi 'true', gender 'male'", () => {
       const payload = mapFormToApiIndividual(sampleValidForm);
 
       expect(payload.loginCode).toBe("CN001");
       expect(payload.fullName).toBe("Nguyễn Văn Hùng");
       expect(payload.phone).toBe("0912345678");
       expect(payload.email).toBe("hung.nguyen@gmail.com");
-      expect(payload.gender).toBe("0");
+      expect(payload.gender).toBe("male");
       expect(payload.isBoard).toBe("true");
       expect(payload.boardTitle).toBe("chairman");
       expect(payload.boardTerm).toBe("term-1");
@@ -59,13 +59,13 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
       expect(payload.boardTerm).toBeNull();
     });
 
-    test("1.3 Giới tính Nữ: gender = 'female' -> '1'", () => {
+    test("1.3 Giới tính Nữ: gender = 'female' -> 'female'", () => {
       const payload = mapFormToApiIndividual({
         ...sampleValidForm,
         gender: "female",
       });
 
-      expect(payload.gender).toBe("1");
+      expect(payload.gender).toBe("female");
     });
 
     test("1.4 Giới tính Rỗng / Chưa chọn: gender = '' -> null", () => {
@@ -166,6 +166,17 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
         isBoard: null,
       });
       expect(formNull.isBoard).toBe("no");
+    });
+
+    test("2.4 Giới tính Nữ: Backend trả ApiGender._1 -> Form nhận 'female'", () => {
+      const formFemale = mapApiToFormIndividual({
+        loginCode: "CN01",
+        fullName: "A",
+        phone: "1",
+        email: "a@a.com",
+        gender: ApiGender._1,
+      });
+      expect(formFemale.gender).toBe("female");
     });
   });
 });

@@ -103,8 +103,13 @@ export const individualCustomerHandlers = [
     }
     const newIndividual: IndividualCustomer = {
       ...body,
-      isBoard: body.isBoard === "true" || body.isBoard === true,
-      gender: body.gender === "1" ? Gender._1 : body.gender === "0" ? Gender._0 : undefined,
+      isBoard: body.isBoard === "true",
+      gender:
+        body.gender === "female"
+          ? Gender._1
+          : body.gender === "male"
+            ? Gender._0
+            : undefined,
     };
     individuals.unshift(newIndividual);
     return new HttpResponse("Added", { status: 200 });
@@ -126,13 +131,13 @@ export const individualCustomerHandlers = [
       ...body,
       isBoard:
         body.isBoard !== undefined
-          ? body.isBoard === "true" || body.isBoard === true
+          ? body.isBoard === "true"
           : individuals[index].isBoard,
       gender:
         body.gender !== undefined
-          ? body.gender === "1"
+          ? body.gender === "female"
             ? Gender._1
-            : body.gender === "0"
+            : body.gender === "male"
               ? Gender._0
               : undefined
           : individuals[index].gender,
