@@ -4,6 +4,7 @@ import type {
   FormMode,
   Gender,
 } from "./typesCustomer";
+import type { Club as ApiClub } from "../services/generated";
 
 export type ClubMode = FormMode;
 export type CustomerKind = "enterprise" | "individual" | "partner";
@@ -31,7 +32,12 @@ export interface ClubValues {
 
 export interface ClubRecord extends ClubValues {
   id: string;
+  memberCount?: number | null;
 }
+
+export type ClubDto = ApiClub;
+
+export type ClubPayload = Omit<ClubDto, "memberCount">;
 
 export interface BoardValues {
   code: string;

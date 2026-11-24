@@ -17,12 +17,11 @@ import type {
   ClubCustomerValues,
   ClubRecord,
   ClubSnapshot,
-  ClubValues,
   CustomerKind,
   PartnerKind,
 } from "../types/typesClub";
 
-export { emptyClub, emptyBoard, emptyClubCustomer };
+export { emptyBoard, emptyClubCustomer };
 
 const names = [
   "Hội PloegerNoelani",
@@ -179,25 +178,6 @@ export const getClubCustomer = (
     (item) => item.clubId === clubId && item.kind === kind && item.id === id,
   );
   return record ? cloneClub(record) : undefined;
-};
-// Thêm câu lạc bộ bằng ID độc lập với mã người dùng nhập.
-export const addClub = (values: ClubValues) => {
-  const id = `club-${sequence++}`;
-  publish({
-    ...snapshot,
-    clubs: [...snapshot.clubs, { ...cloneClub(values), id }],
-  });
-  return id;
-};
-// Xóa Club cùng dữ liệu mock thuộc Club đó, không tác động module khác.
-export const removeClub = (id: string) => {
-  if (!getClub(id)) return false;
-  publish({
-    clubs: snapshot.clubs.filter((item) => item.id !== id),
-    boards: snapshot.boards.filter((item) => item.clubId !== id),
-    customers: snapshot.customers.filter((item) => item.clubId !== id),
-  });
-  return true;
 };
 // Thêm ban điều hành khi Club còn tồn tại.
 export const addBoard = (clubId: string, values: BoardValues) => {

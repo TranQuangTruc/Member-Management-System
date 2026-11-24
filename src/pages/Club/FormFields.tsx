@@ -1,5 +1,7 @@
 import {
   useId,
+  useRef,
+  useState,
   type ReactNode,
   type Dispatch,
   type SetStateAction,
@@ -21,6 +23,7 @@ import {
 import inputStyles from "../../components/Input/Input.module.css";
 import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
+import { toast } from "../../utils/toast";
 
 export type Field = {
   name: string;
@@ -226,7 +229,7 @@ type ShellProps = {
   errors: Errors;
   setErrors: Dispatch<SetStateAction<Errors>>;
   validate: () => Errors;
-  onSave?: () => string | undefined;
+  onSave?: () => string | undefined | Promise<string | undefined>;
   onClose: () => void;
   children: ReactNode;
   className?: string;
@@ -245,6 +248,8 @@ export const FormShell = ({
   className = "",
   saveLabel = "Thêm",
 }: ShellProps) => {
+  const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
   // Enter chuyển ô trống mà chưa báo required; các lỗi định dạng vẫn giữ focus tại ô sai.
   const validateField = (name: string, input: HTMLInputElement) => {
     const error = input.value.trim() ? validate()[name] : undefined;
@@ -261,14 +266,26 @@ export const FormShell = ({
       className={`content ${styles["form-card"]} ${className}`}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
-      onSubmit={(event) => {
+      aria-busy={saving}
+      onSubmit={async (event) => {
         event.preventDefault();
-        if (readOnly) return;
+        if (readOnly || submitting.current) return;
         const checked = validate();
         setErrors(checked);
         if (Object.keys(checked).length) return;
-        const error = onSave?.();
-        if (error) setErrors({ submit: error });
+        submitting.current = true;
+        setSaving(true);
+        try {
+          const error = await onSave?.();
+          if (error) setErrors({ submit: error });
+        } catch (error) {
+          if (!(error instanceof Error && error.name === "AbortError")) {
+            toast.error(error instanceof Error ? error.message : "Không thể lưu dữ liệu.");
+          }
+        } finally {
+          submitting.current = false;
+          setSaving(false);
+        }
       }}
     >
       <h1 className="h1">{title}</h1>
@@ -285,8 +302,9 @@ export const FormShell = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           onClick={onClose}
+          disabled={saving}
         />
-        {!readOnly && <Button text={saveLabel} type="submit" />}
+        {!readOnly && <Button text={saveLabel} type="submit" loading={saving} />}
       </div>
     </form>
   );
