@@ -24,7 +24,7 @@ import {
 import {
   deleteNotification,
   getNotifications,
-} from "../../services/notificationService";
+} from "../../services/apiNotification";
 import { toDateKey } from "../../utils/date";
 import {
   formatSendTime,

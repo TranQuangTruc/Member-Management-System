@@ -17,6 +17,45 @@ const isWildcard = (val?: string | null) =>
   val === "All" ||
   val === "Tất cả";
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// Đổi ISO sang ngày theo giờ máy (yyyy-mm-dd), cùng cách giao diện hiển thị
+const toLocalDateKey = (value?: string): string => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+// Lọc theo khoảng ngày (giao nhau với [from, to]) và từ khóa tìm kiếm
+const filterActivities = (
+  list: ActivityBackendDto[],
+  from: string,
+  to: string,
+  searchText?: string,
+): ActivityBackendDto[] => {
+  let filtered = [...list];
+
+  if (!isWildcard(from) || !isWildcard(to)) {
+    filtered = filtered.filter((item) => {
+      const start = toLocalDateKey(item.eventStart || item.eventEnd);
+      const end = toLocalDateKey(item.eventEnd || item.eventStart);
+      if (!start) return false;
+      return (!from || end >= from) && (!to || start <= to);
+    });
+  }
+
+  if (!isWildcard(searchText)) {
+    filtered = filtered.filter(
+      (item) =>
+        item.eventTitle?.toLowerCase().includes(searchText!) ||
+        item.eventLocation?.toLowerCase().includes(searchText!) ||
+        item.eventOrganizer?.toLowerCase().includes(searchText!),
+    );
+  }
+  return filtered;
+};
+
 export const activityHandlers = [
   // 1. Lấy danh sách sự kiện phân trang và lọc theo ngày: GET /api/Event/events/:from/:to/:pageNumber/:pageSize
   http.get(
@@ -31,16 +70,12 @@ export const activityHandlers = [
       const pageNumber = Math.max(1, Number(params.pageNumber) || 1);
       const pageSize = Math.max(1, Number(params.pageSize) || 6);
 
-      let filtered = [...activities];
-
-      if (!isWildcard(searchText)) {
-        filtered = filtered.filter(
-          (item) =>
-            item.eventTitle?.toLowerCase().includes(searchText!) ||
-            item.eventLocation?.toLowerCase().includes(searchText!) ||
-            item.eventOrganizer?.toLowerCase().includes(searchText!),
-        );
-      }
+      const filtered = filterActivities(
+        activities,
+        String(params.from ?? ""),
+        String(params.to ?? ""),
+        searchText,
+      );
 
       const start = (pageNumber - 1) * pageSize;
       const paginated = filtered.slice(start, start + pageSize);
@@ -50,21 +85,17 @@ export const activityHandlers = [
   ),
 
   // 2. Đếm số lượng sự kiện: GET /api/Event/count/:from/:to
-  http.get("/api/Event/count/:from/:to", async ({ request }) => {
+  http.get("/api/Event/count/:from/:to", async ({ params, request }) => {
     await delay(50);
     const url = new URL(request.url);
     const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
 
-    let filtered = [...activities];
-
-    if (!isWildcard(searchText)) {
-      filtered = filtered.filter(
-        (item) =>
-          item.eventTitle?.toLowerCase().includes(searchText!) ||
-          item.eventLocation?.toLowerCase().includes(searchText!) ||
-          item.eventOrganizer?.toLowerCase().includes(searchText!),
-      );
-    }
+    const filtered = filterActivities(
+      activities,
+      String(params.from ?? ""),
+      String(params.to ?? ""),
+      searchText,
+    );
 
     return HttpResponse.json({ count: filtered.length });
   }),
@@ -107,8 +138,7 @@ export const activityHandlers = [
   http.post("/api/Event", async ({ request }) => {
     await delay(100);
     const body = (await request.json()) as Partial<ActivityMutationDto>;
-    const nextId =
-      Math.max(0, ...activities.map((a) => a.eventId ?? 0)) + 1;
+    const nextId = Math.max(0, ...activities.map((a) => a.eventId ?? 0)) + 1;
     const newActivity: ActivityBackendDto = {
       eventId: nextId,
       eventTitle: body.eventTitle?.trim() || "Hoạt động mới",
