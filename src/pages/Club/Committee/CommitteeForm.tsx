@@ -1,23 +1,20 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
+import { emptyBoard } from "../../../constants/initialValues";
 import {
-  addBoard,
-  emptyBoard,
-  getBoard,
-  getClub,
-  getClubSnapshot,
-  subscribeClubs,
-  updateBoard,
-} from "../../../data/clubs.mock";
+  getClubCommitteeById,
+  addClubCommittee,
+  updateClubCommittee,
+} from "../../../services/apiClubCommittee";
 import { boardTermOptions, genderOptions } from "../../../constants/options";
-import type { BoardValues, ClubMode } from "../../../types/typesClub";
+import type { BoardRecord, BoardValues, ClubMode } from "../../../types/typesClub";
 import type { Errors } from "../../../types/typesCustomer";
 import { updateClubErrors, validateBoard } from "../../../utils/club";
 import { TODAY } from "../../../utils/validate/validateCommon";
-import { normalizeText } from "../../../utils/search";
 import { FormFields, FormShell, type Field } from "../FormFields";
 import ClubNotice from "../ClubNotice";
+import { useClubs } from "../useClubs";
 import styles from "../Club.module.css";
 
 const personalFields: Field[] = [
@@ -29,7 +26,8 @@ const personalFields: Field[] = [
   { name: "unit", label: "Đơn vị" },
   { name: "position", label: "Chức vụ" },
 ];
-// Một bản JSX cho thêm, xem và cập nhật ban điều hành.
+
+// Một bản JSX cho thêm, xem và cập nhật ban điều hành
 const CommitteeFields = ({
   mode,
   initialValues,
@@ -49,11 +47,13 @@ const CommitteeFields = ({
     .split(",")
     .map((term) => term.trim())
     .filter(Boolean);
-  // Dùng lựa chọn nhiệm kỳ chung và giữ các giá trị đã lưu từ CSV.
+
+  // Dùng lựa chọn nhiệm kỳ chung và giữ các giá trị đã lưu
   const termOptions = Array.from(
     new Set([...boardTermOptions.map((option) => option.label), ...terms]),
   ).map((term) => ({ label: term, value: term }));
-  // Kiểm tra ô vừa nhập ngay; lỗi form trống chỉ xuất hiện khi submit.
+
+  // Kiểm tra ô vừa nhập ngay; lỗi form trống chỉ xuất hiện khi submit
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
     const nextValue =
@@ -65,31 +65,25 @@ const CommitteeFields = ({
       updateClubErrors(current, checked, { [name]: nextValue }),
     );
   };
-  // Không cho trùng mã BĐH trong cùng Club khi mã được nhập.
+
   const validate = (nextValues: BoardValues = values) => {
-    const next = validateBoard(nextValues);
-    if (
-      nextValues.code &&
-      getClubSnapshot().boards.some(
-        (record) =>
-          record.clubId === clubId &&
-          record.id !== id &&
-          normalizeText(record.code) === normalizeText(nextValues.code),
-      )
-    )
-      next.code = "Mã BĐH đã tồn tại.";
-    return next;
+    return validateBoard(nextValues);
   };
-  // Chỉ điều hướng khi store xác nhận đúng bản ghi đã được ghi.
-  const save = () => {
-    const saved =
-      mode === "edit"
-        ? Boolean(id && updateBoard(clubId, id, values))
-        : Boolean(addBoard(clubId, values));
-    if (!saved) return "Bản ghi hoặc câu lạc bộ không còn tồn tại.";
-    navigate(`/clubs/${clubId}/committee`);
-    return undefined;
+
+  const save = async () => {
+    try {
+      if (mode === "edit" && id) {
+        await updateClubCommittee(clubId, id, values);
+      } else {
+        await addClubCommittee(clubId, values);
+      }
+      navigate(`/clubs/${clubId}/committee`);
+      return undefined;
+    } catch (err: any) {
+      return err.message || "Lưu thông tin thất bại.";
+    }
   };
+
   return (
     <FormShell
       title={
@@ -141,12 +135,47 @@ const CommitteeFields = ({
     </FormShell>
   );
 };
-// Không hiển thị thành viên của Club khác khi ID bị nhập sai.
+
+// Form quản lý Ban điều hành CLB kết nối API/MSW
 const CommitteeForm = ({ mode }: { mode: ClubMode }) => {
   const { clubId = "", id } = useParams();
-  useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  const board = getBoard(clubId, id);
-  if (!getClub(clubId) || (mode !== "create" && !board)) return <ClubNotice />;
+  const [board, setBoard] = useState<BoardRecord | null>(null);
+  const [loading, setLoading] = useState(mode !== "create");
+  const { clubs, loading: clubsLoading } = useClubs();
+
+  const club = clubs.find(
+    (c) =>
+      c.code.toLowerCase() === clubId.toLowerCase() ||
+      c.id.toLowerCase() === clubId.toLowerCase(),
+  );
+
+  useEffect(() => {
+    if (mode === "create" || !id) return;
+    let active = true;
+    getClubCommitteeById(clubId, id)
+      .then((data) => {
+        if (active) setBoard(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [clubId, id, mode]);
+
+  if (clubsLoading || loading) {
+    return (
+      <ClubNotice
+        title="Đang tải dữ liệu"
+        message="Đang tải thông tin ban điều hành..."
+      />
+    );
+  }
+
+  if (!club || (mode !== "create" && !board)) return <ClubNotice />;
+
   return (
     <CommitteeFields
       key={`${clubId}-${id ?? "new"}-${mode}`}
@@ -157,4 +186,5 @@ const CommitteeForm = ({ mode }: { mode: ClubMode }) => {
     />
   );
 };
+
 export default CommitteeForm;

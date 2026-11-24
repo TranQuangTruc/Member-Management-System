@@ -55,7 +55,10 @@ export const updateCommittee = async (
     avatarImage: avatarFile ?? undefined,
   };
   try {
-    const data = await MemberService.putApiMember(payload as any);
+    const data = await MemberService.putApiMember(
+      committee.loginCode,
+      payload as any
+    );
     toast.success(
       `${committee.loginCode} - ${committee.fullName}`,
       "Đã cập nhập"

@@ -39,7 +39,7 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
       expect(payload.phone).toBe("0912345678");
       expect(payload.email).toBe("hung.nguyen@gmail.com");
       expect(payload.gender).toBe("male");
-      expect(payload.isBoard).toBe("true");
+      expect(payload.isBoard).toBe("yes");
       expect(payload.boardTitle).toBe("chairman");
       expect(payload.boardTerm).toBe("term-1");
       expect(payload.isActive).toBe(true);
@@ -54,7 +54,7 @@ describe("Tab 3: Khách Hàng Cá Nhân - mapperIndividual.ts (Kiểm thử tìm
         boardTerm: "term-1",
       });
 
-      expect(payload.isBoard).toBe("false");
+      expect(payload.isBoard).toBe("no");
       expect(payload.boardTitle).toBeNull();
       expect(payload.boardTerm).toBeNull();
     });

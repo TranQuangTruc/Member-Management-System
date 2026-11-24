@@ -1,17 +1,16 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { emptyBoard } from "../../../constants/initialValues";
 import {
-  addBoard,
-  emptyBoard,
-  getClub,
-  getClubSnapshot,
-  removeBoard,
-  subscribeClubs,
-} from "../../../data/clubs.mock";
+  getClubCommittees,
+  deleteClubCommittee,
+  addClubCommittee,
+} from "../../../services/apiClubCommittee";
 import type { BoardRecord } from "../../../types/typesClub";
 import { validateBoard } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
 import { usePermission } from "../../../hooks/usePermission";
+import { useClubs } from "../useClubs";
 import ClubList from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
@@ -27,13 +26,44 @@ const headers = [
   "Chức danh câu lạc bộ",
   "Nhiệm kỳ",
 ];
-// Ban điều hành được lọc theo Club; form và danh sách cùng một store.
+
+// Ban điều hành được quản lý theo Club qua API/MSW
 const CommitteeList = () => {
   const { clubId = "" } = useParams();
   const { hasPermission } = usePermission();
-  const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  if (!getClub(clubId)) return <ClubNotice />;
-  const records = snapshot.boards.filter((record) => record.clubId === clubId);
+  const { clubs, loading: clubsLoading } = useClubs();
+  const [records, setRecords] = useState<BoardRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const club = clubs.find(
+    (c) =>
+      c.code.toLowerCase() === clubId.toLowerCase() ||
+      c.id.toLowerCase() === clubId.toLowerCase(),
+  );
+
+  const fetchCommittees = useCallback(() => {
+    setLoading(true);
+    getClubCommittees(clubId)
+      .then((data) => setRecords(data))
+      .catch(() => setRecords([]))
+      .finally(() => setLoading(false));
+  }, [clubId]);
+
+  useEffect(() => {
+    fetchCommittees();
+  }, [fetchCommittees]);
+
+  if (clubsLoading || loading) {
+    return (
+      <ClubNotice
+        title="Đang tải dữ liệu"
+        message="Đang tải danh sách ban điều hành..."
+      />
+    );
+  }
+
+  if (!club) return <ClubNotice />;
+
   const terms = Array.from(
     new Set(
       records.flatMap((record) =>
@@ -44,7 +74,8 @@ const CommitteeList = () => {
       ),
     ),
   );
-  // Chỉ ghi dữ liệu sau khi tất cả dòng import đã hợp lệ.
+
+  // Chỉ ghi dữ liệu sau khi tất cả dòng import đã hợp lệ
   const prepareImport = (rows: Record<string, string>[]) => {
     const codes = new Set(
       records
@@ -81,11 +112,14 @@ const CommitteeList = () => {
       if (value.code) codes.add(normalizeText(value.code));
       return value;
     });
-    return () => {
-      if (!getClub(clubId)) throw new Error("Câu lạc bộ không còn tồn tại.");
-      values.forEach((value) => addBoard(clubId, value));
+    return async () => {
+      for (const val of values) {
+        await addClubCommittee(clubId, val);
+      }
+      fetchCommittees();
     };
   };
+
   return (
     <ClubList
       title="Danh sách ban điều hành"
@@ -138,7 +172,11 @@ const CommitteeList = () => {
       canCreate={hasPermission("2.3")}
       canExport={hasPermission("2.1")}
       deleteMessage="Bạn có muốn xóa ban điều hành này?"
-      onDelete={(record) => removeBoard(clubId, record.id)}
+      onDelete={(record) => {
+        void deleteClubCommittee(clubId, record.id).then(() => {
+          setRecords((prev) => prev.filter((r) => r.id !== record.id));
+        });
+      }}
       csvHeaders={headers}
       csvRow={(record) => [
         record.code,
@@ -160,4 +198,5 @@ const CommitteeList = () => {
     />
   );
 };
+
 export default CommitteeList;

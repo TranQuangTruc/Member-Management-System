@@ -94,12 +94,21 @@ export const committeeHandlers = [
   http.post("/api/Member", async ({ request }) => {
     try {
       const formData = await request.formData();
-      const loginCode =
-        (formData.get("loginCode") as string) || `BCH_${Date.now()}`;
-      const fullName = (formData.get("fullName") as string) || "";
-      const email = (formData.get("email") as string) || "";
-      const phone = (formData.get("phone") as string) || "";
-      const position = (formData.get("leaderPosition") as string) || "";
+      const getVal = (k1: string, k2: string) =>
+        ((formData.get(k1) as string) || (formData.get(k2) as string) || "");
+
+      const loginCode = getVal("loginCode", "LoginCode") || `BCH_${Date.now()}`;
+      const fullName = getVal("fullName", "FullName");
+      const email = getVal("email", "Email");
+      const phone = getVal("phone", "Phone");
+      const position = getVal("leaderPosition", "LeaderPosition");
+      const organisationName = getVal("organisationName", "OrganisationName");
+      const organisationRole = getVal("organisationRole", "OrganisationRole");
+      const cardCode = getVal("cardCode", "CardCode");
+      const incumbencyRaw = getVal("incumbency", "Incumbency");
+      const incumbency = incumbencyRaw
+        ? incumbencyRaw.split(";").map((s) => s.trim()).filter(Boolean)
+        : [];
 
       committees.unshift({
         loginCode,
@@ -107,6 +116,10 @@ export const committeeHandlers = [
         email,
         phone,
         position,
+        organisationName,
+        organisationRole,
+        cardCode,
+        incumbency,
         operationStatus: true,
       });
 
@@ -126,9 +139,42 @@ export const committeeHandlers = [
     }
     try {
       const formData = await request.formData();
-      const fullName =
-        (formData.get("fullName") as string) || committees[index].fullName;
-      committees[index] = { ...committees[index], fullName };
+      const getVal = (k1: string, k2: string) => {
+        const v = formData.get(k1) ?? formData.get(k2);
+        return v !== null ? (v as string) : undefined;
+      };
+
+      const fullName = getVal("fullName", "FullName") ?? committees[index].fullName;
+      const phone = getVal("phone", "Phone") ?? committees[index].phone;
+      const email = getVal("email", "Email") ?? committees[index].email;
+      const organisationRole =
+        getVal("organisationRole", "OrganisationRole") ??
+        committees[index].organisationRole;
+      const organisationName =
+        getVal("organisationName", "OrganisationName") ??
+        committees[index].organisationName;
+      const position =
+        getVal("leaderPosition", "LeaderPosition") ??
+        committees[index].position;
+      const cardCode =
+        getVal("cardCode", "CardCode") ?? committees[index].cardCode;
+      const incumbencyRaw = getVal("incumbency", "Incumbency");
+      const incumbency =
+        incumbencyRaw !== undefined
+          ? incumbencyRaw.split(";").map((s) => s.trim()).filter(Boolean)
+          : committees[index].incumbency;
+
+      committees[index] = {
+        ...committees[index],
+        fullName,
+        phone,
+        email,
+        organisationRole,
+        organisationName,
+        position,
+        cardCode,
+        incumbency,
+      };
     } catch {}
 
     return HttpResponse.json(committees[index]);

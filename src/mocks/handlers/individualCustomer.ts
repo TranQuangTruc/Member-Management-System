@@ -103,7 +103,10 @@ export const individualCustomerHandlers = [
     }
     const newIndividual: IndividualCustomer = {
       ...body,
-      isBoard: body.isBoard === "true",
+      isBoard:
+        body.isBoard === "yes" ||
+        body.isBoard === "true" ||
+        body.isBoard === true,
       gender:
         body.gender === "female"
           ? Gender._1
@@ -131,7 +134,9 @@ export const individualCustomerHandlers = [
       ...body,
       isBoard:
         body.isBoard !== undefined
-          ? body.isBoard === "true"
+          ? body.isBoard === "yes" ||
+            body.isBoard === "true" ||
+            body.isBoard === true
           : individuals[index].isBoard,
       gender:
         body.gender !== undefined
