@@ -1,16 +1,14 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import TabNavigation from "../../../components/TabNavigation/TabNavigation";
 import Status from "../../../components/Status/Status";
 import type { TableColumn } from "../../../components/Table/Table";
+import { emptyClubCustomer } from "../../../constants/initialValues";
 import {
+  getClubCustomers,
+  deleteClubCustomer,
   addClubCustomer,
-  emptyClubCustomer,
-  getClub,
-  getClubSnapshot,
-  removeClubCustomer,
-  subscribeClubs,
-} from "../../../data/clubs.mock";
+} from "../../../services/apiClubCustomer";
 import {
   fieldOptions,
   industryOptions,
@@ -27,6 +25,7 @@ import { withAllOption } from "../../../utils/optionsCustomer";
 import { clubLabel, validateClubCustomer } from "../../../utils/club";
 import { normalizeText } from "../../../utils/search";
 import { usePermission } from "../../../hooks/usePermission";
+import { useClubs } from "../useClubs";
 import ClubList, { type FilterSpec } from "../ClubList";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
@@ -66,50 +65,86 @@ const headers = [
   "Tình trạng hoạt động",
 ];
 // Dùng một định nghĩa tên cho danh sách, tìm kiếm và CSV.
-const customerName = (record: ClubCustomer) =>
-  record.kind === "enterprise" || record.partnerType === "company"
+const customerName = (record: ClubCustomer) => {
+  // Lấy tên hiển thị theo loại khách hàng
+  return record.kind === "enterprise" || record.partnerType === "company"
     ? record.nameVi
     : record.fullName;
+};
 // Giữ đầy đủ trường bắt buộc trong CSV, không tạo dữ liệu liên hệ giả khi import.
-const csvRow = (record: ClubCustomer): string[] => [
-  record.loginCode,
-  record.cardCode,
-  customerName(record),
-  record.email,
-  record.phone,
-  record.birthday,
-  record.gender,
-  record.industry,
-  record.field,
-  record.headOffice,
-  record.markets.join("|"),
-  record.targetCustomers.join("|"),
-  record.partnerType,
-  record.category,
-  record.emailRegion,
-  record.organisationId,
-  record.leader.fullName,
-  record.leader.position,
-  record.leader.phone,
-  record.leader.gender,
-  record.leader.email,
-  record.contacts[0]?.fullName ?? "",
-  record.contacts[0]?.position ?? "",
-  record.contacts[0]?.phone ?? "",
-  record.contacts[0]?.gender ?? "",
-  record.contacts[0]?.email ?? "",
-  record.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-];
+const csvRow = (record: ClubCustomer): string[] => {
+  // Xuất dòng dữ liệu CSV cho khách hàng câu lạc bộ
+  return [
+    record.loginCode,
+    record.cardCode,
+    customerName(record),
+    record.email,
+    record.phone,
+    record.birthday,
+    record.gender,
+    record.industry,
+    record.field,
+    record.headOffice,
+    record.markets.join("|"),
+    record.targetCustomers.join("|"),
+    record.partnerType,
+    record.category,
+    record.emailRegion,
+    record.organisationId,
+    record.leader.fullName,
+    record.leader.position,
+    record.leader.phone,
+    record.leader.gender,
+    record.leader.email,
+    record.contacts[0]?.fullName ?? "",
+    record.contacts[0]?.position ?? "",
+    record.contacts[0]?.phone ?? "",
+    record.contacts[0]?.gender ?? "",
+    record.contacts[0]?.email ?? "",
+    record.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
+  ];
+};
 
 // Ba tab dùng chung danh sách nhưng giữ dữ liệu và thao tác trong đúng Club hiện tại.
 const Customers = ({ kind }: { kind: CustomerKind }) => {
+  // Quản lý hiển thị và thao tác danh sách khách hàng của câu lạc bộ
   const { clubId = "" } = useParams();
   const { hasPermission } = usePermission();
-  const snapshot = useSyncExternalStore(subscribeClubs, getClubSnapshot);
-  if (!getClub(clubId)) return <ClubNotice />;
-  const records = snapshot.customers.filter(
-    (record) => record.clubId === clubId && record.kind === kind,
+  const { clubs, loading: clubsLoading } = useClubs();
+  const [records, setRecords] = useState<ClubCustomer[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const club = clubs.find(
+    (c) =>
+      c.code.toLowerCase() === clubId.toLowerCase() ||
+      c.id.toLowerCase() === clubId.toLowerCase(),
   );
+
+  const fetchCustomers = useCallback(() => {
+    // Tải danh sách khách hàng câu lạc bộ từ API
+    setLoading(true);
+    getClubCustomers(clubId, kind)
+      .then(setRecords)
+      .catch(() => setRecords([]))
+      .finally(() => setLoading(false));
+  }, [clubId, kind]);
+
+  useEffect(() => {
+    // Tải lại danh sách khi thay đổi câu lạc bộ hoặc phân loại
+    fetchCustomers();
+  }, [fetchCustomers]);
+
+  if (clubsLoading || loading) {
+    return (
+      <ClubNotice
+        title="Đang tải dữ liệu"
+        message="Đang tải danh sách khách hàng..."
+      />
+    );
+  }
+
+  if (!club) return <ClubNotice />;
+
   const base = `/clubs/${clubId}/customers`;
   const columns: TableColumn<ClubCustomer>[] = [
     {
@@ -273,10 +308,9 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
           ];
   // Kiểm tra toàn bộ khách hàng trước khi trả callback xác nhận import.
   const prepareImport = (rows: Record<string, string>[]) => {
+    // Chuẩn bị và xác thực dữ liệu khách hàng từ tệp CSV trước khi nhập
     const codes = new Set(
-      snapshot.customers
-        .filter((record) => record.clubId === clubId)
-        .map((record) => normalizeText(record.loginCode)),
+      records.map((record) => normalizeText(record.loginCode)),
     );
     const entries = rows.map((row, index) => {
       const value = (column: number) => row[headers[column]];
@@ -340,11 +374,12 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       codes.add(normalizeText(values.loginCode));
       return { values, partnerType };
     });
-    return () => {
-      if (!getClub(clubId)) throw new Error("Câu lạc bộ không còn tồn tại.");
-      entries.forEach((entry) =>
-        addClubCustomer(clubId, kind, entry.partnerType, entry.values),
-      );
+    return async () => {
+      // Thực hiện nhập dữ liệu khách hàng sau khi xác nhận
+      for (const entry of entries) {
+        await addClubCustomer(clubId, kind, entry.partnerType, entry.values);
+      }
+      fetchCustomers();
     };
   };
   return (
@@ -387,7 +422,12 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       addPath={`${base}/${kind}/new`}
       canCreate={hasPermission("2.4")}
       canExport={hasPermission("2.1")}
-      onDelete={(record) => removeClubCustomer(clubId, kind, record.id)}
+      onDelete={(record) => {
+        // Xóa khách hàng khỏi câu lạc bộ và cập nhật lại danh sách hiển thị
+        void deleteClubCustomer(clubId, kind, record.id).then(() => {
+          setRecords((prev) => prev.filter((r) => r.id !== record.id));
+        });
+      }}
       deleteMessage={
         kind === "partner"
           ? "Bạn có muốn xóa đối tác này?"

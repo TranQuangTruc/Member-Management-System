@@ -19,7 +19,7 @@ import {
   type Errors,
   type FormMode,
   type Gender,
-  type IndividualFormValues,
+  type IndividualFormState,
 } from "../../../types/typesCustomer";
 import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
 import {
@@ -56,8 +56,8 @@ const TITLES: Record<FormMode, string> = {
 
 type IndividualFormProps = {
   mode: FormMode;
-  initialValues?: IndividualFormValues;
-  onSubmit?: (values: IndividualFormValues) => Promise<void>;
+  initialValues?: IndividualFormState;
+  onSubmit?: (values: IndividualFormState) => Promise<void>;
 };
 
 // Form khách hàng cá nhân (KHCN) dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
@@ -70,7 +70,7 @@ const IndividualForm = ({
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
 
-  const [values, setValues] = useState<IndividualFormValues>(
+  const [values, setValues] = useState<IndividualFormState>(
     () => initialValues ?? emptyIndividual(),
   );
   const [errors, setErrors] = useState<Errors>({});
@@ -79,9 +79,9 @@ const IndividualForm = ({
   const { industries, fields } = useCategoryOptions(values.industry);
 
   // Cập nhật giá trị một trường của form và validate regex realtime.
-  const set = <K extends keyof IndividualFormValues>(
+  const set = <K extends keyof IndividualFormState>(
     key: K,
-    value: IndividualFormValues[K],
+    value: IndividualFormState[K],
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     const error = validateIndividualField(key, value, mode);

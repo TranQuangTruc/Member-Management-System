@@ -1,7 +1,7 @@
 import type {
   Contact,
   EnterpriseFormValues,
-  IndividualFormValues,
+  IndividualFormState,
 } from "../types/typesCustomer";
 import type { CommitteeMemberFormState } from "../types/typesCommittee";
 import type {
@@ -53,7 +53,7 @@ export const emptyEnterprise = (): EnterpriseFormValues => ({
 });
 
 // Tạo dữ liệu khách hàng cá nhân mặc định cho form thêm mới.
-export const emptyIndividual = (): IndividualFormValues => ({
+export const emptyIndividual = (): IndividualFormState => ({
   loginCode: "",
   cardCode: "",
   fullName: "",

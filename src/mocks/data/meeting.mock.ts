@@ -34,7 +34,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Đánh giá công tác phát triển hội viên và kế hoạch tổ chức Đại hội nhiệm kỳ mới.",
     meetingType: "meeting",
-    meetingOptions: ["Ban chấp hành"],
+    meetingOptions: ["BCH01", "BCH02", "BCH03"],
   },
   {
     meetingId: 2,
@@ -46,7 +46,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Kiểm tra báo cáo quyết toán thu chi hội phí và các khoản tài trợ quý I.",
     meetingType: "meeting",
-    meetingOptions: ["Ban chấp hành", "Ban kiểm tra"],
+    meetingOptions: ["BCH01", "BCH04", "DN001"],
   },
   {
     meetingId: 3,
@@ -58,7 +58,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Trao đổi cơ hội hợp tác kinh doanh giữa các doanh nghiệp hội viên và đối tác ngoại tỉnh.",
     meetingType: "event",
-    meetingOptions: ["Hội viên doanh nghiệp", "Đối tác"],
+    meetingOptions: ["DN001", "DN002", "DN003"],
   },
   {
     meetingId: 4,
@@ -70,7 +70,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Bàn về kế hoạch xúc tiến thương mại quốc tế và xét duyệt kết nạp hội viên đợt 1 năm 2026.",
     meetingType: "meeting",
-    meetingOptions: ["Ban chấp hành", "Hội viên chính thức"],
+    meetingOptions: ["BCH01", "BCH02", "CN001"],
   },
   {
     meetingId: 5,
@@ -82,7 +82,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Thống nhất điều lệ giải, cơ cấu giải thưởng và vận động tài trợ cho giải đấu mùa hè.",
     meetingType: "meeting",
-    meetingOptions: ["Ban chấp hành"],
+    meetingOptions: ["BCH01", "BCH05"],
   },
   {
     meetingId: 6,
@@ -94,7 +94,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Lễ ký kết biên bản ghi nhớ hợp tác chuyển giao công nghệ và đào tạo nhân lực CNTT.",
     meetingType: "event",
-    meetingOptions: ["Tất cả hội viên"],
+    meetingOptions: ["DN001", "CN001", "CN002", "BCH01"],
   },
   {
     meetingId: 7,
@@ -106,7 +106,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Rà soát tiến độ chuẩn bị Đại hội nhiệm kỳ mới và công tác hội viên cuối năm.",
     meetingType: "meeting",
-    meetingOptions: ["Ban chấp hành"],
+    meetingOptions: ["BCH01", "BCH02"],
   },
   {
     meetingId: 8,
@@ -118,7 +118,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Kết nối giao thương B2B và cập nhật xu hướng công nghệ mới nổi tại Việt Nam.",
     meetingType: "event",
-    meetingOptions: ["Tất cả hội viên"],
+    meetingOptions: ["DN001", "DN002", "CN001"],
   },
   {
     meetingId: 9,
@@ -130,7 +130,7 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Đánh giá kết quả hoạt động 2026 và thông qua kế hoạch ngân sách năm 2027.",
     meetingType: "meeting",
-    meetingOptions: ["Ban chấp hành", "Ban kiểm tra"],
+    meetingOptions: ["BCH01", "BCH03", "BCH04"],
   },
   {
     meetingId: 10,
@@ -143,6 +143,6 @@ export const initialMeetings: Meeting[] = [
     meetingAbstraction:
       "Gặp gỡ tri ân hội viên, đối tác và các nhà tài trợ đồng hành cùng Hội trong năm qua.",
     meetingType: "event",
-    meetingOptions: ["Tất cả hội viên"],
+    meetingOptions: ["DN001", "CN001", "BCH02"],
   },
 ];

@@ -3,13 +3,13 @@ import { useLocation, useParams } from "react-router-dom";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import IndividualForm from "./IndividualForm";
 import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
-import { IndividualFormValues } from "../../../types/typesCustomer";
+import { IndividualFormState } from "../../../types/typesCustomer";
 
 // Trang xem chi tiết khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualDetail = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const [customer, setCustomer] = useState<IndividualFormValues | null>(
+  const [customer, setCustomer] = useState<IndividualFormState | null>(
     location.state?.customer ?? null,
   );
 

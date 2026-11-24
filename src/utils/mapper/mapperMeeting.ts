@@ -25,12 +25,13 @@ const endToDuration = (start: string, end?: string): number => {
 };
 
 // Chuyển MeetingDto của backend sang Meeting của Frontend.
+// meetingOptions chứa cả mã khách hàng lẫn email ngoài danh sách (chuỗi có "@").
 export const mapApiToMeeting = (data: MeetingDto): Meeting => {
-  const attendeeIds = Array.from(
-    new Set([
-      ...(data.meetingOptions ?? []),
-    ]),
-  ).filter((code): code is string => !!code);
+  const options = Array.from(new Set(data.meetingOptions ?? [])).filter(
+    (item): item is string => !!item,
+  );
+  const attendeeIds = options.filter((item) => !item.includes("@"));
+  const extraEmails = options.filter((item) => item.includes("@"));
   const start = data.meetingStart ?? "";
   return {
     id: String(data.meetingId ?? ""),
@@ -42,7 +43,7 @@ export const mapApiToMeeting = (data: MeetingDto): Meeting => {
     start,
     end: durationToEnd(start, data.meetingDuration),
     attendeeIds,
-    extraEmails: [],
+    extraEmails,
   };
 };
 
@@ -62,7 +63,7 @@ export const mapFormToMeetingDto = (
     meetingLocation: m.location,
     meetingAbstraction: m.content,
     meetingType: type,
-    meetingOptions: [],
+    meetingOptions: [...m.attendeeIds, ...m.extraEmails],
   };
 };
 

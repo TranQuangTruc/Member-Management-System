@@ -1,9 +1,10 @@
 import {
-  IndividualFormValues,
+  IndividualFormState,
   Gender as FormGender,
 } from "../../types/typesCustomer";
 import {
   IndividualCustomer,
+  IndividualFormValues,
   Gender as ApiGender,
 } from "../../services/generated";
 import { formatDateForInput } from "../formatCustomer";
@@ -11,19 +12,13 @@ import { formatDateForInput } from "../formatCustomer";
 export type IndividualBackendDto = IndividualCustomer;
 
 export const mapFormToApiIndividual = (
-  dataFe: IndividualFormValues,
-): IndividualCustomer => {
-  // Chuyển dữ liệu form khách hàng cá nhân sang payload API IndividualCustomer
-  const handleGender = (gender?: FormGender | null): ApiGender | undefined => {
-    if (gender === "male") return ApiGender._0;
-    if (gender === "female") return ApiGender._1;
-    return undefined;
-  };
-
-  const handleTime = (value?: string | null): string | null => {
-    if (!value) return null;
+  dataFe: IndividualFormState,
+): IndividualFormValues => {
+  // Chuyển dữ liệu form khách hàng cá nhân sang payload API IndividualFormValues
+  const handleTime = (value?: string | null): string | undefined => {
+    if (!value) return undefined;
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
   };
 
   const isBoard = dataFe.isBoard === "yes";
@@ -34,8 +29,8 @@ export const mapFormToApiIndividual = (
     phone: dataFe.phone?.trim() ?? "",
     email: dataFe.email?.trim() ?? "",
     position: dataFe.position ?? "",
-    isBoard,
-    gender: handleGender(dataFe.gender),
+    isBoard: isBoard ? "yes" : "no",
+    gender: dataFe.gender || null,
     birthday: handleTime(dataFe.birthday),
     cardCode: dataFe.cardCode ?? "",
     unit: dataFe.unit || null,
@@ -49,11 +44,11 @@ export const mapFormToApiIndividual = (
 
 export const mapApiToFormIndividual = (
   dataBe: IndividualCustomer,
-): IndividualFormValues => {
+): IndividualFormState => {
   // Chuyển dữ liệu phản hồi API IndividualCustomer sang dữ liệu form
   const handleGender = (gender?: ApiGender | number | null): FormGender => {
-    if (gender === ApiGender._0 || gender === 0) return "male";
     if (gender === ApiGender._1 || gender === 1) return "female";
+    if (gender === ApiGender._0 || gender === 0) return "male";
     return "";
   };
 

@@ -7,7 +7,6 @@ import type {
 } from "../types/typesClub";
 import type { Errors } from "../types/typesCustomer";
 import { checkRequired, validateCommonField } from "./validate/validateCommon";
-import { getClubSnapshot } from "../data/clubs.mock";
 import {
   certificateOptions,
   fieldOptions,
@@ -156,16 +155,40 @@ const checkContacts = (
     ),
   );
 // Kiểm tra thông tin câu lạc bộ và các liên hệ; dùng cho cả form và nhập CSV.
-export const validateClub = (values: ClubValues): Errors => ({
-  ...checkClubFields(values, {
-    code: "Mã câu lạc bộ",
-    nameVi: "Tên tiếng Việt",
-    industry: "Ngành",
-    field: "Lĩnh vực",
-    market: "Thị trường",
-  }),
-  ...checkContacts(values),
-});
+export const validateClub = (values: ClubValues): Errors => {
+  const errors: Errors = {
+    ...checkClubFields(values, {
+      code: "Mã câu lạc bộ",
+      nameVi: "Tên tiếng Việt",
+      industry: "Ngành",
+      field: "Lĩnh vực",
+      market: "Thị trường",
+    }),
+    ...checkContacts(values),
+  };
+  const limits: Partial<Record<keyof ClubValues, number>> = {
+    code: 50, nameVi: 150, nameEn: 150, address: 150, taxCode: 20, phone: 20,
+    email: 150, website: 150, fanpage: 150, decision: 150,
+    industry: 150, field: 150, market: 150,
+  };
+  Object.entries(limits).forEach(([key, limit]) => {
+    const value = values[key as keyof ClubValues];
+    if (typeof value === "string" && value.length > limit) {
+      errors[key] = `Nội dung tối đa ${limit} ký tự.`;
+    }
+  });
+  values.contacts.forEach((contact, index) => {
+    if (!Object.values(contact).some((value) => value.trim())) return;
+    checkRequired(errors, `contacts.${index}.email`, contact.email, "Vui lòng nhập email người phụ trách.");
+    const contactLimits = { fullName: 150, position: 150, phone: 20, email: 254 };
+    Object.entries(contactLimits).forEach(([key, limit]) => {
+      if (contact[key as keyof typeof contact].length > limit) {
+        errors[`contacts.${index}.${key}`] = `Nội dung tối đa ${limit} ký tự.`;
+      }
+    });
+  });
+  return errors;
+};
 // Chặn bản ghi trống khi thêm, sửa hoặc nhập CSV; không tính ID là nội dung form.
 export const validateBoard = (values: BoardValues): Errors => {
   const errors = checkClubFields(values, {});
@@ -254,26 +277,13 @@ export const validateClubCustomer = (
         )
       : {};
 
-  // Câu lạc bộ và doanh nghiệp được chọn phải còn tồn tại và thuộc đúng phạm vi.
-  const snapshot = getClubSnapshot();
+  // Câu lạc bộ và doanh nghiệp được chọn phải thuộc đúng phạm vi.
   if (
     kind === "enterprise" &&
-    values.clubs.some((id) => !snapshot.clubs.some((club) => club.id === id))
+    Array.isArray(values.clubs) &&
+    values.clubs.length === 0
   )
-    leaderErrors.clubs = "Câu lạc bộ được chọn không còn tồn tại.";
-  if (
-    kind === "partner" &&
-    partnerType === "company" &&
-    values.organisationId &&
-    !snapshot.customers.some(
-      (customer) =>
-        customer.clubId === clubId &&
-        customer.kind === "enterprise" &&
-        customer.id === values.organisationId,
-    )
-  )
-    leaderErrors.organisationId =
-      "Doanh nghiệp không thuộc câu lạc bộ hiện tại hoặc không còn tồn tại.";
+    leaderErrors.clubs = "Vui lòng chọn ít nhất một câu lạc bộ.";
   return {
     ...checkClubFields(values, required),
     ...leaderErrors,
