@@ -9,7 +9,7 @@ import {
   createOrganization,
   updateOrganization,
   deleteOrganization,
-} from "../../../services/categoryService";
+} from "../../../services/apiCategory";
 import { useCategoryResource } from "../../../hooks/useCategoryResource";
 
 // Du lieu tao moi to chuc

@@ -46,7 +46,7 @@ import {
   updateIndustry,
   updateMarket,
   updateTargetCustomer,
-} from "../../services/categoryService";
+} from "../../services/apiCategory";
 
 export const categorieTabs = [
   { label: "Ngành", path: "/settings/categories", permision: "15.1" },

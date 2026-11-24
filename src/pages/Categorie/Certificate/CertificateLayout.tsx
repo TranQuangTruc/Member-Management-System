@@ -9,7 +9,7 @@ import {
   createCertificate,
   updateCertificate,
   deleteCertificate,
-} from "../../../services/categoryService";
+} from "../../../services/apiCategory";
 import { useCategoryResource } from "../../../hooks/useCategoryResource";
 
 // Du lieu tao moi chung chi

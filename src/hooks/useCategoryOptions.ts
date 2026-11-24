@@ -5,7 +5,7 @@ import {
   getIndustries,
   getMarkets,
   getTargetCustomers,
-} from "../services/categoryService";
+} from "../services/apiCategory";
 
 export type SelectOption = {
   label: string;
