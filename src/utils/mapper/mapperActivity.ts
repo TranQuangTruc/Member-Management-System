@@ -1,4 +1,5 @@
 import type {
+  ActivityGuest,
   ActivityParticipant,
   ActivityRecord,
   ActivityValues,
@@ -40,6 +41,30 @@ const formatApiDateTime = (value: string): string => {
   return date.toISOString();
 };
 
+// Backend chưa có field riêng cho người ngoài hệ thống: lưu trong eventOptions dưới dạng "guest:<họ tên>|<email>" cùng với các nhóm đối tượng.
+const GUEST_PREFIX = "guest:";
+
+// Chuyển người ngoài hệ thống thành chuỗi gửi Backend.
+const encodeGuest = (guest: ActivityGuest): string =>
+  `${GUEST_PREFIX}${guest.name.trim().replace(/\|/g, " ")}|${guest.email.trim()}`;
+
+// Tách một chuỗi trong eventOptions thành người ngoài hệ thống (null nếu không phải).
+const decodeGuest = (
+  option: string,
+  eventId: number | undefined,
+  index: number,
+): ActivityGuest | null => {
+  if (!option.startsWith(GUEST_PREFIX)) return null;
+  const body = option.slice(GUEST_PREFIX.length);
+  const separator = body.lastIndexOf("|");
+  if (separator < 0) return null;
+  return {
+    id: `guest-${eventId ?? "event"}-${index}`,
+    name: body.slice(0, separator),
+    email: body.slice(separator + 1),
+  };
+};
+
 // Chuyển dữ liệu form sang payload Event của Backend.
 export const mapFormToApiActivity = (
   values: ActivityValues,
@@ -53,7 +78,12 @@ export const mapFormToApiActivity = (
   eventOrganizer: eventOrganizer.trim(),
   eventLocation: values.location.trim(),
   eventAbstraction: values.content.trim(),
-  eventOptions: [...values.audience],
+  eventOptions: [
+    ...values.audience,
+    ...values.guests
+      .filter((guest) => guest.name.trim() && guest.email.trim())
+      .map(encodeGuest),
+  ],
   joinEvents: [],
 });
 
@@ -104,23 +134,33 @@ const mapJoinToParticipant = (
     name,
     email,
     audience: toAudience(member?.memberType),
-    // Backend chỉ lưu thời điểm đăng ký: có registerDate thì coi là đã tham gia.
     attended: Boolean(joinedAt),
     joinedAt,
   };
 };
 
 // Chuyển dữ liệu Event từ Backend sang form Frontend.
-export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => ({
-  id: String(data.eventId),
-  organizer: data.eventOrganizer ?? "",
-  name: data.eventTitle ?? "",
-  startsAt: formatLocalDateTime(data.eventStart),
-  endsAt: formatLocalDateTime(data.eventEnd),
-  location: data.eventLocation ?? "",
-  content: data.eventAbstraction ?? "",
-  audience: (data.eventOptions ?? []) as Audience[],
-  attachment: null,
-  guests: [],
-  participants: (data.joinEvents ?? []).map(mapJoinToParticipant),
-});
+export const mapApiToActivity = (data: ActivityBackendDto): ActivityRecord => {
+  const options = (data.eventOptions ?? []).filter(
+    (item): item is string => !!item,
+  );
+  const guests = options.flatMap((option, index) => {
+    const guest = decodeGuest(option, data.eventId, index);
+    return guest ? [guest] : [];
+  });
+  return {
+    id: String(data.eventId),
+    organizer: data.eventOrganizer ?? "",
+    name: data.eventTitle ?? "",
+    startsAt: formatLocalDateTime(data.eventStart),
+    endsAt: formatLocalDateTime(data.eventEnd),
+    location: data.eventLocation ?? "",
+    content: data.eventAbstraction ?? "",
+    audience: options.filter(
+      (option) => !option.startsWith(GUEST_PREFIX),
+    ) as Audience[],
+    attachment: null,
+    guests,
+    participants: (data.joinEvents ?? []).map(mapJoinToParticipant),
+  };
+};
