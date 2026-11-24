@@ -51,13 +51,7 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   extraError,
   compact = false,
 }) => {
-
-  const {
-    filters,
-    setFilter,
-    page,
-    setPage,
-  } = useTableParams({
+  const { filters, setFilter, page, setPage } = useTableParams({
     defaultFilters: emptyFilters,
   });
 
@@ -246,10 +240,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         onChange={setPage}
       />
 
-      <p>
-        Chỉ hỗ trợ người nhận trong danh sách khách hàng; chưa hỗ trợ email bên
-        ngoài.
-      </p>
       {(error || extraError) && (
         <span className={styles.error} role="alert">
           {error || extraError}
