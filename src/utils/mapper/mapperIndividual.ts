@@ -1,42 +1,40 @@
-import { IndividualFormValues, Gender } from "../../types/typesCustomer";
+import {
+  IndividualFormValues,
+  Gender as FormGender,
+} from "../../types/typesCustomer";
+import {
+  IndividualCustomer,
+  Gender as ApiGender,
+} from "../../services/generated";
 import { formatDateForInput } from "../formatCustomer";
 
-export type IndividualBackendDto = {
-  loginCode?: string | null;
-  cardCode?: string | null;
-  fullName?: string | null;
-  position?: string | null;
-  birthday?: string | null;
-  gender?: number | string | null;
-  phone?: string | null;
-  email?: string | null;
-  unit?: string | null;
-  industry?: string | null;
-  field?: string | null;
-  isBoard?: boolean | string | null;
-  boardTitle?: string | null;
-  boardTerm?: string | null;
-  isActive?: boolean | null;
-};
+export type IndividualBackendDto = IndividualCustomer;
 
-// Chuyển dữ liệu form khách hàng cá nhân sang payload gửi API.
-export const mapFormToApiIndividual = (dataFe: IndividualFormValues) => {
-  const handleGender = (gender?: Gender | null): string | null => {
-    if (gender === "male" || gender === "female") return gender;
-    return null;
+export const mapFormToApiIndividual = (
+  dataFe: IndividualFormValues,
+): IndividualCustomer => {
+  // Chuyển dữ liệu form khách hàng cá nhân sang payload API IndividualCustomer
+  const handleGender = (gender?: FormGender | null): ApiGender | undefined => {
+    if (gender === "male") return ApiGender._0;
+    if (gender === "female") return ApiGender._1;
+    return undefined;
   };
 
-  const handleTime = (value?: string | null) => {
-    return value ? new Date(value).toISOString() : null;
+  const handleTime = (value?: string | null): string | null => {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
   };
+
   const isBoard = dataFe.isBoard === "yes";
+
   return {
     loginCode: dataFe.loginCode?.trim() ?? "",
     fullName: dataFe.fullName?.trim() ?? "",
     phone: dataFe.phone?.trim() ?? "",
     email: dataFe.email?.trim() ?? "",
     position: dataFe.position ?? "",
-    isBoard: isBoard ? "yes" : "no",
+    isBoard,
     gender: handleGender(dataFe.gender),
     birthday: handleTime(dataFe.birthday),
     cardCode: dataFe.cardCode ?? "",
@@ -49,13 +47,13 @@ export const mapFormToApiIndividual = (dataFe: IndividualFormValues) => {
   };
 };
 
-// Chuyển dữ liệu phản hồi API cá nhân sang dữ liệu form.
 export const mapApiToFormIndividual = (
-  dataBe: IndividualBackendDto,
+  dataBe: IndividualCustomer,
 ): IndividualFormValues => {
-  const handleGender = (gender?: number | string | null): Gender => {
-    if (gender === 0 || gender === "0" || gender === "male") return "male";
-    if (gender === 1 || gender === "1" || gender === "female") return "female";
+  // Chuyển dữ liệu phản hồi API IndividualCustomer sang dữ liệu form
+  const handleGender = (gender?: ApiGender | number | null): FormGender => {
+    if (gender === ApiGender._0 || gender === 0) return "male";
+    if (gender === ApiGender._1 || gender === 1) return "female";
     return "";
   };
 
@@ -75,7 +73,7 @@ export const mapApiToFormIndividual = (
     unit: dataBe.unit ?? "",
     industry: dataBe.industry ?? "",
     field: dataBe.field ?? "",
-    isBoard: dataBe.isBoard === true || dataBe.isBoard === "yes" ? "yes" : "no",
+    isBoard: dataBe.isBoard === true ? "yes" : "no",
     boardTitle: dataBe.boardTitle ?? "",
     boardTerm: dataBe.boardTerm ?? "",
     isActive: Boolean(dataBe.isActive),

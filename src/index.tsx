@@ -3,6 +3,14 @@ import ReactDOM from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
+import { OpenAPI } from "./services/generated";
+
+// Cấu hình OpenAPI client tự động gửi HttpOnly Cookie và dùng proxy hiện tại
+OpenAPI.BASE = "";
+OpenAPI.WITH_CREDENTIALS = true;
+OpenAPI.CREDENTIALS = "include";
+OpenAPI.ENCODE_PATH = encodeURIComponent;
+OpenAPI.TOKEN = async () => localStorage.getItem("accessToken") || "";
 
 async function enableMocking() {
   if (process.env.NODE_ENV !== "development") {

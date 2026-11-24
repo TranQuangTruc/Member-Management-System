@@ -5,68 +5,44 @@ import {
   mapFormToApiIndividual,
 } from "../utils/mapper/mapperIndividual";
 import { toast } from "../utils/toast";
+import { handleApiError, withSignal } from "./apiHelper";
+import { IndividualService } from "./generated";
 
 export const addIndividualCustomer = async (customer: IndividualFormValues) => {
-  // Thêm mới khách hàng cá nhân
+  // Thêm mới khách hàng cá nhân qua service tự sinh
   const data = mapFormToApiIndividual(customer);
-  const res = await fetch("/api/Individual", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const errorText = await res.text().catch(() => res.statusText);
-    throw new Error(
-      typeof errorText === "string" ? errorText : JSON.stringify(errorText),
-    );
+  try {
+    const result = await IndividualService.postApiIndividual(data as any);
+    toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
+    return result ?? "Added";
+  } catch (error) {
+    return handleApiError(error, "Thêm khách hàng cá nhân thất bại");
   }
-  const result = await res.text().catch(() => "Added");
-  toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
-  return result;
 };
 
 export const getIndividualCustomer = async (loginCode: string) => {
-  // Lấy chi tiết thông tin khách hàng cá nhân theo mã
-  const res = await fetch(
-    `/api/Individual/bylogincode/${encodeURIComponent(loginCode)}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy thông tin khách hàng thất bại");
+  // Lấy chi tiết thông tin khách hàng cá nhân theo mã qua service tự sinh
+  try {
+    const data = await IndividualService.getApiIndividualBylogincode(loginCode);
+    return mapApiToFormIndividual(data);
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin khách hàng thất bại");
   }
-  const data = await res.json();
-  return mapApiToFormIndividual(data);
 };
 
 export const putIndividualCustomer = async (customer: IndividualFormValues) => {
-  // Cập nhật thông tin khách hàng cá nhân
+  // Cập nhật thông tin khách hàng cá nhân qua service tự sinh
   const data = mapFormToApiIndividual(customer);
-  const res = await fetch(
-    `/api/Individual/${encodeURIComponent(customer.loginCode)}`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Cập nhật thất bại");
+  try {
+    const result = await IndividualService.putApiIndividual(
+      customer.loginCode,
+      data as any,
+    );
+    toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
+    return result ?? { msg: "Updated" };
+  } catch (error) {
+    return handleApiError(error, "Cập nhật thất bại");
   }
-  const result =
-    res.status === 204
-      ? { msg: "Updated" }
-      : await res.json().catch(() => ({ msg: "Updated" }));
-  toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
-  return result;
 };
 
 export interface getListIndividualProps {
@@ -88,27 +64,21 @@ export const getListIndividual = async ({
   searchText,
   signal,
 }: getListIndividualProps = {}) => {
-  // Lấy danh sách khách hàng cá nhân có phân trang và bộ lọc
-  const [i, f, b] = [industry, field, boardTitle].map((val) =>
-    encodeURIComponent(toWildcard(val)),
-  );
-  const s = encodeURIComponent(searchText?.trim() || WILDCARD);
-  const res = await fetch(
-    `/api/Individual/${pageNumber}/${pageSize}` +
-      `?industry=${i}&field=${f}&boardTitle=${b}&searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy danh sách khách hàng cá nhân thất bại");
+  // Lấy danh sách khách hàng cá nhân có phân trang và bộ lọc qua service tự sinh
+  try {
+    const promise = IndividualService.getApiIndividual(
+      pageNumber,
+      pageSize,
+      toWildcard(industry),
+      toWildcard(field),
+      toWildcard(boardTitle),
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    return Array.isArray(data) ? data.map(mapApiToFormIndividual) : [];
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách khách hàng cá nhân thất bại");
   }
-  const data = await res.json().catch(() => []);
-  return Array.isArray(data) ? data.map(mapApiToFormIndividual) : [];
 };
 
 export interface getCountIndividualPros {
@@ -126,47 +96,29 @@ export const getCountIndividual = async ({
   searchText,
   signal,
 }: getCountIndividualPros = {}) => {
-  // Lấy tổng số lượng khách hàng cá nhân theo bộ lọc
-  const [i, f, b] = [industry, field, boardTitle].map((val) =>
-    encodeURIComponent(toWildcard(val)),
-  );
-  const s = encodeURIComponent(searchText?.trim() || WILDCARD);
-  const res = await fetch(
-    `/api/Individual/count` +
-      `?industry=${i}&field=${f}&boardTitle=${b}&searchText=${s}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal,
-    },
-  );
-  if (!res.ok) {
-    throw new Error("Lấy số lượng khách hàng cá nhân thất bại");
+  // Lấy tổng số lượng khách hàng cá nhân theo bộ lọc qua service tự sinh
+  try {
+    const promise = IndividualService.getApiIndividualCount(
+      toWildcard(industry),
+      toWildcard(field),
+      toWildcard(boardTitle),
+      searchText?.trim() || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    if (typeof data === "number") return data;
+    return data?.count ?? data?.total ?? 0;
+  } catch (error) {
+    return handleApiError(error, "Lấy số lượng khách hàng cá nhân thất bại");
   }
-  const data = await res.json().catch(() => 0);
-  if (typeof data === "number") return data;
-  return data?.count ?? data?.total ?? 0;
 };
 
 export const deleteIndividualCustomer = async (loginCode: string) => {
-  // Xóa khách hàng cá nhân theo mã
-  const res = await fetch(
-    `/api/Individual/${encodeURIComponent(loginCode)}`,
-    {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
-  );
-  if (!res.ok) {
+  // Xóa khách hàng cá nhân theo mã qua service tự sinh
+  try {
+    const res = await IndividualService.deleteApiIndividual(loginCode);
+    return res ?? { success: true };
+  } catch (error) {
     toast.error("Xóa khách hàng cá nhân thất bại");
-    throw new Error("Xóa khách hàng cá nhân thất bại");
+    return handleApiError(error, "Xóa khách hàng cá nhân thất bại");
   }
-  if (res.status === 204) {
-    return { success: true };
-  }
-  return await res.json().catch(() => ({ success: true }));
 };

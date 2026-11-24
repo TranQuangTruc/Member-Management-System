@@ -28,7 +28,8 @@
     "test:ci": "react-scripts test --watchAll=false --passWithNoTests",
     "type-check": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
-    "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix"
+    "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
+    "codegen": "node scripts/generate-api.js"
   },
   "eslintConfig": {
     "extends": [
@@ -51,6 +52,7 @@
   "devDependencies": {
     "@types/lodash": "^4.17.27",
     "msw": "^2.3.5",
+    "openapi-typescript-codegen": "^0.31.0",
     "yaml": "2.9.1"
   },
   "msw": {

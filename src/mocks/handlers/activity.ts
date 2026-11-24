@@ -107,7 +107,8 @@ export const activityHandlers = [
   http.post("/api/Event", async ({ request }) => {
     await delay(100);
     const body = (await request.json()) as Partial<ActivityMutationDto>;
-    const nextId = Math.max(0, ...activities.map((a) => a.eventId)) + 1;
+    const nextId =
+      Math.max(0, ...activities.map((a) => a.eventId ?? 0)) + 1;
     const newActivity: ActivityBackendDto = {
       eventId: nextId,
       eventTitle: body.eventTitle?.trim() || "Hoạt động mới",
