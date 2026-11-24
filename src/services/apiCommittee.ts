@@ -30,7 +30,7 @@ export const addCommittee = async (
   };
   try {
     const result = await MemberService.postApiMember(payload as any);
-    if (typeof result === "string") {
+    if (typeof result === "string" && result.toLowerCase() !== "added") {
       throw new Error(result);
     }
     toast.success(

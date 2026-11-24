@@ -13,7 +13,7 @@ export const addIndividualCustomer = async (customer: IndividualFormState) => {
   const data = mapFormToApiIndividual(customer);
   try {
     const result = await IndividualService.postApiIndividual(data);
-    if (typeof result === "string") {
+    if (typeof result === "string" && result.toLowerCase() !== "added") {
       throw new Error(result);
     }
     toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
