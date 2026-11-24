@@ -7,7 +7,7 @@ import {
 } from "../constants/options";
 import { WILDCARD } from "../types/api";
 import type { SearchMemberDto } from "../services/apiMeeting";
-import type { NotificationRecipientQuery } from "../services/notificationRecipientService";
+import type { NotificationRecipientQuery } from "../services/apiNotificationRecipient";
 import type {
   Attendee,
   AttendeeFilters,

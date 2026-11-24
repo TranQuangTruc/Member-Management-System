@@ -10,7 +10,7 @@ import useTableParams from "../../../hooks/useTableParams";
 import {
   getNotificationRecipientPage,
   getNotificationRecipientCount,
-} from "../../../services/notificationRecipientService";
+} from "../../../services/apiNotificationRecipient";
 import {
   notificationRecipientQuery,
   recipientFilterCode,
