@@ -1,13 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import Button from "../../../components/Button/Button";
-import {
-  getPartners,
-  subscribePartners,
-  updatePartner,
-} from "../../../data/partners.mock";
-import { updatePartnerApi } from "../../../services/apiPartner";
+import { getPartnerByCode, updatePartnerApi } from "../../../services/apiPartner";
 
 import type {
   Partner,
@@ -34,10 +29,18 @@ import styles from "./PartnerCreate.module.css";
 
 const LIST_PATH = "/customers/partners";
 
+const formatGenderForForm = (g?: unknown): string => {
+  // Định dạng giá trị giới tính sang dạng chuỗi phù hợp với form.
+  if (g === true || g === 0 || String(g) === "0" || g === "male") return "male";
+  if (g === false || g === 1 || String(g) === "1" || g === "female") return "female";
+  return "";
+};
+
 /**
- * Chuyen thong tin doi tac sang du lieu cua form.
+ * Chuyển thông tin đối tác từ API sang dữ liệu đầy đủ của form.
  */
 const mapPartnerToForm = (partner: Partner): FormValues => {
+  // Chuyển thông tin đối tác từ API sang dữ liệu đầy đủ của form.
   const values = createEmptyValues();
 
   values.partnerType = partner.partnerType;
@@ -46,33 +49,87 @@ const mapPartnerToForm = (partner: Partner): FormValues => {
   values.companyNameVi = partner.name;
   values.category1 = partner.category;
 
+  // Chi tiết đối tác Doanh nghiệp
+  values.companyNameEn = partner.nameEn || "";
+  values.companyNameShort = partner.shortName || "";
+  values.headquartersAddress = partner.headOffice || "";
+  values.branchAddress = partner.transactionOffice || "";
+  values.taxCode = partner.taxCode || "";
+  values.companyPhone = partner.phone || "";
+  values.website = partner.website || "";
+  values.leaderName = partner.leaderName || "";
+  values.leaderPosition = partner.leaderPosition || "";
+  values.leaderPhone = partner.leaderPhone || "";
+  values.leaderGender = formatGenderForForm(partner.leaderGender);
+  values.leaderEmail = partner.leaderEmail || "";
+
+  // Người phụ trách liên hệ đầu tiên
+  const firstContact = partner.contacts?.[0];
+  if (firstContact) {
+    values.contactName = firstContact.fullName || "";
+    values.contactPosition = firstContact.position || "";
+    values.contactPhone = firstContact.phone || "";
+    values.contactGender = formatGenderForForm(firstContact.gender);
+    values.contactEmail = firstContact.email || "";
+  }
+
+  // Chi tiết đối tác Cá nhân
   values.personalInfo = {
-    ...values.personalInfo,
     loginCode: partner.loginCode,
     cardCode: partner.cardCode,
     fullName: partner.name,
-    emailRegion: partner.category,
+    position: partner.position || "",
+    gender: formatGenderForForm(partner.gender),
+    phone: partner.phone || "",
+    emailRegion: partner.email || partner.category || "",
+    organization: partner.unit || "",
   };
+
+  values.industryInfo = {
+    industry: partner.industry || "",
+    field: partner.field || "",
+  };
+
+  values.isActive = partner.isActive;
 
   return values;
 };
 
 /**
- * Sao chep gia tri form de luu trang thai ban dau.
+ * Tách danh sách người phụ trách bổ sung từ contacts.
  */
-const cloneValues = (values: FormValues): FormValues => ({
-  ...values,
-  personalInfo: { ...values.personalInfo },
-  industryInfo: { ...values.industryInfo },
-});
+const extractAdditionalContacts = (partner: Partner): ContactInfo[] => {
+  // Tách danh sách người phụ trách bổ sung từ contacts.
+  if (!partner.contacts || partner.contacts.length <= 1) return [];
+  return partner.contacts.slice(1).map((c) => ({
+    name: c.fullName || "",
+    position: c.position || "",
+    phone: c.phone || "",
+    gender: formatGenderForForm(c.gender),
+    email: c.email || "",
+  }));
+};
 
 /**
- * Xoa loi cua mot truong.
+ * Sao chép giá trị form để lưu trạng thái ban đầu.
+ */
+const cloneValues = (values: FormValues): FormValues => {
+  // Sao chép giá trị form để lưu trạng thái ban đầu.
+  return {
+    ...values,
+    personalInfo: { ...values.personalInfo },
+    industryInfo: { ...values.industryInfo },
+  };
+};
+
+/**
+ * Xóa lỗi của một trường.
  */
 const clearError = (
   setErrors: React.Dispatch<React.SetStateAction<Record<string, string>>>,
   field: string,
 ) => {
+  // Xóa lỗi của một trường trong danh sách lỗi form.
   setErrors((prev) => {
     if (!prev[field]) return prev;
 
@@ -83,6 +140,7 @@ const clearError = (
 };
 
 const PartnerCreateDetail = () => {
+  // Trang chi tiết và cập nhật đối tác.
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams<{ id: string }>();
@@ -90,14 +148,8 @@ const PartnerCreateDetail = () => {
 
   const isEditRoute = location.pathname.endsWith("/edit");
 
-  const partners = useSyncExternalStore(
-    subscribePartners,
-    getPartners,
-    getPartners,
-  );
-
-  const partner = partners.find((item) => item.loginCode === id);
-
+  const [partner, setPartner] = useState<Partner | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const [values, setValues] = useState<FormValues>(createEmptyValues);
   const [originalValues, setOriginalValues] =
     useState<FormValues>(createEmptyValues);
@@ -111,23 +163,41 @@ const PartnerCreateDetail = () => {
 
   const readOnly = !isEditing;
 
+  // Tải chi tiết đối tác từ API theo id
   useEffect(() => {
-    if (!partner) return;
+    if (!id) return;
+    let active = true;
+    setLoading(true);
 
-    const formValues = mapPartnerToForm(partner);
+    getPartnerByCode(id)
+      .then((data) => {
+        if (!active || !data) return;
+        setPartner(data);
+        const formValues = mapPartnerToForm(data);
+        const addContacts = extractAdditionalContacts(data);
+        setValues(formValues);
+        setOriginalValues(cloneValues(formValues));
+        setAdditionalContacts(addContacts);
+        setOriginalContacts(addContacts);
+        setIsEditing(location.pathname.endsWith("/edit"));
+      })
+      .catch((err) => {
+        console.error("Lỗi tải thông tin đối tác:", err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-    setValues(formValues);
-    setOriginalValues(cloneValues(formValues));
-    setAdditionalContacts([]);
-    setOriginalContacts([]);
-    setErrors({});
-    setIsEditing(location.pathname.endsWith("/edit"));
-  }, [partner, location.pathname]);
+    return () => {
+      active = false;
+    };
+  }, [id, location.pathname]);
 
   /**
-   * Validate mot truong bang validateCommon.
+   * Validate một trường bằng validateCommon.
    */
   const validateField = (field: string, value: string) => {
+    // Kiểm tra tính hợp lệ của một trường trong form.
     const error = validateCommonField(field, value);
 
     if (error) {
@@ -138,53 +208,56 @@ const PartnerCreateDetail = () => {
   };
 
   /**
-   * Cap nhat gia tri cua form.
+   * Cập nhật giá trị một trường trong form.
    */
   const updateValue = <K extends keyof FormValues>(
     key: K,
     value: FormValues[K],
   ) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    // Cập nhật giá trị trường và validate trường đó.
+    const normalizedValue =
+      (key === "companyPhone" ||
+        key === "leaderPhone" ||
+        key === "contactPhone") &&
+      typeof value === "string"
+        ? (formatPhoneInput(value) as FormValues[K])
+        : value;
 
-    validateField(String(key), String(value ?? ""));
+    setValues((prev) => ({ ...prev, [key]: normalizedValue }));
+
+    if (typeof normalizedValue === "string") {
+      validateField(key, normalizedValue);
+    }
   };
 
   /**
-   * Cap nhat thong tin ca nhan.
+   * Cập nhật thông tin cá nhân.
    */
   const handlePersonalInfoChange = (
     field: keyof PersonalInfoValues,
     value: string,
   ) => {
-    const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
+    // Cập nhật thông tin cá nhân của đối tác.
+    const normalizedValue =
+      field === "phone" ? formatPhoneInput(value) : value;
 
     setValues((prev) => ({
       ...prev,
-      personalInfo: {
-        ...prev.personalInfo,
-        [field]: normalizedValue,
-      },
+      personalInfo: { ...prev.personalInfo, [field]: normalizedValue },
     }));
 
-    const validateName = field === "loginCode" ? "partnerCode" : String(field);
-
-    const error = validateCommonField(validateName, normalizedValue);
     const key = `personalInfo.${field}`;
-
-    if (error) {
-      setErrors((prev) => ({ ...prev, [key]: error }));
-    } else {
-      clearError(setErrors, key);
-    }
+    validateField(key, normalizedValue);
   };
 
   /**
-   * Cap nhat thong tin nganh va linh vuc.
+   * Cập nhật thông tin ngành và lĩnh vực.
    */
   const handleIndustryInfoChange = (
     field: keyof IndustryInfoValues,
     value: string | string[],
   ) => {
+    // Cập nhật thông tin ngành nghề và lĩnh vực hoạt động.
     setValues((prev) => ({
       ...prev,
       industryInfo: { ...prev.industryInfo, [field]: value },
@@ -192,20 +265,22 @@ const PartnerCreateDetail = () => {
   };
 
   /**
-   * Them nguoi phu trach moi.
+   * Thêm người phụ trách mới.
    */
   const handleAddContact = () => {
+    // Thêm một người phụ trách liên hệ mới vào danh sách bổ sung.
     setAdditionalContacts((prev) => [...prev, createEmptyContact()]);
   };
 
   /**
-   * Cap nhat thong tin nguoi phu trach bo sung.
+   * Cập nhật thông tin người phụ trách bổ sung.
    */
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
     value: string,
   ) => {
+    // Cập nhật thông tin trường của người phụ trách bổ sung theo chỉ số.
     const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
 
     setAdditionalContacts((prev) =>
@@ -219,9 +294,10 @@ const PartnerCreateDetail = () => {
   };
 
   /**
-   * Chuyen form sang trang thai chinh sua.
+   * Chuyển form sang trạng thái chỉnh sửa.
    */
   const handleEdit = () => {
+    // Bật chế độ chỉnh sửa thông tin đối tác và lưu bản sao hiện tại.
     if (!id) return;
 
     setOriginalValues(cloneValues(values));
@@ -233,9 +309,10 @@ const PartnerCreateDetail = () => {
   };
 
   /**
-   * Huy chinh sua va khoi phuc du lieu ban dau.
+   * Hủy chỉnh sửa và khôi phục dữ liệu ban đầu.
    */
   const handleCancel = () => {
+    // Hủy các thay đổi và khôi phục lại dữ liệu ban đầu.
     if (!isEditing) {
       navigate(LIST_PATH);
       return;
@@ -250,9 +327,10 @@ const PartnerCreateDetail = () => {
   };
 
   /**
-   * Validate va luu thong tin doi tac.
+   * Validate và cập nhật thông tin đối tác qua API.
    */
-  const handleSave = () => {
+  const handleSave = async () => {
+    // Validate và gửi yêu cầu cập nhật thông tin đối tác qua API.
     if (!partner || !id) return;
 
     const nextErrors = validatePartner(values, additionalContacts);
@@ -278,22 +356,83 @@ const PartnerCreateDetail = () => {
       ? values.personalInfo.cardCode
       : values.cardCode;
 
-    const updatedData = {
+    const contactsList = [
+      ...(values.contactName || values.contactEmail
+        ? [
+            {
+              fullName: values.contactName,
+              position: values.contactPosition,
+              phone: values.contactPhone,
+              gender: values.contactGender,
+              email: values.contactEmail,
+            },
+          ]
+        : []),
+      ...additionalContacts.map((c) => ({
+        fullName: c.name,
+        position: c.position,
+        phone: c.phone,
+        gender: c.gender,
+        email: c.email,
+      })),
+    ];
+
+    const updatedData: Partner = {
       loginCode: code.trim(),
       cardCode: cardCode.trim(),
       name: name.trim(),
       partnerType: (isIndividual ? "individual" : "company") as PartnerType,
-      category: category as PartnerCategory,
-      isActive: partner.isActive,
+      category: ((category as PartnerCategory) || "vn"),
+      isActive: values.isActive ?? partner.isActive,
+      // Chi tiết doanh nghiệp
+      nameEn: values.companyNameEn,
+      shortName: values.companyNameShort,
+      headOffice: values.headquartersAddress,
+      transactionOffice: values.branchAddress,
+      taxCode: values.taxCode,
+      phone: isIndividual ? values.personalInfo.phone : values.companyPhone,
+      website: values.website,
+      leaderName: values.leaderName,
+      leaderPosition: values.leaderPosition,
+      leaderPhone: values.leaderPhone,
+      leaderGender: values.leaderGender,
+      leaderEmail: values.leaderEmail,
+      contacts: contactsList,
+      // Chi tiết cá nhân
+      position: values.personalInfo.position,
+      gender: values.personalInfo.gender,
+      email: isIndividual ? values.personalInfo.emailRegion : values.leaderEmail,
+      unit: values.personalInfo.organization,
+      industry: Array.isArray(values.industryInfo.industry)
+        ? values.industryInfo.industry.join(", ")
+        : values.industryInfo.industry,
+      field: Array.isArray(values.industryInfo.field)
+        ? values.industryInfo.field.join(", ")
+        : values.industryInfo.field,
     };
 
-    updatePartner(id, updatedData);
-    void updatePartnerApi(id, updatedData).catch(() => {});
-
-    setErrors({});
-    setIsEditing(false);
-    navigate(`${LIST_PATH}/${id}`);
+    try {
+      await updatePartnerApi(id, updatedData);
+      setPartner(updatedData);
+      setOriginalValues(cloneValues(values));
+      setOriginalContacts(additionalContacts.map((c) => ({ ...c })));
+      setErrors({});
+      setIsEditing(false);
+      navigate(`${LIST_PATH}/${id}`);
+    } catch {
+      // toast đã được xử lý trong updatePartnerApi
+    }
   };
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>Đang tải thông tin đối tác...</h1>
+        </div>
+      </div>
+    );
+  }
 
   if (!partner) {
     return (
@@ -319,9 +458,15 @@ const PartnerCreateDetail = () => {
         <PartnerForm
           values={values}
           errors={errors}
-          readOnly={readOnly}
           additionalContacts={additionalContacts}
-          onValueChange={(key, value) => updateValue(key, value)}
+          readOnly={readOnly}
+          onValueChange={(key, value) => {
+            updateValue(key, value);
+
+            if (key === "partnerType") {
+              setErrors({});
+            }
+          }}
           onPersonalInfoChange={handlePersonalInfoChange}
           onIndustryInfoChange={handleIndustryInfoChange}
           onAdditionalContactChange={handleAdditionalContactChange}
@@ -329,21 +474,17 @@ const PartnerCreateDetail = () => {
         />
 
         <div className={styles.actions}>
-          {readOnly ? (
+          {isEditing ? (
             <>
-              <Button
-                text="Đóng"
-                primary={false}
-                onClick={() => navigate(-1)}
-              />
-              {hasPermission("6.3") && (
-                <Button text="Chỉnh sửa" primary={true} onClick={handleEdit} />
-              )}
+              <Button text="Hủy" primary={false} onClick={handleCancel} />
+              <Button text="Lưu" onClick={handleSave} />
             </>
           ) : (
             <>
-              <Button text="Hủy" primary={false} onClick={handleCancel} />
-              <Button text="Lưu" primary={true} onClick={handleSave} />
+              <Button text="Đóng" primary={false} onClick={() => navigate(LIST_PATH)} />
+              {hasPermission("6.3") && (
+                <Button text="Chỉnh sửa" onClick={handleEdit} />
+              )}
             </>
           )}
         </div>

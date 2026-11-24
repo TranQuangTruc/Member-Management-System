@@ -40,6 +40,7 @@ export type FormValues = {
   contactEmail: string;
   personalInfo: PersonalInfoValues;
   industryInfo: IndustryInfoValues;
+  isActive?: boolean;
 };
 
 export type ContactInfo = {
@@ -95,6 +96,7 @@ export const createEmptyValues = (): FormValues => ({
     industry: "",
     field: "",
   },
+  isActive: true,
 });
 
 type PartnerFormProps = {

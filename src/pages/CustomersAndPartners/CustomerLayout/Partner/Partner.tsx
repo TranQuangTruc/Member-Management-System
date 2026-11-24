@@ -25,6 +25,7 @@ import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import {
+  deletePartnerApi,
   getCountPartner,
   getListPartner,
 } from "../../../../services/apiPartner";
@@ -54,11 +55,14 @@ const partnerCategoryOptions: FilterOption[] = [
 ];
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
-const statusText = (isActive: boolean) =>
-  isActive ? "Đang hoạt động" : "Ngưng hoạt động";
+const statusText = (isActive: boolean) => {
+  // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
+  return isActive ? "Đang hoạt động" : "Ngưng hoạt động";
+};
 
 // Ánh xạ danh sách đối tác sang dữ liệu hiển thị trên bảng.
 const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
+  // Ánh xạ danh sách đối tác sang dữ liệu hiển thị trên bảng.
   return partners.map((item) => ({
     loginCode: item.loginCode,
     cardCode: item.cardCode || "",
@@ -74,6 +78,7 @@ const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
 
 // Trang danh sách đối tác: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
 const Partner = () => {
+  // Trang danh sách đối tác: tìm kiếm, lọc, phân trang, xuất CSV và menu hành động.
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const [partners, setPartners] = useState<PartnerType[]>([]);
@@ -202,14 +207,13 @@ const Partner = () => {
 
   // Xóa đối tác theo mã đối tác.
   const handleConfirmDelete = async () => {
+    // Xóa đối tác theo mã đối tác và tải lại danh sách.
     if (!deleteCode) return;
     try {
-      toast.warning("Chức năng xóa đối tác đang được cập nhật!");
+      await deletePartnerApi(deleteCode);
+      await fetchList();
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
-      toast.error(
-        `Xóa đối tác thất bại: ${err instanceof Error ? err.message : String(err)}`,
-      );
     } finally {
       setDeleteCode(null);
     }

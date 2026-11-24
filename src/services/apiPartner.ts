@@ -8,6 +8,7 @@ import {
 } from "../utils/mapper/mapperPartner";
 import { handleApiError, withSignal } from "./apiHelper";
 import { PartnerService } from "./generated";
+import { toast } from "../utils/toast";
 
 export interface getListPartnerProps {
   pageNumber?: number;
@@ -73,16 +74,25 @@ export const getCountPartner = async ({
 export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
   // Thêm mới đối tác vào hệ thống
   const payload = mapFormToApiPartner(partner);
-  const res = await fetch("/api/Partner", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error("Thêm đối tác thất bại");
-  const dataResult =
-    res.status === 204 ? null : await res.json().catch(() => null);
-  return dataResult ? mapApiToFormPartner(dataResult) : partner;
+  try {
+    const res = await fetch("/api/Partner", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Thêm đối tác thất bại");
+    const dataResult =
+      res.status === 204 ? null : await res.json().catch(() => null);
+    const saved = dataResult ? mapApiToFormPartner(dataResult) : partner;
+    toast.success(`Đã thêm đối tác ${saved.loginCode} - ${saved.name}`);
+    return saved;
+  } catch (error) {
+    toast.error("Thêm đối tác thất bại");
+    return handleApiError(error, "Thêm đối tác thất bại");
+  }
 };
+
+export const addPartner = addPartnerApi;
 
 export const updatePartnerApi = async (
   loginCode: string,
@@ -90,21 +100,56 @@ export const updatePartnerApi = async (
 ): Promise<Partner> => {
   // Cập nhật thông tin đối tác theo mã
   const payload = mapFormToApiPartner(partner);
-  const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error("Cập nhật đối tác thất bại");
-  if (res.status === 204) return partner;
-  const data = await res.json().catch(() => null);
-  return data ? mapApiToFormPartner(data) : partner;
+  try {
+    const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Cập nhật đối tác thất bại");
+    if (res.status === 204) {
+      toast.success(`${partner.loginCode} - ${partner.name}`, "Đã cập nhập");
+      return partner;
+    }
+    const data = await res.json().catch(() => null);
+    const updated = data ? mapApiToFormPartner(data) : partner;
+    toast.success(`${updated.loginCode} - ${updated.name}`, "Đã cập nhập");
+    return updated;
+  } catch (error) {
+    toast.error("Cập nhật đối tác thất bại");
+    return handleApiError(error, "Cập nhật đối tác thất bại");
+  }
 };
+
+export const updatePartner = updatePartnerApi;
 
 export const getPartnerByCode = async (loginCode: string): Promise<Partner> => {
   // Lấy chi tiết thông tin đối tác theo mã
-  const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`);
-  if (!res.ok) throw new Error("Lấy thông tin đối tác thất bại");
-  const data = await res.json();
-  return mapApiToFormPartner(data);
+  try {
+    const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`);
+    if (!res.ok) throw new Error("Lấy thông tin đối tác thất bại");
+    const data = await res.json();
+    return mapApiToFormPartner(data);
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin đối tác thất bại");
+  }
 };
+
+export const getPartner = getPartnerByCode;
+
+export const deletePartnerApi = async (loginCode: string): Promise<boolean> => {
+  // Xóa đối tác khỏi hệ thống theo mã
+  try {
+    const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) throw new Error("Xóa đối tác thất bại");
+    toast.success(`Đã xóa đối tác ${loginCode}`);
+    return true;
+  } catch (error) {
+    toast.error(`Xóa đối tác thất bại: ${error instanceof Error ? error.message : String(error)}`);
+    return handleApiError(error, "Xóa đối tác thất bại");
+  }
+};
+
+export const deletePartner = deletePartnerApi;

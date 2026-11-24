@@ -8,6 +8,20 @@ export const getMockCommittees = (): ExecutiveCommitee[] => [...committees];
 
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
+// Chuyển đổi tệp ảnh đại diện sang chuỗi base64 data URI
+const fileToBase64 = async (blob: Blob): Promise<string> => {
+  const buffer = await blob.arrayBuffer();
+  if (typeof Buffer !== "undefined") {
+    return `data:${blob.type || "image/png"};base64,${Buffer.from(buffer).toString("base64")}`;
+  }
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return `data:${blob.type || "image/png"};base64,${btoa(binary)}`;
+};
+
 export const committeeHandlers = [
   // 1. Danh sách ban chấp hành phân trang: GET /api/Member/members/:memberType/:statusParam
   http.get(
@@ -101,7 +115,9 @@ export const committeeHandlers = [
       const fullName = getVal("fullName", "FullName");
       const email = getVal("email", "Email");
       const phone = getVal("phone", "Phone");
-      const position = getVal("leaderPosition", "LeaderPosition");
+      const position =
+        getVal("leaderPosition", "LeaderPosition") ||
+        getVal("position", "Position");
       const organisationName = getVal("organisationName", "OrganisationName");
       const organisationRole = getVal("organisationRole", "OrganisationRole");
       const cardCode = getVal("cardCode", "CardCode");
@@ -109,6 +125,29 @@ export const committeeHandlers = [
       const incumbency = incumbencyRaw
         ? incumbencyRaw.split(";").map((s) => s.trim()).filter(Boolean)
         : [];
+
+      const dateOfBirth =
+        getVal("dateOfBirth", "DateOfBirth") || new Date().toISOString();
+
+      const opStatusRaw = getVal("operationStatus", "OperationStatus");
+      const operationStatus =
+        opStatusRaw !== "" ? opStatusRaw === "true" || opStatusRaw === "1" : true;
+
+      const genderRaw =
+        getVal("gender", "Gender") || getVal("leaderGender", "LeaderGender");
+      const gender = genderRaw === "true" || genderRaw === "1";
+
+      let avatarUrl = getVal("avatarUrl", "AvatarUrl");
+      const avatarFile =
+        formData.get("avatarImage") ?? formData.get("AvatarImage");
+      if (
+        avatarFile &&
+        typeof avatarFile === "object" &&
+        "size" in avatarFile &&
+        (avatarFile as File).size > 0
+      ) {
+        avatarUrl = await fileToBase64(avatarFile as Blob);
+      }
 
       committees.unshift({
         loginCode,
@@ -120,7 +159,10 @@ export const committeeHandlers = [
         organisationRole,
         cardCode,
         incumbency,
-        operationStatus: true,
+        dateOfBirth,
+        operationStatus,
+        gender,
+        avatarUrl,
       });
 
       return new HttpResponse("added", { status: 200 });
@@ -144,7 +186,8 @@ export const committeeHandlers = [
         return v !== null ? (v as string) : undefined;
       };
 
-      const fullName = getVal("fullName", "FullName") ?? committees[index].fullName;
+      const fullName =
+        getVal("fullName", "FullName") ?? committees[index].fullName;
       const phone = getVal("phone", "Phone") ?? committees[index].phone;
       const email = getVal("email", "Email") ?? committees[index].email;
       const organisationRole =
@@ -155,6 +198,7 @@ export const committeeHandlers = [
         committees[index].organisationName;
       const position =
         getVal("leaderPosition", "LeaderPosition") ??
+        getVal("position", "Position") ??
         committees[index].position;
       const cardCode =
         getVal("cardCode", "CardCode") ?? committees[index].cardCode;
@@ -163,6 +207,39 @@ export const committeeHandlers = [
         incumbencyRaw !== undefined
           ? incumbencyRaw.split(";").map((s) => s.trim()).filter(Boolean)
           : committees[index].incumbency;
+
+      const dateOfBirth =
+        getVal("dateOfBirth", "DateOfBirth") ?? committees[index].dateOfBirth;
+
+      const opStatusRaw = getVal("operationStatus", "OperationStatus");
+      const operationStatus =
+        opStatusRaw !== undefined
+          ? opStatusRaw === "true" || opStatusRaw === "1"
+          : committees[index].operationStatus;
+
+      const genderRaw =
+        getVal("gender", "Gender") ?? getVal("leaderGender", "LeaderGender");
+      const gender =
+        genderRaw !== undefined
+          ? genderRaw === "true" || genderRaw === "1"
+          : committees[index].gender;
+
+      let avatarUrl = committees[index].avatarUrl;
+      const avatarFile =
+        formData.get("avatarImage") ?? formData.get("AvatarImage");
+      if (
+        avatarFile &&
+        typeof avatarFile === "object" &&
+        "size" in avatarFile &&
+        (avatarFile as File).size > 0
+      ) {
+        avatarUrl = await fileToBase64(avatarFile as Blob);
+      } else {
+        const urlVal = getVal("avatarUrl", "AvatarUrl");
+        if (urlVal !== undefined) {
+          avatarUrl = urlVal;
+        }
+      }
 
       committees[index] = {
         ...committees[index],
@@ -174,6 +251,10 @@ export const committeeHandlers = [
         position,
         cardCode,
         incumbency,
+        dateOfBirth,
+        operationStatus,
+        gender,
+        avatarUrl,
       };
     } catch {}
 
