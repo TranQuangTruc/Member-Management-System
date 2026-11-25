@@ -2,6 +2,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useCategoryOptions } from "../useCategoryOptions";
 import * as apiCategory from "../../services/apiCategory";
 import * as apiClub from "../../services/apiClub";
+import * as apiEnterprise from "../../services/apiEnterpriseCustomer";
 
 jest.mock("../../services/apiCategory", () => ({
   getIndustries: jest.fn(),
@@ -9,14 +10,20 @@ jest.mock("../../services/apiCategory", () => ({
   getMarkets: jest.fn(),
   getTargetCustomers: jest.fn(),
   getCertificates: jest.fn(),
+  getOrganizations: jest.fn(),
 }));
 
 jest.mock("../../services/apiClub", () => ({
   getClubs: jest.fn(),
 }));
 
+jest.mock("../../services/apiEnterpriseCustomer", () => ({
+  getListEnterprise: jest.fn(),
+}));
+
 const mockedApi = apiCategory as jest.Mocked<typeof apiCategory>;
 const mockedClubApi = apiClub as jest.Mocked<typeof apiClub>;
+const mockedEnterpriseApi = apiEnterprise as jest.Mocked<typeof apiEnterprise>;
 
 const mockIndustries = [
   { code: "CN001", name: "Công nghệ thông tin" },
@@ -32,6 +39,8 @@ const mockMarkets = [{ code: "TT_VN", name: "Việt Nam" }];
 const mockTargets = [{ code: "KH_SME", name: "Doanh nghiệp vừa và nhỏ" }];
 const mockCertificates = [{ code: "ISO9001", name: "ISO 9001" }];
 const mockClubs = [{ code: "CLB0001", nameVi: "Câu lạc bộ CIO" }];
+const mockOrganizations = [{ code: "VINASA", name: "VINASA" }];
+const mockEnterprises = [{ loginCode: "DN001", nameVi: "Công ty Alta" }];
 
 describe("useCategoryOptions", () => {
   beforeEach(() => {
@@ -41,13 +50,23 @@ describe("useCategoryOptions", () => {
     mockedApi.getMarkets.mockResolvedValue(mockMarkets);
     mockedApi.getTargetCustomers.mockResolvedValue(mockTargets);
     mockedApi.getCertificates.mockResolvedValue(mockCertificates);
+    mockedApi.getOrganizations.mockResolvedValue(mockOrganizations);
     mockedClubApi.getClubs.mockResolvedValue(mockClubs as any);
+    mockedEnterpriseApi.getListEnterprise.mockResolvedValue(
+      mockEnterprises as any,
+    );
   });
 
   // Kiểm tra chế độ chọn lọc chỉ gọi đúng API được bật cờ và truyền AbortSignal.
   test("chỉ gọi API của các danh mục được bật trong config", async () => {
     const { result } = renderHook(() =>
-      useCategoryOptions({ fields: true, markets: true, clubs: true }),
+      useCategoryOptions({
+        fields: true,
+        markets: true,
+        clubs: true,
+        organizations: true,
+        enterprises: true,
+      }),
     );
 
     await waitFor(() => {
@@ -58,6 +77,12 @@ describe("useCategoryOptions", () => {
     expect(result.current.clubs).toEqual([
       { value: "CLB0001", label: "Câu lạc bộ CIO" },
     ]);
+    expect(result.current.organizations).toEqual([
+      { value: "VINASA", label: "VINASA" },
+    ]);
+    expect(result.current.enterprises).toEqual([
+      { value: "DN001", label: "Công ty Alta" },
+    ]);
     expect(mockedApi.getFields).toHaveBeenCalledWith({
       signal: expect.any(AbortSignal),
     });
@@ -66,6 +91,15 @@ describe("useCategoryOptions", () => {
       expect.any(AbortSignal),
     );
     expect(mockedClubApi.getClubs).toHaveBeenCalledWith(expect.any(AbortSignal));
+    expect(mockedApi.getOrganizations).toHaveBeenCalledWith(
+      undefined,
+      expect.any(AbortSignal),
+    );
+    expect(mockedEnterpriseApi.getListEnterprise).toHaveBeenCalledWith({
+      pageNumber: 1,
+      pageSize: 1000,
+      signal: expect.any(AbortSignal),
+    });
     expect(mockedApi.getIndustries).not.toHaveBeenCalled();
     expect(mockedApi.getTargetCustomers).not.toHaveBeenCalled();
     expect(mockedApi.getCertificates).not.toHaveBeenCalled();

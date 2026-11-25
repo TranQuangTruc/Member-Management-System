@@ -6,10 +6,13 @@ import {
   getFields,
   getIndustries,
   getMarkets,
+  getOrganizations,
   getTargetCustomers,
 } from "../services/apiCategory";
 import { getClubs } from "../services/apiClub";
+import { getListEnterprise } from "../services/apiEnterpriseCustomer";
 import type { ClubDto } from "../types/typesClub";
+import type { EnterpriseFormValues } from "../types/typesCustomer";
 
 export type SelectOption = {
   label: string;
@@ -27,6 +30,8 @@ export type CategoryOptionsConfig = {
   targetCustomers?: boolean;
   certificates?: boolean;
   clubs?: boolean;
+  organizations?: boolean;
+  enterprises?: boolean;
   industryCode?: string;
 };
 
@@ -47,7 +52,7 @@ const toFieldOptions = (list?: FieldItem[] | unknown): FieldOption[] => {
       value: item.code ?? "",
       label: item.name ?? item.code ?? "",
       industryCode: item.industryCode,
-    })
+    }),
   );
 };
 
@@ -60,6 +65,17 @@ const toClubOptions = (list?: ClubDto[] | unknown): SelectOption[] => {
   }));
 };
 
+const toEnterpriseOptions = (
+  list?: EnterpriseFormValues[] | unknown,
+): SelectOption[] => {
+  // Chuyển danh sách khách hàng doanh nghiệp từ API sang dạng SelectOption chuẩn.
+  if (!Array.isArray(list)) return [];
+  return list.map((item: { loginCode?: string; nameVi?: string }) => ({
+    value: item.loginCode ?? "",
+    label: item.nameVi || item.loginCode || "",
+  }));
+};
+
 export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   // Tải song song chỉ các danh mục được bật cờ và lọc lĩnh vực theo ngành nếu có.
   const needIndustries = Boolean(config.industries);
@@ -68,6 +84,8 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const needTargetCustomers = Boolean(config.targetCustomers);
   const needCertificates = Boolean(config.certificates);
   const needClubs = Boolean(config.clubs);
+  const needOrganizations = Boolean(config.organizations);
+  const needEnterprises = Boolean(config.enterprises);
 
   const [industries, setIndustries] = useState<SelectOption[]>([]);
   const [allFields, setAllFields] = useState<FieldOption[]>([]);
@@ -75,6 +93,8 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const [targetCustomers, setTargetCustomers] = useState<SelectOption[]>([]);
   const [certificates, setCertificates] = useState<SelectOption[]>([]);
   const [clubs, setClubs] = useState<SelectOption[]>([]);
+  const [organizations, setOrganizations] = useState<SelectOption[]>([]);
+  const [enterprises, setEnterprises] = useState<SelectOption[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -121,10 +141,29 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
         apply: (data) => setClubs(toClubOptions(data)),
       });
     }
+    if (needOrganizations) {
+      tasks.push({
+        run: () => getOrganizations(undefined, controller.signal),
+        apply: (data) => setOrganizations(toOptions(data)),
+      });
+    }
+    if (needEnterprises) {
+      tasks.push({
+        run: () =>
+          getListEnterprise({
+            pageNumber: 1,
+            pageSize: 1000,
+            signal: controller.signal,
+          }),
+        apply: (data) => setEnterprises(toEnterpriseOptions(data)),
+      });
+    }
+
     if (tasks.length === 0) {
       setLoading(false);
       return;
     }
+
     setLoading(true);
     Promise.allSettled(tasks.map((task) => task.run())).then((results) => {
       if (controller.signal.aborted) return;
@@ -133,6 +172,7 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
       });
       setLoading(false);
     });
+
     return () => controller.abort();
   }, [
     needIndustries,
@@ -141,6 +181,8 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     needTargetCustomers,
     needCertificates,
     needClubs,
+    needOrganizations,
+    needEnterprises,
   ]);
 
   const fields = useMemo(() => {
@@ -149,7 +191,8 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     if (!config.industryCode) return allFields;
     const target = config.industryCode.toLowerCase();
     return allFields.filter(
-      (item) => !item.industryCode || item.industryCode.toLowerCase() === target
+      (item) =>
+        !item.industryCode || item.industryCode.toLowerCase() === target,
     );
   }, [needFields, allFields, config.industryCode]);
 
@@ -160,6 +203,8 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     targetCustomers,
     certificates,
     clubs,
+    organizations,
+    enterprises,
     loading,
   };
 };
