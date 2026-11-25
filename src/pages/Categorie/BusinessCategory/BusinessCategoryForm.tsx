@@ -4,7 +4,6 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { BusinessCategoryContext } from "./BusinessCategoryLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
-import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -16,6 +15,10 @@ import {
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
 import { usePermission } from "../../../hooks/usePermission";
+import {
+  createBusinessCategory,
+  updateBusinessCategory,
+} from "../../../services/apiCategory";
 
 type BusinessCategoryFormProps = {
   mode: "create" | "detail" | "edit";
@@ -52,6 +55,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
+  const [submitting, setSubmitting] = useState(false);
 
   // Nạp dữ liệu khi mở trang chi tiết hoặc chỉnh sửa
   useEffect(() => {
@@ -200,11 +204,11 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     }
   }
 
-  // Lưu danh mục doanh nghiệp mới hoặc cập nhật danh mục hiện tại
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Lưu danh mục doanh nghiệp mới hoặc cập nhật danh mục hiện tại qua API
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!validateForm()) {
+    if (submitting || !validateForm()) {
       return;
     }
 
@@ -214,23 +218,47 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       description: values.description.trim(),
     };
 
-    if (mode === "edit" && currentCategory) {
-      setBusinessCategories((previous) =>
-        previous.map((item) =>
-          item.id === currentCategory.id ? { ...item, ...savedValues } : item,
-        ),
-      );
-    } else if (mode === "create") {
-      setBusinessCategories((previous) => [
-        ...previous,
-        {
-          id: createCategoryId(),
-          ...savedValues,
-        },
-      ]);
-    }
+    try {
+      setSubmitting(true);
 
-    navigate(BUSINESS_CATEGORY_PATH);
+      if (mode === "edit" && currentCategory) {
+        const updated = await updateBusinessCategory(currentCategory.code, {
+          name: savedValues.name,
+          description: savedValues.description,
+        });
+
+        setBusinessCategories((previous) =>
+          previous.map((item) =>
+            item.id === currentCategory.id || item.code === currentCategory.code
+              ? {
+                  ...item,
+                  code: updated.code ?? currentCategory.code,
+                  name: updated.name ?? savedValues.name,
+                  description: updated.description ?? savedValues.description,
+                }
+              : item,
+          ),
+        );
+      } else if (mode === "create") {
+        const created = await createBusinessCategory(savedValues);
+
+        setBusinessCategories((previous) => [
+          ...previous,
+          {
+            id: created.code,
+            code: created.code,
+            name: created.name,
+            description: created.description ?? "",
+          },
+        ]);
+      }
+
+      navigate(BUSINESS_CATEGORY_PATH);
+    } catch {
+      // Lỗi đã được handleApiError trong apiCategory xử lý
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   // Quay lại danh sách doanh nghiệp

@@ -4,9 +4,11 @@ import {
   FieldService,
   IndustryService,
   MarketService,
+  OpenAPI,
   OrganizationService,
   TargetCustomerService,
 } from "./generated";
+import { request as __request } from "./generated/core/request";
 
 export interface CategoryItem {
   id?: string;
@@ -340,14 +342,17 @@ export const deleteOrganization = async (code: string): Promise<boolean> => {
   }
 };
 
-// Placeholder cho danh mục doanh nghiệp (chờ backend bổ sung API)
 export const getBusinessCategories = async (
-  _searchText?: string,
+  searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  // Lấy danh sách loại hình doanh nghiệp (tạm trả về mảng rỗng khi chưa có endpoint)
+  // Lấy danh sách phân loại doanh nghiệp từ API
   try {
-    const promise = Promise.resolve<CategoryItem[]>([]);
+    const promise = __request<CategoryItem[]>(OpenAPI, {
+      method: "GET",
+      url: "/api/BusinessCategory",
+      query: { searchText },
+    });
     return await withSignal(promise, signal);
   } catch (error) {
     return handleApiError(error, "Lấy danh sách doanh nghiệp thất bại");
@@ -359,13 +364,13 @@ export const createBusinessCategory = async (data: {
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  // Tạo mới loại hình doanh nghiệp (placeholder chờ API)
+  // Tạo mới phân loại doanh nghiệp qua API
   try {
-    return await Promise.resolve({
-      id: data.code,
-      code: data.code,
-      name: data.name,
-      description: data.description ?? "",
+    return await __request<CategoryItem>(OpenAPI, {
+      method: "POST",
+      url: "/api/BusinessCategory",
+      body: data,
+      mediaType: "application/json",
     });
   } catch (error) {
     return handleApiError(error, "Tạo doanh nghiệp thất bại");
@@ -376,13 +381,14 @@ export const updateBusinessCategory = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  // Cập nhật loại hình doanh nghiệp theo mã (placeholder chờ API)
+  // Cập nhật phân loại doanh nghiệp theo mã qua API
   try {
-    return await Promise.resolve({
-      id: code,
-      code,
-      name: data.name,
-      description: data.description ?? "",
+    return await __request<CategoryItem>(OpenAPI, {
+      method: "PUT",
+      url: "/api/BusinessCategory/{code}",
+      path: { code },
+      body: data,
+      mediaType: "application/json",
     });
   } catch (error) {
     return handleApiError(error, "Cập nhật doanh nghiệp thất bại");
@@ -390,11 +396,15 @@ export const updateBusinessCategory = async (
 };
 
 export const deleteBusinessCategory = async (
-  _code: string,
+  code: string,
 ): Promise<boolean> => {
-  // Xóa loại hình doanh nghiệp theo mã (placeholder chờ API)
+  // Xóa phân loại doanh nghiệp theo mã qua API
   try {
-    await Promise.resolve();
+    await __request(OpenAPI, {
+      method: "DELETE",
+      url: "/api/BusinessCategory/{code}",
+      path: { code },
+    });
     return true;
   } catch (error) {
     return handleApiError(error, "Xóa doanh nghiệp thất bại");
