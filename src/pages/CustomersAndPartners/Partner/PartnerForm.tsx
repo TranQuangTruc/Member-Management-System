@@ -6,6 +6,7 @@ import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import Component1 from "../../../assets/icons/Component1.svg";
+import DeleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 import type { FormMode } from "../../../types/typesCustomer";
 import type {
@@ -176,6 +177,29 @@ const PartnerForm = ({
     setAdditionalContacts((prev) => [...prev, createEmptyContact()]);
   };
 
+  const handleRemoveAdditionalContact = (index: number) => {
+    // Xóa người phụ trách bổ sung theo chỉ số và cập nhật lại key lỗi.
+    setAdditionalContacts((prev) => prev.filter((_, i) => i !== index));
+    setErrors((prev) => {
+      const next: Record<string, string> = {};
+      Object.entries(prev).forEach(([key, msg]) => {
+        const match = key.match(/^additionalContacts\.(\d+)\.(.+)$/);
+        if (!match) {
+          next[key] = msg;
+          return;
+        }
+        const errIndex = Number(match[1]);
+        const field = match[2];
+        if (errIndex < index) {
+          next[key] = msg;
+        } else if (errIndex > index) {
+          next[`additionalContacts.${errIndex - 1}.${field}`] = msg;
+        }
+      });
+      return next;
+    });
+  };
+
   const handleAdditionalContactChange = (
     index: number,
     field: keyof ContactInfo,
@@ -302,9 +326,7 @@ const PartnerForm = ({
                       onChange={(val) =>
                         handlePersonalInfoChange("loginCode", val)
                       }
-                      placeholder={
-                        readOnly ? undefined : "Nhập mã đối tác"
-                      }
+                      placeholder={readOnly ? undefined : "Nhập mã đối tác"}
                       required
                       readOnly={readOnly}
                       error={
@@ -383,9 +405,7 @@ const PartnerForm = ({
                           formatPhoneInput(val),
                         )
                       }
-                      placeholder={
-                        readOnly ? undefined : "Nhập số điện thoại"
-                      }
+                      placeholder={readOnly ? undefined : "Nhập số điện thoại"}
                       readOnly={readOnly}
                       error={
                         readOnly ? undefined : errors["personalInfo.phone"]
@@ -726,9 +746,20 @@ const PartnerForm = ({
                       {/* Danh sách người phụ trách bổ sung */}
                       {additionalContacts.map((contact, index) => (
                         <div key={index} className={styles.additionalContact}>
-                          <h3 className={styles.sectionTitle}>
-                            Người phụ trách {index + 2}
-                          </h3>
+                          {!readOnly && (
+                            <button
+                              type="button"
+                              className={styles.removeContactBtn}
+                              onClick={() =>
+                                handleRemoveAdditionalContact(index)
+                              }
+                              title="Xóa người phụ trách"
+                              aria-label="Xóa người phụ trách"
+                            >
+                              <img src={DeleteIcon} alt="Xóa" />
+                            </button>
+                          )}
+
                           <Input
                             name={`additionalContactName-${index}`}
                             label="Họ và tên"
@@ -787,6 +818,7 @@ const PartnerForm = ({
                           >
                             <Radio
                               label="Giới tính"
+                              required
                               name={`additionalContactGender-${index}`}
                               options={genderOptions}
                               value={contact.gender}
@@ -810,6 +842,7 @@ const PartnerForm = ({
                           <Input
                             name={`additionalContactEmail-${index}`}
                             label="Email liên hệ trực tiếp"
+                            required
                             value={displayValue(contact.email)}
                             onChange={(value) =>
                               handleAdditionalContactChange(
@@ -895,4 +928,3 @@ const PartnerForm = ({
 };
 
 export default PartnerForm;
-

@@ -165,6 +165,43 @@
   padding-top: var(--sp-10);
 }
 
+.contact-group {
+  position: relative;
+}
+
+.contact-group + .contact-group {
+  padding-top: var(--sp-36);
+}
+
+.remove-contact-btn {
+  position: absolute;
+  top: var(--sp-08);
+  right: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-04);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 0.2s ease;
+}
+
+.remove-contact-btn:hover {
+  background-color: var(--FFE6E1);
+}
+
+.remove-contact-btn img,
+.remove-contact-btn svg {
+  width: var(--sp-20);
+  height: var(--sp-20);
+  display: block;
+}
+
 /* Giữ tiêu đề đọc được ở desktop nhỏ, kể cả đúng mốc 1200px. */
 @media (max-width: 1599px) {
   .club-table {
