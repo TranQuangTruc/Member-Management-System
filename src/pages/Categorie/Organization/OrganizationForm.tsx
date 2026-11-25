@@ -1,10 +1,15 @@
-import { useContext, useEffect, useState } from "react";
-import type { FormEvent, KeyboardEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
 
-import { OrganizationContext } from "./OrganizationLayout";
+import { useEffect, useState } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
+import {
+  useNavigate,
+  useParams,
+  useOutletContext,
+} from "react-router-dom";
+
+import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { OrganizationContextType } from "./OrganizationLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
-import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -28,21 +33,21 @@ const EMPTY_VALUES: CategoryValues = {
 function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
   const navigate = useNavigate();
   const { organizationId } = useParams();
-  const organizationContext = useContext(OrganizationContext);
   const { hasPermission } = usePermission();
 
-  if (!organizationContext) {
-    throw new Error("OrganizationForm phai nam trong OrganizationLayout");
-  }
+  const {
+    organizations,
+    createItem,
+    updateItem,
+    submitting,
+  } = useOutletContext<MainContext & OrganizationContextType>();
 
-  const { organizations, setOrganizations } = organizationContext;
+  const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
+  const [errors, setErrors] = useState<CategoryErrors>({});
 
   const currentOrganization = organizations.find(
     (item) => item.id === organizationId,
   );
-
-  const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
-  const [errors, setErrors] = useState<CategoryErrors>({});
 
   // Nap du lieu khi mo trang chi tiet hoac chinh sua
   useEffect(() => {
@@ -56,7 +61,7 @@ function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
       setValues({
         code: currentOrganization.code,
         name: currentOrganization.name,
-        description: currentOrganization.description,
+        description: currentOrganization.description || "",
       });
       setErrors({});
     }
@@ -88,7 +93,7 @@ function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
 
   // Kiem tra ten, ma to chuc va ma trung lap
   function validateForm() {
-    const nextErrors: Record<string, string> = {};
+    const nextErrors: CategoryErrors = {};
 
     checkCategoryRequired(nextErrors, values, "tổ chức");
 
@@ -96,14 +101,10 @@ function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
       nextErrors.code = "Mã tổ chức đã tồn tại";
     }
 
-    const categoryErrors: CategoryErrors = {
-      name: nextErrors.name,
-      code: nextErrors.code,
-    };
+    setErrors(nextErrors);
 
-    setErrors(categoryErrors);
-    return Object.keys(categoryErrors).every(
-      (key) => !categoryErrors[key as keyof CategoryErrors],
+    return Object.keys(nextErrors).every(
+      (key) => !nextErrors[key as keyof CategoryErrors],
     );
   }
 
@@ -190,10 +191,10 @@ function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
   }
 
   // Luu to chuc moi hoac cap nhat to chuc hien tai
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!validateForm()) {
+    if (!validateForm() || submitting) {
       return;
     }
 
@@ -203,25 +204,20 @@ function OrganizationForm({ mode }: { mode: "create" | "detail" | "edit" }) {
       description: values.description.trim(),
     };
 
+    let success = false;
+
     if (mode === "edit" && currentOrganization) {
-      setOrganizations((previous) =>
-        previous.map((item) =>
-          item.id === currentOrganization.id
-            ? { ...item, ...savedValues }
-            : item,
-        ),
-      );
+      success = await updateItem(currentOrganization.code, {
+        name: savedValues.name,
+        description: savedValues.description,
+      });
     } else if (mode === "create") {
-      setOrganizations((previous) => [
-        ...previous,
-        {
-          id: createCategoryId(),
-          ...savedValues,
-        },
-      ]);
+      success = await createItem(savedValues);
     }
 
-    navigate(ORGANIZATION_PATH);
+    if (success) {
+      navigate(ORGANIZATION_PATH);
+    }
   }
 
   // Quay lai danh sach to chuc

@@ -1,60 +1,105 @@
-import { createContext, useEffect, useState } from "react";
+
+import { useCallback } from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { Category } from "../../../types/typesCategory";
-import { getOrganizations } from "../../../services/categoryService";
+import {
+  getOrganizations,
+  createOrganization,
+  updateOrganization,
+  deleteOrganization,
+} from "../../../services/apiCategory";
+import { useCategoryResource } from "../../../hooks/useCategoryResource";
 
-export type OrganizationContextType = {
-  organizations: Category[];
-  setOrganizations: React.Dispatch<React.SetStateAction<Category[]>>;
+// Du lieu tao moi to chuc
+type CreateOrganizationPayload = {
+  code: string;
+  name: string;
+  description?: string;
 };
 
-export const OrganizationContext =
-  createContext<OrganizationContextType | null>(null);
+// Du lieu cap nhat to chuc
+type UpdateOrganizationPayload = {
+  name: string;
+  description?: string;
+};
+
+// Context du lieu to chuc cho cac trang con
+export type OrganizationContextType = {
+  organizations: Category[];
+  items: Category[];
+  loading: boolean;
+  error: string | null;
+  actionError: string | null;
+  submitting: boolean;
+  reload: () => Promise<void>;
+  createItem: (data: CreateOrganizationPayload) => Promise<boolean>;
+  updateItem: (
+    code: string,
+    data: UpdateOrganizationPayload,
+  ) => Promise<boolean>;
+  deleteItem: (code: string) => Promise<boolean>;
+};
 
 // Quan ly state va cung cap du lieu to chuc cho cac trang con
 function OrganizationLayout() {
   const mainContext = useOutletContext<MainContext>();
 
-  const [organizations, setOrganizations] = useState<Category[]>([]);
+  // Giu on dinh ham lay danh sach to chuc
+  const listOrganizations = useCallback(
+    (signal?: AbortSignal) => getOrganizations(undefined, signal),
+    [],
+  );
 
-  // Tải danh sách tổ chức liên kết từ MSW API
-  useEffect(() => {
-    let active = true;
-    const fetchOrgs = async () => {
-      try {
-        const data = await getOrganizations();
-        if (active) {
-          setOrganizations(
-            data.map((item, index) => ({
-              id: item.code || String(index + 1),
-              code: item.code,
-              name: item.name,
-              description: item.description || "",
-            })),
-          );
-        }
-      } catch {
-        if (active) setOrganizations([]);
-      }
-    };
-    void fetchOrgs();
-    return () => {
-      active = false;
-    };
-  }, []);
+  // Giu on dinh ham chuyen doi du lieu to chuc
+  const mapOrganization = useCallback(
+    (item: any, index: number): Category => ({
+      id: item.code || String(index + 1),
+      code: item.code,
+      name: item.name,
+      description: item.description || "",
+    }),
+    [],
+  );
+
+  const {
+    items,
+    loading,
+    error,
+    actionError,
+    submitting,
+    reload,
+    createItem,
+    updateItem,
+    deleteItem,
+  } = useCategoryResource<
+    Category,
+    CreateOrganizationPayload,
+    UpdateOrganizationPayload
+  >({
+    resourceLabel: "tổ chức",
+    list: listOrganizations,
+    mapItem: mapOrganization,
+    create: createOrganization,
+    update: updateOrganization,
+    remove: deleteOrganization,
+  });
 
   const organizationContext: OrganizationContextType = {
-    organizations,
-    setOrganizations,
+    organizations: items,
+    items,
+    loading,
+    error,
+    actionError,
+    submitting,
+    reload,
+    createItem,
+    updateItem,
+    deleteItem,
   };
 
-  return (
-    <OrganizationContext.Provider value={organizationContext}>
-      <Outlet context={mainContext} />
-    </OrganizationContext.Provider>
-  );
+  return <Outlet context={{ ...mainContext, ...organizationContext }} />;
 }
 
 export default OrganizationLayout;

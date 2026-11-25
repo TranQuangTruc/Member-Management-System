@@ -4,9 +4,11 @@ import {
   FieldService,
   IndustryService,
   MarketService,
+  OpenAPI,
   OrganizationService,
   TargetCustomerService,
 } from "./generated";
+import { request as __request } from "./generated/core/request";
 
 export interface CategoryItem {
   id?: string;
@@ -15,10 +17,17 @@ export interface CategoryItem {
   description?: string | null;
 }
 
+export interface FieldGroupItem {
+  id?: number;
+  name: string;
+  description?: string | null;
+  fieldCode?: string;
+}
+
 export interface FieldItem extends CategoryItem {
   industryCode: string;
   industryIds?: string[];
-  groups?: Array<{ id: string; name: string; description: string }>;
+  groups?: FieldGroupItem[];
 }
 
 export const getIndustries = async (
@@ -86,11 +95,25 @@ export const getFields = async (params?: {
   }
 };
 
+export const getFieldByCode = async (
+  code: string,
+  signal?: AbortSignal,
+): Promise<FieldItem> => {
+  // Lấy chi tiết lĩnh vực kèm danh sách nhóm con theo mã qua FieldService
+  try {
+    const promise = FieldService.getApiField1(code);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy chi tiết lĩnh vực thất bại");
+  }
+};
+
 export const createField = async (data: {
   code: string;
   name: string;
   description?: string;
   industryCode: string;
+  groups?: FieldGroupItem[];
 }): Promise<FieldItem> => {
   // Tạo mới lĩnh vực hoạt động qua FieldService
   try {
@@ -102,7 +125,12 @@ export const createField = async (data: {
 
 export const updateField = async (
   code: string,
-  data: { name: string; description?: string; industryCode?: string },
+  data: {
+    name: string;
+    description?: string;
+    industryCode?: string;
+    groups?: FieldGroupItem[];
+  },
 ): Promise<FieldItem> => {
   // Cập nhật lĩnh vực hoạt động theo mã qua FieldService
   try {
@@ -318,11 +346,67 @@ export const getBusinessCategories = async (
   searchText?: string,
   signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  // Lấy danh sách phân loại doanh nghiệp từ API (endpoint không nằm trong Swagger)
-  const query = searchText
-    ? `?searchText=${encodeURIComponent(searchText)}`
-    : "";
-  const res = await fetch(`/api/BusinessCategory${query}`, { signal });
-  if (!res.ok) throw new Error("Lấy danh sách phân loại doanh nghiệp thất bại");
-  return res.json();
+  // Lấy danh sách phân loại doanh nghiệp từ API
+  try {
+    const promise = __request<CategoryItem[]>(OpenAPI, {
+      method: "GET",
+      url: "/api/BusinessCategory",
+      query: { searchText },
+    });
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách doanh nghiệp thất bại");
+  }
+};
+
+export const createBusinessCategory = async (data: {
+  code: string;
+  name: string;
+  description?: string;
+}): Promise<CategoryItem> => {
+  // Tạo mới phân loại doanh nghiệp qua API
+  try {
+    return await __request<CategoryItem>(OpenAPI, {
+      method: "POST",
+      url: "/api/BusinessCategory",
+      body: data,
+      mediaType: "application/json",
+    });
+  } catch (error) {
+    return handleApiError(error, "Tạo doanh nghiệp thất bại");
+  }
+};
+
+export const updateBusinessCategory = async (
+  code: string,
+  data: { name: string; description?: string },
+): Promise<CategoryItem> => {
+  // Cập nhật phân loại doanh nghiệp theo mã qua API
+  try {
+    return await __request<CategoryItem>(OpenAPI, {
+      method: "PUT",
+      url: "/api/BusinessCategory/{code}",
+      path: { code },
+      body: data,
+      mediaType: "application/json",
+    });
+  } catch (error) {
+    return handleApiError(error, "Cập nhật doanh nghiệp thất bại");
+  }
+};
+
+export const deleteBusinessCategory = async (
+  code: string,
+): Promise<boolean> => {
+  // Xóa phân loại doanh nghiệp theo mã qua API
+  try {
+    await __request(OpenAPI, {
+      method: "DELETE",
+      url: "/api/BusinessCategory/{code}",
+      path: { code },
+    });
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa doanh nghiệp thất bại");
+  }
 };

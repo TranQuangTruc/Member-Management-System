@@ -563,40 +563,65 @@ export const categoryHandlers = [
     return HttpResponse.json(filterBySearch(businessCategories, searchText));
   }),
 
-  // Endpoint kiểm tra sức sống API ASP.NET Core
-  http.get("/WeatherForecast", () => {
-    const forecasts = [
-      {
-        date: "2026-11-22",
-        temperatureC: 28,
-        temperatureF: 82,
-        summary: "Warm",
-      },
-      {
-        date: "2026-11-23",
-        temperatureC: 30,
-        temperatureF: 86,
-        summary: "Hot",
-      },
-      {
-        date: "2026-11-24",
-        temperatureC: 26,
-        temperatureF: 78,
-        summary: "Pleasant",
-      },
-      {
-        date: "2026-11-25",
-        temperatureC: 27,
-        temperatureF: 80,
-        summary: "Breezy",
-      },
-      {
-        date: "2026-11-26",
-        temperatureC: 29,
-        temperatureF: 84,
-        summary: "Humid",
-      },
-    ];
-    return HttpResponse.json(forecasts);
+  // Tạo mới phân loại doanh nghiệp
+  http.post("/api/BusinessCategory", async ({ request }) => {
+    if (shouldPassthrough("category")) return passthrough();
+    const body = (await request.json()) as CategoryBackendDto;
+    if (
+      businessCategories.some(
+        (b) => b.code.toLowerCase() === body.code.toLowerCase(),
+      )
+    ) {
+      return HttpResponse.json(
+        { message: "Mã doanh nghiệp đã tồn tại" },
+        { status: 400 },
+      );
+    }
+    const newItem: CategoryBackendDto = {
+      code: body.code.trim(),
+      name: body.name.trim(),
+      description: body.description || null,
+    };
+    businessCategories.push(newItem);
+    return HttpResponse.json(newItem, { status: 200 });
+  }),
+
+  // Cập nhật phân loại doanh nghiệp theo mã
+  http.put("/api/BusinessCategory/:code", async ({ params, request }) => {
+    if (shouldPassthrough("category")) return passthrough();
+    const code = String(params.code);
+    const body = (await request.json()) as Partial<CategoryBackendDto>;
+    const index = businessCategories.findIndex(
+      (b) => b.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    businessCategories[index] = {
+      ...businessCategories[index],
+      name:
+        body.name !== undefined
+          ? body.name.trim()
+          : businessCategories[index].name,
+      description:
+        body.description !== undefined
+          ? body.description
+          : businessCategories[index].description,
+    };
+    return HttpResponse.json(businessCategories[index]);
+  }),
+
+  // Xóa phân loại doanh nghiệp theo mã
+  http.delete("/api/BusinessCategory/:code", ({ params }) => {
+    if (shouldPassthrough("category")) return passthrough();
+    const code = String(params.code);
+    const index = businessCategories.findIndex(
+      (b) => b.code.toLowerCase() === code.toLowerCase(),
+    );
+    if (index === -1)
+      return new HttpResponse(null, { status: 404, statusText: "Not Found" });
+    businessCategories.splice(index, 1);
+    return new HttpResponse("true", {
+      headers: { "Content-Type": "text/plain" },
+    });
   }),
 ];

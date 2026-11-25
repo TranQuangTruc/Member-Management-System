@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useId, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -30,18 +24,29 @@ import { searchItems } from "../../utils/search";
 import { useTableParams } from "../../hooks/useTableParams";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
-import plusCircle from "../../assets/icons/plus-circle.svg";
-import minusCircle from "../../assets/icons/minus-circle.svg";
 import inputStyles from "../../components/Input/Input.module.css";
-import { createCategoryId } from "./helpers";
 import styles from "./Categorie.module.css";
 import { usePermission } from "../../hooks/usePermission";
+import { useCategoryResource } from "../../hooks/useCategoryResource";
 import {
+  createField,
+  createIndustry,
+  createMarket,
+  createTargetCustomer,
+  deleteField,
+  deleteIndustry,
+  deleteMarket,
+  deleteTargetCustomer,
+  getFieldByCode,
   getFields,
   getIndustries,
   getMarkets,
   getTargetCustomers,
-} from "../../services/categoryService";
+  updateField,
+  updateIndustry,
+  updateMarket,
+  updateTargetCustomer,
+} from "../../services/apiCategory";
 
 export const categorieTabs = [
   { label: "Ngành", path: "/settings/categories", permision: "15.1" },
@@ -74,112 +79,48 @@ export const categorieTabs = [
   },
 ];
 
-type Industry = {
+export type Industry = {
   id: string;
   code: string;
   name: string;
   description: string;
 };
 
-const initialIndustries: Industry[] = [
-  {
-    id: "industry-1",
-    code: "BCH22",
-    name: "Công nghệ thông tin",
-    description: "",
-  },
-];
+export type FieldGroupRecord = {
+  id?: number;
+  name: string;
+  description: string;
+};
 
-const initialMarkets: Industry[] = [
-  { id: "market-1", code: "TT43", name: "Giao thông vận tải", description: "" },
-  { id: "market-2", code: "TT53", name: "Y tế", description: "" },
-  { id: "market-3", code: "TT60", name: "Du lịch", description: "" },
-  {
-    id: "market-4",
-    code: "TT99",
-    name: "Tài nguyên - môi trường",
-    description: "",
-  },
-];
-
-const initialTargetCustomers: Industry[] = [
-  {
-    id: "target-customer-1",
-    code: "KH43",
-    name: "Cơ quan, tổ chức nhà nước",
-    description: "",
-  },
-  {
-    id: "target-customer-2",
-    code: "KH53",
-    name: "Doanh nghiệp lớn",
-    description: "",
-  },
-  {
-    id: "target-customer-3",
-    code: "KH60",
-    name: "Doanh nghiệp vừa và nhỏ",
-    description: "",
-  },
-  {
-    id: "target-customer-4",
-    code: "KH99",
-    name: "Doanh nghiệp siêu nhỏ",
-    description: "",
-  },
-];
+export type FieldRecord = {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  industryCode: string;
+  groups: FieldGroupRecord[];
+};
 
 type SimpleCategoryKind = "industry" | "market" | "targetCustomer";
 type CategoryFormMode = "create" | "view" | "edit";
-
-type FieldSubgroup = {
-  id: string;
-  name: string;
-  description: string;
-};
-
-type FieldRecord = {
-  id: string;
+type SimplePayload = { code: string; name: string; description: string };
+type FieldPayload = {
   code: string;
   name: string;
   description: string;
-  industryIds: string[];
-  groups?: FieldSubgroup[];
+  industryCode: string;
+  groups: Array<{
+    id?: number;
+    name: string;
+    description: string;
+    fieldCode: string;
+  }>;
 };
 
-const initialFields: FieldRecord[] = [
-  {
-    id: "field-1",
-    code: "BCH22",
-    name: "Tổ chức sự kiện",
-    description: "Có thể thuộc nhiều ngành",
-    industryIds: ["industry-1"],
-  },
-  {
-    id: "field-2",
-    code: "BCH16",
-    name: "Sản xuất",
-    description: "Có thể thuộc nhiều ngành",
-    industryIds: ["industry-1"],
-  },
-  {
-    id: "field-3",
-    code: "BCH34",
-    name: "Phân phối",
-    description: "Có thể thuộc nhiều ngành",
-    industryIds: ["industry-1"],
-  },
-  {
-    id: "field-4",
-    code: "BCH27",
-    name: "Xây dựng công trình",
-    description: "Có thể thuộc nhiều ngành",
-    industryIds: ["industry-1"],
-  },
-];
 const CATEGORY_PAGE_SIZE = 10;
 const industryPath = "/settings/categories";
 const fieldPath = `${industryPath}/fields`;
+
 export const simpleCategoryConfig = {
   industry: {
     label: "ngành",
@@ -210,70 +151,150 @@ export const simpleCategoryConfig = {
   },
 };
 
-type IndustryContext = MainContext & {
-  records: Industry[];
-  setRecords: Dispatch<SetStateAction<Industry[]>>;
-  fields: FieldRecord[];
-  setFields: Dispatch<SetStateAction<FieldRecord[]>>;
-  markets: Industry[];
-  setMarkets: Dispatch<SetStateAction<Industry[]>>;
-  targetCustomers: Industry[];
-  setTargetCustomers: Dispatch<SetStateAction<Industry[]>>;
+type ResourceSlice<TItem, TPayload> = {
+  items: TItem[];
+  loading: boolean;
+  error: string | null;
+  actionError: string | null;
+  clearActionError: () => void;
+  submitting: boolean;
+  reload: () => Promise<void>;
+  createItem: (payload: TPayload) => Promise<boolean>;
+  updateItem: (code: string, payload: TPayload) => Promise<boolean>;
+  deleteItem: (code: string) => Promise<boolean>;
 };
 
-const getCategoryData = (context: IndustryContext, kind: SimpleCategoryKind) =>
+type IndustryContext = MainContext & {
+  industryResource: ResourceSlice<Industry, SimplePayload>;
+  marketResource: ResourceSlice<Industry, SimplePayload>;
+  targetCustomerResource: ResourceSlice<Industry, SimplePayload>;
+  fieldResource: ResourceSlice<FieldRecord, FieldPayload>;
+};
+
+const getResourceByKind = (
+  context: IndustryContext,
+  kind: SimpleCategoryKind,
+): ResourceSlice<Industry, SimplePayload> =>
   ({
-    industry: { records: context.records, setRecords: context.setRecords },
-    market: { records: context.markets, setRecords: context.setMarkets },
-    targetCustomer: {
-      records: context.targetCustomers,
-      setRecords: context.setTargetCustomers,
-    },
+    industry: context.industryResource,
+    market: context.marketResource,
+    targetCustomer: context.targetCustomerResource,
   })[kind];
+
+// Cho phép thao tác toàn bộ nút CRUD trong môi trường development giống CategoryGuard
+const useCategoryPermission = () => {
+  const { hasPermission } = usePermission();
+  return useCallback(
+    (code: string) =>
+      process.env.NODE_ENV === "development" ? true : hasPermission(code),
+    [hasPermission],
+  );
+};
+
+// Chặn focus khi click vào ô input/textarea ở chế độ Xem chi tiết
+const preventReadOnlyMouseFocus = (
+  readOnly: boolean,
+  event: MouseEvent<HTMLFormElement>,
+) => {
+  if (
+    readOnly &&
+    (event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement)
+  ) {
+    event.preventDefault();
+  }
+};
+
+// Component hiển thị trạng thái Loading / Error bằng class từ Categorie.module.css
+const ResourceStatusBanner = ({
+  loading,
+  error,
+  onRetry,
+}: {
+  loading?: boolean;
+  error: string | null;
+  onRetry?: () => void;
+}) => {
+  if (loading) {
+    return (
+      <p role="status" className={styles.statusText}>
+        Đang tải dữ liệu...
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className={styles.errorBanner}>
+        <span>{error}</span>
+        {onRetry && <Button text="Thử lại" primary={false} onClick={onRetry} />}
+      </div>
+    );
+  }
+
+  return null;
+};
 
 export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const context = useOutletContext<IndustryContext>();
   const { setActions } = context;
-  const { records, setRecords } = getCategoryData(context, kind);
+  const resource = getResourceByKind(context, kind);
+  const {
+    items: records,
+    loading,
+    error,
+    actionError,
+    clearActionError,
+    submitting,
+    reload,
+    deleteItem,
+  } = resource;
+
   const { label, path, codeTitle, nameTitle, deleteMessage, permissions } =
     simpleCategoryConfig[kind];
-  const { hasPermission } = usePermission();
+
+  const can = useCategoryPermission();
   const listLabel =
     categorieTabs
       .find((tab) => tab.path === path)
       ?.label.toLocaleLowerCase("vi-VN") ?? label;
+
   const navigate = useNavigate();
   const { page, setPage, search, searchInput, setSearchInput } =
     useTableParams();
-  const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
+
+  const [selectedDeleteCode, setSelectedDeleteCode] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     const actions: PageAction[] = [];
-    if (hasPermission(permissions.create)) {
+
+    if (can(permissions.create)) {
       actions.push({
         type: "add",
         text: `Thêm ${listLabel}`,
-        onClick: () => navigate(`${path}/new`),
+        onClick: () => {
+          clearActionError();
+          navigate(`${path}/new`);
+        },
       });
     }
+
     setActions(actions);
     return () => setActions([]);
-  }, [
-    setActions,
-    navigate,
-    listLabel,
-    path,
-    hasPermission,
-    permissions.create,
-  ]);
+  }, [setActions, navigate, listLabel, path, can, permissions.create, clearActionError]);
+
   const filteredRecords = searchItems(records, search, (record) => [
     record.code,
     record.name,
   ]);
+
   const currentPage = Math.min(
     page,
     Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)),
   );
+
   const columns: TableColumn<Industry>[] = [
     {
       key: "index",
@@ -304,24 +325,30 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       align: "center",
       render: (_, record) => (
         <div className={styles.rowActions}>
-          {hasPermission(permissions.view) && (
+          {can(permissions.view) && (
             <button
               type="button"
               className={styles.iconButton}
               aria-label={`Chi tiết ${label} ${record.name}`}
-              onClick={() =>
-                navigate(`${path}/${encodeURIComponent(record.id)}`)
-              }
+              onClick={() => {
+                clearActionError();
+                navigate(`${path}/${encodeURIComponent(record.code)}`);
+              }}
             >
               <img src={infoIcon} alt="" />
             </button>
           )}
-          {hasPermission(permissions.delete) && (
+
+          {can(permissions.delete) && (
             <button
               type="button"
               className={styles.iconButton}
+              disabled={submitting}
               aria-label={`Xóa ${label} ${record.name}`}
-              onClick={() => setSelectedDeleteId(record.id)}
+              onClick={() => {
+                clearActionError();
+                setSelectedDeleteCode(record.code);
+              }}
             >
               <img src={deleteIcon} alt="" />
             </button>
@@ -342,14 +369,21 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
           onChange={setSearchInput}
         />
       </div>
+
+      <ResourceStatusBanner loading={loading} error={error} onRetry={reload} />
+      {!error && actionError && (
+        <ResourceStatusBanner error={actionError} onRetry={clearActionError} />
+      )}
+
       <Table
         columns={columns}
         data={filteredRecords.slice(
           (currentPage - 1) * CATEGORY_PAGE_SIZE,
           currentPage * CATEGORY_PAGE_SIZE,
         )}
-        rowKey="id"
+        rowKey="code"
       />
+
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
@@ -357,16 +391,25 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
         onChange={setPage}
         className={styles.pagination}
       />
+
       {createPortal(
         <ConfirmModal
-          open={selectedDeleteId !== null}
+          open={selectedDeleteCode !== null}
           message={deleteMessage}
-          onCancel={() => setSelectedDeleteId(null)}
-          onConfirm={() => {
-            setRecords((previous) =>
-              previous.filter((record) => record.id !== selectedDeleteId),
-            );
-            setSelectedDeleteId(null);
+          onCancel={() => {
+            if (!submitting) {
+              clearActionError();
+              setSelectedDeleteCode(null);
+            }
+          }}
+          onConfirm={async () => {
+            if (!selectedDeleteCode || submitting) return;
+
+            const ok = await deleteItem(selectedDeleteCode);
+            setSelectedDeleteCode(null);
+            if (!ok) {
+              // actionError sẽ hiển thị banner lỗi từ backend (VD: ngành đang có lĩnh vực)
+            }
           }}
         />,
         document.body,
@@ -375,12 +418,27 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   );
 };
 
-// Danh sách lĩnh vực thuộc ngành.
+// Danh sách lĩnh vực thuộc ngành
 export const FieldList = () => {
-  const { records, fields, setFields, setActions } =
+  const { industryResource, fieldResource, setActions } =
     useOutletContext<IndustryContext>();
-  const { hasPermission } = usePermission();
+
+  const { items: industries } = industryResource;
+
+  const {
+    items: fields,
+    loading,
+    error,
+    actionError,
+    clearActionError,
+    submitting,
+    reload,
+    deleteItem,
+  } = fieldResource;
+
+  const can = useCategoryPermission();
   const navigate = useNavigate();
+
   const {
     page,
     setPage,
@@ -394,21 +452,30 @@ export const FieldList = () => {
       industry: "",
     },
   });
-  const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
-  const industryNames = new Map(
-    records.map((record) => [record.id, record.name]),
+
+  const [selectedDeleteCode, setSelectedDeleteCode] = useState<string | null>(
+    null,
   );
+
+  const industryNames = new Map(
+    industries.map((record) => [record.code, record.name]),
+  );
+
   const industryOptions: FilterOption[] = [
     { label: "Tất cả", value: "" },
-    ...records.map((record) => ({ label: record.name, value: record.id })),
+    ...industries.map((record) => ({
+      label: record.name,
+      value: record.code,
+    })),
   ];
+
   const filteredRecords = searchItems(fields, search, (field) => [
     field.code,
     field.name,
   ]).filter(
-    (field) =>
-      !filters.industry || field.industryIds.includes(filters.industry),
+    (field) => !filters.industry || field.industryCode === filters.industry,
   );
+
   const currentPage = Math.min(
     page,
     Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)),
@@ -416,16 +483,21 @@ export const FieldList = () => {
 
   useEffect(() => {
     const actions: PageAction[] = [];
-    if (hasPermission("16.4")) {
+
+    if (can("16.4")) {
       actions.push({
         type: "add",
         text: "Thêm lĩnh vực",
-        onClick: () => navigate(`${fieldPath}/new`),
+        onClick: () => {
+          clearActionError();
+          navigate(`${fieldPath}/new`);
+        },
       });
     }
+
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, hasPermission]);
+  }, [setActions, navigate, can, clearActionError]);
 
   const columns: TableColumn<FieldRecord>[] = [
     {
@@ -445,14 +517,11 @@ export const FieldList = () => {
       width: "21%",
     },
     {
-      key: "industries",
+      key: "industryCode",
       title: "Ngành",
       width: "24%",
       render: (_, field) =>
-        field.industryIds
-          .map((id) => industryNames.get(id))
-          .filter(Boolean)
-          .join(", ") || "--",
+        industryNames.get(field.industryCode) ?? field.industryCode ?? "--",
     },
     {
       key: "actions",
@@ -461,24 +530,30 @@ export const FieldList = () => {
       align: "center",
       render: (_, field) => (
         <div className={styles.rowActions}>
-          {hasPermission("16.1") && (
+          {can("16.1") && (
             <button
               type="button"
               className={styles.iconButton}
               aria-label={`Chi tiết lĩnh vực ${field.name}`}
-              onClick={() =>
-                navigate(`${fieldPath}/${encodeURIComponent(field.id)}`)
-              }
+              onClick={() => {
+                clearActionError();
+                navigate(`${fieldPath}/${encodeURIComponent(field.code)}`);
+              }}
             >
               <img src={infoIcon} alt="" />
             </button>
           )}
-          {hasPermission("16.2") && (
+
+          {can("16.2") && (
             <button
               type="button"
               className={styles.iconButton}
+              disabled={submitting}
               aria-label={`Xóa lĩnh vực ${field.name}`}
-              onClick={() => setSelectedDeleteId(field.id)}
+              onClick={() => {
+                clearActionError();
+                setSelectedDeleteCode(field.code);
+              }}
             >
               <img src={deleteIcon} alt="" />
             </button>
@@ -497,6 +572,7 @@ export const FieldList = () => {
           value={filters.industry}
           onChange={(value) => setFilter("industry", value)}
         />
+
         <Search
           className={styles.search}
           value={searchInput}
@@ -504,14 +580,21 @@ export const FieldList = () => {
           onChange={setSearchInput}
         />
       </div>
+
+      <ResourceStatusBanner loading={loading} error={error} onRetry={reload} />
+      {!error && actionError && (
+        <ResourceStatusBanner error={actionError} onRetry={clearActionError} />
+      )}
+
       <Table
         columns={columns}
         data={filteredRecords.slice(
           (currentPage - 1) * CATEGORY_PAGE_SIZE,
           currentPage * CATEGORY_PAGE_SIZE,
         )}
-        rowKey="id"
+        rowKey="code"
       />
+
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
@@ -519,16 +602,22 @@ export const FieldList = () => {
         onChange={setPage}
         className={styles.pagination}
       />
+
       {createPortal(
         <ConfirmModal
-          open={selectedDeleteId !== null}
+          open={selectedDeleteCode !== null}
           message="Bạn chắc chắn muốn xóa lĩnh vực này?"
-          onCancel={() => setSelectedDeleteId(null)}
-          onConfirm={() => {
-            setFields((previous) =>
-              previous.filter((field) => field.id !== selectedDeleteId),
-            );
-            setSelectedDeleteId(null);
+          onCancel={() => {
+            if (!submitting) {
+              clearActionError();
+              setSelectedDeleteCode(null);
+            }
+          }}
+          onConfirm={async () => {
+            if (!selectedDeleteCode || submitting) return;
+
+            await deleteItem(selectedDeleteCode);
+            setSelectedDeleteCode(null);
           }}
         />,
         document.body,
@@ -537,11 +626,26 @@ export const FieldList = () => {
   );
 };
 
-const createSubgroup = (): FieldSubgroup => ({
-  id: createCategoryId(),
-  name: "",
-  description: "",
-});
+// Icon dấu trừ tròn đỏ xóa nhóm con
+const RemoveCircleIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" stroke="#DC2626" strokeWidth="1.5" />
+    <path d="M8 12H16" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+// Icon dấu cộng tròn cam thêm nhóm con
+const AddCircleIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" stroke="#EA580C" strokeWidth="1.5" />
+    <path
+      d="M12 8V16M8 12H16"
+      stroke="#EA580C"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+);
 
 const FieldForm = ({
   mode,
@@ -550,97 +654,149 @@ const FieldForm = ({
   mode: CategoryFormMode;
   record?: FieldRecord;
 }) => {
-  const { records, fields, setFields } = useOutletContext<IndustryContext>();
-  const { hasPermission } = usePermission();
+  const { industryResource, fieldResource } =
+    useOutletContext<IndustryContext>();
+
+  const { items: industries } = industryResource;
+  const {
+    items: fields,
+    submitting,
+    actionError,
+    clearActionError,
+    createItem,
+    updateItem,
+  } = fieldResource;
+
+  const can = useCategoryPermission();
   const navigate = useNavigate();
   const id = useId();
+
   const readOnly = mode === "view";
+  const isEdit = mode === "edit";
+
   const detailPath = record
-    ? `${fieldPath}/${encodeURIComponent(record.id)}`
+    ? `${fieldPath}/${encodeURIComponent(record.code)}`
     : fieldPath;
+
   const [name, setName] = useState(record?.name ?? "");
   const [code, setCode] = useState(record?.code ?? "");
   const [description, setDescription] = useState(record?.description ?? "");
-  const [industryIds, setIndustryIds] = useState<string[]>(() => [
-    ...(record?.industryIds ?? []),
-  ]);
-  const [groups, setGroups] = useState<FieldSubgroup[]>(() =>
-    record
-      ? (record.groups ?? []).map((group) => ({ ...group }))
-      : [createSubgroup(), createSubgroup()],
+  const [industryCode, setIndustryCode] = useState<string>(
+    record?.industryCode ?? "",
   );
+  const [groups, setGroups] = useState<FieldGroupRecord[]>(() => {
+    if (record?.groups && record.groups.length > 0) {
+      return record.groups;
+    }
+    return readOnly
+      ? []
+      : [
+          { name: "", description: "" },
+          { name: "", description: "" },
+        ];
+  });
+
   const [errors, setErrors] = useState<
-    Partial<Record<"name" | "code", string>>
+    Partial<Record<"name" | "code" | "industryCode", string>>
   >({});
 
   const updateGroup = (
-    groupId: string,
-    key: "name" | "description",
+    index: number,
+    field: "name" | "description",
     value: string,
   ) => {
-    if (readOnly) return;
-    setGroups((previous) =>
-      previous.map((group) =>
-        group.id === groupId ? { ...group, [key]: value } : group,
+    setGroups((prev) =>
+      prev.map((item, idx) =>
+        idx === index ? { ...item, [field]: value } : item,
       ),
     );
   };
-  const groupRows = Array.from(
-    { length: Math.ceil(groups.length / 2) },
-    (_, index) => groups.slice(index * 2, index * 2 + 2),
-  );
+
+  const removeGroup = (index: number) => {
+    setGroups((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const addGroup = () => {
+    setGroups((prev) => [...prev, { name: "", description: "" }]);
+  };
+
+  // Chia nhóm con thành từng hàng 2 cột để hiển thị đúng layout panel
+  const groupRows: Array<Array<{ group: FieldGroupRecord; index: number }>> = [];
+  for (let i = 0; i < groups.length; i += 2) {
+    const row = [{ group: groups[i], index: i }];
+    if (i + 1 < groups.length) {
+      row.push({ group: groups[i + 1], index: i + 1 });
+    }
+    groupRows.push(row);
+  }
 
   return (
     <form
       className={`content ${styles.industryForm} ${styles.fieldForm}`}
       noValidate
-      onSubmit={(event) => {
+      onMouseDownCapture={(event) => preventReadOnlyMouseFocus(readOnly, event)}
+      onSubmit={async (event) => {
         event.preventDefault();
-        if (readOnly) return;
+        if (readOnly || submitting) return;
+
         const nextErrors: typeof errors = {};
         const trimmedName = name.trim();
         const trimmedCode = code.trim();
+
         if (!trimmedName) nextErrors.name = "Vui lòng nhập tên lĩnh vực.";
-        if (!trimmedCode) nextErrors.code = "Vui lòng nhập mã lĩnh vực.";
-        else if (
+
+        if (!trimmedCode) {
+          nextErrors.code = "Vui lòng nhập mã lĩnh vực.";
+        } else if (
+          !isEdit &&
           fields.some(
             (field) =>
-              field.id !== record?.id &&
               field.code.toLocaleLowerCase("vi-VN") ===
-                trimmedCode.toLocaleLowerCase("vi-VN"),
+              trimmedCode.toLocaleLowerCase("vi-VN"),
           )
         ) {
           nextErrors.code = "Mã lĩnh vực đã tồn tại.";
         }
+
+        if (!industryCode) {
+          nextErrors.industryCode = "Vui lòng chọn ngành.";
+        }
+
         setErrors(nextErrors);
-        if (nextErrors.name || nextErrors.code) {
+
+        if (nextErrors.name || nextErrors.code || nextErrors.industryCode) {
           document
             .getElementById(`${id}-${nextErrors.name ? "name" : "code"}`)
             ?.focus();
           return;
         }
-        const field: FieldRecord = {
-          id: record?.id ?? createCategoryId(),
+
+        const resolvedCode = isEdit && record ? record.code : trimmedCode;
+        const validGroups = groups
+          .filter((g) => g.name.trim() !== "")
+          .map((g) => ({
+            ...(g.id !== undefined ? { id: g.id } : {}),
+            name: g.name.trim(),
+            description: g.description.trim(),
+            fieldCode: resolvedCode,
+          }));
+
+        const payload: FieldPayload = {
+          code: resolvedCode,
           name: trimmedName,
-          code: trimmedCode,
           description: description.trim(),
-          industryIds: industryIds.filter((industryId) =>
-            records.some((record) => record.id === industryId),
-          ),
-          groups: groups
-            .map((group) => ({
-              ...group,
-              name: group.name.trim(),
-              description: group.description.trim(),
-            }))
-            .filter((group) => group.name || group.description),
+          industryCode,
+          groups: validGroups,
         };
-        setFields((previous) =>
-          record
-            ? previous.map((item) => (item.id === record.id ? field : item))
-            : [field, ...previous],
-        );
-        navigate(mode === "edit" ? detailPath : fieldPath);
+
+        const ok =
+          isEdit && record
+            ? await updateItem(record.code, payload)
+            : await createItem(payload);
+
+        if (ok) {
+          navigate(isEdit ? detailPath : fieldPath);
+        }
       }}
     >
       <h1 className="h1">
@@ -650,6 +806,9 @@ const FieldForm = ({
             ? "Chi tiết lĩnh vực"
             : "Chỉnh sửa lĩnh vực"}
       </h1>
+
+      <ResourceStatusBanner error={actionError} />
+
       <div className={styles.formColumns}>
         <div className={styles.formFields}>
           <Input
@@ -659,13 +818,14 @@ const FieldForm = ({
             required
             placeholder="Nhập tên lĩnh vực"
             value={name}
-            readOnly={readOnly}
+            readOnly={readOnly || submitting}
             onChange={(text) => {
               setName(text);
               setErrors((previous) => ({ ...previous, name: undefined }));
             }}
             error={errors.name}
           />
+
           <Input
             id={`${id}-code`}
             name="code"
@@ -673,7 +833,7 @@ const FieldForm = ({
             required
             placeholder="Nhập mã lĩnh vực"
             value={code}
-            readOnly={readOnly}
+            readOnly={readOnly || isEdit || submitting}
             onChange={(text) => {
               setCode(text);
               setErrors((previous) => ({ ...previous, code: undefined }));
@@ -681,128 +841,152 @@ const FieldForm = ({
             error={errors.code}
           />
         </div>
+
         <div className={styles.formFields}>
           <Input
             label="Mô tả"
             name="description"
-            placeholder="Nhập mô tả lĩnh vực"
+            placeholder={readOnly ? "-" : "Nhập mô tả lĩnh vực"}
             value={description}
-            readOnly={readOnly}
+            readOnly={readOnly || submitting}
             onChange={setDescription}
           />
-          <Select
-            label="Ngành"
-            name="industries"
-            placeholder="Chọn ngành"
-            multiple
-            readOnly={readOnly}
-            className={styles.fieldSelect}
-            options={records.map((industry) => ({
-              label: industry.name,
-              value: industry.id,
-            }))}
-            value={industryIds}
-            onChange={(value) =>
-              setIndustryIds(Array.isArray(value) ? value : [])
-            }
-          />
+
+          <div>
+            <Select
+              label="Ngành"
+              name="industryCode"
+              required
+              placeholder="Chọn ngành"
+              readOnly={readOnly || submitting}
+              className={styles.fieldSelect}
+              options={industries.map((industry) => ({
+                label: industry.name,
+                value: industry.code,
+              }))}
+              value={industryCode}
+              onChange={(value) => {
+                setIndustryCode(typeof value === "string" ? value : "");
+                setErrors((previous) => ({
+                  ...previous,
+                  industryCode: undefined,
+                }));
+              }}
+            />
+
+            {errors.industryCode && (
+              <span role="alert" className={styles.fieldError}>
+                {errors.industryCode}
+              </span>
+            )}
+          </div>
         </div>
       </div>
-      <section className={styles.groupSection} aria-labelledby={`${id}-groups`}>
-        <h2 id={`${id}-groups`} className={inputStyles["input-label"]}>
-          Nhóm con
-        </h2>
+
+      {/* Khu vực Nhóm con */}
+      <div className={styles.groupSection}>
+        <span className={inputStyles["input-label"]}>Nhóm con</span>
+
         <div className={styles.subgroupsPanel}>
-          <div className={styles.subgroupsRows}>
-            {groupRows.map((row, rowIndex) => (
-              <div key={row[0].id} className={styles.subgroupRow}>
-                {row.map((group, columnIndex) => (
-                  <section
-                    key={group.id}
-                    className={styles.subgroup}
-                    aria-labelledby={`${id}-${group.id}-title`}
-                  >
-                    <div className={styles.subgroupHeader}>
-                      <h3
-                        id={`${id}-${group.id}-title`}
-                        className={styles.subgroupTitle}
+          {groupRows.length === 0 ? (
+            <p className={styles.statusText}>Chưa có nhóm con.</p>
+          ) : (
+            <div className={styles.subgroupsRows}>
+              {groupRows.map((row, rowIndex) => (
+                <div key={rowIndex} className={styles.subgroupRow}>
+                  {row.map(({ group, index }) => (
+                    <div key={index} className={styles.subgroup}>
+                      <div className={styles.subgroupHeader}>
+                        <span className={styles.subgroupTitle}>
+                          Nhóm con {index + 1}
+                        </span>
+
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            className={styles.iconButton}
+                            disabled={submitting}
+                            aria-label={`Xóa nhóm con ${index + 1}`}
+                            onClick={() => removeGroup(index)}
+                          >
+                            <RemoveCircleIcon />
+                          </button>
+                        )}
+                      </div>
+
+                      <div
+                        className={`${styles.formFields} ${styles.subgroupFields}`}
                       >
-                        Nhóm con {rowIndex * 2 + columnIndex + 1}
-                      </h3>
-                      {!readOnly && (
-                        <button
-                          type="button"
-                          className={styles.iconButton}
-                          aria-label={`Xóa nhóm con ${rowIndex * 2 + columnIndex + 1}`}
-                          onClick={() =>
-                            setGroups((previous) =>
-                              previous.filter((item) => item.id !== group.id),
-                            )
-                          }
-                        >
-                          <img src={minusCircle} alt="" />
-                        </button>
-                      )}
+                        <div className={styles.subgroupInput}>
+                          <Input
+                            label="Tên nhóm"
+                            placeholder={readOnly ? "-" : "Nhập tên nhóm con"}
+                            value={group.name}
+                            readOnly={readOnly || submitting}
+                            onChange={(text) =>
+                              updateGroup(index, "name", text)
+                            }
+                          />
+                        </div>
+
+                        <div className={styles.subgroupInput}>
+                          <Input
+                            label="Mô tả"
+                            placeholder={readOnly ? "-" : "Nhập mô tả nhóm"}
+                            value={group.description}
+                            readOnly={readOnly || submitting}
+                            onChange={(text) =>
+                              updateGroup(index, "description", text)
+                            }
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div
-                      className={`${styles.formFields} ${styles.subgroupFields}`}
-                    >
-                      <Input
-                        className={styles.subgroupInput}
-                        label="Tên nhóm"
-                        name={`group-${group.id}-name`}
-                        placeholder="Nhập tên nhóm con"
-                        value={group.name}
-                        readOnly={readOnly}
-                        onChange={(text) => updateGroup(group.id, "name", text)}
-                      />
-                      <Input
-                        className={styles.subgroupInput}
-                        label="Mô tả"
-                        name={`group-${group.id}-description`}
-                        placeholder="Nhập mô tả nhóm"
-                        value={group.description}
-                        readOnly={readOnly}
-                        onChange={(text) =>
-                          updateGroup(group.id, "description", text)
-                        }
-                      />
-                    </div>
-                  </section>
-                ))}
-              </div>
-            ))}
-            {readOnly && groups.length === 0 && <p>Chưa có nhóm con.</p>}
-          </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+
           {!readOnly && (
             <div className={styles.subgroupActions}>
               <button
                 type="button"
                 className={styles.addSubgroup}
-                onClick={() => {
-                  const group = createSubgroup();
-                  setGroups((previous) => [...previous, group]);
-                }}
+                disabled={submitting}
+                onClick={addGroup}
               >
-                <img src={plusCircle} alt="" />
-                Thêm nhóm con
+                <AddCircleIcon />
+                <span>Thêm nhóm con</span>
               </button>
             </div>
           )}
         </div>
-      </section>
+      </div>
+
       <div className={styles.formActions}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
-          onClick={() => navigate(mode === "edit" ? detailPath : fieldPath)}
+          disabled={submitting}
+          onClick={() => {
+            clearActionError();
+            navigate(isEdit ? detailPath : fieldPath);
+          }}
         />
-        {(!readOnly || hasPermission("16.3")) && (
+
+        {(!readOnly || can("16.3")) && (
           <Button
-            text={readOnly ? "Chỉnh sửa" : "Lưu"}
+            text={readOnly ? "Chỉnh sửa" : submitting ? "Đang lưu..." : "Lưu"}
             type={readOnly ? "button" : "submit"}
+            disabled={submitting}
             onClick={
-              readOnly ? () => navigate(`${detailPath}/edit`) : undefined
+              readOnly
+                ? () => {
+                    clearActionError();
+                    navigate(`${detailPath}/edit`);
+                  }
+                : undefined
             }
           />
         )}
@@ -813,16 +997,54 @@ const FieldForm = ({
 
 export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
   const { fieldId } = useParams();
-  const { fields } = useOutletContext<IndustryContext>();
-  const record =
-    mode === "create"
-      ? undefined
-      : fields.find((field) => field.id === fieldId);
-  if (mode !== "create" && !record)
+  const [record, setRecord] = useState<FieldRecord | undefined>(undefined);
+  const [loadingDetail, setLoadingDetail] = useState(mode !== "create");
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (mode === "create" || !fieldId) {
+      setRecord(undefined);
+      setLoadingDetail(false);
+      setNotFound(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLoadingDetail(true);
+    setNotFound(false);
+
+    getFieldByCode(fieldId, controller.signal)
+      .then((data) => {
+        setRecord(mapFieldItem(data, 0));
+        setLoadingDetail(false);
+      })
+      .catch((err) => {
+        if ((err as Error)?.name !== "AbortError") {
+          setNotFound(true);
+          setLoadingDetail(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [mode, fieldId]);
+
+  if (mode !== "create" && loadingDetail) {
+    return (
+      <section className={`content ${styles.industryForm}`}>
+        <p role="status" className={styles.statusText}>
+          Đang tải dữ liệu...
+        </p>
+      </section>
+    );
+  }
+
+  if (mode !== "create" && (notFound || !record)) {
     return <MissingCategory label="lĩnh vực" path={fieldPath} />;
+  }
+
   return (
     <FieldForm
-      key={`${mode}-${record?.id ?? "new"}`}
+      key={`${mode}-${record?.code ?? "new"}`}
       mode={mode}
       record={record}
     />
@@ -839,17 +1061,34 @@ const CategoryForm = ({
   kind: SimpleCategoryKind;
 }) => {
   const context = useOutletContext<IndustryContext>();
-  const { records, setRecords } = getCategoryData(context, kind);
+
+  const {
+    items: records,
+    submitting,
+    actionError,
+    clearActionError,
+    createItem,
+    updateItem,
+  } = getResourceByKind(context, kind);
+
   const { label, path, nameTitle, codeTitle, permissions } =
     simpleCategoryConfig[kind];
-  const { hasPermission } = usePermission();
+
+  const can = useCategoryPermission();
   const navigate = useNavigate();
   const id = useId();
+
   const readOnly = mode === "view";
-  const detailPath = record ? `${path}/${encodeURIComponent(record.id)}` : path;
+  const isEdit = mode === "edit";
+
+  const detailPath = record
+    ? `${path}/${encodeURIComponent(record.code)}`
+    : path;
+
   const [name, setName] = useState(record?.name ?? "");
   const [code, setCode] = useState(record?.code ?? "");
   const [description, setDescription] = useState(record?.description ?? "");
+
   const [errors, setErrors] = useState<
     Partial<Record<"name" | "code", string>>
   >({});
@@ -858,46 +1097,61 @@ const CategoryForm = ({
     <form
       className={`content ${styles.industryForm}`}
       noValidate
-      onSubmit={(event) => {
+      onMouseDownCapture={(event) => preventReadOnlyMouseFocus(readOnly, event)}
+      onSubmit={async (event) => {
         event.preventDefault();
-        if (readOnly) return;
+        if (readOnly || submitting) return;
+
         const nextErrors: typeof errors = {};
         const trimmedName = name.trim();
         const trimmedCode = code.trim();
+
         if (!trimmedName) nextErrors.name = `Vui lòng nhập tên ${label}.`;
-        if (!trimmedCode) nextErrors.code = `Vui lòng nhập mã ${label}.`;
-        else if (
+
+        if (!trimmedCode) {
+          nextErrors.code = `Vui lòng nhập mã ${label}.`;
+        } else if (
+          !isEdit &&
           records.some(
             (item) =>
-              item.id !== record?.id &&
               item.code.toLocaleLowerCase("vi-VN") ===
-                trimmedCode.toLocaleLowerCase("vi-VN"),
+              trimmedCode.toLocaleLowerCase("vi-VN"),
           )
         ) {
           nextErrors.code = `Mã ${label} đã tồn tại.`;
         }
+
         setErrors(nextErrors);
+
         if (nextErrors.name || nextErrors.code) {
           document
             .getElementById(`${id}-${nextErrors.name ? "name" : "code"}`)
             ?.focus();
           return;
         }
-        const category: Industry = {
-          id: record?.id ?? createCategoryId(),
+
+        const payload: SimplePayload = {
+          code: isEdit && record ? record.code : trimmedCode,
           name: trimmedName,
-          code: trimmedCode,
           description: description.trim(),
         };
-        setRecords((previous) =>
-          record
-            ? previous.map((item) => (item.id === record.id ? category : item))
-            : [category, ...previous],
-        );
-        navigate(mode === "edit" ? detailPath : path);
+
+        const ok =
+          isEdit && record
+            ? await updateItem(record.code, payload)
+            : await createItem(payload);
+
+        if (ok) {
+          navigate(isEdit ? detailPath : path);
+        }
       }}
     >
-      <h1 className="h1">{`${mode === "create" ? "Thêm" : readOnly ? "Chi tiết" : "Chỉnh sửa"} ${label}`}</h1>
+      <h1 className="h1">
+        {`${mode === "create" ? "Thêm" : readOnly ? "Chi tiết" : "Chỉnh sửa"} ${label}`}
+      </h1>
+
+      <ResourceStatusBanner error={actionError} />
+
       <div className={styles.formColumns}>
         <div className={styles.formFields}>
           <Input
@@ -907,13 +1161,14 @@ const CategoryForm = ({
             required
             placeholder={`Nhập ${nameTitle.charAt(0).toLowerCase()}${nameTitle.slice(1)}`}
             value={name}
-            readOnly={readOnly}
+            readOnly={readOnly || submitting}
             onChange={(text) => {
               setName(text);
               setErrors((previous) => ({ ...previous, name: undefined }));
             }}
             error={errors.name}
           />
+
           <Input
             id={`${id}-code`}
             name="code"
@@ -921,7 +1176,7 @@ const CategoryForm = ({
             required
             placeholder={`Nhập ${codeTitle.charAt(0).toLowerCase()}${codeTitle.slice(1)}`}
             value={code}
-            readOnly={readOnly}
+            readOnly={readOnly || isEdit || submitting}
             onChange={(text) => {
               setCode(text);
               setErrors((previous) => ({ ...previous, code: undefined }));
@@ -929,6 +1184,7 @@ const CategoryForm = ({
             error={errors.code}
           />
         </div>
+
         <div className={styles.descriptionField}>
           <label
             htmlFor={`${id}-description`}
@@ -936,29 +1192,42 @@ const CategoryForm = ({
           >
             Mô tả
           </label>
+
           <textarea
             id={`${id}-description`}
             name="description"
             className={`${inputStyles["input-element"]} ${styles.description}`}
             placeholder={readOnly ? "-" : "Nhập mô tả"}
-            readOnly={readOnly}
+            readOnly={readOnly || submitting}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
       </div>
+
       <div className={styles.formActions}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
-          onClick={() => navigate(mode === "edit" ? detailPath : path)}
+          disabled={submitting}
+          onClick={() => {
+            clearActionError();
+            navigate(isEdit ? detailPath : path);
+          }}
         />
-        {(!readOnly || hasPermission(permissions.edit)) && (
+
+        {(!readOnly || can(permissions.edit)) && (
           <Button
-            text={readOnly ? "Chỉnh sửa" : "Lưu"}
+            text={readOnly ? "Chỉnh sửa" : submitting ? "Đang lưu..." : "Lưu"}
             type={readOnly ? "button" : "submit"}
+            disabled={submitting}
             onClick={
-              readOnly ? () => navigate(`${detailPath}/edit`) : undefined
+              readOnly
+                ? () => {
+                    clearActionError();
+                    navigate(`${detailPath}/edit`);
+                  }
+                : undefined
             }
           />
         )}
@@ -967,12 +1236,22 @@ const CategoryForm = ({
   );
 };
 
-const MissingCategory = ({ label, path }: { label: string; path: string }) => {
+const MissingCategory = ({
+  label,
+  path,
+}: {
+  label: string;
+  path: string;
+}) => {
   const navigate = useNavigate();
+
   return (
     <section className={`content ${styles.industryForm}`}>
       <h1 className="h1">Không tìm thấy {label}</h1>
-      <p role="status">Dữ liệu không tồn tại hoặc đã bị xóa.</p>
+      <p role="status" className={styles.statusText}>
+        Dữ liệu không tồn tại hoặc đã bị xóa.
+      </p>
+
       <div className={styles.formActions}>
         <Button text="Đóng" primary={false} onClick={() => navigate(path)} />
       </div>
@@ -989,19 +1268,33 @@ export const CategoryPage = ({
 }) => {
   const params = useParams();
   const context = useOutletContext<IndustryContext>();
-  const { records } = getCategoryData(context, kind);
+
+  const { items: records, loading } = getResourceByKind(context, kind);
   const { label, path, param } = simpleCategoryConfig[kind];
-  const recordId = params[param];
+  const recordCode = params[param];
+
+  if (mode !== "create" && loading) {
+    return (
+      <section className={`content ${styles.industryForm}`}>
+        <p role="status" className={styles.statusText}>
+          Đang tải dữ liệu...
+        </p>
+      </section>
+    );
+  }
+
   const record =
     mode === "create"
       ? undefined
-      : records.find((item) => item.id === recordId);
+      : records.find((item) => item.code === recordCode);
 
-  if (mode !== "create" && !record)
+  if (mode !== "create" && !record) {
     return <MissingCategory label={label} path={path} />;
+  }
+
   return (
     <CategoryForm
-      key={`${kind}-${mode}-${record?.id ?? "new"}`}
+      key={`${kind}-${mode}-${record?.code ?? "new"}`}
       mode={mode}
       record={record}
       kind={kind}
@@ -1009,102 +1302,125 @@ export const CategoryPage = ({
   );
 };
 
+const mapSimpleItem = (item: any, index: number): Industry => ({
+  id: item.code || String(index + 1),
+  code: item.code ?? "",
+  name: item.name ?? "",
+  description: item.description ?? "",
+});
+
+const mapFieldItem = (item: any, index: number): FieldRecord => ({
+  id: item.code || String(index + 1),
+  code: item.code ?? "",
+  name: item.name ?? "",
+  description: item.description ?? "",
+  industryCode: item.industryCode ?? "",
+  groups: Array.isArray(item.groups)
+    ? item.groups.map((g: any) => ({
+        id: g.id,
+        name: g.name ?? "",
+        description: g.description ?? "",
+      }))
+    : [],
+});
+
 const Categorie = () => {
   const context = useOutletContext<MainContext>();
-  const [records, setRecords] = useState<Industry[]>(initialIndustries);
-  const [fields, setFields] = useState<FieldRecord[]>(initialFields);
-  const [markets, setMarkets] = useState<Industry[]>(initialMarkets);
-  const [targetCustomers, setTargetCustomers] = useState<Industry[]>(
-    initialTargetCustomers,
+  const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, "");
+
+  const isFieldRoute = pathname.startsWith("/settings/categories/fields");
+  const isMarketRoute = pathname.startsWith("/settings/categories/markets");
+  const isTargetCustomerRoute = pathname.startsWith(
+    "/settings/categories/target-customers",
+  );
+  const isOtherTabRoute = [
+    "/settings/categories/certificates",
+    "/settings/categories/organizations",
+    "/settings/categories/enterprises",
+  ].some((prefix) => pathname.startsWith(prefix));
+
+  const isIndustryRoute =
+    pathname === "/settings/categories" ||
+    (!isFieldRoute &&
+      !isMarketRoute &&
+      !isTargetCustomerRoute &&
+      !isOtherTabRoute &&
+      pathname.startsWith("/settings/categories/"));
+
+  const listIndustries = useCallback(
+    (signal?: AbortSignal) => getIndustries(undefined, signal),
+    [],
+  );
+  const listMarkets = useCallback(
+    (signal?: AbortSignal) => getMarkets(undefined, signal),
+    [],
+  );
+  const listTargetCustomers = useCallback(
+    (signal?: AbortSignal) => getTargetCustomers(undefined, signal),
+    [],
+  );
+  const listFields = useCallback(
+    (signal?: AbortSignal) => getFields({ signal }),
+    [],
   );
 
-  // Tải danh mục ngành, lĩnh vực, thị trường, khách hàng mục tiêu từ MSW API
-  useEffect(() => {
-    let active = true;
-    const loadCategories = async () => {
-      try {
-        const [ind, fld, mkt, tgt] = await Promise.all([
-          getIndustries().catch(() => []),
-          getFields().catch(() => []),
-          getMarkets().catch(() => []),
-          getTargetCustomers().catch(() => []),
-        ]);
-        if (!active) return;
-        if (ind.length > 0) {
-          setRecords(
-            ind.map((item, index) => ({
-              id: item.code || String(index + 1),
-              code: item.code,
-              name: item.name,
-              description: item.description || "",
-            })),
-          );
-        }
-        if (fld.length > 0) {
-          setFields(
-            fld.map((item, index) => ({
-              id: item.code || String(index + 1),
-              code: item.code,
-              name: item.name,
-              description: item.description || "",
-              industryIds: [item.industryCode],
-              groups: item.groups,
-            })),
-          );
-        }
-        if (mkt.length > 0) {
-          setMarkets(
-            mkt.map((item, index) => ({
-              id: item.code || String(index + 1),
-              code: item.code,
-              name: item.name,
-              description: item.description || "",
-            })),
-          );
-        }
-        if (tgt.length > 0) {
-          setTargetCustomers(
-            tgt.map((item, index) => ({
-              id: item.code || String(index + 1),
-              code: item.code,
-              name: item.name,
-              description: item.description || "",
-            })),
-          );
-        }
-      } catch {
-        // Giữ fallback mặc định nếu lỗi mạng
-      }
-    };
-    void loadCategories();
-    return () => {
-      active = false;
-    };
-  }, []);
+  const industryResource = useCategoryResource<Industry, SimplePayload>({
+    resourceLabel: "ngành",
+    enabled: isIndustryRoute || isFieldRoute,
+    list: listIndustries,
+    mapItem: mapSimpleItem,
+    create: createIndustry,
+    update: updateIndustry,
+    remove: deleteIndustry,
+  });
 
-  const location = useLocation();
+  const marketResource = useCategoryResource<Industry, SimplePayload>({
+    resourceLabel: "thị trường",
+    enabled: isMarketRoute,
+    list: listMarkets,
+    mapItem: mapSimpleItem,
+    create: createMarket,
+    update: updateMarket,
+    remove: deleteMarket,
+  });
+
+  const targetCustomerResource = useCategoryResource<Industry, SimplePayload>({
+    resourceLabel: "nhóm khách hàng mục tiêu",
+    enabled: isTargetCustomerRoute,
+    list: listTargetCustomers,
+    mapItem: mapSimpleItem,
+    create: createTargetCustomer,
+    update: updateTargetCustomer,
+    remove: deleteTargetCustomer,
+  });
+
+  const fieldResource = useCategoryResource<FieldRecord, FieldPayload>({
+    resourceLabel: "lĩnh vực",
+    enabled: isFieldRoute,
+    list: listFields,
+    mapItem: mapFieldItem,
+    create: createField,
+    update: updateField,
+    remove: deleteField,
+  });
+
   const outletContext: IndustryContext = {
     ...context,
-    records,
-    setRecords,
-    fields,
-    setFields,
-    markets,
-    setMarkets,
-    targetCustomers,
-    setTargetCustomers,
+    industryResource,
+    marketResource,
+    targetCustomerResource,
+    fieldResource,
   };
-  const activeTab = categorieTabs.find(
-    (tab) => tab.path === location.pathname.replace(/\/+$/, ""),
-  );
-  const title =
-    activeTab?.path === "/settings/categories"
-      ? "Danh mục ngành"
-      : (activeTab?.label ?? "");
-  const { hasPermission } = usePermission();
-  const visibleTabs = categorieTabs.filter((tab) =>
-    hasPermission(tab.permision),
-  );
+
+  const activeTab = categorieTabs.find((tab) => tab.path === pathname);
+
+  const title = activeTab
+    ? `Danh sách ${activeTab.label.toLocaleLowerCase("vi-VN")}`
+    : "";
+
+  const can = useCategoryPermission();
+  const visibleTabs = categorieTabs.filter((tab) => can(tab.permision));
 
   return (
     <div className={activeTab ? `content ${styles.page}` : undefined}>
