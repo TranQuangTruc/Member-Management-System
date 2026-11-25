@@ -248,7 +248,6 @@ const EnterpriseCustomer = () => {
     if (!deleteCode) return;
     try {
       await deleteEnterpriseCustomer(deleteCode);
-      toast.success(`Đã xóa khách hàng doanh nghiệp ${deleteCode} thành công!`);
       const isLastItemOnPage = enterprises.length === 1 && page > 1;
       const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
@@ -257,9 +256,6 @@ const EnterpriseCustomer = () => {
       await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
-      toast.error(
-        `Xóa khách hàng doanh nghiệp thất bại: ${err instanceof Error ? err.message : String(err)}`,
-      );
     } finally {
       setDeleteCode(null);
     }
@@ -324,7 +320,7 @@ const EnterpriseCustomer = () => {
 
   // Nhập dữ liệu khách hàng từ file CSV.
   const importCsv = useCallback(async (_file: File) => {
-    toast.info("Tính năng tạm thời tắt");
+    toast.info("Tính năng đang phát triển");
   }, []);
 
   const importCsvRef = useRef(importCsv);
@@ -334,7 +330,6 @@ const EnterpriseCustomer = () => {
 
   useEffect(() => {
     const actions: PageAction[] = [];
-
     // Quyền 4.4: Thêm mới và Nhập file CSV (Import)
     if (hasPermission("4.4")) {
       actions.push(
@@ -348,7 +343,6 @@ const EnterpriseCustomer = () => {
         },
       );
     }
-
     // Quyền 4.1: Xem danh sách và Xuất file CSV (Export)
     if (hasPermission("4.1")) {
       actions.push({
