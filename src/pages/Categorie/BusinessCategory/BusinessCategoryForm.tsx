@@ -29,29 +29,31 @@ const EMPTY_VALUES: CategoryValues = {
   description: "",
 };
 
-// Xu ly them moi, xem chi tiet va chinh sua danh muc doanh nghiep
+// Xử lý thêm mới, xem chi tiết và chỉnh sửa danh mục doanh nghiệp
 function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
   const navigate = useNavigate();
-  const { businessCategoryId } = useParams();
+  const params = useParams();
+  const recordId =
+    params.businessCategoryId ?? params.enterpriseId ?? params.id;
   const categoryContext = useContext(BusinessCategoryContext);
   const { hasPermission } = usePermission();
 
   if (!categoryContext) {
     throw new Error(
-      "BusinessCategoryForm phai nam trong BusinessCategoryLayout",
+      "BusinessCategoryForm phải nằm trong BusinessCategoryLayout",
     );
   }
 
   const { businessCategories, setBusinessCategories } = categoryContext;
 
   const currentCategory = businessCategories.find(
-    (item) => item.id === businessCategoryId,
+    (item) => item.id === recordId || item.code === recordId,
   );
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
 
-  // Nap du lieu khi mo trang chi tiet hoac chinh sua
+  // Nạp dữ liệu khi mở trang chi tiết hoặc chỉnh sửa
   useEffect(() => {
     if (mode === "create") {
       setValues(EMPTY_VALUES);
@@ -69,7 +71,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     }
   }, [mode, currentCategory]);
 
-  // Cap nhat gia tri va kiem tra loi cua truong dang nhap
+  // Cập nhật giá trị và kiểm tra lỗi của trường đang nhập
   function handleChange(field: keyof CategoryValues, value: string) {
     setValues((previous) => ({
       ...previous,
@@ -84,16 +86,17 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     }));
   }
 
-  // Kiem tra ma doanh nghiep da ton tai hay chua
+  // Kiểm tra mã doanh nghiệp đã tồn tại hay chưa
   function checkDuplicateCode(code: string) {
     return businessCategories.some(
       (item) =>
-        item.id !== businessCategoryId &&
+        item.id !== recordId &&
+        item.code !== recordId &&
         item.code.trim().toLowerCase() === code.trim().toLowerCase(),
     );
   }
 
-  // Kiem tra ten, ma doanh nghiep va ma trung lap
+  // Kiểm tra tên, mã doanh nghiệp và mã trùng lặp
   function validateForm() {
     const nextErrors: Errors = {};
 
@@ -115,7 +118,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     );
   }
 
-  // Xu ly Enter de kiem tra truong va chuyen focus
+  // Xử lý Enter để kiểm tra trường và chuyển focus
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
     if (event.key !== "Enter") {
       return;
@@ -140,7 +143,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     const fieldName = target.name;
     const value = target.value;
 
-    // Kiem tra ten doanh nghiep truoc khi chuyen sang ma
+    // Kiểm tra tên doanh nghiệp trước khi chuyển sang mã
     if (fieldName === "name") {
       const nameError = validateCategoryField("name", value, "doanh nghiệp");
 
@@ -162,7 +165,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
       return;
     }
 
-    // Kiem tra ma doanh nghiep truoc khi chuyen sang mo ta
+    // Kiểm tra mã doanh nghiệp trước khi chuyển sang mô tả
     if (fieldName === "code") {
       const codeError = validateCategoryField("code", value, "doanh nghiệp");
 
@@ -197,7 +200,7 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     }
   }
 
-  // Luu danh muc doanh nghiep moi hoac cap nhat danh muc hien tai
+  // Lưu danh mục doanh nghiệp mới hoặc cập nhật danh mục hiện tại
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -230,17 +233,17 @@ function BusinessCategoryForm({ mode }: BusinessCategoryFormProps) {
     navigate(BUSINESS_CATEGORY_PATH);
   }
 
-  // Quay lai danh sach doanh nghiep
+  // Quay lại danh sách doanh nghiệp
   function handleCancel() {
     navigate(BUSINESS_CATEGORY_PATH);
   }
 
-  // Chuyen tu chi tiet sang chinh sua danh muc doanh nghiep
+  // Chuyển từ chi tiết sang chỉnh sửa danh mục doanh nghiệp
   function handleEdit() {
-    navigate(`${BUSINESS_CATEGORY_PATH}/${businessCategoryId}/edit`);
+    navigate(`${BUSINESS_CATEGORY_PATH}/${recordId}/edit`);
   }
 
-  // Hien thi thong bao neu khong tim thay danh muc doanh nghiep
+  // Hiển thị thông báo nếu không tìm thấy danh mục doanh nghiệp
   if (mode !== "create" && !currentCategory) {
     return <p>Không tìm thấy danh mục doanh nghiệp.</p>;
   }

@@ -343,9 +343,15 @@ export const deleteOrganization = async (code: string): Promise<boolean> => {
 // Placeholder cho danh mục doanh nghiệp (chờ backend bổ sung API)
 export const getBusinessCategories = async (
   _searchText?: string,
-  _signal?: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<CategoryItem[]> => {
-  return [];
+  // Lấy danh sách loại hình doanh nghiệp (tạm trả về mảng rỗng khi chưa có endpoint)
+  try {
+    const promise = Promise.resolve<CategoryItem[]>([]);
+    return await withSignal(promise, signal);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách doanh nghiệp thất bại");
+  }
 };
 
 export const createBusinessCategory = async (data: {
@@ -353,26 +359,44 @@ export const createBusinessCategory = async (data: {
   name: string;
   description?: string;
 }): Promise<CategoryItem> => {
-  return {
-    id: data.code,
-    code: data.code,
-    name: data.name,
-    description: data.description ?? "",
-  };
+  // Tạo mới loại hình doanh nghiệp (placeholder chờ API)
+  try {
+    return await Promise.resolve({
+      id: data.code,
+      code: data.code,
+      name: data.name,
+      description: data.description ?? "",
+    });
+  } catch (error) {
+    return handleApiError(error, "Tạo doanh nghiệp thất bại");
+  }
 };
 
 export const updateBusinessCategory = async (
   code: string,
   data: { name: string; description?: string },
 ): Promise<CategoryItem> => {
-  return {
-    id: code,
-    code,
-    name: data.name,
-    description: data.description ?? "",
-  };
+  // Cập nhật loại hình doanh nghiệp theo mã (placeholder chờ API)
+  try {
+    return await Promise.resolve({
+      id: code,
+      code,
+      name: data.name,
+      description: data.description ?? "",
+    });
+  } catch (error) {
+    return handleApiError(error, "Cập nhật doanh nghiệp thất bại");
+  }
 };
 
-export const deleteBusinessCategory = async (_code: string): Promise<boolean> => {
-  return true;
+export const deleteBusinessCategory = async (
+  _code: string,
+): Promise<boolean> => {
+  // Xóa loại hình doanh nghiệp theo mã (placeholder chờ API)
+  try {
+    await Promise.resolve();
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa doanh nghiệp thất bại");
+  }
 };
