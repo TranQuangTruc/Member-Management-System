@@ -100,7 +100,7 @@ const PartnerForm = ({
   initialContacts,
   onSubmit,
 }: PartnerFormProps) => {
-  // Form đối tác tự quản lý state và nút bấm theo mode, bảo lưu 100% UI hiện tại.
+  // Form đối tác tự quản lý state và nút bấm theo mode
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
@@ -138,7 +138,52 @@ const PartnerForm = ({
     key: K,
     value: FormValues[K],
   ) => {
-    // Cập nhật giá trị một trường của form và validate lại trường đó.
+    // Cập nhật giá trị một trường của form và đồng bộ dữ liệu khi đổi loại đối tác.
+    if (key === "partnerType") {
+      setErrors({});
+      const targetType = value as string;
+      setValues((prev) => {
+        if (targetType === "individual") {
+          return {
+            ...prev,
+            partnerType: "individual",
+            personalInfo: {
+              ...prev.personalInfo,
+              loginCode: prev.personalInfo.loginCode || prev.loginCode,
+              cardCode: prev.personalInfo.cardCode || prev.cardCode,
+              fullName: prev.personalInfo.fullName || prev.companyNameVi,
+              phone:
+                prev.personalInfo.phone ||
+                prev.companyPhone ||
+                prev.leaderPhone,
+              gender:
+                prev.personalInfo.gender ||
+                prev.leaderGender ||
+                prev.contactGender ||
+                "male",
+              emailRegion:
+                prev.personalInfo.emailRegion || prev.category1 || "vn",
+              position: prev.personalInfo.position || prev.leaderPosition,
+            },
+          };
+        }
+        return {
+          ...prev,
+          partnerType: "company",
+          loginCode: prev.loginCode || prev.personalInfo.loginCode,
+          cardCode: prev.cardCode || prev.personalInfo.cardCode,
+          companyNameVi: prev.companyNameVi || prev.personalInfo.fullName,
+          companyPhone: prev.companyPhone || prev.personalInfo.phone,
+          leaderPhone: prev.leaderPhone || prev.personalInfo.phone,
+          leaderGender:
+            prev.leaderGender || prev.personalInfo.gender || "male",
+          category1: prev.category1 || prev.personalInfo.emailRegion || "vn",
+          leaderPosition: prev.leaderPosition || prev.personalInfo.position,
+        };
+      });
+      return;
+    }
+
     const normalizedValue =
       (key === "companyPhone" ||
         key === "leaderPhone" ||
@@ -148,10 +193,6 @@ const PartnerForm = ({
         : value;
 
     setValues((prev) => ({ ...prev, [key]: normalizedValue }));
-
-    if (key === "partnerType") {
-      setErrors({});
-    }
 
     if (typeof normalizedValue === "string") {
       validateField(key, normalizedValue);

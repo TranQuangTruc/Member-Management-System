@@ -193,11 +193,64 @@ export const partnerHandlers = [
       (p) => p.loginCode?.toLowerCase() === loginCode,
     );
     if (index !== -1) {
-      partners[index] = {
-        ...partners[index],
-        ...body,
-      };
-      return HttpResponse.json(partners[index]);
+      const original = partners[index];
+      const isComp = Boolean(body.nameVi) || body.partnerType === "company";
+      const targetLoginCode = body.loginCode || original.loginCode;
+
+      const updatedPartner: PartnerMockItem = isComp
+        ? {
+            loginCode: targetLoginCode,
+            cardCode: body.cardCode ?? targetLoginCode,
+            nameVi: body.nameVi || body.partnerName || body.name || "",
+            nameEn: body.nameEn ?? "",
+            shortName: body.shortName ?? "",
+            headOffice: body.headOffice ?? "",
+            transactionOffice: body.transactionOffice ?? "",
+            taxCode: body.taxCode ?? "",
+            phone: body.phone ?? "",
+            website: body.website ?? "",
+            fanpage: body.fanpage ?? "",
+            leaderEmail: body.leaderEmail ?? "",
+            leaderName: body.leaderName ?? "",
+            leaderPhone: body.leaderPhone ?? "",
+            leaderPosition: body.leaderPosition ?? "",
+            leaderGender:
+              body.leaderGender !== undefined
+                ? body.leaderGender
+                : (original as any).leaderGender !== undefined
+                  ? (original as any).leaderGender
+                  : true,
+            isInternational: Boolean(body.isInternational),
+            isOperating:
+              body.isOperating !== undefined
+                ? Boolean(body.isOperating)
+                : original.isOperating !== undefined
+                  ? Boolean(original.isOperating)
+                  : true,
+            contacts: body.contacts || [],
+            additionalContacts: body.additionalContacts || [],
+          }
+        : {
+            loginCode: targetLoginCode,
+            cardCode: body.cardCode ?? targetLoginCode,
+            fullName: body.fullName || body.partnerName || body.name || "",
+            position: body.position ?? "",
+            phone: body.phone ?? "",
+            email: body.email ?? "",
+            unit: body.unit ?? "",
+            industry: body.industry ?? "",
+            field: body.field ?? "",
+            isInternational: Boolean(body.isInternational),
+            isOperating:
+              body.isOperating !== undefined
+                ? Boolean(body.isOperating)
+                : original.isOperating !== undefined
+                  ? Boolean(original.isOperating)
+                  : true,
+          };
+
+      partners[index] = updatedPartner;
+      return HttpResponse.json(updatedPartner);
     }
     return new HttpResponse(null, { status: 404, statusText: "Not Found" });
   }),

@@ -232,6 +232,59 @@ describe("Tab 4: Đối Tác - mapperPartner.ts (Kiểm thử tìm lỗi & Biên
       expect(rebuilt.contacts?.length).toBe(2);
       expect(rebuilt.contacts?.[1].fullName).toBe("Trần Thị B");
     });
+
+    test("4.4 Chuyển đổi loại đối tác từ Doanh nghiệp sang Cá nhân dọn sạch trường doanh nghiệp", () => {
+      const partner: Partner = {
+        loginCode: "DT001",
+        cardCode: "CARD01",
+        name: "Công ty ABC",
+        partnerType: "company",
+        category: "vn",
+        isActive: true,
+        headOffice: "Hà Nội",
+        leaderEmail: "leader@abc.com",
+        contacts: [{ fullName: "Nguyễn Văn A" }],
+      };
+
+      const formValues = mapPartnerToForm(partner);
+      // Giả lập người dùng đổi sang loại cá nhân
+      formValues.partnerType = "individual";
+      formValues.personalInfo.fullName = "Nguyễn Văn A";
+      formValues.personalInfo.phone = "0901234567";
+
+      const payload = buildPartnerPayload(formValues, [], partner);
+      expect(payload.partnerType).toBe("individual");
+      expect(payload.name).toBe("Nguyễn Văn A");
+      expect(payload.headOffice).toBe("");
+      expect(payload.contacts).toEqual([]);
+    });
+
+    test("4.5 Chuyển đổi loại đối tác từ Cá nhân sang Doanh nghiệp dọn sạch trường cá nhân", () => {
+      const indPartner: Partner = {
+        loginCode: "DT002",
+        cardCode: "CARD02",
+        name: "Trần Thị B",
+        partnerType: "individual",
+        category: "intl",
+        isActive: true,
+        unit: "Viện Nghiên cứu",
+        industry: "Công nghệ",
+      };
+
+      const formValues = mapPartnerToForm(indPartner);
+      // Giả lập người dùng đổi sang loại doanh nghiệp
+      formValues.partnerType = "company";
+      formValues.companyNameVi = "Viện Công nghệ Thông tin";
+      formValues.headquartersAddress = "Đà Nẵng";
+      formValues.leaderEmail = "leader@it.edu.vn";
+
+      const payload = buildPartnerPayload(formValues, [], indPartner);
+      expect(payload.partnerType).toBe("company");
+      expect(payload.name).toBe("Viện Công nghệ Thông tin");
+      expect(payload.headOffice).toBe("Đà Nẵng");
+      expect(payload.unit).toBe("");
+      expect(payload.industry).toBe("");
+    });
   });
 });
 
