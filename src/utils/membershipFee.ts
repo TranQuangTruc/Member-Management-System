@@ -7,3 +7,4 @@ export const membershipFeeStatusLabels: Record<MembershipFeeStatus, string> = {
 
 export const formatMembershipFeeAmount = (amount: number): string =>
   amount.toLocaleString("vi-VN");
+

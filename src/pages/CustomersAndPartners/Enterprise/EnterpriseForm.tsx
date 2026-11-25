@@ -14,7 +14,6 @@ import {
 } from "../../../constants/initialValues";
 import {
   activeOptions,
-  clubOptions,
   sizeOptions,
 } from "../../../constants/options";
 import type {
@@ -38,6 +37,7 @@ import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./EnterpriseForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 import DeleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
@@ -103,7 +103,25 @@ const EnterpriseForm = ({
     markets,
     targetCustomers,
     certificates,
-  } = useCategoryOptions(values.industry);
+    clubs,
+  } = useCategoryOptions({
+    industries: true,
+    fields: true,
+    markets: true,
+    targetCustomers: true,
+    certificates: true,
+    clubs: true,
+    industryCode: values.industry,
+  });
+
+  const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
+    fields,
+    industry: values.industry,
+    field: values.field,
+    readOnly,
+    onIndustryChange: (v) => set("industry", v),
+    onFieldChange: (v) => set("field", v),
+  });
 
   /* ---------------------------- cập nhật state ---------------------------- */
   // Xóa lỗi của một trường khi người dùng bắt đầu sửa lại trường đó.
@@ -383,10 +401,7 @@ const EnterpriseForm = ({
                 placeholder={ph("Chọn ngành")}
                 options={industries}
                 value={values.industry}
-                onChange={(v) => {
-                  set("industry", asString(v));
-                  set("field", "");
-                }}
+                onChange={handleIndustryChange}
                 readOnly={readOnly}
               />
               <Select
@@ -394,7 +409,7 @@ const EnterpriseForm = ({
                 placeholder={ph("Chọn lĩnh vực")}
                 options={fields}
                 value={values.field}
-                onChange={(v) => set("field", asString(v))}
+                onChange={handleFieldChange}
                 readOnly={readOnly}
               />
             </FormSection>
@@ -520,7 +535,7 @@ const EnterpriseForm = ({
                 placeholder={
                   readOnly ? "-" : "Chọn câu lạc bộ (được phép chọn nhiều)"
                 }
-                options={clubOptions}
+                options={clubs}
                 value={values.clubs}
                 onChange={(v) => set("clubs", asArray(v))}
                 readOnly={readOnly}

@@ -241,11 +241,19 @@ export const memberFeeHandlers = [
     if (shouldPassthrough("payment")) return passthrough();
     const loginCode = String(params.loginCode || "").toLowerCase();
     const year = Number(params.year);
-    const payment = payments.find(
-      (item) =>
-        item.loginCode.toLowerCase() === loginCode && item.year === year,
-    );
-    return HttpResponse.json(payment || null);
+    const matched = payments
+      .filter(
+        (item) =>
+          item.loginCode.toLowerCase() === loginCode && item.year === year,
+      )
+      .map((item) => ({
+        year: item.year,
+        loginCode: item.loginCode,
+        paymentAmount: item.amountMoney,
+        paymentDate: item.paymentDate,
+        paymentNote: item.note,
+      }));
+    return HttpResponse.json(matched);
   }),
 
   // Xóa bản ghi nộp tiền hội phí theo năm và mã hội viên
@@ -264,39 +272,5 @@ export const memberFeeHandlers = [
     return new HttpResponse("true", {
       headers: { "Content-Type": "text/plain" },
     });
-  }),
-
-  // Lấy danh sách định mức hạng thành viên
-  http.get("/api/MembershipLevel", () => {
-    return HttpResponse.json([
-      {
-        id: "1",
-        name: "Thành viên",
-        description: "Hội viên chính thức của Hội Tin học",
-        monthlyFee: 1500000,
-        minimumContribution: 0,
-      },
-    ]);
-  }),
-
-  // Lấy chi tiết hạng thành viên theo mã
-  http.get("/api/MembershipLevel/:id", ({ params }) => {
-    const id = String(params.id);
-    if (id === "1") {
-      return HttpResponse.json({
-        id: "1",
-        name: "Thành viên",
-        description: "Hội viên chính thức của Hội Tin học",
-        monthlyFee: 1500000,
-        minimumContribution: 0,
-      });
-    }
-    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
-  }),
-
-  // Cập nhật định mức hạng thành viên theo mã
-  http.put("/api/MembershipLevel/:id", async ({ request }) => {
-    const body = await request.json();
-    return HttpResponse.json(body);
   }),
 ];

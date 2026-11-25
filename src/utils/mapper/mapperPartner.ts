@@ -76,12 +76,24 @@ export const mapFormToApiPartner = (
 export const mapApiToFormPartner = (dataBe: PartnerApiDto): Partner => {
   // Chuyển dữ liệu phản hồi API CustomerPartner hoặc IndividualPartner sang dữ liệu form
   const raw = dataBe as any;
-  const isCompany =
+  let isCompany = false;
+  if (
     raw.partnerType === "company" ||
-    raw.partnerType === "Đối tác doanh nghiệp" ||
-    "nameVi" in raw ||
-    "headOffice" in raw ||
-    "leaderEmail" in raw;
+    raw.partnerType === "Đối tác doanh nghiệp"
+  ) {
+    isCompany = true;
+  } else if (
+    raw.partnerType === "individual" ||
+    raw.partnerType === "Đối tác cá nhân"
+  ) {
+    isCompany = false;
+  } else if (raw.nameVi && !raw.fullName) {
+    isCompany = true;
+  } else if (raw.fullName && !raw.nameVi) {
+    isCompany = false;
+  } else {
+    isCompany = Boolean(raw.nameVi || raw.headOffice || raw.leaderEmail);
+  }
   const name =
     (isCompany ? raw.nameVi : raw.fullName) ||
     raw.nameVi ||
@@ -227,8 +239,10 @@ export const mapPartnerToForm = (partner: Partner): FormValues => {
   values.leaderName = partner.leaderName || "";
   values.leaderPosition = partner.leaderPosition || "";
   values.leaderPhone = partner.leaderPhone || "";
-  values.leaderGender = formatGenderForForm(partner.leaderGender);
-  values.leaderEmail = partner.leaderEmail || "";
+  values.leaderGender =
+    formatGenderForForm(partner.leaderGender) ||
+    formatGenderForForm(partner.gender);
+  values.leaderEmail = partner.leaderEmail || partner.email || "";
 
   // Người phụ trách liên hệ đầu tiên
   const firstContact = partner.contacts?.[0];
@@ -245,10 +259,12 @@ export const mapPartnerToForm = (partner: Partner): FormValues => {
     loginCode: partner.loginCode,
     cardCode: partner.cardCode || "",
     fullName: partner.name,
-    position: partner.position || "",
-    gender: formatGenderForForm(partner.gender),
+    position: partner.position || partner.leaderPosition || "",
+    gender:
+      formatGenderForForm(partner.gender) ||
+      formatGenderForForm(partner.leaderGender),
     phone: partner.phone || "",
-    emailRegion: partner.email || partner.category || "",
+    emailRegion: partner.category || "vn",
     organization: partner.unit || "",
   };
 
@@ -288,32 +304,34 @@ export const buildPartnerPayload = (
     ? values.personalInfo.fullName
     : values.companyNameVi;
   const category = isIndividual
-    ? values.personalInfo.emailRegion
-    : values.category1;
+    ? (values.personalInfo.emailRegion || values.category1 || "vn")
+    : (values.category1 || values.personalInfo.emailRegion || "vn");
   const cardCode = isIndividual
     ? values.personalInfo.cardCode
     : values.cardCode;
 
-  const contactsList = [
-    ...(values.contactName || values.contactEmail
-      ? [
-          {
-            fullName: values.contactName,
-            position: values.contactPosition,
-            phone: values.contactPhone,
-            gender: values.contactGender,
-            email: values.contactEmail,
-          },
-        ]
-      : []),
-    ...additionalContacts.map((c) => ({
-      fullName: c.name,
-      position: c.position,
-      phone: c.phone,
-      gender: c.gender,
-      email: c.email,
-    })),
-  ];
+  const contactsList = isIndividual
+    ? []
+    : [
+        ...(values.contactName || values.contactEmail
+          ? [
+              {
+                fullName: values.contactName,
+                position: values.contactPosition,
+                phone: values.contactPhone,
+                gender: values.contactGender,
+                email: values.contactEmail,
+              },
+            ]
+          : []),
+        ...additionalContacts.map((c) => ({
+          fullName: c.name,
+          position: c.position,
+          phone: c.phone,
+          gender: c.gender,
+          email: c.email,
+        })),
+      ];
 
   return {
     loginCode: code.trim(),
@@ -322,30 +340,36 @@ export const buildPartnerPayload = (
     partnerType: (isIndividual ? "individual" : "company") as PartnerType,
     category: ((category as PartnerCategory) || "vn"),
     isActive: values.isActive ?? existingPartner?.isActive ?? true,
-    // Chi tiết doanh nghiệp
-    nameEn: values.companyNameEn,
-    shortName: values.companyNameShort,
-    headOffice: values.headquartersAddress,
-    transactionOffice: values.branchAddress,
-    taxCode: values.taxCode,
+    // Chi tiết doanh nghiệp (làm sạch nếu là cá nhân)
+    nameEn: isIndividual ? "" : values.companyNameEn,
+    shortName: isIndividual ? "" : values.companyNameShort,
+    headOffice: isIndividual ? "" : values.headquartersAddress,
+    transactionOffice: isIndividual ? "" : values.branchAddress,
+    taxCode: isIndividual ? "" : values.taxCode,
     phone: isIndividual ? values.personalInfo.phone : values.companyPhone,
-    website: values.website,
-    leaderName: values.leaderName,
-    leaderPosition: values.leaderPosition,
-    leaderPhone: values.leaderPhone,
-    leaderGender: values.leaderGender,
-    leaderEmail: values.leaderEmail,
+    website: isIndividual ? "" : values.website,
+    leaderName: isIndividual ? "" : values.leaderName,
+    leaderPosition: isIndividual ? "" : values.leaderPosition,
+    leaderPhone: isIndividual ? "" : values.leaderPhone,
+    leaderGender: isIndividual ? "" : values.leaderGender,
+    leaderEmail: isIndividual ? "" : values.leaderEmail,
     contacts: contactsList,
-    // Chi tiết cá nhân
-    position: values.personalInfo.position,
-    gender: values.personalInfo.gender,
-    email: isIndividual ? values.personalInfo.emailRegion : values.leaderEmail,
-    unit: values.personalInfo.organization,
-    industry: Array.isArray(values.industryInfo.industry)
-      ? values.industryInfo.industry.join(", ")
-      : values.industryInfo.industry,
-    field: Array.isArray(values.industryInfo.field)
-      ? values.industryInfo.field.join(", ")
-      : values.industryInfo.field,
+    // Chi tiết cá nhân (làm sạch nếu là doanh nghiệp)
+    position: isIndividual ? values.personalInfo.position : "",
+    gender: isIndividual ? values.personalInfo.gender : "",
+    email: isIndividual
+      ? (existingPartner?.email || values.leaderEmail || "")
+      : values.leaderEmail,
+    unit: isIndividual ? values.personalInfo.organization : "",
+    industry: isIndividual
+      ? Array.isArray(values.industryInfo.industry)
+        ? values.industryInfo.industry.join(", ")
+        : values.industryInfo.industry
+      : "",
+    field: isIndividual
+      ? Array.isArray(values.industryInfo.field)
+        ? values.industryInfo.field.join(", ")
+        : values.industryInfo.field
+      : "",
   };
 };

@@ -6,7 +6,7 @@ import {
   mapApiToFormPartner,
   mapFormToApiPartner,
 } from "../utils/mapper/mapperPartner";
-import { handleApiError, withSignal } from "./apiHelper";
+import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
 import { PartnerService } from "./generated";
 import { toast } from "../utils/toast";
 
@@ -123,12 +123,24 @@ export const updatePartnerApi = async (
 
 export const updatePartner = updatePartnerApi;
 
-export const getPartnerByCode = async (loginCode: string): Promise<Partner> => {
+export const getPartnerByCode = async (
+  loginCode: string,
+  signal?: AbortSignal,
+): Promise<Partner> => {
   // Lấy chi tiết thông tin đối tác theo mã
   try {
-    const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`);
-    if (!res.ok) throw new Error("Lấy thông tin đối tác thất bại");
+    const url = `/api/Partner/${encodeURIComponent(loginCode)}`;
+    const res = await (signal ? fetch(url, { signal }) : fetch(url));
+    if (res.status === 404 || res.status === 204) {
+      throw new ApiStatusError("Lấy thông tin đối tác thất bại", 404);
+    }
+    if (!res.ok) {
+      throw new ApiStatusError("Lấy thông tin đối tác thất bại", res.status);
+    }
     const data = await res.json();
+    if (!data) {
+      throw new ApiStatusError("Lấy thông tin đối tác thất bại", 404);
+    }
     return mapApiToFormPartner(data);
   } catch (error) {
     return handleApiError(error, "Lấy thông tin đối tác thất bại");

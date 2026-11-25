@@ -148,6 +148,20 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
         "Lấy thông tin khách hàng thất bại"
       );
     });
+
+    test("3.3 Không bắn toast.error khi request bị abort (React StrictMode)", async () => {
+      const { toast } = require("../../utils/toast");
+      const toastSpy = jest.spyOn(toast, "error");
+      const controller = new AbortController();
+      controller.abort();
+
+      await expect(
+        getIndividualCustomer("CN01", controller.signal),
+      ).rejects.toThrow("The user aborted a request.");
+
+      expect(toastSpy).not.toHaveBeenCalled();
+      toastSpy.mockRestore();
+    });
   });
 
   // ---------------------------------------------------------------------------

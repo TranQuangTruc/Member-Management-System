@@ -1,11 +1,14 @@
 import type { Level, LevelValues } from "../types/typesLevel";
+import { ApiStatusError } from "./apiHelper";
 
 // Lấy danh sách hạng thành viên từ API
 export const getMembershipLevels = async (
   signal?: AbortSignal,
 ): Promise<Level[]> => {
   const res = await fetch("/api/MembershipLevel", { signal });
-  if (!res.ok) throw new Error("Lấy danh sách hạng thành viên thất bại");
+  if (!res.ok) {
+    throw new ApiStatusError("Lấy danh sách hạng thành viên thất bại", res.status);
+  }
   return res.json();
 };
 
@@ -17,7 +20,9 @@ export const getMembershipLevelById = async (
   const res = await fetch(`/api/MembershipLevel/${encodeURIComponent(id)}`, {
     signal,
   });
-  if (!res.ok) throw new Error("Lấy chi tiết hạng thành viên thất bại");
+  if (!res.ok) {
+    throw new ApiStatusError("Lấy chi tiết hạng thành viên thất bại", res.status);
+  }
   return res.json();
 };
 
@@ -31,6 +36,8 @@ export const updateMembershipLevel = async (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(values),
   });
-  if (!res.ok) throw new Error("Cập nhật hạng thành viên thất bại");
+  if (!res.ok) {
+    throw new ApiStatusError("Cập nhật hạng thành viên thất bại", res.status);
+  }
   return res.json();
 };

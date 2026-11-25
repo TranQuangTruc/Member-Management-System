@@ -1,13 +1,53 @@
 import type {
   ActivityErrors,
+  ActivityGuest,
   ActivityParticipant,
   ActivityRecord,
   ActivityStatus,
   ActivityValues,
+  Audience,
 } from "../../types/typesActivity";
 import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
 import { formatDate, formatTime } from "../../utils/date";
 import { checkEmail, checkRequired } from "../../utils/validate/validateCommon";
+
+export const audienceOptions: Array<{
+  label: string;
+  value: Audience | "all";
+}> = [
+  { label: "Tất cả", value: "all" },
+  { label: "Ban chấp hành", value: "committee" },
+  { label: "Khách hàng đơn vị", value: "unit" },
+  { label: "Khách hàng liên kết", value: "linked" },
+  { label: "Khách hàng cá nhân", value: "individual" },
+  { label: "Đối tác doanh nghiệp", value: "business-partner" },
+  { label: "Đối tác cá nhân", value: "individual-partner" },
+];
+
+export const audienceValues: Audience[] = audienceOptions.flatMap((option) =>
+  option.value === "all" ? [] : [option.value],
+);
+
+let nextGuest = 100;
+
+// Tạo form rỗng mới để các lần thêm không dùng chung mảng người tham dự.
+export const emptyActivity = (): ActivityValues => ({
+  name: "",
+  startsAt: "",
+  endsAt: "",
+  location: "",
+  content: "",
+  audience: [],
+  attachment: null,
+  guests: [],
+});
+
+// Cấp ID riêng cho người ngoài hệ thống được thêm trong form Activity.
+export const createGuest = (): ActivityGuest => ({
+  id: `guest-${nextGuest++}`,
+  name: "",
+  email: "",
+});
 
 export const statusLabels: Record<ActivityStatus, string> = {
   upcoming: "Chưa diễn ra",

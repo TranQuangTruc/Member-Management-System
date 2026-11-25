@@ -2,18 +2,19 @@ import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 import { toast } from "../utils/toast";
-import { handleApiError, withSignal } from "./apiHelper";
+import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
 import { EnterpriseCustomerService } from "./generated";
 
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   // Thêm mới khách hàng doanh nghiệp qua service tự sinh
   const data = mapFormToApi(customer);
   try {
-    const result =
-      await EnterpriseCustomerService.postApiEnterpriseCustomer(data);
+    const result = await EnterpriseCustomerService.postApiEnterpriseCustomer(
+      data
+    );
     if (result?.loginCode) {
       toast.success(
-        `Đã thêm khách hàng doanh nghiệp ${result.loginCode} ${result.nameVi}`,
+        `Đã thêm khách hàng doanh nghiệp ${result.loginCode} ${result.nameVi}`
       );
     }
     return result ? mapApiToForm(result) : mapApiToForm(data as any);
@@ -22,13 +23,19 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   }
 };
 
-export const getEnterpriseCustomer = async (loginCode: string) => {
+export const getEnterpriseCustomer = async (
+  loginCode: string,
+  signal?: AbortSignal,
+) => {
   // Lấy chi tiết thông tin khách hàng doanh nghiệp theo mã qua service tự sinh
   try {
-    const data =
-      await EnterpriseCustomerService.getApiEnterpriseCustomerBylogincode(
-        loginCode,
-      );
+    const data = await withSignal(
+      EnterpriseCustomerService.getApiEnterpriseCustomerBylogincode(loginCode),
+      signal,
+    );
+    if (!data) {
+      throw new ApiStatusError("Lấy thông tin khách hàng thất bại", 404);
+    }
     return mapApiToForm(data);
   } catch (error) {
     return handleApiError(error, "Lấy thông tin khách hàng thất bại");
@@ -41,7 +48,7 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   try {
     const result = await EnterpriseCustomerService.putApiEnterpriseCustomer(
       customer.loginCode,
-      data,
+      data
     );
     toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
     return result ?? { msg: "Updated" };
@@ -80,14 +87,14 @@ export const getListEnterprise = async ({
       toWildcard(market),
       toWildcard(targetCustomer),
       toWildcard(address),
-      searchText?.trim() || WILDCARD,
+      searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
     return Array.isArray(data) ? data.map(mapApiToForm) : [];
   } catch (error) {
     return handleApiError(
       error,
-      "Lấy danh sách khách hàng doanh nghiệp thất bại",
+      "Lấy danh sách khách hàng doanh nghiệp thất bại"
     );
   }
 };
@@ -116,7 +123,7 @@ export const getCountEnterprise = async ({
       toWildcard(market),
       toWildcard(targetCustomer),
       toWildcard(address),
-      searchText?.trim() || WILDCARD,
+      searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
     if (typeof data === "number") return data;
@@ -129,11 +136,13 @@ export const getCountEnterprise = async ({
 export const deleteEnterpriseCustomer = async (loginCode: string) => {
   // Xóa khách hàng doanh nghiệp theo mã qua service tự sinh
   try {
-    const res =
-      await EnterpriseCustomerService.deleteApiEnterpriseCustomer(loginCode);
+    const res = await EnterpriseCustomerService.deleteApiEnterpriseCustomer(
+      loginCode
+    );
+    toast.success(`Đã xóa khách hàng doanh nghiệp ${loginCode}`);
     return res ?? { success: true };
   } catch (error) {
-    toast.error("Xóa khách hàng doanh nghiệp thất bại");
+    toast.error(`Xóa khách hàng doanh nghiệp ${loginCode} thất bại`);
     return handleApiError(error, "Xóa khách hàng doanh nghiệp thất bại");
   }
 };

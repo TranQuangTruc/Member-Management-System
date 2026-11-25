@@ -30,6 +30,7 @@ import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./IndividualForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
@@ -76,7 +77,20 @@ const IndividualForm = ({
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
 
-  const { industries, fields } = useCategoryOptions(values.industry);
+  const { industries, fields } = useCategoryOptions({
+    industries: true,
+    fields: true,
+    industryCode: values.industry,
+  });
+
+  const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
+    fields,
+    industry: values.industry,
+    field: values.field,
+    readOnly,
+    onIndustryChange: (v) => set("industry", v),
+    onFieldChange: (v) => set("field", v),
+  });
 
   // Cập nhật giá trị một trường của form và validate regex realtime.
   const set = <K extends keyof IndividualFormState>(
@@ -274,10 +288,7 @@ const IndividualForm = ({
                 placeholder={"Chọn ngành"}
                 options={industries}
                 value={values.industry}
-                onChange={(v) => {
-                  set("industry", asString(v));
-                  set("field", "");
-                }}
+                onChange={handleIndustryChange}
                 readOnly={readOnly}
               />
               <Select
@@ -285,7 +296,7 @@ const IndividualForm = ({
                 placeholder={"Chọn lĩnh vực"}
                 options={fields}
                 value={values.field}
-                onChange={(v) => set("field", asString(v))}
+                onChange={handleFieldChange}
                 readOnly={readOnly}
               />
             </FormSection>

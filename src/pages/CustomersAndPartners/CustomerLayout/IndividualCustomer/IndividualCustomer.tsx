@@ -16,12 +16,11 @@ import ListToolbar from "../../../../features/Customers/ListToolBar/ListToolBar"
 import ActionMenu from "../../../../components/ActionMenu/ActionMenu";
 import ConfirmModal from "../../../../components/ConfirmModal/ConfirmModal";
 import type { ActionMenuOption } from "../../../../components/ActionMenu/ActionMenu";
+import { boardTitleOptions } from "../../../../constants/options";
 import {
-  boardTitleOptions,
-  fieldOptions,
-  industryOptions,
-} from "../../../../constants/options";
-import { labelOf, withAllOption } from "../../../../utils/optionsCustomer";
+  buildFilterMeta,
+  FilterMeta,
+} from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
   deleteIndividualCustomer,
@@ -36,6 +35,7 @@ import {
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
 
 const PAGE_SIZE = 6;
 
@@ -49,28 +49,31 @@ type IndividualRow = {
   isActive: boolean;
 };
 
-const industryFilterOptions = withAllOption(industryOptions);
-const fieldFilterOptions = withAllOption(fieldOptions);
-const boardTitleFilterOptions = withAllOption(boardTitleOptions);
+type IndividualCategoryMeta = {
+  industry: FilterMeta;
+  field: FilterMeta;
+};
+
+const boardTitleMeta = buildFilterMeta(boardTitleOptions);
 
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng.
+// Chuyển đổi dữ liệu khách hàng cá nhân sang định dạng hiển thị trên bảng qua getLabel.
 const handleToIndividualRow = (
   individuals: IndividualFormState[],
+  { field }: IndividualCategoryMeta,
 ): IndividualRow[] => {
+  // Ánh xạ dữ liệu cá nhân sang dòng hiển thị trên bảng với hàm getLabel O(1).
   return individuals.map((item) => ({
     loginCode: item.loginCode,
     name: item.fullName,
     position: item.position,
     unit: item.unit,
-    field: labelOf(fieldOptions, item.field) || item.field || "",
+    field: field.getLabel(item.field),
     boardTitle:
-      item.isBoard === "yes"
-        ? labelOf(boardTitleOptions, item.boardTitle) || item.boardTitle || ""
-        : "",
+      item.isBoard === "yes" ? boardTitleMeta.getLabel(item.boardTitle) : "",
     isActive: Boolean(item.isActive),
   }));
 };
@@ -140,9 +143,22 @@ const IndividualCustomer = () => {
     },
   });
 
+  const { industries, fields } = useCategoryOptions({
+    industries: true,
+    fields: true,
+  });
+
+  const categoryMeta = useMemo<IndividualCategoryMeta>(
+    () => ({
+      industry: buildFilterMeta(industries),
+      field: buildFilterMeta(fields),
+    }),
+    [industries, fields],
+  );
+
   const rows = useMemo<IndividualRow[]>(() => {
-    return handleToIndividualRow(individuals);
-  }, [individuals]);
+    return handleToIndividualRow(individuals, categoryMeta);
+  }, [individuals, categoryMeta]);
 
   // Tải danh sách trang hiện tại của khách hàng cá nhân từ API.
   const fetchList = useCallback(
@@ -256,7 +272,7 @@ const IndividualCustomer = () => {
         });
       },
       mapRow: (item, index) => {
-        const row = handleToIndividualRow([item])[0];
+        const row = handleToIndividualRow([item], categoryMeta)[0];
         return [
           String(index + 1),
           row?.loginCode || "",
@@ -269,7 +285,7 @@ const IndividualCustomer = () => {
         ];
       },
     });
-  }, [filters, search]);
+  }, [filters, search, categoryMeta]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
@@ -400,19 +416,19 @@ const IndividualCustomer = () => {
         >
           <Filter
             label="Ngành nghề"
-            options={industryFilterOptions}
+            options={categoryMeta.industry.filterOptions}
             value={filters.industry}
             onChange={(val) => setFilter("industry", val)}
           />
           <Filter
             label="Lĩnh vực"
-            options={fieldFilterOptions}
+            options={categoryMeta.field.filterOptions}
             value={filters.field}
             onChange={(val) => setFilter("field", val)}
           />
           <Filter
             label="Chức danh BCH"
-            options={boardTitleFilterOptions}
+            options={boardTitleMeta.filterOptions}
             value={filters.boardTitle}
             onChange={(val) => setFilter("boardTitle", val)}
           />

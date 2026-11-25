@@ -9,10 +9,16 @@ import { toast } from "../utils/toast";
 import { handleApiError, withSignal } from "./apiHelper";
 import { MemberService } from "./generated";
 
-export const getCommittee = async (loginCode: string) => {
+export const getCommittee = async (
+  loginCode: string,
+  signal?: AbortSignal,
+) => {
   // Lấy chi tiết thông tin ban chấp hành theo mã qua service tự sinh
   try {
-    const data = await MemberService.getApiMemberMember(loginCode);
+    const data = await withSignal(
+      MemberService.getApiMemberMember(loginCode),
+      signal,
+    );
     return mapApiToFormCommittee(data);
   } catch (error) {
     return handleApiError(error, "Lấy thông tin BCH thất bại");

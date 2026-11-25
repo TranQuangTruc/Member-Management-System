@@ -38,7 +38,6 @@ function CategoryForm({
   values,
   errors,
   submitting = false,
-  actionError,
   onChange,
   onSubmit,
   onCancel,
@@ -52,12 +51,6 @@ function CategoryForm({
   return (
     <section className={styles["form-page"]}>
       <h2 className={styles["form-title"]}>{title}</h2>
-
-      {actionError && (
-        <p role="alert" style={{ color: "#cf1322", marginBottom: "12px" }}>
-          {actionError}
-        </p>
-      )}
 
       <form
         className={styles["category-form"]}

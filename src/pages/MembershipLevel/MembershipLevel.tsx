@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Button from "../../components/Button/Button";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import { isAbortError } from "../../services/apiHelper";
 import { getMembershipLevels } from "../../services/membershipLevelService";
-import { getLevels } from "../../data/levels.mock";
 import type { Level } from "../../types/typesLevel";
 import { formatMoneyInput } from "../../utils/formatCustomer";
 import { searchItems } from "../../utils/search";
@@ -13,20 +14,43 @@ import styles from "./LevelForm.module.css";
 // Danh sách hạng thành viên, tìm kiếm và mở thông tin của đúng ID.
 const MembershipLevel = () => {
   const [keyword, setKeyword] = useState("");
-  const [levelList, setLevelList] = useState<Level[]>(getLevels());
+  const [levelList, setLevelList] = useState<Level[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-  // Tải danh sách hạng thành viên từ MSW API
+  // Tải danh sách hạng thành viên từ API / MSW
   useEffect(() => {
     let active = true;
-    getMembershipLevels()
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+
+    getMembershipLevels(controller.signal)
       .then((data) => {
-        if (active && data.length > 0) setLevelList(data);
+        if (!active || controller.signal.aborted) return;
+        setLevelList(Array.isArray(data) ? data : []);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!active || controller.signal.aborted || isAbortError(err)) return;
+        setLevelList([]);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải danh sách hạng thành viên.",
+        );
+      })
+      .finally(() => {
+        if (active && !controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
     return () => {
       active = false;
+      controller.abort();
     };
-  }, []);
+  }, [retryCount]);
 
   const levels = searchItems(levelList, keyword, (level) => [
     level.name,
@@ -89,6 +113,25 @@ const MembershipLevel = () => {
       ),
     },
   ];
+
+  if (loading || error) {
+    return (
+      <section className={`content ${styles.card}`} aria-busy={loading}>
+        <h1 className="h1">Danh sách hạng thành viên</h1>
+        <p role={error ? "alert" : "status"}>
+          {loading ? "Đang tải danh sách hạng thành viên…" : error}
+        </p>
+        {!loading && error && (
+          <div className={styles.footer}>
+            <Button
+              text="Thử lại"
+              onClick={() => setRetryCount((value) => value + 1)}
+            />
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className={`content ${styles.card}`}>

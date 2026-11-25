@@ -1,5 +1,6 @@
 import { handleApiError, withSignal } from "./apiHelper";
 import {
+  ApiError,
   CertificateService,
   FieldService,
   IndustryService,
@@ -69,11 +70,25 @@ export const updateIndustry = async (
 };
 
 export const deleteIndustry = async (code: string): Promise<boolean> => {
-  // Xóa ngành nghề theo mã qua IndustryService
+  // Xóa ngành nghề theo mã qua IndustryService và báo rõ lỗi ràng buộc khóa ngoại nếu có
   try {
     await IndustryService.deleteApiIndustry(code);
     return true;
   } catch (error) {
+    if (error instanceof ApiError) {
+      const bodyText =
+        typeof error.body === "string"
+          ? error.body
+          : JSON.stringify(error.body ?? "");
+      if (
+        bodyText.includes("FK_Fields_Industries_IndustryCode") ||
+        bodyText.includes("23503")
+      ) {
+        throw new Error(
+          "Không thể xóa ngành nghề đang chứa các lĩnh vực trực thuộc.",
+        );
+      }
+    }
     return handleApiError(error, "Xóa ngành nghề thất bại");
   }
 };

@@ -16,7 +16,7 @@ const PartnerCreate = () => {
     // Lưu thông tin đối tác mới qua API và điều hướng về trang danh sách.
     const newPartner = buildPartnerPayload(values, additionalContacts);
     await addPartnerApi(newPartner);
-    navigate("/customers/partners");
+    navigate(-1);
   };
 
   return <PartnerForm mode="create" onSubmit={handleCreate} />;
