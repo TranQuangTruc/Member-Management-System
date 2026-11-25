@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  CategoryItem,
+  FieldItem,
   getCertificates,
   getFields,
   getIndustries,
@@ -12,7 +14,21 @@ export type SelectOption = {
   value: string;
 };
 
-const toOptions = (list: unknown): SelectOption[] => {
+export type FieldOption = SelectOption & {
+  industryCode?: string;
+};
+
+export type CategoryOptionsConfig = {
+  industries?: boolean;
+  fields?: boolean;
+  markets?: boolean;
+  targetCustomers?: boolean;
+  certificates?: boolean;
+  industryCode?: string;
+};
+
+const toOptions = (list?: CategoryItem[] | unknown): SelectOption[] => {
+  // Chuyển danh sách danh mục thô từ API sang dạng SelectOption chuẩn.
   if (!Array.isArray(list)) return [];
   return list.map((item: { code?: string; name?: string }) => ({
     value: item.code ?? "",
@@ -20,59 +36,101 @@ const toOptions = (list: unknown): SelectOption[] => {
   }));
 };
 
-export const useCategoryOptions = (selectedIndustryCode?: string) => {
+const toFieldOptions = (list?: FieldItem[] | unknown): FieldOption[] => {
+  // Chuyển danh sách lĩnh vực từ API sang dạng FieldOption có kèm mã ngành cha.
+  if (!Array.isArray(list)) return [];
+  return list.map(
+    (item: { code?: string; name?: string; industryCode?: string }) => ({
+      value: item.code ?? "",
+      label: item.name ?? item.code ?? "",
+      industryCode: item.industryCode,
+    })
+  );
+};
+
+export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
+  // Tải song song chỉ các danh mục được bật cờ và lọc lĩnh vực theo ngành nếu có.
+  const needIndustries = Boolean(config.industries);
+  const needFields = Boolean(config.fields);
+  const needMarkets = Boolean(config.markets);
+  const needTargetCustomers = Boolean(config.targetCustomers);
+  const needCertificates = Boolean(config.certificates);
+
   const [industries, setIndustries] = useState<SelectOption[]>([]);
-  const [fields, setFields] = useState<SelectOption[]>([]);
+  const [allFields, setAllFields] = useState<FieldOption[]>([]);
   const [markets, setMarkets] = useState<SelectOption[]>([]);
   const [targetCustomers, setTargetCustomers] = useState<SelectOption[]>([]);
   const [certificates, setCertificates] = useState<SelectOption[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    let active = true;
-
-    const loadStaticCategories = async () => {
-      const [ind, mkt, tgt, cert] = await Promise.allSettled([
-        getIndustries(),
-        getMarkets(),
-        getTargetCustomers(),
-        getCertificates(),
-      ]);
-
-      if (!active) return;
-
-      setIndustries(ind.status === "fulfilled" ? toOptions(ind.value) : []);
-      setMarkets(mkt.status === "fulfilled" ? toOptions(mkt.value) : []);
-      setTargetCustomers(tgt.status === "fulfilled" ? toOptions(tgt.value) : []);
-      setCertificates(cert.status === "fulfilled" ? toOptions(cert.value) : []);
-    };
-
-    void loadStaticCategories();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Load danh sách Lĩnh vực (có lọc theo mã Ngành đang chọn nếu có)
-  useEffect(() => {
+    // Chỉ gọi API cho các danh mục có cờ bằng true và hủy khi unmount.
     const controller = new AbortController();
+    const tasks: Array<{
+      run: () => Promise<unknown[]>;
+      apply: (data: unknown[]) => void;
+    }> = [];
 
-    getFields({
-      industryCode: selectedIndustryCode || undefined,
-      signal: controller.signal,
-    })
-      .then((res) => {
-        setFields(toOptions(res));
-      })
-      .catch((err) => {
-        if ((err as Error)?.name !== "AbortError") {
-          setFields([]);
-        }
+    if (needIndustries) {
+      tasks.push({
+        run: () => getIndustries(undefined, controller.signal),
+        apply: (data) => setIndustries(toOptions(data)),
       });
+    }
+    if (needFields) {
+      tasks.push({
+        run: () => getFields({ signal: controller.signal }),
+        apply: (data) => setAllFields(toFieldOptions(data)),
+      });
+    }
+    if (needMarkets) {
+      tasks.push({
+        run: () => getMarkets(undefined, controller.signal),
+        apply: (data) => setMarkets(toOptions(data)),
+      });
+    }
+    if (needTargetCustomers) {
+      tasks.push({
+        run: () => getTargetCustomers(undefined, controller.signal),
+        apply: (data) => setTargetCustomers(toOptions(data)),
+      });
+    }
+    if (needCertificates) {
+      tasks.push({
+        run: () => getCertificates(undefined, controller.signal),
+        apply: (data) => setCertificates(toOptions(data)),
+      });
+    }
+    if (tasks.length === 0) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    Promise.allSettled(tasks.map((task) => task.run())).then((results) => {
+      if (controller.signal.aborted) return;
+      results.forEach((result, index) => {
+        tasks[index].apply(result.status === "fulfilled" ? result.value : []);
+      });
+      setLoading(false);
+    });
+    return () => controller.abort();
+  }, [
+    needIndustries,
+    needFields,
+    needMarkets,
+    needTargetCustomers,
+    needCertificates,
+  ]);
 
-    return () => {
-      controller.abort();
-    };
-  }, [selectedIndustryCode]); // <-- Đảm bảo đóng ngoặc useEffect ở đây
+  const fields = useMemo(() => {
+    // Lọc danh sách lĩnh vực theo mã ngành đang chọn nếu có.
+    if (!needFields) return [];
+    if (!config.industryCode) return allFields;
+    const target = config.industryCode.toLowerCase();
+    return allFields.filter(
+      (item) => !item.industryCode || item.industryCode.toLowerCase() === target
+    );
+  }, [needFields, allFields, config.industryCode]);
 
   return {
     industries,
@@ -80,5 +138,6 @@ export const useCategoryOptions = (selectedIndustryCode?: string) => {
     markets,
     targetCustomers,
     certificates,
+    loading,
   };
 };

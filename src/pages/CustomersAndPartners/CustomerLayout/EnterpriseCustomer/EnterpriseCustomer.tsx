@@ -23,7 +23,10 @@ import {
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { addressOptions } from "../../../../constants/options";
-import { withAllOption } from "../../../../utils/optionsCustomer";
+import {
+  buildFilterMeta,
+  FilterMeta,
+} from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
   deleteEnterpriseCustomer,
@@ -45,28 +48,30 @@ type EnterpriseRow = {
   isActive: boolean;
 };
 
+type EnterpriseCategoryMeta = {
+  field: FilterMeta;
+  market: FilterMeta;
+  target: FilterMeta;
+};
+
+const addressFilterOptions = buildFilterMeta(addressOptions).filterOptions;
+
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng qua Map tra cứu.
+// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng qua getLabel.
 const handleToEnterpriseRow = (
   enterprises: EnterpriseFormValues[],
-  fieldMap: Map<string, string>,
-  marketMap: Map<string, string>,
-  targetMap: Map<string, string>,
+  { field, market, target }: EnterpriseCategoryMeta,
 ): EnterpriseRow[] => {
-  // Ánh xạ dữ liệu doanh nghiệp sang dòng hiển thị bằng Map O(1).
+  // Ánh xạ dữ liệu doanh nghiệp sang dòng hiển thị với hàm tra cứu getLabel O(1).
   return enterprises.map((item) => ({
     loginCode: item.loginCode,
     nameVi: item.nameVi,
-    field: fieldMap.get(item.field) || item.field || "",
-    markets: (item.markets || [])
-      .map((value) => marketMap.get(value) || value)
-      .join(", "),
-    targetCustomers: (item.targetCustomers || [])
-      .map((value) => targetMap.get(value) || value)
-      .join(", "),
+    field: field.getLabel(item.field),
+    markets: market.getLabel(item.markets),
+    targetCustomers: target.getLabel(item.targetCustomers),
     isActive: Boolean(item.isActive),
   }));
 };
@@ -137,40 +142,24 @@ const EnterpriseCustomer = () => {
     },
   });
 
-  const { fields, markets, targetCustomers } = useCategoryOptions();
+  const { fields, markets, targetCustomers } = useCategoryOptions({
+    fields: true,
+    markets: true,
+    targetCustomers: true,
+  });
 
-  const fieldMap = useMemo(
-    () => new Map(fields.map((f) => [f.value, f.label])),
-    [fields],
-  );
-  const marketMap = useMemo(
-    () => new Map(markets.map((m) => [m.value, m.label])),
-    [markets],
-  );
-  const targetMap = useMemo(
-    () => new Map(targetCustomers.map((t) => [t.value, t.label])),
-    [targetCustomers],
-  );
-
-  const fieldFilterOptions = useMemo(() => withAllOption(fields), [fields]);
-  const marketFilterOptions = useMemo(() => withAllOption(markets), [markets]);
-  const targetFilterOptions = useMemo(
-    () => withAllOption(targetCustomers),
-    [targetCustomers],
-  );
-  const addressFilterOptions = useMemo(
-    () => withAllOption(addressOptions),
-    [],
+  const categoryMeta = useMemo<EnterpriseCategoryMeta>(
+    () => ({
+      field: buildFilterMeta(fields),
+      market: buildFilterMeta(markets),
+      target: buildFilterMeta(targetCustomers),
+    }),
+    [fields, markets, targetCustomers],
   );
 
   const rows = useMemo<EnterpriseRow[]>(() => {
-    return handleToEnterpriseRow(
-      enterprises,
-      fieldMap,
-      marketMap,
-      targetMap,
-    );
-  }, [enterprises, fieldMap, marketMap, targetMap]);
+    return handleToEnterpriseRow(enterprises, categoryMeta);
+  }, [enterprises, categoryMeta]);
 
   // Tải danh sách trang hiện tại của khách hàng doanh nghiệp từ API.
   const fetchList = useCallback(
@@ -294,12 +283,7 @@ const EnterpriseCustomer = () => {
         });
       },
       mapRow: (item, index) => {
-        const row = handleToEnterpriseRow(
-          [item],
-          fieldMap,
-          marketMap,
-          targetMap,
-        )[0];
+        const row = handleToEnterpriseRow([item], categoryMeta)[0];
         return [
           String(index + 1),
           row?.loginCode || "",
@@ -311,7 +295,7 @@ const EnterpriseCustomer = () => {
         ];
       },
     });
-  }, [filters, search, fieldMap, marketMap, targetMap]);
+  }, [filters, search, categoryMeta]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
@@ -433,19 +417,19 @@ const EnterpriseCustomer = () => {
         >
           <Filter
             label="Lĩnh vực"
-            options={fieldFilterOptions}
+            options={categoryMeta.field.filterOptions}
             value={filters.field}
             onChange={(val) => setFilter("field", val)}
           />
           <Filter
             label="Thị trường"
-            options={marketFilterOptions}
+            options={categoryMeta.market.filterOptions}
             value={filters.market}
             onChange={(val) => setFilter("market", val)}
           />
           <Filter
             label="Khách hàng mục tiêu"
-            options={targetFilterOptions}
+            options={categoryMeta.target.filterOptions}
             value={filters.target}
             onChange={(val) => setFilter("target", val)}
           />
