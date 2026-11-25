@@ -40,6 +40,7 @@ import { usePermission } from "../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import styles from "./EnterpriseForm.module.css";
 import formStyles from "../CustomerForm.module.css";
+import DeleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 type TextKey =
   | "loginCode"
@@ -168,6 +169,32 @@ const EnterpriseForm = ({
       ...prev,
       contacts: [...prev.contacts, emptyContact()],
     }));
+
+    // Xóa một người phụ trách kết nối tại vị trí index và cập nhật lại index lỗi.
+  const removeContact = (index: number) => {
+    setValues((prev) => ({
+      ...prev,
+      contacts: prev.contacts.filter((_, i) => i !== index),
+    }));
+    setErrors((prev) => {
+      const next: Errors = {};
+      Object.entries(prev).forEach(([key, msg]) => {
+        const match = key.match(/^contacts\.(\d+)\.(.+)$/);
+        if (!match) {
+          next[key] = msg;
+          return;
+        }
+        const errIndex = Number(match[1]);
+        const field = match[2];
+        if (errIndex < index) {
+          next[key] = msg;
+        } else if (errIndex > index) {
+          next[`contacts.${errIndex - 1}.${field}`] = msg;
+        }
+      });
+      return next;
+    });
+  };
 
   /* -------------------------------- hành động ------------------------------- */
 
@@ -445,6 +472,18 @@ const EnterpriseForm = ({
                   key={index}
                   className={index > 0 ? styles.contactDivided : styles.contact}
                 >
+                  {!readOnly && index > 0 && (
+                    <button
+                      type="button"
+                      className={styles.removeContactBtn}
+                      onClick={() => removeContact(index)}
+                      title="Xóa người phụ trách"
+                      aria-label="Xóa người phụ trách"
+                    >
+                      <img src={DeleteIcon} alt="Xóa" />
+                    </button>
+                  )}
+
                   <ContactFields
                     fieldKey={`contacts.${index}`}
                     value={contact}

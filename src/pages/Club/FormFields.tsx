@@ -24,6 +24,7 @@ import inputStyles from "../../components/Input/Input.module.css";
 import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
 import { toast } from "../../utils/toast";
+import DeleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
 export type Field = {
   name: string;
@@ -191,6 +192,19 @@ export const ClubContacts = ({
   <FormSection title={title}>
     {values.map((contact, index) => (
       <div className={styles["contact-group"]} key={index}>
+        {!readOnly && index > 0 && (
+          <button
+            type="button"
+            className={styles["remove-contact-btn"]}
+            onClick={() =>
+              onChange(values.filter((_, row) => row !== index))
+            }
+            title="Xóa người phụ trách"
+            aria-label="Xóa người phụ trách"
+          >
+            <img src={DeleteIcon} alt="Xóa" />
+          </button>
+        )}
         <ContactFields
           value={contact}
           fieldKey={`contacts.${index}`}
