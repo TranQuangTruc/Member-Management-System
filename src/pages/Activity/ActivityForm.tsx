@@ -6,11 +6,6 @@ import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import {
-  audienceOptions,
-  audienceValues,
-  createGuest,
-} from "../../data/activities.mock";
 import type {
   ActivityErrors,
   ActivityGuest,
@@ -19,6 +14,9 @@ import type {
   Audience,
 } from "../../types/typesActivity";
 import {
+  audienceOptions,
+  audienceValues,
+  createGuest,
   formatDateTime,
   pageItems,
   pageNumber,

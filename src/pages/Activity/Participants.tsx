@@ -5,7 +5,6 @@ import Filter from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { audienceOptions } from "../../data/activities.mock";
 import { getActivityById } from "../../services/activityService";
 import type {
   ActivityParticipant,
@@ -20,6 +19,7 @@ import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { usePermission } from "../../hooks/usePermission";
 import ActivityNotice from "./ActivityNotice";
 import {
+  audienceOptions,
   pageItems,
   pageNumber,
   participantStatus,

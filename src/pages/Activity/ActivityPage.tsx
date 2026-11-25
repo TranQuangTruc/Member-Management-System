@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { emptyActivity } from "../../data/activities.mock";
 import { useAuth } from "../../context/AuthContext";
 import {
   createActivity,
@@ -14,7 +13,7 @@ import type {
 } from "../../types/typesActivity";
 import ActivityForm from "./ActivityForm";
 import ActivityNotice from "./ActivityNotice";
-import { getStatus } from "./helpers";
+import { emptyActivity, getStatus } from "./helpers";
 
 // Cấp dữ liệu theo ID cho form chung của ba màn hình Activity (tải từ API).
 const ActivityPage = ({ mode }: { mode: ActivityMode }) => {

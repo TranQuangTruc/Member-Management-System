@@ -19,7 +19,7 @@ import { useTableParams } from "../../hooks/useTableParams";
 import {
   formatMembershipFeeAmount,
   membershipFeeStatusLabels,
-} from "../../data/membership-fee.mock";
+} from "../../utils/membershipFee";
 import type {
   PaymentRequest,
   PaymentSummary,

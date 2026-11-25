@@ -273,38 +273,4 @@ export const memberFeeHandlers = [
       headers: { "Content-Type": "text/plain" },
     });
   }),
-
-  // Lấy danh sách định mức hạng thành viên
-  http.get("/api/MembershipLevel", () => {
-    return HttpResponse.json([
-      {
-        id: "1",
-        name: "Thành viên",
-        description: "Hội viên chính thức của Hội Tin học",
-        monthlyFee: 1500000,
-        minimumContribution: 0,
-      },
-    ]);
-  }),
-
-  // Lấy chi tiết hạng thành viên theo mã
-  http.get("/api/MembershipLevel/:id", ({ params }) => {
-    const id = String(params.id);
-    if (id === "1") {
-      return HttpResponse.json({
-        id: "1",
-        name: "Thành viên",
-        description: "Hội viên chính thức của Hội Tin học",
-        monthlyFee: 1500000,
-        minimumContribution: 0,
-      });
-    }
-    return new HttpResponse(null, { status: 404, statusText: "Not Found" });
-  }),
-
-  // Cập nhật định mức hạng thành viên theo mã
-  http.put("/api/MembershipLevel/:id", async ({ request }) => {
-    const body = await request.json();
-    return HttpResponse.json(body);
-  }),
 ];
