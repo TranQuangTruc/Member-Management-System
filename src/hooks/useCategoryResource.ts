@@ -12,6 +12,7 @@ export interface CategoryResourceOptions<
   TUpdatePayload = TCreatePayload,
 > {
   resourceLabel: string;
+  enabled?: boolean;
   list: (signal?: AbortSignal) => Promise<unknown[]>;
   mapItem: (raw: any, index: number) => TItem;
   create?: (payload: TCreatePayload) => Promise<unknown>;
@@ -40,6 +41,7 @@ export function useCategoryResource<
   TUpdatePayload = TCreatePayload,
 >({
   resourceLabel,
+  enabled = true,
   list,
   mapItem,
   create,
@@ -47,7 +49,8 @@ export function useCategoryResource<
   remove,
 }: CategoryResourceOptions<TItem, TCreatePayload, TUpdatePayload>) {
   const [items, setItems] = useState<TItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
+  const [hasLoaded, setHasLoaded] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -66,6 +69,7 @@ export function useCategoryResource<
           : [];
 
         setItems(mapped);
+        setHasLoaded(true);
       } catch (err) {
         if (signal?.aborted || (err as Error)?.name === "AbortError") return;
 
@@ -86,10 +90,12 @@ export function useCategoryResource<
   );
 
   useEffect(() => {
+    if (!enabled || hasLoaded) return;
+
     const controller = new AbortController();
     void reload(controller.signal);
     return () => controller.abort();
-  }, [reload]);
+  }, [enabled, hasLoaded, reload]);
 
   const createItem = useCallback(
     async (payload: TCreatePayload): Promise<boolean> => {

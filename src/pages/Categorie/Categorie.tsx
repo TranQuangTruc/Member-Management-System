@@ -1326,14 +1326,48 @@ const mapFieldItem = (item: any, index: number): FieldRecord => ({
 
 const Categorie = () => {
   const context = useOutletContext<MainContext>();
+  const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, "");
 
-  const listIndustries = useCallback(() => getIndustries(), []);
-  const listMarkets = useCallback(() => getMarkets(), []);
-  const listTargetCustomers = useCallback(() => getTargetCustomers(), []);
-  const listFields = useCallback(() => getFields(), []);
+  const isFieldRoute = pathname.startsWith("/settings/categories/fields");
+  const isMarketRoute = pathname.startsWith("/settings/categories/markets");
+  const isTargetCustomerRoute = pathname.startsWith(
+    "/settings/categories/target-customers",
+  );
+  const isOtherTabRoute = [
+    "/settings/categories/certificates",
+    "/settings/categories/organizations",
+    "/settings/categories/enterprises",
+  ].some((prefix) => pathname.startsWith(prefix));
+
+  const isIndustryRoute =
+    pathname === "/settings/categories" ||
+    (!isFieldRoute &&
+      !isMarketRoute &&
+      !isTargetCustomerRoute &&
+      !isOtherTabRoute &&
+      pathname.startsWith("/settings/categories/"));
+
+  const listIndustries = useCallback(
+    (signal?: AbortSignal) => getIndustries(undefined, signal),
+    [],
+  );
+  const listMarkets = useCallback(
+    (signal?: AbortSignal) => getMarkets(undefined, signal),
+    [],
+  );
+  const listTargetCustomers = useCallback(
+    (signal?: AbortSignal) => getTargetCustomers(undefined, signal),
+    [],
+  );
+  const listFields = useCallback(
+    (signal?: AbortSignal) => getFields({ signal }),
+    [],
+  );
 
   const industryResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "ngành",
+    enabled: isIndustryRoute || isFieldRoute,
     list: listIndustries,
     mapItem: mapSimpleItem,
     create: createIndustry,
@@ -1343,6 +1377,7 @@ const Categorie = () => {
 
   const marketResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "thị trường",
+    enabled: isMarketRoute,
     list: listMarkets,
     mapItem: mapSimpleItem,
     create: createMarket,
@@ -1352,6 +1387,7 @@ const Categorie = () => {
 
   const targetCustomerResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "nhóm khách hàng mục tiêu",
+    enabled: isTargetCustomerRoute,
     list: listTargetCustomers,
     mapItem: mapSimpleItem,
     create: createTargetCustomer,
@@ -1361,14 +1397,13 @@ const Categorie = () => {
 
   const fieldResource = useCategoryResource<FieldRecord, FieldPayload>({
     resourceLabel: "lĩnh vực",
+    enabled: isFieldRoute,
     list: listFields,
     mapItem: mapFieldItem,
     create: createField,
     update: updateField,
     remove: deleteField,
   });
-
-  const location = useLocation();
 
   const outletContext: IndustryContext = {
     ...context,
@@ -1378,14 +1413,11 @@ const Categorie = () => {
     fieldResource,
   };
 
-  const activeTab = categorieTabs.find(
-    (tab) => tab.path === location.pathname.replace(/\/+$/, ""),
-  );
+  const activeTab = categorieTabs.find((tab) => tab.path === pathname);
 
-  const title =
-    activeTab?.path === "/settings/categories"
-      ? "Danh mục ngành"
-      : (activeTab?.label ?? "");
+  const title = activeTab
+    ? `Danh sách ${activeTab.label.toLocaleLowerCase("vi-VN")}`
+    : "";
 
   const can = useCategoryPermission();
   const visibleTabs = categorieTabs.filter((tab) => can(tab.permision));
