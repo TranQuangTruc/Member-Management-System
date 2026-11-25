@@ -72,6 +72,11 @@ export const categorieTabs = [
     path: "/settings/categories/organizations",
     permision: "20.1",
   },
+  {
+    label: "Doanh nghiệp",
+    path: "/settings/categories/enterprises",
+    permision: "21.1",
+  },
 ];
 
 export type Industry = {

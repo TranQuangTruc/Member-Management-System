@@ -339,3 +339,40 @@ export const deleteOrganization = async (code: string): Promise<boolean> => {
     return handleApiError(error, "Xóa tổ chức thất bại");
   }
 };
+
+// Placeholder cho danh mục doanh nghiệp (chờ backend bổ sung API)
+export const getBusinessCategories = async (
+  _searchText?: string,
+  _signal?: AbortSignal,
+): Promise<CategoryItem[]> => {
+  return [];
+};
+
+export const createBusinessCategory = async (data: {
+  code: string;
+  name: string;
+  description?: string;
+}): Promise<CategoryItem> => {
+  return {
+    id: data.code,
+    code: data.code,
+    name: data.name,
+    description: data.description ?? "",
+  };
+};
+
+export const updateBusinessCategory = async (
+  code: string,
+  data: { name: string; description?: string },
+): Promise<CategoryItem> => {
+  return {
+    id: code,
+    code,
+    name: data.name,
+    description: data.description ?? "",
+  };
+};
+
+export const deleteBusinessCategory = async (_code: string): Promise<boolean> => {
+  return true;
+};
