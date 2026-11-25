@@ -22,13 +22,8 @@ import {
 } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
-import {
-  addressOptions,
-  fieldOptions,
-  marketOptions,
-  targetCustomerOptions,
-} from "../../../../constants/options";
-import { labelOf, withAllOption } from "../../../../utils/optionsCustomer";
+import { addressOptions } from "../../../../constants/options";
+import { withAllOption } from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import {
   deleteEnterpriseCustomer,
@@ -37,6 +32,7 @@ import {
 } from "../../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 import { usePermission } from "../../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
 
 const PAGE_SIZE = 6;
 
@@ -49,28 +45,27 @@ type EnterpriseRow = {
   isActive: boolean;
 };
 
-const fieldFilterOptions = withAllOption(fieldOptions);
-const marketFilterOptions = withAllOption(marketOptions);
-const targetFilterOptions = withAllOption(targetCustomerOptions);
-const addressFilterOptions = withAllOption(addressOptions);
-
 // Đổi trạng thái hoạt động (true/false) thành chữ hiển thị.
 const statusText = (isActive: boolean) =>
   isActive ? "Đang hoạt động" : "Ngưng hoạt động";
 
-// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng.
+// Chuyển đổi dữ liệu khách hàng doanh nghiệp sang định dạng hiển thị trên bảng qua Map tra cứu.
 const handleToEnterpriseRow = (
   enterprises: EnterpriseFormValues[],
+  fieldMap: Map<string, string>,
+  marketMap: Map<string, string>,
+  targetMap: Map<string, string>,
 ): EnterpriseRow[] => {
+  // Ánh xạ dữ liệu doanh nghiệp sang dòng hiển thị bằng Map O(1).
   return enterprises.map((item) => ({
     loginCode: item.loginCode,
     nameVi: item.nameVi,
-    field: labelOf(fieldOptions, item.field) || item.field || "",
+    field: fieldMap.get(item.field) || item.field || "",
     markets: (item.markets || [])
-      .map((value) => labelOf(marketOptions, value) || value)
+      .map((value) => marketMap.get(value) || value)
       .join(", "),
     targetCustomers: (item.targetCustomers || [])
-      .map((value) => labelOf(targetCustomerOptions, value) || value)
+      .map((value) => targetMap.get(value) || value)
       .join(", "),
     isActive: Boolean(item.isActive),
   }));
@@ -142,9 +137,40 @@ const EnterpriseCustomer = () => {
     },
   });
 
+  const { fields, markets, targetCustomers } = useCategoryOptions();
+
+  const fieldMap = useMemo(
+    () => new Map(fields.map((f) => [f.value, f.label])),
+    [fields],
+  );
+  const marketMap = useMemo(
+    () => new Map(markets.map((m) => [m.value, m.label])),
+    [markets],
+  );
+  const targetMap = useMemo(
+    () => new Map(targetCustomers.map((t) => [t.value, t.label])),
+    [targetCustomers],
+  );
+
+  const fieldFilterOptions = useMemo(() => withAllOption(fields), [fields]);
+  const marketFilterOptions = useMemo(() => withAllOption(markets), [markets]);
+  const targetFilterOptions = useMemo(
+    () => withAllOption(targetCustomers),
+    [targetCustomers],
+  );
+  const addressFilterOptions = useMemo(
+    () => withAllOption(addressOptions),
+    [],
+  );
+
   const rows = useMemo<EnterpriseRow[]>(() => {
-    return handleToEnterpriseRow(enterprises);
-  }, [enterprises]);
+    return handleToEnterpriseRow(
+      enterprises,
+      fieldMap,
+      marketMap,
+      targetMap,
+    );
+  }, [enterprises, fieldMap, marketMap, targetMap]);
 
   // Tải danh sách trang hiện tại của khách hàng doanh nghiệp từ API.
   const fetchList = useCallback(
@@ -272,7 +298,12 @@ const EnterpriseCustomer = () => {
         });
       },
       mapRow: (item, index) => {
-        const row = handleToEnterpriseRow([item])[0];
+        const row = handleToEnterpriseRow(
+          [item],
+          fieldMap,
+          marketMap,
+          targetMap,
+        )[0];
         return [
           String(index + 1),
           row?.loginCode || "",
@@ -284,7 +315,7 @@ const EnterpriseCustomer = () => {
         ];
       },
     });
-  }, [filters, search]);
+  }, [filters, search, fieldMap, marketMap, targetMap]);
 
   const handleExportCsvRef = useRef(handleExportCsv);
   useEffect(() => {
