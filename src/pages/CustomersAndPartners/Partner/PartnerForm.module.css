@@ -262,6 +262,42 @@
   }
 }
 
+.additionalContact {
+  position: relative;
+  margin-top: var(--sp-16);
+  padding-top: var(--sp-40);
+  border-top: 1px dashed var(--color-gray-100);
+}
+
+.removeContactBtn {
+  position: absolute;
+  top: var(--sp-12);
+  right: 0;
+  width: var(--sp-24);
+  height: var(--sp-24);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-04);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color 0.2s ease;
+}
+
+.removeContactBtn:hover {
+  background-color: var(--FFE6E1);
+}
+
+.removeContactBtn img,
+.removeContactBtn svg {
+  width: var(--sp-20);
+  height: var(--sp-20);
+  display: block;
+}
+
 @media (max-width: 600px) {
   .container {
     padding: var(--sp-12);
