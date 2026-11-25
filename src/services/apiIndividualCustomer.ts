@@ -5,7 +5,7 @@ import {
   mapFormToApiIndividual,
 } from "../utils/mapper/mapperIndividual";
 import { toast } from "../utils/toast";
-import { handleApiError, withSignal } from "./apiHelper";
+import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
 import { IndividualService } from "./generated";
 
 export const addIndividualCustomer = async (customer: IndividualFormState) => {
@@ -24,13 +24,21 @@ export const addIndividualCustomer = async (customer: IndividualFormState) => {
   }
 };
 
-export const getIndividualCustomer = async (loginCode: string) => {
+export const getIndividualCustomer = async (
+  loginCode: string,
+  signal?: AbortSignal,
+) => {
   // Lấy chi tiết thông tin khách hàng cá nhân theo mã qua service tự sinh
   try {
-    const data = await IndividualService.getApiIndividualBylogincode(loginCode);
+    const data = await withSignal(
+      IndividualService.getApiIndividualBylogincode(loginCode),
+      signal,
+    );
+    if (!data) {
+      throw new ApiStatusError("Lấy thông tin khách hàng thất bại", 404);
+    }
     return mapApiToFormIndividual(data);
   } catch (error) {
-    toast.error(`${error}`);
     return handleApiError(error, "Lấy thông tin khách hàng thất bại");
   }
 };

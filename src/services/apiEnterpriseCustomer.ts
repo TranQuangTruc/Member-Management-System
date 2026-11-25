@@ -2,7 +2,7 @@ import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 import { toast } from "../utils/toast";
-import { handleApiError, withSignal } from "./apiHelper";
+import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
 import { EnterpriseCustomerService } from "./generated";
 
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
@@ -23,13 +23,19 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
   }
 };
 
-export const getEnterpriseCustomer = async (loginCode: string) => {
+export const getEnterpriseCustomer = async (
+  loginCode: string,
+  signal?: AbortSignal,
+) => {
   // Lấy chi tiết thông tin khách hàng doanh nghiệp theo mã qua service tự sinh
   try {
-    const data =
-      await EnterpriseCustomerService.getApiEnterpriseCustomerBylogincode(
-        loginCode
-      );
+    const data = await withSignal(
+      EnterpriseCustomerService.getApiEnterpriseCustomerBylogincode(loginCode),
+      signal,
+    );
+    if (!data) {
+      throw new ApiStatusError("Lấy thông tin khách hàng thất bại", 404);
+    }
     return mapApiToForm(data);
   } catch (error) {
     return handleApiError(error, "Lấy thông tin khách hàng thất bại");

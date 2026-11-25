@@ -1,5 +1,28 @@
 import { ApiError, CancelablePromise } from "./generated";
 
+// Lỗi HTTP kèm mã trạng thái để phân biệt 404 (không tìm thấy) và lỗi hệ thống khác
+export class ApiStatusError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiStatusError";
+    this.status = status;
+  }
+}
+
+export const isNotFoundError = (error: unknown): boolean =>
+  error instanceof ApiStatusError && error.status === 404;
+
+export const isAbortError = (error: unknown): boolean =>
+  Boolean(
+    error &&
+      typeof error === "object" &&
+      "name" in error &&
+      ((error as { name?: string }).name === "AbortError" ||
+        (error as { name?: string }).name === "CancelError"),
+  );
+
 // Gắn tín hiệu AbortSignal vào CancelablePromise để hủy yêu cầu khi cần
 export const withSignal = <T>(
   promise: CancelablePromise<T> | Promise<T>,
@@ -60,7 +83,7 @@ export const handleApiError = (
     }
   }
   if (error instanceof ApiError) {
-    throw new Error(fallbackMessage);
+    throw new ApiStatusError(fallbackMessage, error.status);
   }
   if (error instanceof Error) {
     throw error;

@@ -1,4 +1,5 @@
 import type {
+  PaymentDetail,
   PaymentRequest,
   PaymentSummary,
   PaymentYearStatus,
@@ -45,15 +46,44 @@ export const getPaymentStatus = async (
   }
 };
 
+type RawPaymentDetail = {
+  year?: number | string;
+  loginCode?: string | null;
+  paymentAmount?: number | string | null;
+  amountMoney?: number | string | null;
+  paymentDate?: string | null;
+  paymentNote?: string | null;
+  note?: string | null;
+  billNumber?: string | null;
+};
+
+const normalizePaymentDetail = (
+  item: RawPaymentDetail,
+  fallbackLoginCode: string,
+  fallbackYear: number,
+): PaymentDetail => ({
+  year: Number(item.year) || fallbackYear,
+  loginCode: item.loginCode ?? fallbackLoginCode,
+  paymentAmount: Number(item.paymentAmount ?? item.amountMoney) || 0,
+  paymentDate: item.paymentDate ?? null,
+  paymentNote: item.paymentNote ?? item.note ?? null,
+  billNumber: item.billNumber ?? null,
+});
+
 export const getPaymentMobile = async (
   loginCode: string,
   year: number,
   signal?: AbortSignal,
-) => {
+): Promise<PaymentDetail[]> => {
   // Tra cứu chi tiết thanh toán theo mã hội viên và năm qua PaymentService
   try {
     const promise = PaymentService.getApiPaymentMobile(loginCode, year);
-    return await withSignal(promise, signal);
+    const data = await withSignal(promise, signal);
+    if (!data) return [];
+    const items = Array.isArray(data) ? data : [data];
+    return items
+      .filter((item): item is RawPaymentDetail => Boolean(item && typeof item === "object"))
+      .map((item) => normalizePaymentDetail(item, loginCode, year));
   } catch (error) {
     return handleApiError(error, "Lấy thông tin thanh toán thất bại.");
   }

@@ -241,11 +241,19 @@ export const memberFeeHandlers = [
     if (shouldPassthrough("payment")) return passthrough();
     const loginCode = String(params.loginCode || "").toLowerCase();
     const year = Number(params.year);
-    const payment = payments.find(
-      (item) =>
-        item.loginCode.toLowerCase() === loginCode && item.year === year,
-    );
-    return HttpResponse.json(payment || null);
+    const matched = payments
+      .filter(
+        (item) =>
+          item.loginCode.toLowerCase() === loginCode && item.year === year,
+      )
+      .map((item) => ({
+        year: item.year,
+        loginCode: item.loginCode,
+        paymentAmount: item.amountMoney,
+        paymentDate: item.paymentDate,
+        paymentNote: item.note,
+      }));
+    return HttpResponse.json(matched);
   }),
 
   // Xóa bản ghi nộp tiền hội phí theo năm và mã hội viên

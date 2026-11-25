@@ -1,63 +1,26 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
 import Search from "../../../components/Search/Search";
-import Status, { type StatusType } from "../../../components/Status/Status";
+import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
 import Table, { type TableColumn } from "../../../components/Table/Table";
-import type { SelectOption } from "../../../components/Select/Select";
-import sponsorTotalIcon from "../../../assets/icons/sponsor-total.svg";
 import { normalizeText } from "../../../utils/search";
 import { useTableParams } from "../../../hooks/useTableParams";
+import {
+  useFeeHistory,
+  type FeeHistoryVariant,
+  type FeeRecord,
+  type FeeStatus,
+} from "../../../hooks/useFeeHistory";
 
-import { getCommittee } from "../../../services/apiCommittee";
-import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
-import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
-import { getListPartner, getPartnerByCode } from "../../../services/apiPartner";
-import type { Partner } from "../../../types/typesPartner";
-import { getPaymentStatus } from "../../../services/apiPayment";
-import { getMemberFee } from "../../../services/apiMemberFee";
-
-export type FeeStatus = { label: string; type: StatusType };
-
-export type FeeRecord = {
-  id: string;
-  year: string;
-  paidDate: string | null;
-  amount: number | null;
-  content: string | null;
-  recipient: string | null;
-  status: FeeStatus;
-  note: string | null;
-  attachmentUrl?: string;
-  attachments?: File[];
-};
-
-export const YEAR_OPTIONS: SelectOption[] = [
-  { label: "Tất cả", value: "" },
-  ...[2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020].map((year) => ({
-    label: String(year),
-    value: String(year),
-  })),
-];
+export type { FeeRecord, FeeStatus };
 
 type FeeRow = FeeRecord & { amountLabel: string | null };
 
-type MemberSummary = {
-  name: string;
-  email: string;
-  activityStatus: { label: string; type: "success" | "error" };
-};
-
-type MemberRequest = {
-  id?: string;
-  status: "loading" | "ready" | "notFound" | "error";
-  member?: MemberSummary;
-};
-
 type FeeHistoryProps = {
-  variant: "committee" | "enterprise" | "individual" | "partner";
+  variant: FeeHistoryVariant;
 };
 
 const searchFields: Array<keyof FeeRecord> = [
@@ -106,7 +69,7 @@ const columns: TableColumn<FeeRow>[] = [
   },
   {
     key: "amount",
-    title: "Số tiền phải đóng (VNĐ)",
+    title: "Số tiền (VNĐ)",
     dataIndex: "amountLabel",
     align: "right",
   },
@@ -125,34 +88,43 @@ const columns: TableColumn<FeeRow>[] = [
     title: "Ghi chú",
     dataIndex: "note",
     width: columnWidth(224),
-    render: (_value, record) =>
-      record.attachments?.length ? (
-        <>
-          {record.attachments.map((file, index) => (
-            <React.Fragment
-              key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-            >
-              {index > 0 && ", "}
-              <button
-                type="button"
-                className={styles.note}
-                onClick={() => downloadFeeAttachment(file)}
+    render: (_value, record) => {
+      if (record.attachments?.length) {
+        return (
+          <>
+            {record.attachments.map((file, index) => (
+              <React.Fragment
+                key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
               >
-                {file.name}
-              </button>
-            </React.Fragment>
-          ))}
-        </>
-      ) : record.note ? (
-        <a
-          className={styles.note}
-          href={record.attachmentUrl ?? `/attachments/${record.id}.pdf`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {record.note}
-        </a>
-      ) : null,
+                {index > 0 && ", "}
+                <button
+                  type="button"
+                  className={styles.note}
+                  onClick={() => downloadFeeAttachment(file)}
+                >
+                  {file.name}
+                </button>
+              </React.Fragment>
+            ))}
+          </>
+        );
+      }
+
+      if (record.attachmentUrl) {
+        return (
+          <a
+            className={styles.note}
+            href={record.attachmentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {record.note || "Tài liệu đính kèm"}
+          </a>
+        );
+      }
+
+      return record.note ? <span>{record.note}</span> : null;
+    },
   },
 ];
 
@@ -160,7 +132,6 @@ const columns: TableColumn<FeeRow>[] = [
 const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const isCommittee = variant === "committee";
 
   const { search, searchInput, setSearchInput, filters, setFilter } =
     useTableParams({
@@ -169,11 +140,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
       },
     });
 
-  const [memberRequest, setMemberRequest] = useState<MemberRequest>({
-    status: "loading",
-  });
-  const [feeRecords, setFeeRecords] = useState<FeeRecord[]>([]);
-  const [retry, setRetry] = useState(0);
+  const { memberRequest, feeRecords, retry } = useFeeHistory(id, variant);
 
   const listPath = useMemo(() => {
     switch (variant) {
@@ -199,181 +166,23 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     }
   }, [variant, id]);
 
-  // Tải thông tin đối tượng và lịch sử hội phí tương ứng từ API
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    setMemberRequest({ id, status: "loading" });
-
-    const loadData = async () => {
-      if (!id) {
-        setMemberRequest({ id, status: "notFound" });
-        return;
-      }
-      try {
-        let memberSummary: MemberSummary | undefined;
-
-        if (variant === "committee") {
-          const res = await getCommittee(id);
-          if (res && res.loginCode) {
-            const isActive = res.activityStatus === "active";
-            memberSummary = {
-              name: res.fullName,
-              email: res.email,
-              activityStatus: {
-                label: isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-                type: isActive ? "success" : "error",
-              },
-            };
-          }
-        } else if (variant === "enterprise") {
-          const res = await getEnterpriseCustomer(id);
-          if (res) {
-            const isActive = res.isActive !== false;
-            memberSummary = {
-              name: res.nameVi || id,
-              email: res.email || "",
-              activityStatus: {
-                label: isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-                type: isActive ? "success" : "error",
-              },
-            };
-          }
-        } else if (variant === "individual") {
-          const res = await getIndividualCustomer(id);
-          if (res) {
-            const isActive = res.isActive !== false;
-            memberSummary = {
-              name: res.fullName || id,
-              email: res.email || "",
-              activityStatus: {
-                label: isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-                type: isActive ? "success" : "error",
-              },
-            };
-          }
-        } else if (variant === "partner") {
-          let matched: Partner | undefined;
-          try {
-            matched = await getPartnerByCode(id);
-          } catch {
-            const partners = await getListPartner({ searchText: id, pageSize: 50 });
-            matched = partners.find(
-              (p) =>
-                p.loginCode?.toLowerCase() === id.toLowerCase() ||
-                p.cardCode?.toLowerCase() === id.toLowerCase(),
-            );
-          }
-          if (matched) {
-            memberSummary = {
-              name: matched.name || id,
-              email: (matched as any).email || (matched as any).leaderEmail || "",
-              activityStatus: {
-                label: matched.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-                type: matched.isActive ? "success" : "error",
-              },
-            };
-          }
-        }
-
-        if (!active) return;
-
-        // Tải lịch sử đóng phí từ Payment và MemberFee
-        const [statuses, payments] = await Promise.all([
-          getPaymentStatus(id, controller.signal).catch(() => []),
-          getMemberFee(id, 1, 100, controller.signal).catch(() => []),
-        ]);
-
-        if (!active) return;
-
-        const records: FeeRecord[] = [];
-        const handledYears = new Set<number>();
-
-        // Thêm các khoản đã thanh toán
-        if (Array.isArray(payments)) {
-          payments.forEach((p: any, index: number) => {
-            const pYear = Number(p.year);
-            if (!pYear || isNaN(pYear)) return;
-            handledYears.add(pYear);
-            records.push({
-              id: `fee-paid-${pYear}-${index}`,
-              year: String(pYear),
-              paidDate: p.paymentDate
-                ? p.paymentDate.slice(0, 10).split("-").reverse().join("/")
-                : null,
-              amount: Number(p.amountMoney) || null,
-              content: p.note || `Nộp hội phí năm ${pYear}`,
-              recipient: "Ban Thư ký HCA",
-              status: { label: "Hoàn thành", type: "success" },
-              note: p.billNumber || null,
-            });
-          });
-        }
-
-        // Thêm các năm từ bảng trạng thái đóng phí API (cả năm đã đóng và chưa đóng)
-        if (Array.isArray(statuses)) {
-          statuses.forEach((s: any) => {
-            const sYear = Number(s.year);
-            if (!sYear || isNaN(sYear)) return;
-            if (!handledYears.has(sYear)) {
-              handledYears.add(sYear);
-              records.push({
-                id: s.isPaid ? `fee-paid-${sYear}` : `fee-unpaid-${sYear}`,
-                year: String(sYear),
-                paidDate: null,
-                amount: Number(s.amountOfMoney) || null,
-                content: s.isPaid
-                  ? `Nộp hội phí năm ${sYear}`
-                  : `Chưa hoàn thành hội phí năm ${sYear}`,
-                recipient: "Ban Thư ký HCA",
-                status: s.isPaid
-                  ? { label: "Hoàn thành", type: "success" }
-                  : { label: "Chưa hoàn thành", type: "warning" },
-                note: null,
-              });
-            }
-          });
-        }
-
-        // Sắp xếp các năm giảm dần
-        records.sort((a, b) => Number(b.year) - Number(a.year));
-        setFeeRecords(records);
-
-        setMemberRequest({
-          id,
-          status: "ready",
-          member: memberSummary,
-        });
-      } catch {
-        if (active) setMemberRequest({ id, status: "error" });
-      }
-    };
-
-    void loadData();
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [id, variant, retry]);
-
   const yearOptions = useMemo(() => {
     const yearsFromRecords = Array.from(
       new Set(feeRecords.map((record) => record.year)),
     ).sort((left, right) => Number(right) - Number(left));
 
-    const options = [
+    return [
       { label: "Tất cả", value: "" },
       ...yearsFromRecords.map((year) => ({ label: year, value: year })),
     ];
-
-    return options.length > 1 ? options : YEAR_OPTIONS;
   }, [feeRecords]);
+
   const activeYear = yearOptions.some((option) => option.value === filters.year)
     ? filters.year
     : "";
 
   const filteredRecords = useMemo<FeeRow[]>(() => {
-    const query = isCommittee ? normalizeText(search) : "";
+    const query = normalizeText(search);
 
     return feeRecords
       .filter((record) => {
@@ -391,7 +200,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
         amountLabel:
           record.amount === null ? null : formatAmount(record.amount),
       }));
-  }, [feeRecords, search, activeYear, isCommittee]);
+  }, [feeRecords, search, activeYear]);
 
   // Tổng hội phí đã đóng: tính trên toàn bộ các năm, chỉ tính khoản hoàn thành.
   const totalPaid = useMemo(
@@ -406,9 +215,10 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     memberRequest.id !== id || memberRequest.status === "loading";
   const memberFailed =
     memberRequest.id === id && memberRequest.status === "error";
-  const isFound = Boolean(memberRequest.member) || feeRecords.length > 0;
+  const memberNotFound =
+    memberRequest.id === id && memberRequest.status === "notFound";
 
-  if (memberLoading || memberFailed || !isFound) {
+  if (memberLoading || memberFailed || memberNotFound) {
     return (
       <div className={styles.page}>
         <section className={styles.card} aria-busy={memberLoading}>
@@ -424,11 +234,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
             <div className={styles.actions}>
               <Button
                 text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
-                onClick={() =>
-                  memberFailed
-                    ? setRetry((value) => value + 1)
-                    : navigate(listPath)
-                }
+                onClick={() => (memberFailed ? retry() : navigate(listPath))}
               />
             </div>
           )}
@@ -441,7 +247,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     <div className={styles.page}>
       <section className={styles.card}>
         <h1 className="h1">Lịch sử đóng hội phí</h1>
-        {memberRequest.member ? (
+        {memberRequest.member && (
           <section className={styles.member} aria-label="Thông tin hội viên">
             <div className={styles.memberRow}>
               <span>Tên thành viên</span>
@@ -469,14 +275,6 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
               <strong>{formatAmount(totalPaid)} VNĐ</strong>
             </div>
           </section>
-        ) : (
-          <div className={styles.total}>
-            <img className={styles.totalIcon} src={sponsorTotalIcon} alt="" />
-            <div className={styles.totalText}>
-              <p className={styles.totalLabel}>Tổng hội phí đã đóng</p>
-              <p className={styles.totalValue}>{formatAmount(totalPaid)} VNĐ</p>
-            </div>
-          </div>
         )}
 
         <div className={styles.filterRow}>
@@ -488,14 +286,12 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
             onChange={(val) => setFilter("year", val)}
           />
 
-          {isCommittee && (
-            <Search
-              className={styles.search}
-              value={searchInput}
-              onChange={setSearchInput}
-              placeholder="Từ khóa"
-            />
-          )}
+          <Search
+            className={styles.search}
+            value={searchInput}
+            onChange={setSearchInput}
+            placeholder="Từ khóa"
+          />
         </div>
 
         <Table

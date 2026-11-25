@@ -81,3 +81,13 @@ export type PaymentYearStatus = {
   amountOfMoney: number;
   isPaid: boolean;
 };
+
+// Chi tiết giao dịch nộp hội phí theo thành viên và năm từ API.
+export type PaymentDetail = {
+  year: number;
+  loginCode: string;
+  paymentAmount: number;
+  paymentDate: string | null;
+  paymentNote: string | null;
+  billNumber?: string | null;
+};
