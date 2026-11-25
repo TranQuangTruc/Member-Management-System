@@ -96,6 +96,7 @@
   z-index: 100;
 
   box-sizing: border-box;
+  max-height: calc(24rem * var(--s));
   overflow-y: auto;
 
   margin: 0;
