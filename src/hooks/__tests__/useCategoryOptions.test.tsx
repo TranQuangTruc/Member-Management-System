@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { useCategoryOptions } from "../useCategoryOptions";
 import * as apiCategory from "../../services/apiCategory";
+import * as apiClub from "../../services/apiClub";
 
 jest.mock("../../services/apiCategory", () => ({
   getIndustries: jest.fn(),
@@ -10,7 +11,12 @@ jest.mock("../../services/apiCategory", () => ({
   getCertificates: jest.fn(),
 }));
 
+jest.mock("../../services/apiClub", () => ({
+  getClubs: jest.fn(),
+}));
+
 const mockedApi = apiCategory as jest.Mocked<typeof apiCategory>;
+const mockedClubApi = apiClub as jest.Mocked<typeof apiClub>;
 
 const mockIndustries = [
   { code: "CN001", name: "Công nghệ thông tin" },
@@ -25,6 +31,7 @@ const mockFields = [
 const mockMarkets = [{ code: "TT_VN", name: "Việt Nam" }];
 const mockTargets = [{ code: "KH_SME", name: "Doanh nghiệp vừa và nhỏ" }];
 const mockCertificates = [{ code: "ISO9001", name: "ISO 9001" }];
+const mockClubs = [{ code: "CLB0001", nameVi: "Câu lạc bộ CIO" }];
 
 describe("useCategoryOptions", () => {
   beforeEach(() => {
@@ -34,12 +41,13 @@ describe("useCategoryOptions", () => {
     mockedApi.getMarkets.mockResolvedValue(mockMarkets);
     mockedApi.getTargetCustomers.mockResolvedValue(mockTargets);
     mockedApi.getCertificates.mockResolvedValue(mockCertificates);
+    mockedClubApi.getClubs.mockResolvedValue(mockClubs as any);
   });
 
   // Kiểm tra chế độ chọn lọc chỉ gọi đúng API được bật cờ và truyền AbortSignal.
   test("chỉ gọi API của các danh mục được bật trong config", async () => {
     const { result } = renderHook(() =>
-      useCategoryOptions({ fields: true, markets: true }),
+      useCategoryOptions({ fields: true, markets: true, clubs: true }),
     );
 
     await waitFor(() => {
@@ -47,6 +55,9 @@ describe("useCategoryOptions", () => {
     });
 
     expect(result.current.markets).toHaveLength(1);
+    expect(result.current.clubs).toEqual([
+      { value: "CLB0001", label: "Câu lạc bộ CIO" },
+    ]);
     expect(mockedApi.getFields).toHaveBeenCalledWith({
       signal: expect.any(AbortSignal),
     });
@@ -54,6 +65,7 @@ describe("useCategoryOptions", () => {
       undefined,
       expect.any(AbortSignal),
     );
+    expect(mockedClubApi.getClubs).toHaveBeenCalledWith(expect.any(AbortSignal));
     expect(mockedApi.getIndustries).not.toHaveBeenCalled();
     expect(mockedApi.getTargetCustomers).not.toHaveBeenCalled();
     expect(mockedApi.getCertificates).not.toHaveBeenCalled();

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "../utils/toast";
 
 export interface BaseCategoryDto {
   code: string;
@@ -73,13 +74,13 @@ export function useCategoryResource<
       } catch (err) {
         if (signal?.aborted || (err as Error)?.name === "AbortError") return;
 
-        setItems([]);
-        setError(
-          extractErrorMessage(
-            err,
-            `Không thể tải danh sách ${resourceLabel}. Vui lòng thử lại.`,
-          ),
+        const message = extractErrorMessage(
+          err,
+          `Không thể tải danh sách ${resourceLabel}. Vui lòng thử lại.`,
         );
+        setItems([]);
+        setError(message);
+        toast.error(message);
       } finally {
         if (!signal?.aborted) {
           setLoading(false);
@@ -106,11 +107,15 @@ export function useCategoryResource<
       try {
         await create(payload);
         await reload();
+        toast.success(`Đã thêm ${resourceLabel} thành công.`);
         return true;
       } catch (err) {
-        setActionError(
-          extractErrorMessage(err, `Thêm ${resourceLabel} thất bại.`),
+        const message = extractErrorMessage(
+          err,
+          `Thêm ${resourceLabel} thất bại.`,
         );
+        setActionError(message);
+        toast.error(message);
         return false;
       } finally {
         setSubmitting(false);
@@ -128,11 +133,15 @@ export function useCategoryResource<
       try {
         await update(code, payload);
         await reload();
+        toast.success(`Đã cập nhật ${resourceLabel} thành công.`);
         return true;
       } catch (err) {
-        setActionError(
-          extractErrorMessage(err, `Cập nhật ${resourceLabel} thất bại.`),
+        const message = extractErrorMessage(
+          err,
+          `Cập nhật ${resourceLabel} thất bại.`,
         );
+        setActionError(message);
+        toast.error(message);
         return false;
       } finally {
         setSubmitting(false);
@@ -150,11 +159,15 @@ export function useCategoryResource<
       try {
         await remove(code);
         await reload();
+        toast.success(`Đã xóa ${resourceLabel} thành công.`);
         return true;
       } catch (err) {
-        setActionError(
-          extractErrorMessage(err, `Xóa ${resourceLabel} thất bại.`),
+        const message = extractErrorMessage(
+          err,
+          `Xóa ${resourceLabel} thất bại.`,
         );
+        setActionError(message);
+        toast.error(message);
         return false;
       } finally {
         setSubmitting(false);

@@ -14,7 +14,6 @@ import {
 } from "../../../constants/initialValues";
 import {
   activeOptions,
-  clubOptions,
   sizeOptions,
 } from "../../../constants/options";
 import type {
@@ -104,12 +103,14 @@ const EnterpriseForm = ({
     markets,
     targetCustomers,
     certificates,
+    clubs,
   } = useCategoryOptions({
     industries: true,
     fields: true,
     markets: true,
     targetCustomers: true,
     certificates: true,
+    clubs: true,
     industryCode: values.industry,
   });
 
@@ -534,7 +535,7 @@ const EnterpriseForm = ({
                 placeholder={
                   readOnly ? "-" : "Chọn câu lạc bộ (được phép chọn nhiều)"
                 }
-                options={clubOptions}
+                options={clubs}
                 value={values.clubs}
                 onChange={(v) => set("clubs", asArray(v))}
                 readOnly={readOnly}

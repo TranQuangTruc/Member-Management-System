@@ -205,30 +205,17 @@ const preventReadOnlyMouseFocus = (
   }
 };
 
-// Component hiển thị trạng thái Loading / Error bằng class từ Categorie.module.css
+// Component hiển thị trạng thái đang tải dữ liệu.
 const ResourceStatusBanner = ({
   loading,
-  error,
-  onRetry,
 }: {
   loading?: boolean;
-  error: string | null;
-  onRetry?: () => void;
 }) => {
   if (loading) {
     return (
       <p role="status" className={styles.statusText}>
         Đang tải dữ liệu...
       </p>
-    );
-  }
-
-  if (error) {
-    return (
-      <div role="alert" className={styles.errorBanner}>
-        <span>{error}</span>
-        {onRetry && <Button text="Thử lại" primary={false} onClick={onRetry} />}
-      </div>
     );
   }
 
@@ -242,11 +229,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const {
     items: records,
     loading,
-    error,
-    actionError,
-    clearActionError,
     submitting,
-    reload,
     deleteItem,
   } = resource;
 
@@ -274,16 +257,13 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       actions.push({
         type: "add",
         text: `Thêm ${listLabel}`,
-        onClick: () => {
-          clearActionError();
-          navigate(`${path}/new`);
-        },
+        onClick: () => navigate(`${path}/new`),
       });
     }
 
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, listLabel, path, can, permissions.create, clearActionError]);
+  }, [setActions, navigate, listLabel, path, can, permissions.create]);
 
   const filteredRecords = searchItems(records, search, (record) => [
     record.code,
@@ -330,10 +310,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
               type="button"
               className={styles.iconButton}
               aria-label={`Chi tiết ${label} ${record.name}`}
-              onClick={() => {
-                clearActionError();
-                navigate(`${path}/${encodeURIComponent(record.code)}`);
-              }}
+              onClick={() => navigate(`${path}/${encodeURIComponent(record.code)}`)}
             >
               <img src={infoIcon} alt="" />
             </button>
@@ -345,10 +322,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
               className={styles.iconButton}
               disabled={submitting}
               aria-label={`Xóa ${label} ${record.name}`}
-              onClick={() => {
-                clearActionError();
-                setSelectedDeleteCode(record.code);
-              }}
+              onClick={() => setSelectedDeleteCode(record.code)}
             >
               <img src={deleteIcon} alt="" />
             </button>
@@ -370,10 +344,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
         />
       </div>
 
-      <ResourceStatusBanner loading={loading} error={error} onRetry={reload} />
-      {!error && actionError && (
-        <ResourceStatusBanner error={actionError} onRetry={clearActionError} />
-      )}
+      <ResourceStatusBanner loading={loading} />
 
       <Table
         columns={columns}
@@ -398,18 +369,14 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
           message={deleteMessage}
           onCancel={() => {
             if (!submitting) {
-              clearActionError();
               setSelectedDeleteCode(null);
             }
           }}
           onConfirm={async () => {
             if (!selectedDeleteCode || submitting) return;
 
-            const ok = await deleteItem(selectedDeleteCode);
+            await deleteItem(selectedDeleteCode);
             setSelectedDeleteCode(null);
-            if (!ok) {
-              // actionError sẽ hiển thị banner lỗi từ backend (VD: ngành đang có lĩnh vực)
-            }
           }}
         />,
         document.body,
@@ -428,11 +395,7 @@ export const FieldList = () => {
   const {
     items: fields,
     loading,
-    error,
-    actionError,
-    clearActionError,
     submitting,
-    reload,
     deleteItem,
   } = fieldResource;
 
@@ -488,16 +451,13 @@ export const FieldList = () => {
       actions.push({
         type: "add",
         text: "Thêm lĩnh vực",
-        onClick: () => {
-          clearActionError();
-          navigate(`${fieldPath}/new`);
-        },
+        onClick: () => navigate(`${fieldPath}/new`),
       });
     }
 
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, navigate, can, clearActionError]);
+  }, [setActions, navigate, can]);
 
   const columns: TableColumn<FieldRecord>[] = [
     {
@@ -535,10 +495,9 @@ export const FieldList = () => {
               type="button"
               className={styles.iconButton}
               aria-label={`Chi tiết lĩnh vực ${field.name}`}
-              onClick={() => {
-                clearActionError();
-                navigate(`${fieldPath}/${encodeURIComponent(field.code)}`);
-              }}
+              onClick={() =>
+                navigate(`${fieldPath}/${encodeURIComponent(field.code)}`)
+              }
             >
               <img src={infoIcon} alt="" />
             </button>
@@ -550,10 +509,7 @@ export const FieldList = () => {
               className={styles.iconButton}
               disabled={submitting}
               aria-label={`Xóa lĩnh vực ${field.name}`}
-              onClick={() => {
-                clearActionError();
-                setSelectedDeleteCode(field.code);
-              }}
+              onClick={() => setSelectedDeleteCode(field.code)}
             >
               <img src={deleteIcon} alt="" />
             </button>
@@ -581,10 +537,7 @@ export const FieldList = () => {
         />
       </div>
 
-      <ResourceStatusBanner loading={loading} error={error} onRetry={reload} />
-      {!error && actionError && (
-        <ResourceStatusBanner error={actionError} onRetry={clearActionError} />
-      )}
+      <ResourceStatusBanner loading={loading} />
 
       <Table
         columns={columns}
@@ -609,7 +562,6 @@ export const FieldList = () => {
           message="Bạn chắc chắn muốn xóa lĩnh vực này?"
           onCancel={() => {
             if (!submitting) {
-              clearActionError();
               setSelectedDeleteCode(null);
             }
           }}
@@ -661,8 +613,6 @@ const FieldForm = ({
   const {
     items: fields,
     submitting,
-    actionError,
-    clearActionError,
     createItem,
     updateItem,
   } = fieldResource;
@@ -806,8 +756,6 @@ const FieldForm = ({
             ? "Chi tiết lĩnh vực"
             : "Chỉnh sửa lĩnh vực"}
       </h1>
-
-      <ResourceStatusBanner error={actionError} />
 
       <div className={styles.formColumns}>
         <div className={styles.formFields}>
@@ -969,10 +917,7 @@ const FieldForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => {
-            clearActionError();
-            navigate(isEdit ? detailPath : fieldPath);
-          }}
+          onClick={() => navigate(isEdit ? detailPath : fieldPath)}
         />
 
         {(!readOnly || can("16.3")) && (
@@ -982,10 +927,7 @@ const FieldForm = ({
             disabled={submitting}
             onClick={
               readOnly
-                ? () => {
-                    clearActionError();
-                    navigate(`${detailPath}/edit`);
-                  }
+                ? () => navigate(`${detailPath}/edit`)
                 : undefined
             }
           />
@@ -1065,8 +1007,6 @@ const CategoryForm = ({
   const {
     items: records,
     submitting,
-    actionError,
-    clearActionError,
     createItem,
     updateItem,
   } = getResourceByKind(context, kind);
@@ -1150,8 +1090,6 @@ const CategoryForm = ({
         {`${mode === "create" ? "Thêm" : readOnly ? "Chi tiết" : "Chỉnh sửa"} ${label}`}
       </h1>
 
-      <ResourceStatusBanner error={actionError} />
-
       <div className={styles.formColumns}>
         <div className={styles.formFields}>
           <Input
@@ -1210,10 +1148,7 @@ const CategoryForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => {
-            clearActionError();
-            navigate(isEdit ? detailPath : path);
-          }}
+          onClick={() => navigate(isEdit ? detailPath : path)}
         />
 
         {(!readOnly || can(permissions.edit)) && (
@@ -1223,10 +1158,7 @@ const CategoryForm = ({
             disabled={submitting}
             onClick={
               readOnly
-                ? () => {
-                    clearActionError();
-                    navigate(`${detailPath}/edit`);
-                  }
+                ? () => navigate(`${detailPath}/edit`)
                 : undefined
             }
           />

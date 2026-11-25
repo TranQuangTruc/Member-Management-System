@@ -8,6 +8,8 @@ import {
   getMarkets,
   getTargetCustomers,
 } from "../services/apiCategory";
+import { getClubs } from "../services/apiClub";
+import type { ClubDto } from "../types/typesClub";
 
 export type SelectOption = {
   label: string;
@@ -24,6 +26,7 @@ export type CategoryOptionsConfig = {
   markets?: boolean;
   targetCustomers?: boolean;
   certificates?: boolean;
+  clubs?: boolean;
   industryCode?: string;
 };
 
@@ -48,6 +51,15 @@ const toFieldOptions = (list?: FieldItem[] | unknown): FieldOption[] => {
   );
 };
 
+const toClubOptions = (list?: ClubDto[] | unknown): SelectOption[] => {
+  // Chuyển danh sách câu lạc bộ từ API sang dạng SelectOption chuẩn.
+  if (!Array.isArray(list)) return [];
+  return list.map((item: { code?: string; nameVi?: string }) => ({
+    value: item.code ?? "",
+    label: item.nameVi || item.code || "",
+  }));
+};
+
 export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   // Tải song song chỉ các danh mục được bật cờ và lọc lĩnh vực theo ngành nếu có.
   const needIndustries = Boolean(config.industries);
@@ -55,12 +67,14 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const needMarkets = Boolean(config.markets);
   const needTargetCustomers = Boolean(config.targetCustomers);
   const needCertificates = Boolean(config.certificates);
+  const needClubs = Boolean(config.clubs);
 
   const [industries, setIndustries] = useState<SelectOption[]>([]);
   const [allFields, setAllFields] = useState<FieldOption[]>([]);
   const [markets, setMarkets] = useState<SelectOption[]>([]);
   const [targetCustomers, setTargetCustomers] = useState<SelectOption[]>([]);
   const [certificates, setCertificates] = useState<SelectOption[]>([]);
+  const [clubs, setClubs] = useState<SelectOption[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -101,6 +115,12 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
         apply: (data) => setCertificates(toOptions(data)),
       });
     }
+    if (needClubs) {
+      tasks.push({
+        run: () => getClubs(controller.signal),
+        apply: (data) => setClubs(toClubOptions(data)),
+      });
+    }
     if (tasks.length === 0) {
       setLoading(false);
       return;
@@ -120,6 +140,7 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     needMarkets,
     needTargetCustomers,
     needCertificates,
+    needClubs,
   ]);
 
   const fields = useMemo(() => {
@@ -138,6 +159,7 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     markets,
     targetCustomers,
     certificates,
+    clubs,
     loading,
   };
 };

@@ -6,7 +6,6 @@ import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Search from "../../../components/Search/Search";
-import Button from "../../../components/Button/Button";
 
 import type {
   MainContext,
@@ -51,10 +50,7 @@ function CategoryList({
   items,
   setItems,
   loading = false,
-  error = null,
-  actionError = null,
   submitting = false,
-  onRetry,
   onDelete,
   itemName,
   addPath,
@@ -230,15 +226,6 @@ function CategoryList({
         </div>
 
         {loading && <p role="status">Đang tải dữ liệu...</p>}
-
-        {(error || actionError) && (
-          <div role="alert" style={{ color: "#cf1322", marginBottom: "12px" }}>
-            <span>{error || actionError}</span>
-            {error && onRetry && (
-              <Button text="Thử lại" primary={false} onClick={onRetry} />
-            )}
-          </div>
-        )}
 
         <Table<CategoryItem>
           columns={columns}
