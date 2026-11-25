@@ -1,23 +1,28 @@
-import { useContext } from "react";
-import { OrganizationContext } from "./OrganizationLayout";
+
+import { useOutletContext } from "react-router-dom";
+
+import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { OrganizationContextType } from "./OrganizationLayout";
 import CategoryList from "../CategoryList/CategoryList";
 import { usePermission } from "../../../hooks/usePermission";
 
 // Hien thi danh sach va thao tac quan ly to chuc
 function Organization() {
-  const organizationContext = useContext(OrganizationContext);
+  const {
+    items,
+    loading,
+    error,
+    actionError,
+    submitting,
+    reload,
+    deleteItem,
+  } = useOutletContext<MainContext & OrganizationContextType>();
+
   const { hasPermission } = usePermission();
-
-  if (!organizationContext) {
-    throw new Error("Organization phai nam trong OrganizationLayout");
-  }
-
-  const { organizations, setOrganizations } = organizationContext;
 
   return (
     <CategoryList
-      items={organizations}
-      setItems={setOrganizations}
+      items={items}
       itemName="tổ chức"
       addPath="/settings/categories/organizations/create"
       detailPath={(id) => `/settings/categories/organizations/${id}`}
@@ -28,6 +33,12 @@ function Organization() {
       canCreate={hasPermission("20.4")}
       canView={hasPermission("20.1")}
       canDelete={hasPermission("20.2")}
+      loading={loading}
+      error={error}
+      actionError={actionError}
+      submitting={submitting}
+      onRetry={reload}
+      onDelete={deleteItem}
     />
   );
 }

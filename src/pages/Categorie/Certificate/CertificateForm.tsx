@@ -1,10 +1,11 @@
-import { useContext, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+
+import { useEffect, useState } from "react";
+import { useNavigate, useParams, useOutletContext } from "react-router-dom";
 import type { FormEvent, KeyboardEvent } from "react";
 
-import { CertificateContext } from "./CertificateLayout";
+import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
+import type { CertificateContextType } from "./CertificateLayout";
 import CategoryForm from "../CategoryForm/CategoryForm";
-import { createCategoryId } from "../helpers";
 import type {
   CategoryErrors,
   CategoryValues,
@@ -31,19 +32,21 @@ const EMPTY_VALUES: CategoryValues = {
 function CertificateForm({ mode }: CertificateFormProps) {
   const navigate = useNavigate();
   const { certificateId } = useParams();
-  const certificateContext = useContext(CertificateContext);
   const { hasPermission } = usePermission();
+
+  const {
+    certificates,
+    createItem,
+    updateItem,
+    submitting,
+  } = useOutletContext<MainContext & CertificateContextType>();
 
   const [values, setValues] = useState<CategoryValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<CategoryErrors>({});
 
-  if (!certificateContext) {
-    throw new Error("CertificateContext chua duoc khoi tao");
-  }
-
-  const { certificates, setCertificates } = certificateContext;
-
-  const certificate = certificates.find((item) => item.id === certificateId);
+  const certificate = certificates.find(
+    (item) => item.id === certificateId,
+  );
 
   // Nap du lieu chung chi khi mo trang chi tiet hoac chinh sua
   useEffect(() => {
@@ -57,7 +60,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
       setValues({
         code: certificate.code,
         name: certificate.name,
-        description: certificate.description,
+        description: certificate.description || "",
       });
       setErrors({});
     }
@@ -172,42 +175,31 @@ function CertificateForm({ mode }: CertificateFormProps) {
   };
 
   // Luu chung chi moi hoac cap nhat chung chi hien tai
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!validateForm()) return;
+    if (!validateForm() || submitting) return;
 
-    if (mode === "edit" && certificate) {
-      setCertificates((currentCertificates) =>
-        currentCertificates.map((item) =>
-          item.id === certificate.id
-            ? {
-                ...item,
-                code: values.code.trim(),
-                name: values.name.trim(),
-                description: values.description.trim(),
-              }
-            : item,
-        ),
-      );
-
-      navigate(CERTIFICATE_PATH);
-      return;
-    }
-
-    const newCertificate = {
-      id: createCategoryId(),
+    const payload = {
       code: values.code.trim(),
       name: values.name.trim(),
       description: values.description.trim(),
     };
 
-    setCertificates((currentCertificates) => [
-      ...currentCertificates,
-      newCertificate,
-    ]);
+    let success = false;
 
-    navigate(CERTIFICATE_PATH);
+    if (mode === "edit" && certificate) {
+      success = await updateItem(certificate.code, {
+        name: payload.name,
+        description: payload.description,
+      });
+    } else if (mode === "create") {
+      success = await createItem(payload);
+    }
+
+    if (success) {
+      navigate(CERTIFICATE_PATH);
+    }
   };
 
   // Huy thao tac va quay ve danh sach chung chi

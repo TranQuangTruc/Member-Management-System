@@ -27,6 +27,7 @@ import { validateCommonField } from "../../../utils/validate/validateCommon";
 import { validatePartner } from "../../../utils/validate/validatePartner";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 
 import styles from "./PartnerForm.module.css";
 import formStyles from "../CustomerForm.module.css";
@@ -66,22 +67,6 @@ const regionOptions = [
 const genderOptions = [
   { label: "Nam", value: "male" },
   { label: "Nữ", value: "female" },
-];
-
-const industryOptions = [
-  { label: "Công nghệ thông tin", value: "it" },
-  { label: "Tài chính - Ngân hàng", value: "finance" },
-  { label: "Lĩnh vực thể thao", value: "sport" },
-  { label: "Y tế - Sức khỏe", value: "health" },
-  { label: "Giáo dục", value: "education" },
-];
-
-const fieldOptions = [
-  { label: "Golf", value: "golf" },
-  { label: "Tennis", value: "tennis" },
-  { label: "Cầu lông", value: "badminton" },
-  { label: "Bơi lội", value: "swimming" },
-  { label: "Gym - Fitness", value: "gym" },
 ];
 
 export type PartnerFormProps = {
@@ -290,6 +275,12 @@ const PartnerForm = ({
   const loginCodeForEdit = isIndividual
     ? values.personalInfo.loginCode
     : values.loginCode;
+
+  const selectedIndustry = Array.isArray(values.industryInfo.industry)
+    ? values.industryInfo.industry[0]
+    : values.industryInfo.industry;
+
+  const { industries, fields } = useCategoryOptions(selectedIndustry);
 
   return (
     <div className={styles.container}>
@@ -615,11 +606,12 @@ const PartnerForm = ({
                         label="Ngành"
                         value={values.industryInfo.industry}
                         onChange={(value) => {
-                          if (!readOnly)
-                            handleIndustryInfoChange("industry", value);
+                          if (readOnly) return;
+                          handleIndustryInfoChange("industry", value);
+                          handleIndustryInfoChange("field", "");
                         }}
                         placeholder="Chọn ngành"
-                        options={industryOptions}
+                        options={industries}
                         readOnly={readOnly}
                       />
                     </div>
@@ -628,11 +620,11 @@ const PartnerForm = ({
                         label="Lĩnh vực"
                         value={values.industryInfo.field}
                         onChange={(value) => {
-                          if (!readOnly)
-                            handleIndustryInfoChange("field", value);
+                          if (readOnly) return;
+                          handleIndustryInfoChange("field", value);
                         }}
                         placeholder="Chọn lĩnh vực"
-                        options={fieldOptions}
+                        options={fields}
                         readOnly={readOnly}
                       />
                     </div>
