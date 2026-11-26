@@ -195,3 +195,25 @@ export const meetingToEvent = (m: Meeting): CalendarEvent => ({
   start: m.start,
   end: m.end,
 });
+
+// sessionStorage khi bấm "Chỉnh sửa", trang Edit đọc lại (F5 vẫn còn dữ liệu).
+const cacheKey = (id: string) => `calendar:meeting:${id}`;
+
+/** Lưu lịch vào bộ nhớ tạm để trang Edit đọc lại */
+export const cacheMeeting = (meeting: Meeting): void => {
+  try {
+    sessionStorage.setItem(cacheKey(meeting.id), JSON.stringify(meeting));
+  } catch {
+    // sessionStorage bị chặn: bỏ qua
+  }
+};
+
+/** Chi tiết 1 lịch từ bộ nhớ tạm (null nếu chưa từng mở từ trang Lịch) */
+export const getMeetingById = async (id: string): Promise<Meeting | null> => {
+  try {
+    const raw = sessionStorage.getItem(cacheKey(id));
+    return raw ? (JSON.parse(raw) as Meeting) : null;
+  } catch {
+    return null;
+  }
+};

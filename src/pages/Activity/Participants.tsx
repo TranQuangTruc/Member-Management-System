@@ -5,7 +5,7 @@ import Filter from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { getActivityById } from "../../services/activityService";
+import { getActivityById } from "../../services/apiActivity";
 import type {
   ActivityParticipant,
   ActivityRecord,

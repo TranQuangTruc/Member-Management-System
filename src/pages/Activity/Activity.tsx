@@ -8,7 +8,7 @@ import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { getActivities, removeActivity } from "../../services/activityService";
+import { getActivities, removeActivity } from "../../services/apiActivity";
 import type { ActivityRecord } from "../../types/typesActivity";
 import type {
   MainContext,
@@ -83,7 +83,7 @@ const Activity = () => {
         if (err.name === "AbortError") return;
         setRecords([]);
         setTotal(0);
-        setMessage(err.message);
+        toast.error(err.message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -124,7 +124,7 @@ const Activity = () => {
     try {
       await removeActivity(target);
     } catch {
-      return; // activityService đã hiện toast lỗi
+      return;
     }
     // Xóa dòng cuối của trang thì lùi về trang trước
     setPage((current) =>
