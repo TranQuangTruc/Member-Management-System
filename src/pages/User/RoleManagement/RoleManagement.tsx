@@ -11,6 +11,7 @@ import { searchItems } from "../../../utils/search";
 import type { Role } from "../../../types/typesRole";
 import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
+import { isAbortError } from "../../../services/apiHelper";
 import { deleteRole, getRole } from "../../../services/apiRole";
 import { toast } from "../../../utils/toast";
 
@@ -27,7 +28,7 @@ function RoleManagement() {
   const [roles, setRoles] = useState<Role[]>([]);
   const { hasPermission } = usePermission();
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -39,13 +40,16 @@ function RoleManagement() {
     setLoading(true);
     try {
       const data = await getRole(signal);
+      if (signal?.aborted) return;
       setRoles(data);
     } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") return;
+      if (signal?.aborted || isAbortError(err)) return;
       console.error("Lỗi lấy danh sách vai trò:", err);
       toast.error("Không thể tải danh sách vai trò. Vui lòng thử lại!");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 

@@ -24,6 +24,7 @@ import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
   deletePartnerApi,
   getCountPartner,
@@ -84,7 +85,7 @@ const Partner = () => {
   const [partners, setPartners] = useState<PartnerType[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho đối tác.
@@ -158,13 +159,16 @@ const Partner = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setPartners(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy danh sách đối tác:", err);
         toast.error("Không thể tải danh sách đối tác. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
     [page, filters.type, filters.category, search],
@@ -180,9 +184,10 @@ const Partner = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng đối tác:", err);
       }
     },

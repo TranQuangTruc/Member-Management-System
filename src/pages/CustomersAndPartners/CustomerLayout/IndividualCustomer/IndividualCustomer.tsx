@@ -22,6 +22,7 @@ import {
   FilterMeta,
 } from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
   deleteIndividualCustomer,
   getCountIndividual,
@@ -85,7 +86,7 @@ const IndividualCustomer = () => {
   const [individuals, setIndividuals] = useState<IndividualFormState[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho khách hàng cá nhân.
@@ -174,13 +175,16 @@ const IndividualCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setIndividuals(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy danh sách cá nhân:", err);
         toast.error("Không thể tải danh sách cá nhân. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
     [page, filters.industry, filters.field, filters.boardTitle, search],
@@ -197,9 +201,10 @@ const IndividualCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng cá nhân:", err);
       }
     },
