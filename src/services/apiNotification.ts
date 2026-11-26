@@ -7,7 +7,7 @@ import type {
   NotificationFormValues,
   NotificationItem,
 } from "../types/typesNotification";
-import { withSignal } from "./apiHelper";
+import { handleApiError, withSignal } from "./apiHelper";
 import { NotificationService } from "./generated";
 
 const PAGE_SIZE = 100;
@@ -30,24 +30,28 @@ export const getNotifications = async (
   signal?: AbortSignal,
 ): Promise<NotificationItem[]> => {
   // Lấy danh sách toàn bộ thông báo qua NotificationService
-  const items = new Map<string, NotificationItem>();
-  for (let page = 1; ; page += 1) {
-    const promise = NotificationService.getApiNotification(
-      page,
-      PAGE_SIZE,
-      "0001-01-01T00:00:00Z",
-      "9999-12-31T23:59:59Z",
-      "__@_@__",
-    );
-    const data = await withSignal(promise, signal);
-    if (!Array.isArray(data))
-      throw new Error("Danh sách thông báo không hợp lệ.");
-    const size = items.size;
-    for (const item of data as NotificationDto[])
-      items.set(String(item.id), fromDto(item));
-    if (data.length < PAGE_SIZE) return Array.from(items.values());
-    if (items.size === size)
-      throw new Error("Không thể tải tiếp trang thông báo.");
+  try {
+    const items = new Map<string, NotificationItem>();
+    for (let page = 1; ; page += 1) {
+      const promise = NotificationService.getApiNotification(
+        page,
+        PAGE_SIZE,
+        "0001-01-01T00:00:00Z",
+        "9999-12-31T23:59:59Z",
+        "__@_@__",
+      );
+      const data = await withSignal(promise, signal);
+      if (!Array.isArray(data))
+        throw new Error("Danh sách thông báo không hợp lệ.");
+      const size = items.size;
+      for (const item of data as NotificationDto[])
+        items.set(String(item.id), fromDto(item));
+      if (data.length < PAGE_SIZE) return Array.from(items.values());
+      if (items.size === size)
+        throw new Error("Không thể tải tiếp trang thông báo.");
+    }
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách thông báo thất bại.");
   }
 };
 
@@ -72,14 +76,18 @@ export const createNotification = async (
   if (message) throw new Error(message);
   if (!creator.trim())
     throw new Error("Vui lòng đăng nhập lại trước khi tạo thông báo.");
-  const payload = buildNotificationPayload(values, creator);
-  const data = (await NotificationService.postApiNotification(
-    payload as any,
-  )) as NotificationDto;
-  if (!data || !Number.isSafeInteger(data.id) || data.id <= 0) {
-    throw new Error("Không thể xác nhận thông báo đã được lưu.");
+  try {
+    const payload = buildNotificationPayload(values, creator);
+    const data = (await NotificationService.postApiNotification(
+      payload as any,
+    )) as NotificationDto;
+    if (!data || !Number.isSafeInteger(data.id) || data.id <= 0) {
+      throw new Error("Không thể xác nhận thông báo đã được lưu.");
+    }
+    return fromDto(data);
+  } catch (error) {
+    return handleApiError(error, "Thêm thông báo thất bại.");
   }
-  return fromDto(data);
 };
 
 export const deleteNotification = async (id: string): Promise<boolean> => {
@@ -88,6 +96,10 @@ export const deleteNotification = async (id: string): Promise<boolean> => {
   if (!Number.isSafeInteger(numericId) || numericId <= 0) {
     throw new Error("Mã thông báo không hợp lệ.");
   }
-  await NotificationService.deleteApiNotification(numericId);
-  return true;
+  try {
+    await NotificationService.deleteApiNotification(numericId);
+    return true;
+  } catch (error) {
+    return handleApiError(error, "Xóa thông báo thất bại.");
+  }
 };
