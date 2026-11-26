@@ -73,11 +73,6 @@ export const categorieTabs = [
     path: "/settings/categories/organizations",
     permision: "20.1",
   },
-  {
-    label: "Doanh nghiệp",
-    path: "/settings/categories/enterprises",
-    permision: "21.1",
-  },
 ];
 
 export type Industry = {
@@ -1262,7 +1257,6 @@ const Categorie = () => {
   const isOtherTabRoute = [
     "/settings/categories/certificates",
     "/settings/categories/organizations",
-    "/settings/categories/enterprises",
   ].some((prefix) => pathname.startsWith(prefix));
 
   const isIndustryRoute =
