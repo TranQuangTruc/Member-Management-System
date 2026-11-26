@@ -292,10 +292,10 @@ const FileArchive: React.FC = () => {
 
       <Table<ArchiveFile>
         columns={columns}
-        data={filteredFiles}
+        data={loading ? [] : filteredFiles}
         rowKey="fullName"
         loading={loading || busy}
-        emptyText={error || "Không có dữ liệu phù hợp"}
+        error={Boolean(error)}
       />
 
       <ConfirmModal

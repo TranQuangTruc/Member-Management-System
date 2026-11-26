@@ -299,7 +299,7 @@ const ClubList = <T extends { id: string }>({
           <Table
             columns={tableColumns}
             loading={loading}
-            emptyText={error ? "Không thể tải dữ liệu câu lạc bộ." : "Không có dữ liệu phù hợp"}
+            error={Boolean(error)}
             data={loading ? [] : filtered.slice(
               (currentPage - 1) * CLUB_PAGE_SIZE,
               currentPage * CLUB_PAGE_SIZE,

@@ -114,27 +114,8 @@ const MembershipLevel = () => {
     },
   ];
 
-  if (loading || error) {
-    return (
-      <section className={`content ${styles.card}`} aria-busy={loading}>
-        <h1 className="h1">Danh sách hạng thành viên</h1>
-        <p role={error ? "alert" : "status"}>
-          {loading ? "Đang tải danh sách hạng thành viên…" : error}
-        </p>
-        {!loading && error && (
-          <div className={styles.footer}>
-            <Button
-              text="Thử lại"
-              onClick={() => setRetryCount((value) => value + 1)}
-            />
-          </div>
-        )}
-      </section>
-    );
-  }
-
   return (
-    <section className={`content ${styles.card}`}>
+    <section className={`content ${styles.card}`} aria-busy={loading}>
       <h1 className="h1">Danh sách hạng thành viên</h1>
       <div className={styles["list-content"]}>
         <label className={styles["search-field"]}>
@@ -148,11 +129,21 @@ const MembershipLevel = () => {
         <div className={styles["table-scroll"]}>
           <Table
             columns={columns}
-            data={levels}
+            data={loading ? [] : levels}
             rowKey="id"
+            loading={loading}
+            error={Boolean(error)}
             className={styles["level-table"]}
           />
         </div>
+        {!loading && error && (
+          <div className={styles.footer}>
+            <Button
+              text="Thử lại"
+              onClick={() => setRetryCount((value) => value + 1)}
+            />
+          </div>
+        )}
       </div>
     </section>
   );

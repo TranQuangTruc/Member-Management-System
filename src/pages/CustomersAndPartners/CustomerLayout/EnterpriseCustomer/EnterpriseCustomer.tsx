@@ -28,6 +28,7 @@ import {
   FilterMeta,
 } from "../../../../utils/optionsCustomer";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
+import { isAbortError } from "../../../../services/apiHelper";
 import {
   deleteEnterpriseCustomer,
   getCountEnterprise,
@@ -83,7 +84,8 @@ const EnterpriseCustomer = () => {
   const [enterprises, setEnterprises] = useState<EnterpriseFormValues[]>([]);
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho khách hàng doanh nghiệp.
@@ -165,6 +167,7 @@ const EnterpriseCustomer = () => {
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListEnterprise({
           pageNumber: page,
@@ -176,13 +179,18 @@ const EnterpriseCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setEnterprises(list);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
+        setEnterprises([]);
+        setError(true);
         console.error("Lỗi lấy danh sách doanh nghiệp:", err);
         toast.error("Không thể tải danh sách doanh nghiệp. Vui lòng thử lại!");
       } finally {
-        setLoading(false);
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
       }
     },
     [
@@ -207,9 +215,10 @@ const EnterpriseCustomer = () => {
           searchText: search,
           signal,
         });
+        if (signal?.aborted) return;
         setTotal(count);
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
+        if (signal?.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy số lượng doanh nghiệp:", err);
       }
     },
@@ -442,9 +451,10 @@ const EnterpriseCustomer = () => {
         </ListToolbar>
         <Table<EnterpriseRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
           className={styles.enterpriseTable}
         />
       </div>

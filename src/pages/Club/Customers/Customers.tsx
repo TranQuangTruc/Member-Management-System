@@ -113,6 +113,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
   const { clubs, loading: clubsLoading } = useClubs();
   const [records, setRecords] = useState<ClubCustomer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const club = clubs.find(
     (c) =>
@@ -123,9 +124,15 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
   const fetchCustomers = useCallback(() => {
     // Tải danh sách khách hàng câu lạc bộ từ API
     setLoading(true);
+    setError("");
     getClubCustomers(clubId, kind)
       .then(setRecords)
-      .catch(() => setRecords([]))
+      .catch((err) => {
+        setRecords([]);
+        setError(
+          err instanceof Error ? err.message : "Không thể tải dữ liệu.",
+        );
+      })
       .finally(() => setLoading(false));
   }, [clubId, kind]);
 
@@ -436,6 +443,7 @@ const Customers = ({ kind }: { kind: CustomerKind }) => {
       csvHeaders={headers}
       csvRow={csvRow}
       prepareImport={prepareImport}
+      error={error}
       tableClass={
         styles[kind === "partner" ? "partner-table" : "customer-table"]
       }

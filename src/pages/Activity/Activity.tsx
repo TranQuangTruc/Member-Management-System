@@ -48,6 +48,7 @@ const Activity = () => {
     endDate: "",
   });
   const [page, setPage] = useState(1);
+  const [loadError, setLoadError] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<ActivityRecord | null>(
     null,
   );
@@ -66,6 +67,7 @@ const Activity = () => {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
+    setLoadError(false);
     getActivities({
       from: period.startDate,
       to: period.endDate,
@@ -83,6 +85,7 @@ const Activity = () => {
         if (err.name === "AbortError") return;
         setRecords([]);
         setTotal(0);
+        setLoadError(true);
         toast.error(err.message);
       })
       .finally(() => {
@@ -241,10 +244,11 @@ const Activity = () => {
         <div className={styles["table-scroll"]}>
           <Table
             columns={columns}
-            data={rows}
+            data={loading ? [] : rows}
             rowKey="id"
             className={styles["activity-table"]}
             loading={loading}
+            error={loadError}
           />
         </div>
       </div>

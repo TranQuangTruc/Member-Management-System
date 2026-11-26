@@ -34,6 +34,7 @@ const CommitteeList = () => {
   const { clubs, loading: clubsLoading } = useClubs();
   const [records, setRecords] = useState<BoardRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const club = clubs.find(
     (c) =>
@@ -43,9 +44,17 @@ const CommitteeList = () => {
 
   const fetchCommittees = useCallback(() => {
     setLoading(true);
+    setError("");
     getClubCommittees(clubId)
       .then((data) => setRecords(data))
-      .catch(() => setRecords([]))
+      .catch((err) => {
+        setRecords([]);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải dữ liệu ban điều hành.",
+        );
+      })
       .finally(() => setLoading(false));
   }, [clubId]);
 
@@ -194,6 +203,7 @@ const CommitteeList = () => {
         record.terms,
       ]}
       prepareImport={prepareImport}
+      error={error}
       tableClass={styles["board-table"]}
     />
   );

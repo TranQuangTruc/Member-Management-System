@@ -50,6 +50,7 @@ function CategoryList({
   items,
   setItems,
   loading = false,
+  error = null,
   submitting = false,
   onDelete,
   itemName,
@@ -225,12 +226,12 @@ function CategoryList({
           </div>
         </div>
 
-        {loading && <p role="status">Đang tải dữ liệu...</p>}
-
         <Table<CategoryItem>
           columns={columns}
-          data={paginatedItems}
+          data={loading ? [] : paginatedItems}
           rowKey="code"
+          loading={loading}
+          error={Boolean(error)}
         />
       </div>
 

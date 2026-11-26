@@ -201,23 +201,7 @@ const preventReadOnlyMouseFocus = (
   }
 };
 
-// Component hiển thị trạng thái đang tải dữ liệu.
-const ResourceStatusBanner = ({
-  loading,
-}: {
-  loading?: boolean;
-}) => {
-  if (loading) {
-    return (
-      <p role="status" className={styles.statusText}>
-        Đang tải dữ liệu...
-      </p>
-    );
-  }
-
-  return null;
-};
-
+// Component dùng chung khi có trạng thái cảnh báo.
 export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const context = useOutletContext<IndustryContext>();
   const { setActions } = context;
@@ -225,6 +209,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const {
     items: records,
     loading,
+    error,
     submitting,
     deleteItem,
   } = resource;
@@ -340,15 +325,19 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
         />
       </div>
 
-      <ResourceStatusBanner loading={loading} />
-
       <Table
         columns={columns}
-        data={filteredRecords.slice(
-          (currentPage - 1) * CATEGORY_PAGE_SIZE,
-          currentPage * CATEGORY_PAGE_SIZE,
-        )}
+        data={
+          loading
+            ? []
+            : filteredRecords.slice(
+                (currentPage - 1) * CATEGORY_PAGE_SIZE,
+                currentPage * CATEGORY_PAGE_SIZE,
+              )
+        }
         rowKey="code"
+        loading={loading}
+        error={Boolean(error)}
       />
 
       <Pagination
@@ -389,6 +378,7 @@ export const FieldList = () => {
   const {
     items: fields,
     loading,
+    error,
     submitting,
     deleteItem,
   } = fieldResource;
@@ -529,15 +519,19 @@ export const FieldList = () => {
         />
       </div>
 
-      <ResourceStatusBanner loading={loading} />
-
       <Table
         columns={columns}
-        data={filteredRecords.slice(
-          (currentPage - 1) * CATEGORY_PAGE_SIZE,
-          currentPage * CATEGORY_PAGE_SIZE,
-        )}
+        data={
+          loading
+            ? []
+            : filteredRecords.slice(
+                (currentPage - 1) * CATEGORY_PAGE_SIZE,
+                currentPage * CATEGORY_PAGE_SIZE,
+              )
+        }
         rowKey="code"
+        loading={loading}
+        error={Boolean(error)}
       />
 
       <Pagination
