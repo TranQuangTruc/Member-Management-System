@@ -2,7 +2,7 @@ import { toWildcard, WILDCARD } from "../types/api";
 import type { SearchMemberDto } from "./apiMeeting";
 import type { Attendee } from "../types/typesMeeting";
 import { mapNotificationRecipient } from "../utils/notificationRecipients";
-import { withSignal } from "./apiHelper";
+import { handleApiError, withSignal } from "./apiHelper";
 import { SearchService } from "./generated";
 
 export interface NotificationRecipientQuery {
@@ -21,22 +21,26 @@ export const getNotificationRecipientPage = async (
   signal?: AbortSignal,
 ): Promise<Attendee[]> => {
   // Lấy danh sách người nhận thông báo có phân trang qua SearchService
-  const promise = SearchService.getApiSearch(
-    query.memberType,
-    toWildcard(query.field),
-    toWildcard(query.market),
-    toWildcard(query.targetCustomer),
-    toWildcard(query.size),
-    query.pageNumber,
-    query.pageSize,
-    query.searchText || WILDCARD,
-  );
-  const data = await withSignal(promise, signal);
-  if (!Array.isArray(data))
-    throw new Error("Danh sách người nhận không hợp lệ.");
-  return (data as SearchMemberDto[]).map((member) =>
-    mapNotificationRecipient(member, query.memberType),
-  );
+  try {
+    const promise = SearchService.getApiSearch(
+      query.memberType,
+      toWildcard(query.field),
+      toWildcard(query.market),
+      toWildcard(query.targetCustomer),
+      toWildcard(query.size),
+      query.pageNumber,
+      query.pageSize,
+      query.searchText || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    if (!Array.isArray(data))
+      throw new Error("Danh sách người nhận không hợp lệ.");
+    return (data as SearchMemberDto[]).map((member) =>
+      mapNotificationRecipient(member, query.memberType),
+    );
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách người nhận thất bại.");
+  }
 };
 
 export const getNotificationRecipientCount = async (
@@ -44,18 +48,22 @@ export const getNotificationRecipientCount = async (
   signal?: AbortSignal,
 ): Promise<number> => {
   // Đếm tổng số lượng người nhận thông báo qua SearchService
-  const promise = SearchService.getApiSearchCount(
-    query.memberType,
-    toWildcard(query.field),
-    toWildcard(query.market),
-    toWildcard(query.targetCustomer),
-    toWildcard(query.size),
-    String(query.pageNumber),
-    String(query.pageSize),
-    query.searchText || WILDCARD,
-  );
-  const data = await withSignal(promise, signal);
-  return typeof data === "number" ? data : (data?.count ?? 0);
+  try {
+    const promise = SearchService.getApiSearchCount(
+      query.memberType,
+      toWildcard(query.field),
+      toWildcard(query.market),
+      toWildcard(query.targetCustomer),
+      toWildcard(query.size),
+      String(query.pageNumber),
+      String(query.pageSize),
+      query.searchText || WILDCARD,
+    );
+    const data = await withSignal(promise, signal);
+    return typeof data === "number" ? data : (data?.count ?? 0);
+  } catch (error) {
+    return handleApiError(error, "Lấy danh sách người nhận thất bại.");
+  }
 };
 
 export const getNotificationRecipients = async (

@@ -48,12 +48,17 @@ export const splitRecipientValues = (value: RecipientValue): string[] => {
   return Array.from(new Set(values.filter(Boolean)));
 };
 
-export const recipientFilterCode = (value: string, key: FilterKey): string => {
+export const recipientFilterCode = (
+  value: string,
+  key: FilterKey,
+  catalog?: Option[],
+): string => {
   const normalized = value.trim();
   if (key === "memberType" && memberTypeCodes[normalized])
     return memberTypeCodes[normalized];
+  const source = catalog ?? recipientCatalogs[key];
   return (
-    recipientCatalogs[key].find(
+    source.find(
       (option) => option.value === normalized || option.label === normalized,
     )?.value ?? normalized
   );
@@ -113,16 +118,18 @@ export const getRecipientFilterOptions = (
   attendees: Attendee[],
   key: FilterKey,
   currentValue = "",
+  catalog?: Option[],
 ): Option[] => {
+  const source = catalog ?? recipientCatalogs[key];
   const options = new Map(
-    recipientCatalogs[key].map((option) => [option.value, option]),
+    source.map((option) => [option.value, option]),
   );
   const values = attendees.reduce<string[]>(
     (result, attendee) => result.concat(splitRecipientValues(attendee[key])),
     [currentValue],
   );
   for (const value of values.filter(Boolean)) {
-    const code = recipientFilterCode(value, key);
+    const code = recipientFilterCode(value, key, source);
     if (!options.has(code)) options.set(code, { value: code, label: value });
   }
   return Array.from(options.values());
