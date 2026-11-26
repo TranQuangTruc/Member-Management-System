@@ -29,6 +29,7 @@ function RoleManagement() {
   const { hasPermission } = usePermission();
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -38,12 +39,15 @@ function RoleManagement() {
   // Tải danh sách vai trò từ hệ thống qua API.
   const fetchRoles = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
+    setError(false);
     try {
       const data = await getRole(signal);
       if (signal?.aborted) return;
       setRoles(data);
     } catch (err) {
       if (signal?.aborted || isAbortError(err)) return;
+      setRoles([]);
+      setError(true);
       console.error("Lỗi lấy danh sách vai trò:", err);
       toast.error("Không thể tải danh sách vai trò. Vui lòng thử lại!");
     } finally {
@@ -180,10 +184,11 @@ function RoleManagement() {
         <div>
           <Table<Role>
             columns={columns}
-            data={paginatedRoles}
+            data={loading ? [] : paginatedRoles}
             rowKey="id"
             className={styles.table}
             loading={loading}
+            error={error}
           />
         </div>
       </div>

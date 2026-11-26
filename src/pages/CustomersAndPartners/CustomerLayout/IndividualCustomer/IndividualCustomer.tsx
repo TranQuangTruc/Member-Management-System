@@ -87,6 +87,7 @@ const IndividualCustomer = () => {
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho khách hàng cá nhân.
@@ -165,6 +166,7 @@ const IndividualCustomer = () => {
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListIndividual({
           pageNumber: page,
@@ -179,6 +181,8 @@ const IndividualCustomer = () => {
         setIndividuals(list);
       } catch (err) {
         if (signal?.aborted || isAbortError(err)) return;
+        setIndividuals([]);
+        setError(true);
         console.error("Lỗi lấy danh sách cá nhân:", err);
         toast.error("Không thể tải danh sách cá nhân. Vui lòng thử lại!");
       } finally {
@@ -440,9 +444,10 @@ const IndividualCustomer = () => {
         </ListToolbar>
         <Table<IndividualRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
         />
       </div>
 

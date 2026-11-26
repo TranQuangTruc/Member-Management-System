@@ -300,11 +300,7 @@ const Notification: React.FC = () => {
           data={loading ? [] : rows}
           rowKey="id"
           loading={loading}
-          emptyText={
-            loadError
-              ? "Không thể tải dữ liệu thông báo."
-              : "Không có dữ liệu phù hợp"
-          }
+          error={Boolean(loadError)}
         />
       </div>
 

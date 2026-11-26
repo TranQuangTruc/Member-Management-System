@@ -73,7 +73,8 @@ const MembershipFee = () => {
   };
 
   const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedLoginCode, setSelectedLoginCode] = useState<string | null>(
     null,
@@ -83,6 +84,7 @@ const MembershipFee = () => {
   const fetchPayments = useCallback(async (signal?: AbortSignal) => {
     try {
       setIsLoading(true);
+      setLoadError(false);
 
       const paymentData = await getPayments(signal);
 
@@ -97,6 +99,8 @@ const MembershipFee = () => {
         return;
       }
 
+      setPaymentRecords([]);
+      setLoadError(true);
       toast.error(
         error instanceof Error
           ? error.message
@@ -333,17 +337,15 @@ const MembershipFee = () => {
         />
       </div>
 
-      {isLoading ? (
-        <p role="status">Đang tải danh sách hội phí...</p>
-      ) : (
-        <Table
-          columns={columns}
-          data={tableRows}
-          rowKey={(row) => (row.kind === "fee" ? row.fee.loginCode : "total")}
-          className={styles.table}
-          hasTotalRow
-        />
-      )}
+      <Table
+        columns={columns}
+        data={isLoading ? [] : tableRows}
+        rowKey={(row) => (row.kind === "fee" ? row.fee.loginCode : "total")}
+        className={styles.table}
+        hasTotalRow={tableRows.length > 0}
+        loading={isLoading}
+        error={loadError}
+      />
 
       <Pagination
         total={filteredRecords.length}

@@ -47,6 +47,7 @@ function AdminAccount() {
   const [accounts, setAccounts] = useState<AdminAccountModel[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedAccount, setSelectedAccount] =
     useState<AdminAccountModel | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -69,6 +70,7 @@ function AdminAccount() {
   // Tải danh sách tài khoản quản trị và vai trò từ API qua AbortController.
   const fetchAccounts = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
+    setError(false);
     try {
       const [accountList, roleList] = await Promise.all([
         getListAdminAccount({ signal }),
@@ -96,6 +98,8 @@ function AdminAccount() {
       }
     } catch (err) {
       if (signal?.aborted || isAbortError(err)) return;
+      setAccounts([]);
+      setError(true);
       console.error("Lỗi lấy danh sách tài khoản:", err);
       toast.error("Không thể tải danh sách tài khoản. Vui lòng thử lại!");
     } finally {
@@ -326,9 +330,10 @@ function AdminAccount() {
 
         <Table<AdminAccountRow>
           columns={columns}
-          data={tableAccounts}
+          data={loading ? [] : tableAccounts}
           rowKey="username"
           loading={loading}
+          error={error}
           className={styles.table}
         />
       </div>

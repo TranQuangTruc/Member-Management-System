@@ -86,6 +86,7 @@ const Partner = () => {
   const [deleteCode, setDeleteCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho đối tác.
@@ -150,6 +151,7 @@ const Partner = () => {
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListPartner({
           pageNumber: page,
@@ -163,6 +165,8 @@ const Partner = () => {
         setPartners(list);
       } catch (err) {
         if (signal?.aborted || isAbortError(err)) return;
+        setPartners([]);
+        setError(true);
         console.error("Lỗi lấy danh sách đối tác:", err);
         toast.error("Không thể tải danh sách đối tác. Vui lòng thử lại!");
       } finally {
@@ -395,9 +399,10 @@ const Partner = () => {
         </ListToolbar>
         <Table<PartnerRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
         />
       </div>
 

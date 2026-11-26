@@ -436,14 +436,7 @@ const Sponsor = () => {
 
   const emptyText = !canRead
     ? "Bạn không có quyền xem tài trợ."
-    : error
-      ? "Không thể tải dữ liệu tài trợ."
-      : search.trim() ||
-          dateRange.startDate ||
-          dateRange.endDate ||
-          filters.memberCode
-        ? "Không tìm thấy tài trợ phù hợp với bộ lọc."
-        : "Chưa có dữ liệu tài trợ.";
+    : undefined;
 
   return (
     <section
@@ -480,6 +473,7 @@ const Sponsor = () => {
         className={styles.table}
         hasTotalRow={rows.length > 0}
         loading={loading}
+        error={Boolean(error)}
         emptyText={emptyText}
       />
       {total !== null && (

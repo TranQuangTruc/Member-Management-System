@@ -72,6 +72,7 @@ const Member = () => {
   const [committees, setCommittees] = useState<CommitteeMemberFormState[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
 
   const {
@@ -129,6 +130,7 @@ const Member = () => {
   const fetchList = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setError(false);
       try {
         const list = await getListCommittee({
           pageNumber: page,
@@ -141,6 +143,8 @@ const Member = () => {
         setCommittees(list);
       } catch (err) {
         if (signal?.aborted || isAbortError(err)) return;
+        setCommittees([]);
+        setError(true);
         console.error("Lỗi lấy danh sách ban chấp hành:", err);
         toast.error("Không thể tải danh sách ban chấp hành. Vui lòng thử lại!");
       } finally {
@@ -353,9 +357,10 @@ const Member = () => {
         </ListToolbar>
         <Table<CommitteeRow>
           columns={columns}
-          data={rows}
+          data={loading ? [] : rows}
           rowKey="loginCode"
           loading={loading}
+          error={error}
         />
       </div>
       <div>
