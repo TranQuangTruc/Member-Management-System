@@ -7,6 +7,8 @@ import { emptyFilters } from "../../../constants/meeting";
 import { recipientFilterFields } from "../../../constants/notification";
 import Pagination from "../../../components/Pagination/Pagination";
 import useTableParams from "../../../hooks/useTableParams";
+import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
+import { toast } from "../../../utils/toast";
 import {
   getNotificationRecipientPage,
   getNotificationRecipientCount,
@@ -55,6 +57,21 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
     defaultFilters: emptyFilters,
   });
 
+  const { fields, markets, targetCustomers } = useCategoryOptions({
+    fields: true,
+    markets: true,
+    targetCustomers: true,
+  });
+
+  const categoryCatalogs = useMemo<Partial<Record<FilterKey, FilterOption[]>>>(
+    () => ({
+      field: fields,
+      market: markets,
+      targetCustomer: targetCustomers,
+    }),
+    [fields, markets, targetCustomers],
+  );
+
   const shown = useMemo(
     () => filterNotificationRecipients(attendees, filters),
     [attendees, filters],
@@ -76,7 +93,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   } | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!serverPagination) return;
@@ -109,12 +125,13 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         onRecipientsLoaded?.(items);
       } catch (reason) {
         if (!controller.signal.aborted) {
-          setResult(null);
-          setLoadError(
+          const message =
             reason instanceof Error
               ? reason.message
-              : "Không thể tải người nhận.",
-          );
+              : "Lấy danh sách người nhận thất bại.";
+          setResult(null);
+          setLoadError(message);
+          toast.error(message);
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -130,7 +147,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
     page,
     setPage,
     onRecipientsLoaded,
-    attempt,
   ]);
 
   const remoteMode = serverPagination;
@@ -176,16 +192,22 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
       <div className={styles.toolbar}>
         <div className={styles.filters}>
           {recipientFilterFields.map(({ key, label }) => {
+            const catalog = categoryCatalogs[key];
             const options: FilterOption[] = [
               { label: "Tất cả", value: "" },
-              ...getRecipientFilterOptions(attendees, key, filters[key]),
+              ...getRecipientFilterOptions(
+                attendees,
+                key,
+                filters[key],
+                catalog,
+              ),
             ];
             return (
               <Filter
                 key={key}
                 label={label}
                 options={options}
-                value={recipientFilterCode(filters[key] || "", key)}
+                value={recipientFilterCode(filters[key] || "", key, catalog)}
                 onChange={(value) => handleFilter(key, value)}
               />
             );
@@ -197,19 +219,6 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         <p role="status" aria-label="Đang tải người nhận">
           Đang tải danh sách người nhận...
         </p>
-      ) : remoteMode && loadError ? (
-        <div role="alert">
-          <p>{loadError}</p>
-          <button
-            type="button"
-            onClick={() => {
-              countCache.current.delete(criteriaKey);
-              setAttempt((previous) => previous + 1);
-            }}
-          >
-            Thử lại
-          </button>
-        </div>
       ) : compact ? (
         <CompactRecipients
           attendees={pageRecipients}

@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import styles from "./Notification.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
-import Button from "../../components/Button/Button";
 import DateRangePicker, {
   type DateRangeValue,
 } from "../../components/DateRangePicker/DateRangePicker";
@@ -98,10 +97,13 @@ const Notification: React.FC = () => {
       if (!signal?.aborted) setItems(next);
     } catch (reason) {
       if (!signal?.aborted) {
+        const message =
+          reason instanceof Error
+            ? reason.message
+            : "Lấy danh sách thông báo thất bại.";
         setItems([]);
-        setLoadError(
-          reason instanceof Error ? reason.message : "Không thể tải thông báo.",
-        );
+        setLoadError(message);
+        toast.error(message);
       }
     } finally {
       if (!signal?.aborted) setLoading(false);
@@ -293,16 +295,17 @@ const Notification: React.FC = () => {
             onChange={setSearchInput}
           />
         </div>
-        {loading ? (
-          <p role="status">Đang tải thông báo...</p>
-        ) : loadError ? (
-          <>
-            <p role="alert">{loadError}</p>
-            <Button text="Thử lại" onClick={() => void loadItems()} />
-          </>
-        ) : (
-          <Table<NotificationItem> columns={columns} data={rows} rowKey="id" />
-        )}
+        <Table<NotificationItem>
+          columns={columns}
+          data={loading ? [] : rows}
+          rowKey="id"
+          loading={loading}
+          emptyText={
+            loadError
+              ? "Không thể tải dữ liệu thông báo."
+              : "Không có dữ liệu phù hợp"
+          }
+        />
       </div>
 
       <Pagination
