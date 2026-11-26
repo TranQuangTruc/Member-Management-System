@@ -15,6 +15,14 @@ export const activeOptions: Option[] = [
   { label: "Ngưng hoạt động", value: "inactive" },
 ];
 
+export const memberTypeOptions: Option[] = [
+  { value: "1", label: "Ban chấp hành" },
+  { value: "2", label: "Khách hàng doanh nghiệp" },
+  { value: "3", label: "Khách hàng cá nhân" },
+  { value: "4", label: "Đối tác doanh nghiệp" },
+  { value: "5", label: "Đối tác cá nhân" },
+];
+
 export const sizeOptions: Option[] = [
   { label: "50 - 100 người", value: "50-100" },
   { label: "100 - 200 người", value: "100-200" },

@@ -4,19 +4,14 @@ import styles from "./CalendarForm.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
+import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
 import {
-  cancelMeeting,
-  getAttendees,
+  formFromMeeting,
   getMeetingById,
-  updateMeeting,
-} from "../../services/calendarService";
-import { formFromMeeting, getMeetingStatus } from "../../utils/meeting";
+  getMeetingStatus,
+} from "../../utils/meeting";
 import { toast } from "../../utils/toast";
-import type {
-  Attendee,
-  Meeting,
-  MeetingFormValues,
-} from "../../types/typesMeeting";
+import type { Meeting, MeetingFormValues } from "../../types/typesMeeting";
 
 /** Trang Chỉnh sửa lịch họp / lịch sự kiện (loại lấy theo dữ liệu của lịch) */
 const CalendarEdit: React.FC = () => {
@@ -24,19 +19,15 @@ const CalendarEdit: React.FC = () => {
   const { id = "" } = useParams();
 
   const [item, setItem] = useState<Meeting | null>(null);
-  const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  // Tải lịch + danh sách khách hàng
+  // Tải lịch (danh sách người tham dự do MeetingForm tự tải qua hook)
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    Promise.all([getMeetingById(id), getAttendees(controller.signal)])
-      .then(([m, a]) => {
-        setItem(m);
-        setAttendees(a);
-      })
+    getMeetingById(id)
+      .then(setItem)
       .catch((err) => {
         if (err.name === "AbortError") return;
         setItem(null);
@@ -84,7 +75,6 @@ const CalendarEdit: React.FC = () => {
         <MeetingForm
           mode="edit"
           kind={item.type}
-          attendees={attendees}
           initialValues={formFromMeeting(item)}
           onSubmit={handleSubmit}
           onCancel={() => navigate(listRoute)}

@@ -1,12 +1,25 @@
 import { WILDCARD } from "../types/api";
-import type { ActivityRecord } from "../types/typesActivity";
+import type { ActivityRecord, ActivityValues } from "../types/typesActivity";
 import {
   ActivityBackendDto,
-  ActivityMutationDto,
   mapApiToActivity,
+  mapFormToApiActivity,
 } from "../utils/mapper/mapperActivity";
+import { toast } from "../utils/toast";
 import { handleApiError, withSignal } from "./apiHelper";
 import { EventService } from "./generated";
+
+// Khoảng ngày rộng dùng khi không lọc theo thời gian.
+export const ALL_FROM = "1900-01-01";
+export const ALL_TO = "2999-12-31";
+
+// Số hoạt động tối đa lấy về khi tìm chi tiết theo ID (backend chưa có API lấy theo ID).
+const LOOKUP_PAGE_SIZE = 1000;
+
+export interface ActivityPageResult {
+  items: ActivityRecord[];
+  total: number;
+}
 
 export interface GetListActivityProps {
   from: string;
@@ -90,34 +103,105 @@ export const joinActivity = async (
   }
 };
 
-export const addActivity = async (
-  payload: ActivityMutationDto,
-): Promise<unknown> => {
+// Toast lỗi rồi ném lại để trang xử lý tiếp
+const failWithToast = (error: unknown, fallbackMessage: string): never => {
+  try {
+    return handleApiError(error, fallbackMessage);
+  } catch (normalized) {
+    toast.error((normalized as Error).message);
+    throw normalized;
+  }
+};
+
+interface GetActivitiesProps {
+  from?: string; // yyyy-mm-dd, bỏ trống = không giới hạn
+  to?: string;
+  pageNumber?: number;
+  pageSize?: number;
+  searchText?: string;
+  signal?: AbortSignal;
+}
+
+/** Một trang hoạt động và tổng số bản ghi (cho phân trang) */
+export const getActivities = async ({
+  from,
+  to,
+  pageNumber = 1,
+  pageSize = 6,
+  searchText,
+  signal,
+}: GetActivitiesProps = {}): Promise<ActivityPageResult> => {
+  const range = {
+    from: from || ALL_FROM,
+    to: to || ALL_TO,
+    searchText,
+    signal,
+  };
+  const [items, total] = await Promise.all([
+    getListActivity({ ...range, pageNumber, pageSize }),
+    getCountActivity(range),
+  ]);
+  return { items, total };
+};
+
+/** Chi tiết 1 hoạt động (null nếu không có) */
+export const getActivityById = async (
+  id: string,
+  signal?: AbortSignal,
+): Promise<ActivityRecord | null> => {
+  const items = await getListActivity({
+    from: ALL_FROM,
+    to: ALL_TO,
+    pageNumber: 1,
+    pageSize: LOOKUP_PAGE_SIZE,
+    signal,
+  });
+  return items.find((item) => item.id === id) ?? null;
+};
+
+/** Thêm hoạt động mới */
+export const createActivity = async (
+  values: ActivityValues,
+  organizer: string,
+): Promise<void> => {
   // Thêm hoạt động sự kiện mới qua EventService
   try {
-    return await EventService.postApiEvent(payload as any);
+    await EventService.postApiEvent(
+      mapFormToApiActivity(values, 0, organizer) as any,
+    );
   } catch (error) {
-    return handleApiError(error, "Thêm hoạt động thất bại");
+    return failWithToast(error, "Thêm hoạt động thất bại");
   }
+  toast.success(`Đã thêm ${values.name}`);
 };
 
-export const updateActivity = async (
-  eventId: number,
-  payload: ActivityMutationDto,
-): Promise<unknown> => {
+/** Cập nhật hoạt động (giữ người tổ chức cũ) */
+export const editActivity = async (
+  prev: ActivityRecord,
+  values: ActivityValues,
+): Promise<void> => {
+  const eventId = Number(prev.id);
   // Cập nhật thông tin hoạt động sự kiện qua EventService
   try {
-    return await EventService.putApiEvent(eventId, payload as any);
+    await EventService.putApiEvent(
+      eventId,
+      mapFormToApiActivity(values, eventId, prev.organizer ?? "") as any,
+    );
   } catch (error) {
-    return handleApiError(error, "Cập nhật hoạt động thất bại");
+    return failWithToast(error, "Cập nhật hoạt động thất bại");
   }
+  toast.success(values.name, "Đã cập nhật");
 };
 
-export const deleteActivity = async (eventId: number): Promise<unknown> => {
+/** Xóa hoạt động */
+export const removeActivity = async (
+  activity: ActivityRecord,
+): Promise<void> => {
   // Xóa hoạt động sự kiện theo mã ID qua EventService
   try {
-    return await EventService.deleteApiEvent(eventId);
+    await EventService.deleteApiEvent(Number(activity.id));
   } catch (error) {
-    return handleApiError(error, "Xóa hoạt động thất bại");
+    return failWithToast(error, "Xóa hoạt động thất bại");
   }
+  toast.success(`Đã xóa ${activity.name}`);
 };
