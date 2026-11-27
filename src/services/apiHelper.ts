@@ -116,6 +116,28 @@ const normalizeReasonText = (raw: string): string => {
   if (!candidate || /^An error occurred while saving the entity changes/i.test(candidate)) {
     return "";
   }
+
+  // Dịch và ẩn thông tin nhạy cảm trong các thông báo nghiệp vụ phổ biến từ backend.
+  if (/A customer or member with this login code already exists\.?/i.test(candidate)) {
+    return "Mã đăng nhập đã tồn tại trong hệ thống.";
+  }
+
+  const contactEmailMatch = candidate.match(
+    /Contact có email\s+(['"]?[^'"\s]+['"]?)\s+đã thuộc khách hàng\b/i,
+  );
+  if (contactEmailMatch) {
+    return `Contact có email ${contactEmailMatch[1]} đã tồn tại.`;
+  }
+
+  const requiredFieldMatch = candidate.match(/^The\s+(.+?)\s+field is required\.?$/i);
+  if (requiredFieldMatch) {
+    return `Thiếu thông tin bắt buộc (${requiredFieldMatch[1]}).`;
+  }
+
+  if (/A possible object cycle was detected/i.test(candidate)) {
+    return "Không thể xử lý phản hồi từ hệ thống.";
+  }
+
   return candidate.length > MAX_REASON_LENGTH
     ? `${candidate.slice(0, MAX_REASON_LENGTH - 3)}...`
     : candidate;
@@ -163,7 +185,7 @@ export const extractApiErrorReason = (error: unknown): string => {
     return extractReasonFromBody(error.body);
   }
   if (error instanceof ApiStatusError) {
-    return error.message;
+    return normalizeReasonText(error.message) || error.message;
   }
   if (error instanceof Error && error.message) {
     return normalizeReasonText(error.message);
@@ -171,16 +193,19 @@ export const extractApiErrorReason = (error: unknown): string => {
   return "";
 };
 
-export const formatApiToastError = (
+// Hiển thị toast lỗi gọn: title là thao tác thất bại, message chỉ nêu nguyên nhân.
+export const showApiErrorToast = (
+  toastFn: (message: string, title?: string) => void,
   error: unknown,
-  fallbackMessage: string,
-): string => {
-  if (error instanceof ApiStatusError) {
-    return error.message || fallbackMessage;
+  title: string,
+  fallbackDetail = "Vui lòng kiểm tra lại thông tin và thử lại.",
+): void => {
+  let detail = extractApiErrorReason(error);
+  const prefix = `${title}:`;
+  if (detail.startsWith(prefix)) {
+    detail = normalizeReasonText(detail.slice(prefix.length)) || detail.slice(prefix.length).trim();
   }
-  const reason = extractApiErrorReason(error);
-  if (!reason || reason === fallbackMessage) return fallbackMessage;
-  return `${fallbackMessage}: ${reason}`;
+  toastFn(!detail || detail === title ? fallbackDetail : detail, title);
 };
 
 // Chuẩn hóa lỗi API giữa ApiError và các lỗi hệ thống khác

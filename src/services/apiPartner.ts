@@ -9,8 +9,8 @@ import {
 import {
   ApiStatusError,
   extractReasonFromBody,
-  formatApiToastError,
   handleApiError,
+  showApiErrorToast,
   withSignal,
 } from "./apiHelper";
 import { PartnerService } from "./generated";
@@ -114,7 +114,7 @@ export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
       res.status === 204 ? null : await res.json().catch(() => null);
     if (dataResult && typeof dataResult === "object" && "loginCode" in dataResult && !dataResult.loginCode) {
       throw new ApiStatusError(
-        "Thêm đối tác thất bại: Máy chủ không lưu được dữ liệu đối tác",
+        "Thêm đối tác thất bại: Không thể lưu thông tin đối tác, vui lòng thử lại sau.",
         500,
       );
     }
@@ -122,7 +122,7 @@ export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
     toast.success(`Đã thêm đối tác ${saved.loginCode} - ${saved.name}`);
     return saved;
   } catch (error) {
-    toast.error(formatApiToastError(error, "Thêm đối tác thất bại"));
+    showApiErrorToast(toast.error, error, "Thêm đối tác thất bại");
     return handleApiError(error, "Thêm đối tác thất bại");
   }
 };
@@ -152,7 +152,7 @@ export const updatePartnerApi = async (
     const data = await res.json().catch(() => null);
     if (data && typeof data === "object" && "loginCode" in data && !data.loginCode) {
       throw new ApiStatusError(
-        "Cập nhật đối tác thất bại: Máy chủ không lưu được dữ liệu đối tác",
+        "Cập nhật đối tác thất bại: Không thể lưu thông tin đối tác, vui lòng thử lại sau.",
         500,
       );
     }
@@ -160,7 +160,7 @@ export const updatePartnerApi = async (
     toast.success(`${updated.loginCode} - ${updated.name}`, "Đã cập nhập");
     return updated;
   } catch (error) {
-    toast.error(formatApiToastError(error, "Cập nhật đối tác thất bại"));
+    showApiErrorToast(toast.error, error, "Cập nhật đối tác thất bại");
     return handleApiError(error, "Cập nhật đối tác thất bại");
   }
 };
@@ -207,7 +207,7 @@ export const deletePartnerApi = async (
     toast.success(`Đã xóa đối tác ${loginCode}`);
     return true;
   } catch (error) {
-    toast.error(formatApiToastError(error, "Xóa đối tác thất bại"));
+    showApiErrorToast(toast.error, error, "Xóa đối tác thất bại");
     return handleApiError(error, "Xóa đối tác thất bại");
   }
 };
