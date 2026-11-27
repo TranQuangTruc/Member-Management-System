@@ -165,11 +165,15 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
       );
   const startIndex = (currentPage - 1) * RECIPIENT_PAGE_SIZE;
   // Đổi điều kiện của pageRecipients sang !loadError && result ? result.items : [] để giữ dữ liệu cũ trong lúc chuyển trang
-  const pageRecipients = remoteMode
-    ? !loadError && result
-      ? result.items
-      : []
-    : shown.slice(startIndex, startIndex + RECIPIENT_PAGE_SIZE);
+  const pageRecipients = useMemo(
+    () =>
+      remoteMode
+        ? !loadError && result
+          ? result.items
+          : []
+        : shown.slice(startIndex, startIndex + RECIPIENT_PAGE_SIZE),
+    [remoteMode, loadError, result, shown, startIndex],
+  );
 
   // đổi sang tên cho 3 cột field, market, targetCustomer bằng fields, markets, targetCustomers lấy từ useCategoryOptions, rồi truyền attendees={displayedRecipients} vào <CompactRecipients> và <AttendeeTable>.
   const displayedRecipients = useMemo(
