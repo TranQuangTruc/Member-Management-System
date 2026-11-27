@@ -6,28 +6,24 @@ import type {
   MainContext,
   PageAction,
 } from "../../layouts/MainScreen/MainScreen";
+import {
+  getContactInfo,
+  type SystemContactInfo,
+} from "../../services/apiContact";
+import { isAbortError } from "../../services/apiHelper";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import { usePermission } from "../../hooks/usePermission";
+import { toast } from "../../utils/toast";
 
 import styles from "./Contact.module.css";
 
-type ContactInfo = {
-  hotline: string;
-  website: string;
-  fanpage: string;
-  email: string;
-  address: string;
-  coordinates: string;
-};
-
-const initialContactInfo: ContactInfo = {
-  hotline: "(+84) 283 932 0999",
-  website: "www.hca.org.vn",
-  fanpage: "HCAVietNam",
-  email: "hca@hca.org.vn",
-  address:
-    "224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh",
-  coordinates: "10.782095897064256, 106.68896174907589",
+const EMPTY_CONTACT_INFO: SystemContactInfo = {
+  hotline: "",
+  website: "",
+  fanpage: "",
+  email: "",
+  address: "",
+  coordinates: "",
 };
 
 const contactFields = [
@@ -46,27 +42,46 @@ const Contact = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
 
-  const [contactData, setContactData] = useState<ContactInfo>(() => {
+  const [contactData, setContactData] = useState<SystemContactInfo>(() => {
     const savedInfo = location.state?.contactInfo as
-      Partial<ContactInfo> | undefined;
+      | Partial<SystemContactInfo>
+      | undefined;
 
     return {
-      ...initialContactInfo,
+      ...EMPTY_CONTACT_INFO,
       ...savedInfo,
     };
   });
 
+  // Tai thong tin lien he tu API khi mo trang.
+  useEffect(() => {
+    const controller = new AbortController();
+    getContactInfo(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setContactData(data);
+      })
+      .catch((error) => {
+        if (isAbortError(error) || controller.signal.aborted) return;
+        console.error("Không thể tải thông tin liên hệ:", error);
+        toast.error("Không thể tải thông tin liên hệ.");
+      });
+
+    return () => controller.abort();
+  }, []);
+
   // Nhan thong tin tu trang chinh sua va xoa state khoi lich su.
   useEffect(() => {
     const savedInfo = location.state?.contactInfo as
-      Partial<ContactInfo> | undefined;
+      | Partial<SystemContactInfo>
+      | undefined;
 
     if (!savedInfo) return;
 
-    setContactData({
-      ...initialContactInfo,
+    setContactData((previous) => ({
+      ...previous,
       ...savedInfo,
-    });
+    }));
 
     navigate(location.pathname, {
       replace: true,

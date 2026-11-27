@@ -1,4 +1,4 @@
-import type { ContactInfo } from "../../pages/Contact/ContactEdit";
+import type { SystemContactInfo } from "../../services/apiContact";
 import type { Errors } from "./validateCommon";
 import {
   checkRequired,
@@ -9,6 +9,7 @@ import {
 } from "./validateCommon";
 
 const WEBSITE_REGEX = /^(https?:\/\/)?([\w-]+\.)+[a-zA-Z]{2,}(\/\S*)?$/;
+const COORDINATES_REGEX = /^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/;
 
 /**
  * Validate tung truong thong tin lien he khi dang nhap lieu (Real-time).
@@ -31,13 +32,19 @@ export const validateContactField = (
     }
   }
 
+  if (fieldName === "coordinates") {
+    if (value?.trim() && !COORDINATES_REGEX.test(value.trim())) {
+      return "Tọa độ không hợp lệ (ví dụ: 10.782095, 106.688961)";
+    }
+  }
+
   return undefined;
 };
 
 /**
  * Validate toan bo form thong tin lien he khi submit.
  */
-export const validateContact = (values: ContactInfo): Errors => {
+export const validateContact = (values: SystemContactInfo): Errors => {
   const errors: Errors = {};
 
   // Kiem tra cac truong bat buoc.
@@ -61,6 +68,12 @@ export const validateContact = (values: ContactInfo): Errors => {
   // Kiem tra dinh dang email.
   if (!errors.email) {
     checkEmail(errors, "email", values.email);
+  }
+
+  // Kiem tra dinh dang toa do neu co nhap.
+  if (values.coordinates?.trim()) {
+    const error = validateContactField("coordinates", values.coordinates);
+    if (error) errors.coordinates = error;
   }
 
   return errors;

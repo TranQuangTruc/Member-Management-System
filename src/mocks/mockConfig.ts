@@ -44,6 +44,7 @@ export const mockConfig = {
     process.env.REACT_APP_MOCK_NOTIFICATION,
   ),
   document: getMockFlag("document", process.env.REACT_APP_MOCK_DOCUMENT),
+  contact: getMockFlag("contact", process.env.REACT_APP_MOCK_CONTACT),
 };
 
 // Kiểm tra endpoint có được chuyển tiếp (passthrough) ra backend thật hay không

@@ -4,6 +4,7 @@ import { authHandlers } from "./handlers/auth";
 import { categoryHandlers } from "./handlers/category";
 import { clubHandlers } from "./handlers/club";
 import { committeeHandlers } from "./handlers/committee";
+import { contactHandlers } from "./handlers/contact";
 import { documentHandlers } from "./handlers/document";
 import { enterpriseCustomerHandlers } from "./handlers/enterpriseCustomer";
 import { individualCustomerHandlers } from "./handlers/individualCustomer";
@@ -37,4 +38,5 @@ export const handlers = [
   ...(isTestEnv || mockConfig.club ? clubHandlers : []),
   ...(isTestEnv || mockConfig.notification ? notificationHandlers : []),
   ...(isTestEnv || mockConfig.document ? documentHandlers : []),
+  ...(isTestEnv || mockConfig.contact ? contactHandlers : []),
 ];
