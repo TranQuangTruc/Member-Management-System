@@ -30,7 +30,7 @@ import {
   getCountPartner,
   getListPartner,
 } from "../../../../services/apiPartner";
-import { Partner as PartnerType } from "../../../../types/typesPartner";
+import { Partner as PartnerType, PartnerType as PartnerKind } from "../../../../types/typesPartner";
 
 const PAGE_SIZE = 6;
 
@@ -39,6 +39,7 @@ type PartnerRow = {
   cardCode: string;
   name: string;
   partnerType: string;
+  partnerTypeCode: PartnerKind;
   category: string;
   isActive: boolean;
 };
@@ -72,6 +73,7 @@ const handleToPartnerRow = (partners: PartnerType[]): PartnerRow[] => {
       item.partnerType === "individual"
         ? "Đối tác cá nhân"
         : "Đối tác doanh nghiệp",
+    partnerTypeCode: item.partnerType,
     category: item.category === "intl" ? "Quốc tế" : "Việt Nam",
     isActive: Boolean(item.isActive),
   }));
@@ -90,12 +92,16 @@ const Partner = () => {
   const { hasPermission } = usePermission();
 
   // Tạo danh sách mục menu hành động cho đối tác.
-  const getMenuItems = (loginCode: string): ActionMenuOption[] => {
+  const getMenuItems = (
+    loginCode: string,
+    partnerType: PartnerKind,
+  ): ActionMenuOption[] => {
     const items: ActionMenuOption[] = [
       {
         key: "detail",
         label: "Chi tiết",
         path: `/customers/partners/${loginCode}/detail`,
+        state: { partnerType },
       },
     ];
     if (hasPermission("6.3")) {
@@ -103,6 +109,7 @@ const Partner = () => {
         key: "edit",
         label: "Chỉnh sửa",
         path: `/customers/partners/${loginCode}/edit`,
+        state: { partnerType },
       });
     }
     items.push(
@@ -220,8 +227,10 @@ const Partner = () => {
     if (!deleteCode) return;
     const targetPartner = partners.find((p) => p.loginCode === deleteCode);
     try {
-      await deletePartnerApi(deleteCode, targetPartner?.partnerType);
-      await fetchList();
+      const deleted = await deletePartnerApi(deleteCode, targetPartner?.partnerType);
+      if (deleted) {
+        await Promise.all([fetchList(), fetchCount()]);
+      }
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
     } finally {
@@ -366,7 +375,7 @@ const Partner = () => {
       render: (_value, record) => (
         <ActionMenu
           variant="secondary"
-          items={getMenuItems(record.loginCode)}
+          items={getMenuItems(record.loginCode, record.partnerTypeCode)}
           onSelect={(key) => {
             if (key === "delete") {
               setDeleteCode(record.loginCode);
