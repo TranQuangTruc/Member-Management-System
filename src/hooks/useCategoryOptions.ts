@@ -6,7 +6,6 @@ import {
   getFields,
   getIndustries,
   getMarkets,
-  getOrganizations,
   getTargetCustomers,
 } from "../services/apiCategory";
 import { getClubs } from "../services/apiClub";
@@ -30,7 +29,6 @@ export type CategoryOptionsConfig = {
   targetCustomers?: boolean;
   certificates?: boolean;
   clubs?: boolean;
-  organizations?: boolean;
   enterprises?: boolean;
   industryCode?: string;
 };
@@ -84,7 +82,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const needTargetCustomers = Boolean(config.targetCustomers);
   const needCertificates = Boolean(config.certificates);
   const needClubs = Boolean(config.clubs);
-  const needOrganizations = Boolean(config.organizations);
   const needEnterprises = Boolean(config.enterprises);
 
   const [industries, setIndustries] = useState<SelectOption[]>([]);
@@ -93,7 +90,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const [targetCustomers, setTargetCustomers] = useState<SelectOption[]>([]);
   const [certificates, setCertificates] = useState<SelectOption[]>([]);
   const [clubs, setClubs] = useState<SelectOption[]>([]);
-  const [organizations, setOrganizations] = useState<SelectOption[]>([]);
   const [enterprises, setEnterprises] = useState<SelectOption[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -141,12 +137,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
         apply: (data) => setClubs(toClubOptions(data)),
       });
     }
-    if (needOrganizations) {
-      tasks.push({
-        run: () => getOrganizations(undefined, controller.signal),
-        apply: (data) => setOrganizations(toOptions(data)),
-      });
-    }
     if (needEnterprises) {
       tasks.push({
         run: () =>
@@ -181,7 +171,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     needTargetCustomers,
     needCertificates,
     needClubs,
-    needOrganizations,
     needEnterprises,
   ]);
 
@@ -203,7 +192,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     targetCustomers,
     certificates,
     clubs,
-    organizations,
     enterprises,
     loading,
   };

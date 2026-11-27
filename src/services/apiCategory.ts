@@ -5,11 +5,8 @@ import {
   FieldService,
   IndustryService,
   MarketService,
-  OpenAPI,
-  OrganizationService,
   TargetCustomerService,
 } from "./generated";
-import { request as __request } from "./generated/core/request";
 
 export interface CategoryItem {
   id?: string;
@@ -306,122 +303,5 @@ export const deleteCertificate = async (code: string): Promise<boolean> => {
     return true;
   } catch (error) {
     return handleApiError(error, "Xóa chứng chỉ thất bại");
-  }
-};
-
-export const getOrganizations = async (
-  searchText?: string,
-  signal?: AbortSignal,
-): Promise<CategoryItem[]> => {
-  // Lấy danh sách tổ chức liên kết từ API qua OrganizationService
-  try {
-    const promise = OrganizationService.getApiOrganization(searchText);
-    return await withSignal(promise, signal);
-  } catch (error) {
-    return handleApiError(error, "Lấy danh sách tổ chức thất bại");
-  }
-};
-
-export const createOrganization = async (data: {
-  code: string;
-  name: string;
-  description?: string;
-}): Promise<CategoryItem> => {
-  // Tạo mới tổ chức liên kết qua OrganizationService
-  try {
-    return await OrganizationService.postApiOrganization(data as any);
-  } catch (error) {
-    return handleApiError(error, "Tạo tổ chức thất bại");
-  }
-};
-
-export const updateOrganization = async (
-  code: string,
-  data: { name: string; description?: string },
-): Promise<CategoryItem> => {
-  // Cập nhật tổ chức liên kết theo mã qua OrganizationService
-  try {
-    return await OrganizationService.putApiOrganization(code, data as any);
-  } catch (error) {
-    return handleApiError(error, "Cập nhật tổ chức thất bại");
-  }
-};
-
-export const deleteOrganization = async (code: string): Promise<boolean> => {
-  // Xóa tổ chức liên kết theo mã qua OrganizationService
-  try {
-    await OrganizationService.deleteApiOrganization(code);
-    return true;
-  } catch (error) {
-    return handleApiError(error, "Xóa tổ chức thất bại");
-  }
-};
-
-export const getBusinessCategories = async (
-  searchText?: string,
-  signal?: AbortSignal,
-): Promise<CategoryItem[]> => {
-  // Lấy danh sách phân loại doanh nghiệp từ API
-  try {
-    const promise = __request<CategoryItem[]>(OpenAPI, {
-      method: "GET",
-      url: "/api/BusinessCategory",
-      query: { searchText },
-    });
-    return await withSignal(promise, signal);
-  } catch (error) {
-    return handleApiError(error, "Lấy danh sách doanh nghiệp thất bại");
-  }
-};
-
-export const createBusinessCategory = async (data: {
-  code: string;
-  name: string;
-  description?: string;
-}): Promise<CategoryItem> => {
-  // Tạo mới phân loại doanh nghiệp qua API
-  try {
-    return await __request<CategoryItem>(OpenAPI, {
-      method: "POST",
-      url: "/api/BusinessCategory",
-      body: data,
-      mediaType: "application/json",
-    });
-  } catch (error) {
-    return handleApiError(error, "Tạo doanh nghiệp thất bại");
-  }
-};
-
-export const updateBusinessCategory = async (
-  code: string,
-  data: { name: string; description?: string },
-): Promise<CategoryItem> => {
-  // Cập nhật phân loại doanh nghiệp theo mã qua API
-  try {
-    return await __request<CategoryItem>(OpenAPI, {
-      method: "PUT",
-      url: "/api/BusinessCategory/{code}",
-      path: { code },
-      body: data,
-      mediaType: "application/json",
-    });
-  } catch (error) {
-    return handleApiError(error, "Cập nhật doanh nghiệp thất bại");
-  }
-};
-
-export const deleteBusinessCategory = async (
-  code: string,
-): Promise<boolean> => {
-  // Xóa phân loại doanh nghiệp theo mã qua API
-  try {
-    await __request(OpenAPI, {
-      method: "DELETE",
-      url: "/api/BusinessCategory/{code}",
-      path: { code },
-    });
-    return true;
-  } catch (error) {
-    return handleApiError(error, "Xóa doanh nghiệp thất bại");
   }
 };

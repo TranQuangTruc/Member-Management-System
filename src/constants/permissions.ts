@@ -227,30 +227,6 @@ export const systemPermissionGroups: PermissionGroup[] = [
     ],
   },
 
-  // 20. To chuc
-  {
-    id: 20,
-    name: "Chức năng cài đặt - Danh mục tổ chức",
-    permissions: [
-      { id: "20.1", title: "Xem danh sách tổ chức" },
-      { id: "20.2", title: "Xóa tổ chức" },
-      { id: "20.3", title: "Cập nhật tổ chức" },
-      { id: "20.4", title: "Thêm tổ chức" },
-    ],
-  },
-
-  // 21. Doanh nghiep
-  {
-    id: 21,
-    name: "Chức năng cài đặt - Danh mục doanh nghiệp",
-    permissions: [
-      { id: "21.1", title: "Xem danh sách doanh nghiệp" },
-      { id: "21.2", title: "Xóa doanh nghiệp" },
-      { id: "21.3", title: "Cập nhật doanh nghiệp" },
-      { id: "21.4", title: "Thêm doanh nghiệp" },
-    ],
-  },
-
   // 22. Lien he
   {
     id: 22,

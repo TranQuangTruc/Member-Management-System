@@ -13,10 +13,6 @@ import CertificateLayout from "../pages/Categorie/Certificate/CertificateLayout"
 import CertificatePage from "../pages/Categorie/Certificate/Certificate";
 import CertificateForm from "../pages/Categorie/Certificate/CertificateForm";
 
-import OrganizationLayout from "../pages/Categorie/Organization/OrganizationLayout";
-import OrganizationPage from "../pages/Categorie/Organization/Organization";
-import OrganizationForm from "../pages/Categorie/Organization/OrganizationForm";
-
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 import { usePermission } from "../hooks/usePermission";
 
@@ -76,9 +72,6 @@ const CategoryIndex = () => {
   if (hasPermission("19.1")) {
     return <Navigate to="/settings/categories/certificates" replace />;
   }
-  if (hasPermission("20.1")) {
-    return <Navigate to="/settings/categories/organizations" replace />;
-  }
 
   return <Navigate to="/403" replace />;
 };
@@ -94,7 +87,6 @@ export const categoryRoutes: RouteObject[] = [
           "17.1",
           "18.1",
           "19.1",
-          "20.1",
         ]}
       >
         <Categorie />
@@ -445,89 +437,6 @@ export const categoryRoutes: RouteObject[] = [
                 {
                   label: "Chứng chỉ",
                   to: "/settings/categories/certificates",
-                },
-                { label: "Chi tiết" },
-              ],
-            },
-          },
-        ],
-      },
-
-      // Danh muc to chuc
-      {
-        path: "organizations",
-        element: <OrganizationLayout />,
-        handle: {
-          breadcrumbs: [
-            { label: "Cài đặt", to: "/settings/categories" },
-            { label: "Danh mục", to: "/settings/categories" },
-            {
-              label: "Tổ chức",
-              to: "/settings/categories/organizations",
-            },
-          ],
-        },
-        children: [
-          {
-            index: true,
-            element: (
-              <CategoryGuard permision="20.1">
-                <OrganizationPage />
-              </CategoryGuard>
-            ),
-          },
-          {
-            path: "create",
-            element: (
-              <CategoryGuard permision="20.4">
-                <OrganizationForm mode="create" />
-              </CategoryGuard>
-            ),
-            handle: {
-              breadcrumbs: [
-                { label: "Cài đặt", to: "/settings/categories" },
-                { label: "Danh mục", to: "/settings/categories" },
-                {
-                  label: "Tổ chức",
-                  to: "/settings/categories/organizations",
-                },
-                { label: "Thêm mới" },
-              ],
-            },
-          },
-          {
-            path: ":organizationId/edit",
-            element: (
-              <CategoryGuard permision="20.3">
-                <OrganizationForm mode="edit" />
-              </CategoryGuard>
-            ),
-            handle: {
-              breadcrumbs: [
-                { label: "Cài đặt", to: "/settings/categories" },
-                { label: "Danh mục", to: "/settings/categories" },
-                {
-                  label: "Tổ chức",
-                  to: "/settings/categories/organizations",
-                },
-                { label: "Chỉnh sửa" },
-              ],
-            },
-          },
-          {
-            path: ":organizationId",
-            element: (
-              <CategoryGuard permision="20.1">
-                <OrganizationForm mode="detail" />
-              </CategoryGuard>
-            ),
-            handle: {
-              breadcrumbs: [
-                { label: "Cài đặt", to: "/settings/categories" },
-                { label: "Danh mục", to: "/settings/categories" },
-                {
-                  label: "Tổ chức",
-                  to: "/settings/categories/organizations",
                 },
                 { label: "Chi tiết" },
               ],
