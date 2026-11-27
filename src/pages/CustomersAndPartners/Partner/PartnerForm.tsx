@@ -34,12 +34,7 @@ import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./PartnerForm.module.css";
 import formStyles from "../CustomerForm.module.css";
 
-export type {
-  PersonalInfoValues,
-  IndustryInfoValues,
-  FormValues,
-  ContactInfo,
-};
+export type { PersonalInfoValues, IndustryInfoValues, FormValues, ContactInfo };
 
 export {
   createEmptyContact,
@@ -73,6 +68,9 @@ const genderOptions = [
 
 export type PartnerFormProps = {
   mode: FormMode;
+  title?: string;
+  onClose?: () => void;
+  canEdit?: boolean;
   initialValues?: FormValues;
   initialContacts?: ContactInfo[];
   onSubmit?: (
@@ -83,6 +81,9 @@ export type PartnerFormProps = {
 
 const PartnerForm = ({
   mode,
+  title,
+  onClose,
+  canEdit = true,
   initialValues,
   initialContacts,
   onSubmit,
@@ -162,8 +163,7 @@ const PartnerForm = ({
           companyNameVi: prev.companyNameVi || prev.personalInfo.fullName,
           companyPhone: prev.companyPhone || prev.personalInfo.phone,
           leaderPhone: prev.leaderPhone || prev.personalInfo.phone,
-          leaderGender:
-            prev.leaderGender || prev.personalInfo.gender || "male",
+          leaderGender: prev.leaderGender || prev.personalInfo.gender || "male",
           category1: prev.category1 || prev.personalInfo.emailRegion || "vn",
           leaderPosition: prev.leaderPosition || prev.personalInfo.position,
         };
@@ -191,8 +191,7 @@ const PartnerForm = ({
     value: string,
   ) => {
     // Cập nhật thông tin cá nhân của đối tác.
-    const normalizedValue =
-      field === "phone" ? formatPhoneInput(value) : value;
+    const normalizedValue = field === "phone" ? formatPhoneInput(value) : value;
 
     setValues((prev) => ({
       ...prev,
@@ -302,10 +301,10 @@ const PartnerForm = ({
     : values.loginCode;
 
   const selectedIndustry = Array.isArray(values.industryInfo.industry)
-    ? values.industryInfo.industry[0] ?? ""
+    ? (values.industryInfo.industry[0] ?? "")
     : values.industryInfo.industry;
   const selectedField = Array.isArray(values.industryInfo.field)
-    ? values.industryInfo.field[0] ?? ""
+    ? (values.industryInfo.field[0] ?? "")
     : values.industryInfo.field;
 
   const { industries, fields } = useCategoryOptions({
@@ -326,7 +325,7 @@ const PartnerForm = ({
   return (
     <div className={styles.container}>
       <div className={styles.content}>
-        <h1 className={styles.title}>{TITLES[mode]}</h1>
+        <h1 className={styles.title}>{title ?? TITLES[mode]}</h1>
 
         <form
           className={formStyles.mobileLabelTop}
@@ -388,9 +387,7 @@ const PartnerForm = ({
                       required
                       readOnly={readOnly}
                       error={
-                        readOnly
-                          ? undefined
-                          : errors["personalInfo.loginCode"]
+                        readOnly ? undefined : errors["personalInfo.loginCode"]
                       }
                     />
                     <Input
@@ -414,9 +411,7 @@ const PartnerForm = ({
                       required
                       readOnly={readOnly}
                       error={
-                        readOnly
-                          ? undefined
-                          : errors["personalInfo.fullName"]
+                        readOnly ? undefined : errors["personalInfo.fullName"]
                       }
                     />
                     <Input
@@ -446,9 +441,7 @@ const PartnerForm = ({
                         }
                         readOnly={readOnly}
                         error={
-                          readOnly
-                            ? undefined
-                            : errors["personalInfo.gender"]
+                          readOnly ? undefined : errors["personalInfo.gender"]
                         }
                       />
                     </div>
@@ -458,10 +451,7 @@ const PartnerForm = ({
                       label="Số điện thoại"
                       value={values.personalInfo.phone}
                       onChange={(val) =>
-                        handlePersonalInfoChange(
-                          "phone",
-                          formatPhoneInput(val),
-                        )
+                        handlePersonalInfoChange("phone", formatPhoneInput(val))
                       }
                       placeholder={readOnly ? undefined : "Nhập số điện thoại"}
                       readOnly={readOnly}
@@ -730,7 +720,9 @@ const PartnerForm = ({
                   </section>
 
                   <section className={styles.sectionGroup}>
-                    <h2 className={styles.sectionTitle}>4. Phụ trách kết nối</h2>
+                    <h2 className={styles.sectionTitle}>
+                      4. Phụ trách kết nối
+                    </h2>
                     <div
                       className={`${styles.sectionCard} ${styles.connectionCard}`}
                     >
@@ -884,9 +876,7 @@ const PartnerForm = ({
                               error={
                                 readOnly
                                   ? undefined
-                                  : errors[
-                                      `additionalContacts.${index}.gender`
-                                    ]
+                                  : errors[`additionalContacts.${index}.gender`]
                               }
                             />
                           </div>
@@ -939,15 +929,13 @@ const PartnerForm = ({
                 <Button
                   text="Đóng"
                   primary={false}
-                  onClick={() => navigate("/customers/partners")}
+                  onClick={onClose ?? (() => navigate("/customers/partners"))}
                 />
-                {hasPermission("6.3") && (
+                {canEdit && hasPermission("6.3") && (
                   <Button
                     text="Chỉnh sửa"
                     onClick={() =>
-                      navigate(
-                        `/customers/partners/${loginCodeForEdit}/edit`,
-                      )
+                      navigate(`/customers/partners/${loginCodeForEdit}/edit`)
                     }
                   />
                 )}

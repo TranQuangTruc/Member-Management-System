@@ -78,6 +78,7 @@ const Sponsor = () => {
   const [records, setRecords] = useState<SponsorRecord[]>([]);
   const [customers, setCustomers] = useState<SponsorCustomer[]>([]);
   const [customersLoaded, setCustomersLoaded] = useState(false);
+  const [customersLoading, setCustomersLoading] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -115,10 +116,12 @@ const Sponsor = () => {
     if (!canRead) {
       setCustomers([]);
       setCustomersLoaded(false);
+      setCustomersLoading(false);
       return;
     }
     if (!needsCustomers || customersLoaded) return;
     const controller = new AbortController();
+    setCustomersLoading(true);
     const fetchCustomers = async () => {
       try {
         const response = await loadSponsorCustomers(controller.signal);
@@ -134,6 +137,8 @@ const Sponsor = () => {
               : "Không thể tải người tài trợ.",
           );
         }
+      } finally {
+        if (!controller.signal.aborted) setCustomersLoading(false);
       }
     };
     void fetchCustomers();
@@ -496,6 +501,7 @@ const Sponsor = () => {
         record={selectedRecord}
         memberCode={memberCode === "All" ? "" : memberCode}
         customers={customers}
+        customersLoading={customersLoading}
         onClose={() => {
           setIsAddOpen(false);
           setSelectedInfoId(null);

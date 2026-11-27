@@ -1,5 +1,5 @@
 import { WILDCARD } from "../types/api";
-import { Partner } from "../types/typesPartner";
+import { Partner, PartnerType } from "../types/typesPartner";
 import {
   getEnterpriseNumber,
   getInternationalNumber,
@@ -126,22 +126,23 @@ export const updatePartner = updatePartnerApi;
 export const getPartnerByCode = async (
   loginCode: string,
   signal?: AbortSignal,
+  partnerType?: PartnerType,
 ): Promise<Partner> => {
-  // Lấy chi tiết thông tin đối tác theo mã
+  // Dùng đúng endpoint theo loại; giữ cách gọi cũ khi nơi gọi chưa có thông tin loại.
   try {
-    const url = `/api/Partner/${encodeURIComponent(loginCode)}`;
-    const res = await (signal ? fetch(url, { signal }) : fetch(url));
-    if (res.status === 404 || res.status === 204) {
-      throw new ApiStatusError("Lấy thông tin đối tác thất bại", 404);
+    const endpoints = partnerType
+      ? [partnerType === "company" ? "customer" : "partner"]
+      : ["customer", "partner"];
+    for (const endpoint of endpoints) {
+      if (signal?.aborted) throw new DOMException("Request aborted", "AbortError");
+      const url = `/api/Partner/${endpoint}/${encodeURIComponent(loginCode)}`;
+      const res = await (signal ? fetch(url, { signal }) : fetch(url));
+      if (res.status === 404 || res.status === 204) continue;
+      if (!res.ok) throw new ApiStatusError("Lấy thông tin đối tác thất bại", res.status);
+      const data = await res.json();
+      if (data?.loginCode === loginCode) return mapApiToFormPartner(data);
     }
-    if (!res.ok) {
-      throw new ApiStatusError("Lấy thông tin đối tác thất bại", res.status);
-    }
-    const data = await res.json();
-    if (!data) {
-      throw new ApiStatusError("Lấy thông tin đối tác thất bại", 404);
-    }
-    return mapApiToFormPartner(data);
+    throw new ApiStatusError("Lấy thông tin đối tác thất bại", 404);
   } catch (error) {
     return handleApiError(error, "Lấy thông tin đối tác thất bại");
   }

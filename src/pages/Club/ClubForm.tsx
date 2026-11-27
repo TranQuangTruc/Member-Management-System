@@ -3,11 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import FormSection from "../../features/Customers/FormSection/FormSection";
 import { emptyClub, emptyContact } from "../../constants/initialValues";
 import { createClub, getClubs } from "../../services/apiClub";
-import {
-  industryOptions,
-  fieldOptions,
-  marketOptions,
-} from "../../constants/options";
+import { useCategoryOptions } from "../../hooks/useCategoryOptions";
+import { useIndustryFieldSelect } from "../../hooks/useIndustryFieldSelect";
 import type { ClubMode, ClubRecord, ClubValues } from "../../types/typesClub";
 import type { Errors } from "../../types/typesCustomer";
 import { updateClubErrors, validateClub } from "../../utils/club";
@@ -51,16 +48,29 @@ const ClubFields = ({
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode !== "create";
+  const { industries, fields: fieldOptions, markets, loading: categoriesLoading } = useCategoryOptions({
+    industries: true,
+    fields: true,
+    markets: true,
+    industryCode: values.industry,
+  });
+  const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
+    fields: fieldOptions,
+    industry: values.industry,
+    field: values.field,
+    readOnly,
+    onIndustryChange: (value) => change("industry", value),
+    onFieldChange: (value) => change("field", value),
+  });
   useEffect(() => () => saveController.current?.abort(), []);
   // Kiểm tra định dạng ngay theo giá trị mới, không báo required khi vừa xóa ô nhập.
   const change = (name: string, value: string | string[]) => {
     if (readOnly) return;
-    const nextValues = { ...values, [name]: value };
-    setValues(nextValues);
-    const checked = validate(nextValues);
-    setErrors((current) =>
-      updateClubErrors(current, checked, { [name]: value }),
-    );
+    setValues((current) => {
+      const nextValues = { ...current, [name]: value };
+      setErrors((errors) => updateClubErrors(errors, validate(nextValues), { [name]: value }));
+      return nextValues;
+    });
   };
   // Áp dụng cùng kiểm tra cho từng ô liên hệ; thêm một dòng trống chưa tạo lỗi required.
   const changeContacts = (
@@ -113,14 +123,17 @@ const ClubFields = ({
       values={values}
       errors={errors}
       readOnly={readOnly}
-      onChange={change}
+      onChange={(name, value) => {
+        if (name === "industry") handleIndustryChange(value);
+        else if (name === "field") handleFieldChange(value);
+        else change(name, value);
+      }}
     />
   );
   return (
     <FormShell
       title={readOnly ? "Chi tiết câu lạc bộ" : "Thêm câu lạc bộ"}
       readOnly={readOnly}
-      errors={errors}
       setErrors={setErrors}
       validate={validate}
       onClose={() => navigate("/clubs")}
@@ -139,7 +152,8 @@ const ClubFields = ({
                 label: "Ngành",
                 type: "select",
                 required: true,
-                options: industryOptions,
+                options: industries,
+                loading: categoriesLoading,
               },
               {
                 name: "field",
@@ -147,6 +161,7 @@ const ClubFields = ({
                 type: "select",
                 required: true,
                 options: fieldOptions,
+                loading: categoriesLoading,
               },
             ])}
           </FormSection>
@@ -157,7 +172,8 @@ const ClubFields = ({
                 label: "Thị trường",
                 type: "select",
                 required: true,
-                options: marketOptions,
+                options: markets,
+                loading: categoriesLoading,
               },
             ])}
           </FormSection>
@@ -176,10 +192,10 @@ const ClubFields = ({
 // Đọc chi tiết theo code trong danh sách API; không dùng dữ liệu Club giả lập dự phòng.
 const ClubForm = ({ mode }: { mode: ClubMode }) => {
   const { clubId } = useParams();
-  const { clubs, loading, error } = useClubs();
+  const { clubs, loading, error } = useClubs(true, mode === "create" ? undefined : clubId);
   const club = clubs.find((item) => item.code === clubId);
-  if (loading) return <ClubNotice title="Đang tải dữ liệu" message="Đang tải thông tin câu lạc bộ." />;
-  if (error) return <ClubNotice title="Không thể tải dữ liệu" message="Vui lòng mở lại trang để thử lại." />;
+  if (mode !== "create" && loading) return <ClubNotice title="Đang tải dữ liệu" message="Đang tải thông tin câu lạc bộ." />;
+  if (mode !== "create" && error) return <ClubNotice title="Không thể tải dữ liệu" message="Vui lòng mở lại trang để thử lại." />;
   if (mode !== "create" && !club) return <ClubNotice />;
   return (
     <ClubFields

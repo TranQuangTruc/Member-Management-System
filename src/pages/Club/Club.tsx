@@ -1,15 +1,14 @@
+import { useCallback, useState } from "react";
 import Status from "../../components/Status/Status";
-import {
-  fieldOptions,
-  marketOptions,
-  industryOptions,
-} from "../../constants/options";
+import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import type { ClubRecord } from "../../types/typesClub";
 import { clubLabel } from "../../utils/club";
 import { withAllOption } from "../../utils/optionsCustomer";
 import { usePermission } from "../../hooks/usePermission";
 import { toast } from "../../utils/toast";
+import { deleteClub } from "../../services/apiClub";
 import ClubList from "./ClubList";
+import ClubImport from "./ClubImport";
 import { useClubs } from "./useClubs";
 import styles from "./Club.module.css";
 
@@ -24,7 +23,34 @@ const csvHeaders = [
 // Tìm kiếm và phân trang trên toàn bộ danh sách Club do backend trả về.
 const Club = () => {
   const { hasPermission } = usePermission();
-  const { clubs, loading, error } = useClubs(hasPermission("2.1"));
+  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const { clubs, loading, error, reload } = useClubs(hasPermission("2.1"));
+  const { industries: industryOptions, fields: fieldOptions, markets: marketOptions, loading: categoriesLoading } =
+    useCategoryOptions({ industries: true, fields: true, markets: true });
+
+  // Đóng bước xem trước mà không gửi dữ liệu lên backend.
+  const closeImport = useCallback(() => setCsvFile(null), []);
+  // Tải lại dữ liệu sau lần nhập; giữ các dòng lỗi để người dùng kiểm tra.
+  const finishImport = useCallback((complete: boolean) => {
+    reload();
+    if (complete) setCsvFile(null);
+  }, [reload]);
+  // Chỉ nhận CSV và kiểm tra mã trùng khi dữ liệu Club, danh mục đã tải xong.
+  const uploadCsv = (file: File) => {
+    if (!hasPermission("2.5")) { toast.error("Bạn không có quyền thêm câu lạc bộ."); return; }
+    if (!/\.csv$/i.test(file.name)) { toast.error("Vui lòng chọn file .csv."); return; }
+    if (loading || categoriesLoading) { toast.info("Vui lòng chờ tải dữ liệu câu lạc bộ và danh mục."); return; }
+    if (error) { toast.error("Chưa tải được câu lạc bộ để kiểm tra mã trùng."); return; }
+    setCsvFile(file);
+  };
+
+  if (csvFile) return <ClubImport
+    file={csvFile}
+    categories={{ industries: industryOptions, fields: fieldOptions, markets: marketOptions }}
+    existingCodes={clubs.map((club) => club.code)}
+    onClose={closeImport}
+    onSaved={finishImport}
+  />;
   return (
     <ClubList
       title="Danh sách câu lạc bộ"
@@ -49,7 +75,7 @@ const Club = () => {
           title: "Số lượng thành viên",
           width: "max(152px, calc(190px * var(--s)))",
           align: "center",
-          render: (_value, club) => club.memberCount ?? "--",
+          render: (_value, club) => club.members?.length ?? 0,
         },
         {
           key: "isActive",
@@ -68,7 +94,7 @@ const Club = () => {
         club.nameVi,
         clubLabel(fieldOptions, club.field),
         clubLabel(marketOptions, club.market),
-        club.memberCount ?? undefined,
+        club.members?.length ?? 0,
         club.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
       ]}
       filters={[
@@ -92,14 +118,9 @@ const Club = () => {
           path: `/clubs/${encodeURIComponent(club.id)}`,
         },
         {
-          key: "committee",
-          label: "Ban điều hành",
-          path: `/clubs/${encodeURIComponent(club.id)}/committee`,
-        },
-        {
-          key: "customers",
-          label: "Danh sách khách hàng",
-          path: `/clubs/${encodeURIComponent(club.id)}/customers/enterprise`,
+          key: "members",
+          label: "Danh sách thành viên",
+          path: `/clubs/${encodeURIComponent(club.id)}/members`,
         },
         ...(hasPermission("2.2")
           ? [{ key: "delete", label: "Xóa", danger: true }]
@@ -107,10 +128,17 @@ const Club = () => {
       ]}
       addPath="/clubs/new"
       canCreate={hasPermission("2.5")}
+      onUpload={uploadCsv}
       canExport={hasPermission("2.1")}
       deleteMessage="Bạn có muốn xóa câu lạc bộ này?"
-      onDelete={() => {
-        if (hasPermission("2.2")) toast.info("Chức năng xóa câu lạc bộ chưa có API.");
+      onDelete={async (club) => {
+        if (!hasPermission("2.2")) throw new Error("Bạn không có quyền xóa câu lạc bộ.");
+        const deleted = await deleteClub(club.code);
+        if (deleted) {
+          toast.success("Đã xóa câu lạc bộ thành công.");
+          reload();
+        }
+        return deleted;
       }}
       csvHeaders={csvHeaders}
       csvRow={(club) => [

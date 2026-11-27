@@ -57,6 +57,9 @@ const TITLES: Record<FormMode, string> = {
 
 type IndividualFormProps = {
   mode: FormMode;
+  title?: string;
+  onClose?: () => void;
+  canEdit?: boolean;
   initialValues?: IndividualFormState;
   onSubmit?: (values: IndividualFormState) => Promise<void>;
 };
@@ -64,6 +67,9 @@ type IndividualFormProps = {
 // Form khách hàng cá nhân (KHCN) dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const IndividualForm = ({
   mode,
+  title,
+  onClose,
+  canEdit = true,
   initialValues,
   onSubmit,
 }: IndividualFormProps) => {
@@ -201,8 +207,12 @@ const IndividualForm = ({
   const footer =
     mode === "view" ? (
       <>
-        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
-        {hasPermission("5.3") && (
+        <Button
+          text="Đóng"
+          primary={false}
+          onClick={onClose ?? (() => navigate(-1))}
+        />
+        {canEdit && hasPermission("5.3") && (
           <Button
             text="Chỉnh sửa"
             loading={loading}
@@ -238,7 +248,7 @@ const IndividualForm = ({
       }}
     >
       <CustomerFormLayout
-        title={TITLES[mode]}
+        title={title ?? TITLES[mode]}
         locked={readOnly}
         footer={footer}
       >

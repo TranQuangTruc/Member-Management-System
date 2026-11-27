@@ -8,7 +8,6 @@ import {
 } from "react";
 import Input from "../../components/Input/Input";
 import Select from "../../components/Select/Select";
-import Radio from "../../components/Radio/Radio";
 import Button from "../../components/Button/Button";
 import ContactFields from "../../features/Customers/ContactFields/ContactFields";
 import FormSection from "../../features/Customers/FormSection/FormSection";
@@ -16,12 +15,8 @@ import type { Contact, Errors } from "../../types/typesCustomer";
 import type { Option } from "../../constants/options";
 import { emptyContact } from "../../constants/initialValues";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import {
-  formatPhoneInput,
-  unformatMoneyInput,
-} from "../../utils/formatCustomer";
+import { formatPhoneInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
-import radioStyles from "../../components/Radio/Radio.module.css";
 import styles from "./Club.module.css";
 import { toast } from "../../utils/toast";
 import DeleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -29,13 +24,12 @@ import DeleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "date" | "email" | "tel" | "number" | "radio" | "select";
+  type?: "text" | "date" | "email" | "tel" | "select";
   required?: boolean;
   options?: Option[];
-  multiple?: boolean;
-  alignControl?: boolean;
   placeholder?: string;
   max?: string;
+  loading?: boolean;
 };
 type FieldsProps = {
   fields: Field[];
@@ -60,8 +54,7 @@ export const FormFields = ({
         const value = (values as Record<string, unknown>)[field.name];
         const text = typeof value === "string" ? value : "";
         const id = `${prefix}-${field.name}`;
-        if (field.type === "select" || field.type === "radio") {
-          const radio = field.type === "radio";
+        if (field.type === "select") {
           const error = errors[field.name];
           const label = (
             <>
@@ -76,53 +69,33 @@ export const FormFields = ({
               key={field.name}
               className={`${inputStyles["input-field"]} ${inputStyles["input-position-left"]}`}
               role="group"
+              aria-busy={field.loading || undefined}
               aria-labelledby={field.label ? `${id}-label` : undefined}
               aria-label={field.label ? undefined : field.name}
               aria-describedby={error ? `${id}-error` : undefined}
             >
-              {(field.label || field.alignControl) &&
-                (radio ? (
-                  <span
-                    id={`${id}-label`}
-                    className={`${radioStyles["radio-label"]} ${styles["choice-label"]}`}
-                    aria-hidden={!field.label || undefined}
-                  >
-                    {label}
-                  </span>
-                ) : (
-                  <label
-                    id={`${id}-label`}
-                    htmlFor={id}
-                    className={inputStyles["input-label"]}
-                  >
-                    {label}
-                  </label>
-                ))}
+              {field.label && (
+                <label
+                  id={`${id}-label`}
+                  htmlFor={id}
+                  className={inputStyles["input-label"]}
+                >
+                  {label}
+                </label>
+              )}
               <div className={inputStyles["input-control"]}>
-                {radio ? (
-                  <Radio
-                    name={field.name}
-                    value={text}
-                    options={field.options ?? []}
-                    onChange={(next) => onChange(field.name, next)}
-                    required={field.required}
-                    readOnly={readOnly}
-                  />
-                ) : (
-                  <Select
-                    id={id}
-                    name={field.name}
-                    value={Array.isArray(value) ? value : text}
-                    options={field.options ?? []}
-                    multiple={field.multiple}
-                    readOnly={readOnly}
-                    required={field.required}
-                    placeholder={
-                      field.placeholder ?? `Chọn ${field.label.toLowerCase()}`
-                    }
-                    onChange={(next) => onChange(field.name, next)}
-                  />
-                )}
+                <Select
+                  id={id}
+                  name={field.name}
+                  value={text}
+                  options={field.options ?? []}
+                  readOnly={readOnly}
+                  required={field.required}
+                  placeholder={
+                    field.loading ? "Đang tải lựa chọn..." : (field.placeholder ?? `Chọn ${field.label.toLowerCase()}`)
+                  }
+                  onChange={(next) => onChange(field.name, next)}
+                />
                 {error && (
                   <span
                     id={`${id}-error`}
@@ -142,16 +115,8 @@ export const FormFields = ({
             id={id}
             name={field.name}
             label={field.label}
-            value={
-              field.type === "number" && !readOnly && text
-                ? unformatMoneyInput(text)
-                : text
-            }
-            type={
-              field.type === "number" && readOnly
-                ? "text"
-                : (field.type ?? "text")
-            }
+            value={text}
+            type={field.type ?? "text"}
             max={field.max}
             readOnly={readOnly}
             required={field.required}
@@ -240,7 +205,6 @@ export const ClubContacts = ({
 type ShellProps = {
   title: string;
   readOnly: boolean;
-  errors: Errors;
   setErrors: Dispatch<SetStateAction<Errors>>;
   validate: () => Errors;
   onSave?: () => string | undefined | Promise<string | undefined>;
@@ -253,7 +217,6 @@ type ShellProps = {
 export const FormShell = ({
   title,
   readOnly,
-  errors,
   setErrors,
   validate,
   onSave,
@@ -284,14 +247,15 @@ export const FormShell = ({
       onSubmit={async (event) => {
         event.preventDefault();
         if (readOnly || submitting.current) return;
-        const checked = validate();
+        const { submit, ...checked } = validate();
         setErrors(checked);
-        if (Object.keys(checked).length) return;
+        if (submit) toast.error(submit);
+        if (submit || Object.keys(checked).length) return;
         submitting.current = true;
         setSaving(true);
         try {
           const error = await onSave?.();
-          if (error) setErrors({ submit: error });
+          if (error) toast.error(error);
         } catch (error) {
           if (!(error instanceof Error && error.name === "AbortError")) {
             toast.error(error instanceof Error ? error.message : "Không thể lưu dữ liệu.");
@@ -304,13 +268,6 @@ export const FormShell = ({
     >
       <h1 className="h1">{title}</h1>
       {children}
-      {errors.submit && (
-        <div className={styles["form-columns"]}>
-          <p className={inputStyles["input-error-message"]} role="alert">
-            {errors.submit}
-          </p>
-        </div>
-      )}
       <div className={styles["form-footer"]}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}

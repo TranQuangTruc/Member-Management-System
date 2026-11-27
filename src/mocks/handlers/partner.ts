@@ -175,7 +175,16 @@ export const partnerHandlers = [
     return HttpResponse.json(newPartner, { status: 201 });
   }),
 
-  // 4. Lấy chi tiết đối tác: GET /api/Partner/:loginCode
+  // Lấy chi tiết theo loại đối tác bằng hai endpoint của backend.
+  http.get("/api/Partner/:kind/:loginCode", ({ params }) => {
+    if (params.kind !== "customer" && params.kind !== "partner") return new HttpResponse(null, { status: 404 });
+    const loginCode = String(params.loginCode || "").toLowerCase();
+    const enterprise = params.kind === "customer";
+    const found = partners.find((partner) => partner.loginCode?.toLowerCase() === loginCode && isEnterprisePartner(partner) === enterprise);
+    return found ? HttpResponse.json(found) : new HttpResponse(null, { status: 404 });
+  }),
+
+  // Giữ endpoint cũ cho các màn hình mock chưa chuyển sang API mới.
   http.get("/api/Partner/:loginCode", ({ params }) => {
     const loginCode = String(params.loginCode || "").toLowerCase();
     const found = partners.find(

@@ -1,5 +1,25 @@
-import type { ClubDto, ClubPayload, ClubRecord, ClubValues } from "../../types/typesClub";
+import type { ClubDto, ClubMemberDto, ClubPayload, ClubRecord, ClubValues, MemberKind } from "../../types/typesClub";
+import type { SearchMemberDto } from "../../services/apiMeeting";
 import { formatDateForInput } from "../formatCustomer";
+
+const memberTypes: Record<string, { label: string; kind?: MemberKind }> = {
+  Executive: { label: "Ban chấp hành" },
+  Enterprise: { label: "Khách hàng doanh nghiệp", kind: "enterprise" },
+  Individual: { label: "Khách hàng cá nhân", kind: "individual" },
+  CustomerPartner: { label: "Đối tác doanh nghiệp", kind: "partner" },
+  IndividualPartner: { label: "Đối tác cá nhân", kind: "partner" },
+};
+
+// Chuyển enum hoặc nhãn loại thành viên của API sang tab tương ứng.
+export const mapMemberKind = (memberType: string): MemberKind | undefined =>
+  (memberTypes[memberType] ?? Object.values(memberTypes).find((item) => item.label === memberType))?.kind;
+
+// Giữ dữ liệu hồ sơ từ response Club, chỉ chuẩn hóa nhãn và ô có thể rỗng.
+export const mapClubMember = (member: ClubMemberDto): SearchMemberDto => ({
+  ...member,
+  market: member.market ?? "",
+  memberType: memberTypes[member.memberType]?.label ?? member.memberType,
+});
 
 // Giữ mã backend làm ID và dùng định dạng ngày chung cho form.
 export const mapApiToFormClub = (club: ClubDto): ClubRecord => ({
@@ -20,7 +40,7 @@ export const mapApiToFormClub = (club: ClubDto): ClubRecord => ({
   field: club.field ?? "",
   market: club.market ?? "",
   isActive: club.isActive ?? false,
-  memberCount: club.memberCount,
+  members: club.members ?? [],
   contacts: (club.contacts ?? []).map((contact) => ({
     fullName: contact.fullName ?? "",
     position: contact.position ?? "",
@@ -48,3 +68,4 @@ export const mapFormToApiClub = (values: ClubValues): ClubPayload => ({
       birthday: contact.birthday ? new Date(contact.birthday).toISOString() : null,
     })),
 });
+
