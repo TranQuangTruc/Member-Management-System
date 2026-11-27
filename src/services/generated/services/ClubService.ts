@@ -32,4 +32,94 @@ export class ClubService {
             url: '/api/Club',
         });
     }
+    /**
+     * @param code
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiClubBycode(
+        code: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Club/bycode/{code}',
+            path: {
+                'code': code,
+            },
+        });
+    }
+    /**
+     * @param code
+     * @param requestBody
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static putApiClub(
+        code: string,
+        requestBody?: Club,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/Club/{code}',
+            path: {
+                'code': code,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param code
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static deleteApiClub(
+        code: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/Club/{code}',
+            path: {
+                'code': code,
+            },
+        });
+    }
+    /**
+     * @param code
+     * @param loginCode
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static deleteApiClubMember(
+        code: string,
+        loginCode: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/Club/member/{code}/{loginCode}',
+            path: {
+                'code': code,
+                'loginCode': loginCode,
+            },
+        });
+    }
+    /**
+     * @param code
+     * @param loginCode
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiClubMember(
+        code: string,
+        loginCode: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Club/member/{code}/{loginCode}',
+            path: {
+                'code': code,
+                'loginCode': loginCode,
+            },
+        });
+    }
 }
