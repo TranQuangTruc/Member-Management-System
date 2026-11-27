@@ -544,11 +544,6 @@ const ActivityForm = ({
           )
         }
       />
-      {errors.submit && (
-        <p className={inputStyles["input-error-message"]} role="alert">
-          {errors.submit}
-        </p>
-      )}
       <div className={`${styles.footer} ${styles["form-footer"]}`}>
         <Button
           text={readOnly ? "Đóng" : "Hủy"}

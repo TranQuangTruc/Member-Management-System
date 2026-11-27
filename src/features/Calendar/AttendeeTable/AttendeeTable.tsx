@@ -13,6 +13,7 @@ import type { Attendee } from "../../../types/typesMeeting";
 
 type AttendeeTableProps = {
   attendees: Attendee[];
+  loading?: boolean; // đang tải danh sách từ API
   mode: "view" | "select"; // view: xem chi tiết (có cột xác nhận), select: chọn người tham dự (có checkbox)
   selectedIds?: string[]; // mode select
   onToggle?: (id: string) => void; // mode select: chọn 1 dòng
@@ -26,6 +27,7 @@ type AttendeeTableProps = {
 /** Bảng người tham dự: dùng lại Table chung, thêm cột checkbox / xác nhận theo mode */
 const AttendeeTable: React.FC<AttendeeTableProps> = ({
   attendees,
+  loading = false,
   mode,
   selectedIds = [],
   onToggle,
@@ -104,7 +106,12 @@ const AttendeeTable: React.FC<AttendeeTableProps> = ({
 
   return (
     <div className={styles.attendee}>
-      <Table<Attendee> columns={columns} data={attendees} rowKey="id" />
+      <Table<Attendee>
+        columns={columns}
+        data={attendees}
+        rowKey="id"
+        loading={loading}
+      />
 
       {pagination}
 

@@ -2,11 +2,25 @@ import { toWildcard, WILDCARD } from "../types/api";
 import { toast } from "../utils/toast";
 import { handleApiError, withSignal } from "./apiHelper";
 import {
+  mapApiToMeeting,
+  mapFormToMeetingDto,
+  mapMemberToAttendee,
+} from "../utils/mapper/mapperMeeting";
+import type {
+  Attendee,
+  EventType,
+  Meeting,
+  MeetingFormValues,
+} from "../types/typesMeeting";
+import {
   MeetingService,
   SearchService,
   type JoinMeeting as ApiJoinMeeting,
   type Meeting as ApiMeeting,
 } from "./generated";
+
+// Số member tối đa lấy về để chọn người tham dự (form lọc phía client).
+const ATTENDEE_PAGE_SIZE = 1000;
 
 // meeting: lịch họp, event: lịch sự kiện
 export type MeetingType = "meeting" | "event";
@@ -59,44 +73,63 @@ export const getListMeeting = async ({
   }
 };
 
-export const addMeeting = async (
-  meeting: MeetingDto,
-): Promise<Partial<MeetingDto> | null> => {
+/** Lịch trong tháng. Không truyền type = cả lịch họp và lịch sự kiện. */
+export const getMeetings = async (
+  month: number,
+  year: number,
+  type?: EventType,
+  signal?: AbortSignal,
+): Promise<Meeting[]> => {
+  const types: EventType[] = type ? [type] : ["meeting", "event"];
+  const lists = await Promise.all(
+    types.map((t) => getListMeeting({ month, year, type: t, signal })),
+  );
+  return lists.flat().map(mapApiToMeeting);
+};
+
+/** Thêm lịch họp / lịch sự kiện (mã khách hàng được mời gửi kèm trong meetingOptions) */
+export const createMeeting = async (
+  values: MeetingFormValues,
+  type: EventType,
+): Promise<void> => {
+  const meeting = mapFormToMeetingDto(values, type);
   // Thêm mới lịch họp hoặc sự kiện qua service tự sinh
   try {
-    const result = await MeetingService.postApiMeeting({
-      ...meeting,
-      meetingId: 0,
-    });
+    await MeetingService.postApiMeeting({ ...meeting, meetingId: 0 });
     toast.success(`Đã thêm ${meeting.meetingTitle}`);
-    return result ?? null;
   } catch (error) {
     toast.error("Thêm lịch thất bại");
     return handleApiError(error, "Thêm lịch thất bại");
   }
 };
 
-export const putMeeting = async (meetingId: number, meeting: MeetingDto) => {
+/** Cập nhật lịch (danh sách người tham dự gửi lại đầy đủ trong meetingOptions) */
+export const updateMeeting = async (
+  id: string,
+  values: MeetingFormValues,
+  prev: Meeting,
+): Promise<void> => {
+  const meetingId = Number(id);
+  const meeting = mapFormToMeetingDto(values, prev.type, meetingId);
   // Cập nhật thông tin lịch họp qua service tự sinh
   try {
-    const result = await MeetingService.putApiMeeting(meetingId, {
-      ...meeting,
-      meetingId,
-    });
+    await MeetingService.putApiMeeting(meetingId, { ...meeting, meetingId });
     toast.success(meeting.meetingTitle ?? "", "Đã cập nhập");
-    return result ?? null;
   } catch (error) {
     toast.error("Cập nhật thất bại");
     return handleApiError(error, "Cập nhật thất bại");
   }
 };
 
-export const deleteMeeting = async (meetingId: number, title?: string) => {
+/** Hủy (xóa) lịch */
+export const cancelMeeting = async (
+  id: string,
+  title?: string,
+): Promise<void> => {
   // Xóa hoặc hủy lịch họp qua service tự sinh
   try {
-    const result = await MeetingService.deleteApiMeeting(meetingId);
+    await MeetingService.deleteApiMeeting(Number(id));
     toast.success(title ? `Đã hủy ${title}` : "Đã hủy lịch");
-    return result ?? null;
   } catch (error) {
     toast.error("Hủy lịch thất bại");
     return handleApiError(error, "Hủy lịch thất bại");
@@ -152,6 +185,14 @@ export const getListMember = async ({
   } catch (error) {
     return handleApiError(error, "Lấy danh sách member thất bại");
   }
+};
+
+/** Danh sách khách hàng để chọn người tham dự */
+export const getAttendees = async (
+  signal?: AbortSignal,
+): Promise<Attendee[]> => {
+  const list = await getListMember({ pageSize: ATTENDEE_PAGE_SIZE, signal });
+  return list.map(mapMemberToAttendee);
 };
 
 export const getCountMember = async ({

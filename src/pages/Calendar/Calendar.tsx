@@ -13,14 +13,10 @@ import {
   eventTypeStatus,
   monthOptions,
 } from "../../constants/meeting";
-import {
-  cacheMeeting,
-  getAttendees,
-  getMeetings,
-} from "../../services/calendarService";
+import { getAttendees, getMeetings } from "../../services/apiMeeting";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
-import { meetingToEvent } from "../../utils/meeting";
+import { cacheMeeting, meetingToEvent } from "../../utils/meeting";
 import type { Attendee, EventType, Meeting } from "../../types/typesMeeting";
 import type {
   MainContext,

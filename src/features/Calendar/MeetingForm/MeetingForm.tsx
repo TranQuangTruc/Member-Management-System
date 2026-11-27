@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import styles from "./MeetingForm.module.css";
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
@@ -10,15 +10,14 @@ import TimeField from "./TimeField";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
+import { useAttendeeSearch } from "../../../hooks/useAttendeeSearch";
 import { emptyFilters, eventKindText } from "../../../constants/meeting";
 import {
   createEmptyForm,
-  filterAttendees,
   validateMeetingTimePart,
   validateMeetingForm,
 } from "../../../utils/meeting";
 import type {
-  Attendee,
   EventType,
   ExtraEmail,
   FormMode,
@@ -43,7 +42,6 @@ const ATTENDEE_PAGE_SIZE = 6; // số người tham dự mỗi trang
 type MeetingFormProps = {
   mode: FormMode; // create: Thêm mới, edit: Chỉnh sửa
   kind?: EventType; // meeting (mặc định) | event: đổi tiêu đề và nhãn
-  attendees: Attendee[]; // Toàn bộ khách hàng để chọn
   initialValues?: MeetingFormValues; // Giá trị ban đầu (mode edit)
   onSubmit: (values: MeetingFormValues) => void | Promise<void>;
   onCancel: () => void; // Nút Huỷ
@@ -54,7 +52,6 @@ type MeetingFormProps = {
 const MeetingForm: React.FC<MeetingFormProps> = ({
   mode,
   kind = "meeting",
-  attendees,
   initialValues,
   onSubmit,
   onCancel,
@@ -82,20 +79,19 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
 
-  // Danh sách sau khi lọc
-  const shown = useMemo(
-    () => filterAttendees(attendees, filters, search),
-    [attendees, filters, search],
-  );
-
-  // Người tham dự của trang hiện tại (kẹp trang khi danh sách sau lọc ngắn lại)
-  const totalPages = Math.max(1, Math.ceil(shown.length / ATTENDEE_PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const startIndex = (currentPage - 1) * ATTENDEE_PAGE_SIZE;
-  const pageItems = useMemo(
-    () => shown.slice(startIndex, startIndex + ATTENDEE_PAGE_SIZE),
-    [shown, startIndex],
-  );
+  // Người tham dự của trang hiện tại: lọc, tìm kiếm và phân trang qua API Search (về trang cuối nếu vượt tổng số trang)
+  const {
+    items: pageItems,
+    total: totalAttendees,
+    loading: attendeesLoading,
+  } = useAttendeeSearch({
+    filters,
+    search,
+    page,
+    pageSize: ATTENDEE_PAGE_SIZE,
+    onPageOutOfRange: setPage,
+  });
+  const startIndex = (page - 1) * ATTENDEE_PAGE_SIZE;
 
   // Enter trên Input: kiểm tra trường, hiện lỗi tại trường; trả về false nếu không hợp lệ
   const validateField = (name: string) => {
@@ -370,7 +366,6 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
       <div className={styles["form__attendees"]}>
         <h2 className={styles["form__section"]}>Người tham dự</h2>
         <AttendeeFilter
-          attendees={attendees}
           filters={filters}
           keyword={searchInput}
           onFilterChange={setFilter}
@@ -380,11 +375,12 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
         <AttendeeTable
           mode="select"
           attendees={pageItems}
+          loading={attendeesLoading}
           startIndex={startIndex}
           pagination={
             <Pagination
-              total={shown.length}
-              currentPage={currentPage}
+              total={totalAttendees}
+              currentPage={page}
               pageSize={ATTENDEE_PAGE_SIZE}
               onChange={setPage}
             />

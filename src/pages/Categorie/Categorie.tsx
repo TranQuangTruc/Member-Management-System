@@ -22,6 +22,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { useTableParams } from "../../hooks/useTableParams";
+import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import inputStyles from "../../components/Input/Input.module.css";
@@ -71,11 +72,6 @@ export const categorieTabs = [
     label: "Tổ chức",
     path: "/settings/categories/organizations",
     permision: "20.1",
-  },
-  {
-    label: "Doanh nghiệp",
-    path: "/settings/categories/enterprises",
-    permision: "21.1",
   },
 ];
 
@@ -205,23 +201,7 @@ const preventReadOnlyMouseFocus = (
   }
 };
 
-// Component hiển thị trạng thái đang tải dữ liệu.
-const ResourceStatusBanner = ({
-  loading,
-}: {
-  loading?: boolean;
-}) => {
-  if (loading) {
-    return (
-      <p role="status" className={styles.statusText}>
-        Đang tải dữ liệu...
-      </p>
-    );
-  }
-
-  return null;
-};
-
+// Component dùng chung khi có trạng thái cảnh báo.
 export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const context = useOutletContext<IndustryContext>();
   const { setActions } = context;
@@ -229,6 +209,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const {
     items: records,
     loading,
+    error,
     submitting,
     deleteItem,
   } = resource;
@@ -344,15 +325,19 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
         />
       </div>
 
-      <ResourceStatusBanner loading={loading} />
-
       <Table
         columns={columns}
-        data={filteredRecords.slice(
-          (currentPage - 1) * CATEGORY_PAGE_SIZE,
-          currentPage * CATEGORY_PAGE_SIZE,
-        )}
+        data={
+          loading
+            ? []
+            : filteredRecords.slice(
+                (currentPage - 1) * CATEGORY_PAGE_SIZE,
+                currentPage * CATEGORY_PAGE_SIZE,
+              )
+        }
         rowKey="code"
+        loading={loading}
+        error={Boolean(error)}
       />
 
       <Pagination
@@ -387,14 +372,13 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
 
 // Danh sách lĩnh vực thuộc ngành
 export const FieldList = () => {
-  const { industryResource, fieldResource, setActions } =
-    useOutletContext<IndustryContext>();
-
-  const { items: industries } = industryResource;
+  const { fieldResource, setActions } = useOutletContext<IndustryContext>();
+  const { industries } = useCategoryOptions({ industries: true });
 
   const {
     items: fields,
     loading,
+    error,
     submitting,
     deleteItem,
   } = fieldResource;
@@ -420,16 +404,14 @@ export const FieldList = () => {
     null,
   );
 
+  // industries trả về từ useCategoryOptions đã có sẵn dạng { label, value }
   const industryNames = new Map(
-    industries.map((record) => [record.code, record.name]),
+    industries.map((option) => [option.value, option.label]),
   );
 
   const industryOptions: FilterOption[] = [
     { label: "Tất cả", value: "" },
-    ...industries.map((record) => ({
-      label: record.name,
-      value: record.code,
-    })),
+    ...industries,
   ];
 
   const filteredRecords = searchItems(fields, search, (field) => [
@@ -537,15 +519,19 @@ export const FieldList = () => {
         />
       </div>
 
-      <ResourceStatusBanner loading={loading} />
-
       <Table
         columns={columns}
-        data={filteredRecords.slice(
-          (currentPage - 1) * CATEGORY_PAGE_SIZE,
-          currentPage * CATEGORY_PAGE_SIZE,
-        )}
+        data={
+          loading
+            ? []
+            : filteredRecords.slice(
+                (currentPage - 1) * CATEGORY_PAGE_SIZE,
+                currentPage * CATEGORY_PAGE_SIZE,
+              )
+        }
         rowKey="code"
+        loading={loading}
+        error={Boolean(error)}
       />
 
       <Pagination
@@ -606,10 +592,9 @@ const FieldForm = ({
   mode: CategoryFormMode;
   record?: FieldRecord;
 }) => {
-  const { industryResource, fieldResource } =
-    useOutletContext<IndustryContext>();
+  const { fieldResource } = useOutletContext<IndustryContext>();
+  const { industries } = useCategoryOptions({ industries: true });
 
-  const { items: industries } = industryResource;
   const {
     items: fields,
     submitting,
@@ -808,10 +793,7 @@ const FieldForm = ({
               placeholder="Chọn ngành"
               readOnly={readOnly || submitting}
               className={styles.fieldSelect}
-              options={industries.map((industry) => ({
-                label: industry.name,
-                value: industry.code,
-              }))}
+              options={industries}
               value={industryCode}
               onChange={(value) => {
                 setIndustryCode(typeof value === "string" ? value : "");
@@ -1269,7 +1251,6 @@ const Categorie = () => {
   const isOtherTabRoute = [
     "/settings/categories/certificates",
     "/settings/categories/organizations",
-    "/settings/categories/enterprises",
   ].some((prefix) => pathname.startsWith(prefix));
 
   const isIndustryRoute =
@@ -1299,7 +1280,7 @@ const Categorie = () => {
 
   const industryResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "ngành",
-    enabled: isIndustryRoute || isFieldRoute,
+    enabled: isIndustryRoute,
     list: listIndustries,
     mapItem: mapSimpleItem,
     create: createIndustry,

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 import type { Role } from "../../../types/typesRole";
+import { isAbortError } from "../../../services/apiHelper";
 import { getRole } from "../../../services/apiRole";
 import { getListAdminAccount } from "../../../services/apiAdminAccount";
 import { toast } from "../../../utils/toast";
@@ -45,7 +46,8 @@ function AdminAccount() {
 
   const [accounts, setAccounts] = useState<AdminAccountModel[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [selectedAccount, setSelectedAccount] =
     useState<AdminAccountModel | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -68,11 +70,16 @@ function AdminAccount() {
   // Tải danh sách tài khoản quản trị và vai trò từ API qua AbortController.
   const fetchAccounts = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
+    setError(false);
     try {
       const [accountList, roleList] = await Promise.all([
         getListAdminAccount({ signal }),
-        getRole(signal).catch(() => []),
+        getRole(signal).catch((err) => {
+          if (signal?.aborted || isAbortError(err)) throw err;
+          return [];
+        }),
       ]);
+      if (signal?.aborted) return;
       setAccounts(
         accountList.map((acc) => ({
           id: acc.username,
@@ -90,11 +97,15 @@ function AdminAccount() {
         setRoles(roleList);
       }
     } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") return;
+      if (signal?.aborted || isAbortError(err)) return;
+      setAccounts([]);
+      setError(true);
       console.error("Lỗi lấy danh sách tài khoản:", err);
       toast.error("Không thể tải danh sách tài khoản. Vui lòng thử lại!");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -319,9 +330,10 @@ function AdminAccount() {
 
         <Table<AdminAccountRow>
           columns={columns}
-          data={tableAccounts}
+          data={loading ? [] : tableAccounts}
           rowKey="username"
           loading={loading}
+          error={error}
           className={styles.table}
         />
       </div>

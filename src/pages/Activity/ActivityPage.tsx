@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { toast } from "../../utils/toast";
 import {
   createActivity,
   editActivity,
   getActivityById,
-} from "../../services/activityService";
+} from "../../services/apiActivity";
 import type {
   ActivityMode,
   ActivityRecord,
@@ -33,6 +34,7 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
       .catch((err) => {
         if (err.name === "AbortError") return;
         setActivity(null);
+        toast.error(err.message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -48,13 +50,20 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
       if (mode === "create") {
         await createActivity(values, user?.fullName ?? "");
       } else {
-        if (!activity) return "Hoạt động không còn tồn tại.";
-        if (getStatus(activity) !== "upcoming")
-          return "Chỉ có thể cập nhật hoạt động chưa diễn ra.";
+        if (!activity) {
+          const message = "Hoạt động không còn tồn tại.";
+          toast.error(message);
+          return message;
+        }
+        if (getStatus(activity) !== "upcoming") {
+          const message = "Chỉ có thể cập nhật hoạt động chưa diễn ra.";
+          toast.error(message);
+          return message;
+        }
         await editActivity(activity, values);
       }
     } catch (error) {
-      return (error as Error).message; // activityService đã hiện toast lỗi
+      return (error as Error).message; // apiActivity đã hiện toast lỗi
     }
     navigate("/activities", { replace: true });
     return undefined;

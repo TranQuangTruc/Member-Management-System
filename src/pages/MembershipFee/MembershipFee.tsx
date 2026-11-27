@@ -26,6 +26,7 @@ import type {
 } from "../../types/typesMembershipFee";
 import { getPayments, createPayment } from "../../services/apiPayment";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
+import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
 
@@ -38,7 +39,8 @@ const statusOptions: FilterOption[] = [
 ];
 
 type ListRow =
-  { kind: "fee"; fee: PaymentSummary } | { kind: "total"; amount: number };
+  | { kind: "fee"; fee: PaymentSummary }
+  | { kind: "total"; amount: number };
 
 // Lấy trạng thái hội phí theo số tiền còn phải thu.
 const getPaymentStatus = (amount: number): "pending" | "completed" =>
@@ -71,19 +73,18 @@ const MembershipFee = () => {
   };
 
   const [paymentRecords, setPaymentRecords] = useState<PaymentSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [selectedLoginCode, setSelectedLoginCode] = useState<string | null>(
     null,
   );
-  const [notice, setNotice] = useState("");
 
   // Lấy toàn bộ danh sách hội phí.
   const fetchPayments = useCallback(async (signal?: AbortSignal) => {
     try {
       setIsLoading(true);
-      setError("");
+      setLoadError(false);
 
       const paymentData = await getPayments(signal);
 
@@ -98,10 +99,12 @@ const MembershipFee = () => {
         return;
       }
 
-      setError(
+      setPaymentRecords([]);
+      setLoadError(true);
+      toast.error(
         error instanceof Error
           ? error.message
-          : "Không thể tải danh sách hội phí.",
+          : "Lấy danh sách hội phí thất bại.",
       );
     } finally {
       if (!signal?.aborted) {
@@ -172,7 +175,7 @@ const MembershipFee = () => {
     await fetchPayments();
 
     setIsAddOpen(false);
-    setNotice("Đã thêm hội phí thành công.");
+    toast.success("Đã thêm hội phí thành công.");
   };
 
   // Xuất toàn bộ kết quả hội phí sau khi tìm kiếm và lọc.
@@ -334,29 +337,15 @@ const MembershipFee = () => {
         />
       </div>
 
-      {notice && (
-        <p role="status" className={styles.notice}>
-          {notice}
-        </p>
-      )}
-
-      {error && (
-        <p role="alert" className={styles.notice}>
-          {error}
-        </p>
-      )}
-
-      {isLoading ? (
-        <p role="status">Đang tải danh sách hội phí...</p>
-      ) : (
-        <Table
-          columns={columns}
-          data={tableRows}
-          rowKey={(row) => (row.kind === "fee" ? row.fee.loginCode : "total")}
-          className={styles.table}
-          hasTotalRow
-        />
-      )}
+      <Table
+        columns={columns}
+        data={isLoading ? [] : tableRows}
+        rowKey={(row) => (row.kind === "fee" ? row.fee.loginCode : "total")}
+        className={styles.table}
+        hasTotalRow={tableRows.length > 0}
+        loading={isLoading}
+        error={loadError}
+      />
 
       <Pagination
         total={filteredRecords.length}
@@ -368,7 +357,6 @@ const MembershipFee = () => {
 
       <AddMembershipFeeModal
         open={isAddOpen}
-        // records={paymentRecords}
         onClose={() => setIsAddOpen(false)}
         onSubmit={handleAddMembershipFee}
       />
