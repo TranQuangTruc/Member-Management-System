@@ -67,13 +67,12 @@ export const recipientFilterCode = (
 export const mapRecipientLabels = (
   value: RecipientValue,
   key: FilterKey,
+  catalog?: Option[], //  Hàm mapRecipientLabels nhận thêm tham số để tra tên trong danh mục API
 ): string => {
+  const source = catalog ?? recipientCatalogs[key];
   const labels = splitRecipientValues(value).map((code) => {
-    const canonical = recipientFilterCode(code, key);
-    return (
-      recipientCatalogs[key].find((option) => option.value === canonical)
-        ?.label ?? code
-    );
+    const canonical = recipientFilterCode(code, key, source);
+    return source.find((option) => option.value === canonical)?.label ?? code;
   });
   return Array.from(new Set(labels)).join("; ");
 };
@@ -121,9 +120,7 @@ export const getRecipientFilterOptions = (
   catalog?: Option[],
 ): Option[] => {
   const source = catalog ?? recipientCatalogs[key];
-  const options = new Map(
-    source.map((option) => [option.value, option]),
-  );
+  const options = new Map(source.map((option) => [option.value, option]));
   const values = attendees.reduce<string[]>(
     (result, attendee) => result.concat(splitRecipientValues(attendee[key])),
     [currentValue],
