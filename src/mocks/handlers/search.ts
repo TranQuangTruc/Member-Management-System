@@ -91,22 +91,26 @@ type SearchFilters = {
 const memberTypeCodes: Record<string, string> = {
   Executive: "1",
   Enterprise: "2",
-  Individual: "3",
+  Individual: "5",
   CustomerPartner: "4",
-  IndividualPartner: "5",
+  IndividualPartner: "3",
 };
+
+// Mã loại của endpoint count khác endpoint danh sách với hai nhóm cá nhân.
+const countTypeCodes = { ...memberTypeCodes, Individual: "3", IndividualPartner: "5" };
 
 // Danh sách và count dùng cùng điều kiện; chỉ phân trang sau khi lọc.
 const filterSearchMembers = (
   members: SearchMemberDto[],
   filters: SearchFilters,
   searchText: string,
+  typeCodes = memberTypeCodes,
 ): SearchMemberDto[] => {
   const keyword = searchText.trim().toLowerCase();
   return members.filter(
     (member) =>
       (filters.memberType === "0" ||
-        matchesValue(memberTypeCodes[member.memberType] || "", filters.memberType)) &&
+        matchesValue(typeCodes[member.memberType] || "", filters.memberType)) &&
       matchesValue(member.field, filters.field) &&
       matchesValue(member.market, filters.market) &&
       matchesValue(member.targetCustomers, filters.targetCustomer) &&
@@ -121,6 +125,7 @@ const filterSearchMembers = (
 const getFilteredMembers = (
   params: Record<string, string | readonly string[]>,
   request: Request,
+  typeCodes = memberTypeCodes,
 ): SearchMemberDto[] =>
   filterSearchMembers(
     getSearchMembers(),
@@ -132,6 +137,7 @@ const getFilteredMembers = (
       size: String(params.size),
     },
     new URL(request.url).searchParams.get("searchText") || "",
+    typeCodes,
   );
 
 export const searchHandlers = [
@@ -150,14 +156,14 @@ export const searchHandlers = [
     "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize",
     async ({ params, request }) => {
       await delay(50);
-      return HttpResponse.json({ count: getFilteredMembers(params, request).length });
+      return HttpResponse.json({ count: getFilteredMembers(params, request, countTypeCodes).length });
     },
   ),
   http.get(
     "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size",
     async ({ params, request }) => {
       await delay(50);
-      return HttpResponse.json({ count: getFilteredMembers(params, request).length });
+      return HttpResponse.json({ count: getFilteredMembers(params, request, countTypeCodes).length });
     },
   ),
 ];

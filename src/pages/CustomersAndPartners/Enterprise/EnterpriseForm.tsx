@@ -12,10 +12,7 @@ import {
   emptyContact,
   emptyEnterprise,
 } from "../../../constants/initialValues";
-import {
-  activeOptions,
-  sizeOptions,
-} from "../../../constants/options";
+import { activeOptions, sizeOptions } from "../../../constants/options";
 import type {
   Contact,
   EnterpriseFormValues,
@@ -78,6 +75,9 @@ const TITLES: Record<FormMode, string> = {
 
 type EnterpriseFormProps = {
   mode: FormMode;
+  title?: string;
+  onClose?: () => void;
+  canEdit?: boolean;
   initialValues?: EnterpriseFormValues;
   onSubmit?: (values: EnterpriseFormValues) => Promise<void>;
 };
@@ -85,6 +85,9 @@ type EnterpriseFormProps = {
 // Form khách hàng doanh nghiệp dùng chung cho 3 chế độ: thêm mới, xem chi tiết, chỉnh sửa.
 const EnterpriseForm = ({
   mode,
+  title,
+  onClose,
+  canEdit = true,
   initialValues,
   onSubmit,
 }: EnterpriseFormProps) => {
@@ -97,22 +100,16 @@ const EnterpriseForm = ({
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
 
-  const {
-    industries,
-    fields,
-    markets,
-    targetCustomers,
-    certificates,
-    clubs,
-  } = useCategoryOptions({
-    industries: true,
-    fields: true,
-    markets: true,
-    targetCustomers: true,
-    certificates: true,
-    clubs: true,
-    industryCode: values.industry,
-  });
+  const { industries, fields, markets, targetCustomers, certificates, clubs } =
+    useCategoryOptions({
+      industries: true,
+      fields: true,
+      markets: true,
+      targetCustomers: true,
+      certificates: true,
+      clubs: true,
+      industryCode: values.industry,
+    });
 
   const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
     fields,
@@ -188,7 +185,7 @@ const EnterpriseForm = ({
       contacts: [...prev.contacts, emptyContact()],
     }));
 
-    // Xóa một người phụ trách kết nối tại vị trí index và cập nhật lại index lỗi.
+  // Xóa một người phụ trách kết nối tại vị trí index và cập nhật lại index lỗi.
   const removeContact = (index: number) => {
     setValues((prev) => ({
       ...prev,
@@ -281,8 +278,12 @@ const EnterpriseForm = ({
   const footer =
     mode === "view" ? (
       <>
-        <Button text="Đóng" primary={false} onClick={() => navigate(-1)} />
-        {hasPermission("4.3") && (
+        <Button
+          text="Đóng"
+          primary={false}
+          onClick={onClose ?? (() => navigate(-1))}
+        />
+        {canEdit && hasPermission("4.3") && (
           <Button
             text="Chỉnh sửa"
             loading={loading}
@@ -324,7 +325,7 @@ const EnterpriseForm = ({
       }}
     >
       <CustomerFormLayout
-        title={TITLES[mode]}
+        title={title ?? TITLES[mode]}
         locked={readOnly}
         footer={footer}
       >

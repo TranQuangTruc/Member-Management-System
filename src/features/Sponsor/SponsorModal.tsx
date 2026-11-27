@@ -31,6 +31,7 @@ type SponsorModalProps = {
   record?: SponsorDisplayRecord;
   memberCode?: string;
   customers: SponsorCustomer[];
+  customersLoading?: boolean;
   onClose: () => void;
   onSubmit: (input: FormData) => Promise<void>;
 };
@@ -99,6 +100,7 @@ const fileKey = (file: File) =>
 const SponsorForm = ({
   memberCode,
   customers,
+  customersLoading = false,
   pending,
   onPendingChange,
   onClose,
@@ -239,11 +241,11 @@ const SponsorForm = ({
     <div className={styles.body}>
       <div className={styles.fields}>
         <div className={styles.column}>
-          <div>
+          <div aria-busy={customersLoading}>
             <Select
               label="Người tài trợ (Tên Khách hàng)"
               value={values.loginCode}
-              placeholder="Chọn người tài trợ"
+              placeholder={customersLoading ? "Đang tải người tài trợ..." : "Chọn người tài trợ"}
               className={styles.field}
               readOnly={pending}
               options={customers.map((customer) => ({
@@ -650,6 +652,7 @@ const SponsorModal = ({
   record,
   memberCode,
   customers,
+  customersLoading,
   onClose,
   onSubmit,
 }: SponsorModalProps) => {
@@ -712,6 +715,7 @@ const SponsorModal = ({
         <SponsorForm
           memberCode={memberCode}
           customers={customers}
+          customersLoading={customersLoading}
           pending={pending}
           onPendingChange={setPending}
           onClose={onClose}
