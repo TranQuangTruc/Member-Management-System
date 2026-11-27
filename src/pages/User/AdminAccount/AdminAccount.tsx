@@ -5,7 +5,10 @@ import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdmi
 import type { Role } from "../../../types/typesRole";
 import { isAbortError } from "../../../services/apiHelper";
 import { getRole } from "../../../services/apiRole";
-import { getListAdminAccount } from "../../../services/apiAdminAccount";
+import {
+  deleteAdminAccount,
+  getListAdminAccount,
+} from "../../../services/apiAdminAccount";
 import { toast } from "../../../utils/toast";
 import { formatVietnamDateTime } from "../../../utils/date";
 
@@ -76,6 +79,8 @@ function AdminAccount() {
         getListAdminAccount({ signal }),
         getRole(signal).catch((err) => {
           if (signal?.aborted || isAbortError(err)) throw err;
+          console.error("Lỗi lấy danh sách vai trò:", err);
+          toast.error("Không thể tải danh sách vai trò.");
           return [];
         }),
       ]);
@@ -85,7 +90,6 @@ function AdminAccount() {
           id: acc.username,
           username: acc.username,
           fullName: acc.fullName,
-          email: acc.username,
           phone: acc.phone,
           roleId: acc.role,
           isActive: acc.isActive,
@@ -187,20 +191,27 @@ function AdminAccount() {
     setSelectedAccount(null);
   };
 
-  // Xóa tài khoản và cập nhật trang hiện tại.
-  const handleDeleteConfirm = () => {
+  // Xóa tài khoản qua API (dùng MSW khi BE chưa mở endpoint) và cập nhật trang hiện tại.
+  const handleDeleteConfirm = async () => {
     if (!selectedAccount) return;
     const deletedUsername = selectedAccount.username;
-    setAccounts((currentAccounts) =>
-      currentAccounts.filter((account) => account.username !== deletedUsername),
-    );
-    const isLastItemOnPage = paginatedAccounts.length === 1 && page > 1;
-    if (isLastItemOnPage) {
-      setPage(page - 1);
+    try {
+      await deleteAdminAccount(deletedUsername);
+      setAccounts((currentAccounts) =>
+        currentAccounts.filter(
+          (account) => account.username !== deletedUsername,
+        ),
+      );
+      const isLastItemOnPage = paginatedAccounts.length === 1 && page > 1;
+      if (isLastItemOnPage) {
+        setPage(page - 1);
+      }
+    } catch (err) {
+      console.error("Lỗi xóa tài khoản:", err);
+    } finally {
+      setShowDeleteModal(false);
+      setSelectedAccount(null);
     }
-    toast.success(`Đã xóa tài khoản "${deletedUsername}" thành công!`);
-    setShowDeleteModal(false);
-    setSelectedAccount(null);
   };
 
   const columns: TableColumn<AdminAccountRow>[] = [

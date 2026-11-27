@@ -4,6 +4,7 @@ import {
   getPartnerByCode,
   addPartnerApi,
   updatePartnerApi,
+  deletePartnerApi,
 } from "../apiPartner";
 import { createMockResponse } from "../../utils/testHelpers";
 import type { Partner } from "../../types/typesPartner";
@@ -250,6 +251,59 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
       await expect(updatePartnerApi("DT01", mockPartner)).rejects.toThrow(
         "Cập nhật đối tác thất bại"
       );
+    });
+
+    test("5.4 Phân nhánh endpoint đúng theo loại: company gọi /customer/partner, individual gọi /api/Partner", async () => {
+      const urls: string[] = [];
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        urls.push(url);
+        return Promise.resolve(
+          createMockResponse({ body: { loginCode: "DT01" }, status: 200 }),
+        );
+      });
+
+      await addPartnerApi(mockPartner);
+      await updatePartnerApi("DT01", mockPartner);
+      await addPartnerApi({
+        ...mockPartner,
+        partnerType: "individual",
+      });
+      await updatePartnerApi("DT01", {
+        ...mockPartner,
+        partnerType: "individual",
+      });
+
+      expect(urls[0]).toContain("/api/Partner/customer/partner");
+      expect(urls[1]).toContain("/api/Partner/customer/partner/DT01");
+      expect(urls[2]).toMatch(/\/api\/Partner$/);
+      expect(urls[3]).toMatch(/\/api\/Partner\/DT01$/);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 6. deletePartnerApi (Xóa)
+  // ---------------------------------------------------------------------------
+  describe("deletePartnerApi()", () => {
+    test("6.1 Trả về boolean false từ BE -> báo lỗi xóa thất bại", async () => {
+      global.fetch = jest
+        .fn()
+        .mockResolvedValue(createMockResponse({ body: false, status: 200 }));
+      await expect(deletePartnerApi("DT99", "company")).rejects.toThrow(
+        "Xóa đối tác thất bại",
+      );
+    });
+
+    test("6.2 Trả về true -> xóa đúng endpoint doanh nghiệp và cá nhân", async () => {
+      const urls: string[] = [];
+      global.fetch = jest.fn().mockImplementation((url: string) => {
+        urls.push(url);
+        return Promise.resolve(createMockResponse({ body: true, status: 200 }));
+      });
+
+      await expect(deletePartnerApi("DT01", "company")).resolves.toBe(true);
+      await expect(deletePartnerApi("DT02", "individual")).resolves.toBe(true);
+      expect(urls[0]).toContain("/api/Partner/customer/partner/DT01");
+      expect(urls[1]).toMatch(/\/api\/Partner\/DT02$/);
     });
   });
 });

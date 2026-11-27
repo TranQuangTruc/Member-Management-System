@@ -9,6 +9,7 @@ import Component1 from "../../../assets/icons/Component1.svg";
 import DeleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
 import type { FormMode } from "../../../types/typesCustomer";
+import { activeOptions } from "../../../constants/options";
 import type {
   FormValues,
   ContactInfo,
@@ -92,6 +93,7 @@ const PartnerForm = ({
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
+  const lockedInEdit = readOnly || mode === "edit";
 
   const [values, setValues] = useState<FormValues>(
     () => initialValues ?? createEmptyValues(),
@@ -128,6 +130,7 @@ const PartnerForm = ({
   ) => {
     // Cập nhật giá trị một trường của form và đồng bộ dữ liệu khi đổi loại đối tác.
     if (key === "partnerType") {
+      if (lockedInEdit) return;
       setErrors({});
       const targetType = value as string;
       setValues((prev) => {
@@ -144,6 +147,7 @@ const PartnerForm = ({
                 prev.personalInfo.phone ||
                 prev.companyPhone ||
                 prev.leaderPhone,
+              email: prev.personalInfo.email || prev.leaderEmail,
               gender:
                 prev.personalInfo.gender ||
                 prev.leaderGender ||
@@ -163,6 +167,7 @@ const PartnerForm = ({
           companyNameVi: prev.companyNameVi || prev.personalInfo.fullName,
           companyPhone: prev.companyPhone || prev.personalInfo.phone,
           leaderPhone: prev.leaderPhone || prev.personalInfo.phone,
+          leaderEmail: prev.leaderEmail || prev.personalInfo.email,
           leaderGender: prev.leaderGender || prev.personalInfo.gender || "male",
           category1: prev.category1 || prev.personalInfo.emailRegion || "vn",
           leaderPosition: prev.leaderPosition || prev.personalInfo.position,
@@ -270,6 +275,8 @@ const PartnerForm = ({
       setLoading(true);
       try {
         await onSubmit(values, additionalContacts);
+      } catch (err) {
+        console.log(err);
       } finally {
         setLoading(false);
       }
@@ -308,9 +315,10 @@ const PartnerForm = ({
     : values.industryInfo.field;
 
   const { industries, fields } = useCategoryOptions({
-    industries: true,
-    fields: true,
+    industries: isIndividual,
+    fields: isIndividual,
     industryCode: selectedIndustry,
+    freshness: mode === "view" ? "cache-first" : "swr",
   });
 
   const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
@@ -354,7 +362,7 @@ const PartnerForm = ({
                 <h2 className={styles.sectionTitle}>Loại đối tác</h2>
                 <div
                   style={{
-                    pointerEvents: readOnly ? "none" : "auto",
+                    pointerEvents: lockedInEdit ? "none" : "auto",
                   }}
                 >
                   <section className={styles.typeSection}>
@@ -365,7 +373,7 @@ const PartnerForm = ({
                       options={partnerTypeOptions}
                       value={values.partnerType}
                       onChange={(value) => updateValue("partnerType", value)}
-                      readOnly={readOnly}
+                      readOnly={lockedInEdit}
                     />
                   </section>
                 </div>
@@ -385,7 +393,7 @@ const PartnerForm = ({
                       }
                       placeholder={readOnly ? undefined : "Nhập mã đối tác"}
                       required
-                      readOnly={readOnly}
+                      readOnly={lockedInEdit}
                       error={
                         readOnly ? undefined : errors["personalInfo.loginCode"]
                       }
@@ -459,6 +467,20 @@ const PartnerForm = ({
                         readOnly ? undefined : errors["personalInfo.phone"]
                       }
                     />
+                    <Input
+                      name="email"
+                      label="Email"
+                      value={values.personalInfo.email}
+                      onChange={(val) =>
+                        handlePersonalInfoChange("email", val)
+                      }
+                      placeholder={readOnly ? undefined : "Nhập địa chỉ email"}
+                      required
+                      readOnly={readOnly}
+                      error={
+                        readOnly ? undefined : errors["personalInfo.email"]
+                      }
+                    />
                     <div
                       className={styles.fieldRow}
                       style={{
@@ -504,7 +526,7 @@ const PartnerForm = ({
                       onChange={(value) => updateValue("loginCode", value)}
                       placeholder={displayPlaceholder("Nhập mã đăng nhập")}
                       required
-                      readOnly={readOnly}
+                      readOnly={lockedInEdit}
                       error={readOnly ? undefined : errors.loginCode}
                     />
                     <Input
@@ -919,6 +941,40 @@ const PartnerForm = ({
                   </section>
                 </>
               )}
+
+              {mode !== "create" && (
+                <section className={styles.sectionGroup}>
+                  <h2 className={styles.sectionTitle}>
+                    {isIndividual ? "3" : "5"}. Thông tin tài khoản
+                  </h2>
+                  <div className={styles.sectionCard}>
+                    <Input
+                      name="accountLoginCode"
+                      label="Thông tin đăng nhập"
+                      readOnly
+                      value={loginCodeForEdit}
+                      onChange={() => undefined}
+                    />
+                    <div
+                      className={styles.fieldRow}
+                      style={{
+                        pointerEvents: readOnly ? "none" : "auto",
+                      }}
+                    >
+                      <Radio
+                        name="partner-active"
+                        label="Tình trạng hoạt động"
+                        readOnly={readOnly}
+                        options={activeOptions}
+                        value={values.isActive !== false ? "active" : "inactive"}
+                        onChange={(value) =>
+                          updateValue("isActive", value === "active")
+                        }
+                      />
+                    </div>
+                  </div>
+                </section>
+              )}
             </div>
           </div>
 
@@ -935,7 +991,9 @@ const PartnerForm = ({
                   <Button
                     text="Chỉnh sửa"
                     onClick={() =>
-                      navigate(`/customers/partners/${loginCodeForEdit}/edit`)
+                      navigate(`/customers/partners/${loginCodeForEdit}/edit`, {
+                        state: { partnerType: values.partnerType },
+                      })
                     }
                   />
                 )}

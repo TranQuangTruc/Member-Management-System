@@ -6,6 +6,8 @@ import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { getActivityById } from "../../services/apiActivity";
+import { getAttendees } from "../../services/apiMeeting";
+import { enrichActivityParticipants } from "../../utils/mapper/mapperActivity";
 import type {
   ActivityParticipant,
   ActivityRecord,
@@ -189,10 +191,19 @@ const Participants = () => {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    getActivityById(id, controller.signal)
-      .then(setActivity)
+    (async () => {
+      const found = await getActivityById(id, controller.signal);
+      if (controller.signal.aborted) return;
+      if (!found || found.participants.length === 0) {
+        setActivity(found);
+        return;
+      }
+      const attendees = await getAttendees(controller.signal).catch(() => []);
+      if (controller.signal.aborted) return;
+      setActivity(enrichActivityParticipants(found, attendees));
+    })()
       .catch((err) => {
-        if (err.name === "AbortError") return;
+        if (err.name === "AbortError" || controller.signal.aborted) return;
         setActivity(null);
       })
       .finally(() => {

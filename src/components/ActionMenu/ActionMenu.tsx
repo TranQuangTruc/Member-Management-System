@@ -8,6 +8,7 @@ export type ActionMenuOption = {
   key: string;
   label: string;
   path?: string;
+  state?: unknown;
   danger?: boolean;
 };
 
@@ -86,7 +87,10 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     onSelect?.(item.key);
 
     if (item.path) {
-      navigate(item.path);
+      navigate(
+        item.path,
+        item.state !== undefined ? { state: item.state } : undefined,
+      );
     }
   };
 

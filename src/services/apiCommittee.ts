@@ -6,7 +6,7 @@ import {
   mapFormToApiCommittee,
 } from "../utils/mapper/mapperCommittee";
 import { toast } from "../utils/toast";
-import { handleApiError, withSignal } from "./apiHelper";
+import { handleApiError, showApiErrorToast, withSignal } from "./apiHelper";
 import { MemberService } from "./generated";
 
 export const getCommittee = async (
@@ -44,8 +44,10 @@ export const addCommittee = async (
     );
     return result ?? "added";
   } catch (error) {
-    toast.error(
-      `Thêm ban chấp hành ${committe.loginCode} - ${committe.fullName} thất bại`
+    showApiErrorToast(
+      toast.error,
+      error,
+      `Thêm ban chấp hành ${committe.loginCode} - ${committe.fullName} thất bại`,
     );
     return handleApiError(error, "Thêm khách hàng thất bại");
   }
@@ -71,9 +73,10 @@ export const updateCommittee = async (
     );
     return data ? mapApiToFormCommittee(data) : committee;
   } catch (error) {
-    toast.error(
-      `${committee.loginCode} - ${committee.fullName}`,
-      "Cập nhập thất bại"
+    showApiErrorToast(
+      toast.error,
+      error,
+      `Cập nhật ban chấp hành ${committee.loginCode} - ${committee.fullName} thất bại`,
     );
     return handleApiError(error, "Cập nhập khách hàng thất bại");
   }

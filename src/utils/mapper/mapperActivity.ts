@@ -90,11 +90,27 @@ export const mapFormToApiActivity = (
 // Đoán nhóm đối tượng từ loại thành viên backend trả về; không khớp thì xếp "individual".
 const toAudience = (memberType: unknown): Audience => {
   const text = String(memberType ?? "").toLowerCase();
-  if (text.includes("bch") || text.includes("committee")) return "committee";
-  if (text.includes("liên kết") || text.includes("linked")) return "linked";
-  if (text.includes("đơn vị") || text.includes("unit")) return "unit";
   if (text.includes("đối tác") || text.includes("partner")) {
-    return text.includes("cá nhân") ? "individual-partner" : "business-partner";
+    return text.includes("cá nhân") || text.includes("individual")
+      ? "individual-partner"
+      : "business-partner";
+  }
+  if (
+    text.includes("bch") ||
+    text.includes("ban chấp hành") ||
+    text.includes("committee") ||
+    text.includes("executive")
+  ) {
+    return "committee";
+  }
+  if (text.includes("liên kết") || text.includes("linked")) return "linked";
+  if (
+    text.includes("đơn vị") ||
+    text.includes("unit") ||
+    text.includes("doanh nghiệp") ||
+    text.includes("enterprise")
+  ) {
+    return "unit";
   }
   return "individual";
 };
@@ -104,38 +120,51 @@ const mapJoinToParticipant = (
   join: ActivityJoinBackendDto,
   index: number,
 ): ActivityParticipant => {
-  const member = join.member;
-  const ind = member?.individualCustomer;
-  const exec = member?.executiveCommitee;
-  const ent = member?.enterpriseCustomer;
-  const cp = member?.customerPartner;
-  const ip = member?.individualPartner;
-
-  const code = join.memberCode ?? member?.loginCode ?? "";
-  const name =
-    ind?.fullName ??
-    exec?.fullName ??
-    ent?.nameVi ??
-    cp?.nameVi ??
-    ip?.fullName ??
-    "";
-  const email =
-    ind?.email ??
-    exec?.email ??
-    ent?.email ??
-    cp?.leaderEmail ??
-    ip?.email ??
-    "";
-
+  const code = join.memberCode?.trim() ?? "";
   const joinedAt = formatLocalDateTime(join.registerDate);
   return {
     id: `${join.eventId ?? "event"}-${code || index}`,
     code,
-    name,
-    email,
-    audience: toAudience(member?.memberType),
+    name: "",
+    email: "",
+    audience: toAudience(undefined),
     attended: Boolean(joinedAt),
     joinedAt,
+  };
+};
+
+export interface ParticipantMemberInfo {
+  code: string;
+  name: string;
+  email: string;
+  memberType: string;
+}
+
+/** Bổ sung tên, email và nhóm đối tượng cho người tham gia từ danh sách thành viên. */
+export const enrichActivityParticipants = (
+  activity: ActivityRecord,
+  members: ParticipantMemberInfo[],
+): ActivityRecord => {
+  if (!activity.participants.length || !members.length) return activity;
+  const byCode = new Map<string, ParticipantMemberInfo>();
+  members.forEach((member) => {
+    const key = member.code.trim().toLowerCase();
+    if (key) byCode.set(key, member);
+  });
+  return {
+    ...activity,
+    participants: activity.participants.map((person) => {
+      const match = byCode.get(person.code.trim().toLowerCase());
+      if (!match) return person;
+      return {
+        ...person,
+        name: person.name || match.name,
+        email: person.email || match.email,
+        audience: match.memberType
+          ? toAudience(match.memberType)
+          : person.audience,
+      };
+    }),
   };
 };
 

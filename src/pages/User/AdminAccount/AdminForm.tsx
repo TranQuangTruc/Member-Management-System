@@ -6,9 +6,11 @@ import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdmi
 import type { Role } from "../../../types/typesRole";
 import type { FormMode, UserRouteHandle } from "../../../routers/userRoutes";
 import { getRole } from "../../../services/apiRole";
+import { isAbortError } from "../../../services/apiHelper";
 import {
   addAdminAccount,
   getAdminAccountByUsername,
+  updateAdminAccount,
 } from "../../../services/apiAdminAccount";
 import { toast } from "../../../utils/toast";
 
@@ -109,7 +111,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
     getRole(controller.signal)
       .then(setRoles)
       .catch((err) => {
-        if (err.name === "AbortError") return;
+        if (isAbortError(err)) return;
         console.error("Lỗi lấy danh sách vai trò:", err);
       });
     return () => controller.abort();
@@ -128,17 +130,16 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
 
     getAdminAccountByUsername(decodedId, controller.signal)
       .then((data) => {
-        const initialAvatar = data.avatar || noAvatar;
+        const initialAvatar = data.avatar ?? "";
         const acc: AdminAccountModel = {
           id: data.username,
           username: data.username,
           fullName: data.fullName,
-          email: data.username,
           phone: data.phone,
           roleId: data.role,
           isActive: data.isActive,
           lastAccess: formatVietnamDateTime(data.lastAccess),
-          avatar: initialAvatar,
+          avatar: initialAvatar || undefined,
         };
 
         setAccount(acc);
@@ -151,7 +152,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         setErrors({});
       })
       .catch((err) => {
-        if (err.name === "AbortError") return;
+        if (isAbortError(err)) return;
         console.error("Lỗi lấy thông tin tài khoản:", err);
         toast.error("Không thể tải thông tin tài khoản");
       })
@@ -323,18 +324,53 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
 
     if (!account) return;
 
-    toast.success("Cập nhật thông tin tài khoản thành công!");
-    const nextValues = {
-      ...values,
-      password: "",
-      confirmPassword: "",
-    };
+    setSubmitting(true);
+    try {
+      const trimmedPassword = values.password.trim();
+      const updated = await updateAdminAccount(account.username, {
+        fullName: values.fullName.trim(),
+        phone: values.phone.trim(),
+        roleId: Number(values.roleId),
+        isActive: values.status === "active",
+        ...(trimmedPassword ? { password: trimmedPassword } : {}),
+        ...(avatarFile ? { avatarImage: avatarFile } : { avatar }),
+      });
 
-    setValues(nextValues);
-    setSavedValues(nextValues);
-    setSavedAvatar(avatar);
-    setErrors({});
-    navigate(`${ACCOUNT_PATH}/${encodeURIComponent(account.username)}`);
+      const updatedAvatar =
+        updated.avatar !== undefined && updated.avatar !== null
+          ? updated.avatar
+          : avatar;
+      const updatedAccount: AdminAccountModel = {
+        id: updated.username || account.username,
+        username: updated.username || account.username,
+        fullName: updated.fullName || values.fullName.trim(),
+        phone: updated.phone ?? values.phone.trim(),
+        roleId: updated.role ?? Number(values.roleId),
+        isActive: updated.isActive ?? values.status === "active",
+        lastAccess:
+          formatVietnamDateTime(updated.lastAccess) || account.lastAccess,
+        avatar: updatedAvatar || undefined,
+      };
+
+      const nextValues = {
+        ...getInitialValues(updatedAccount),
+        password: "",
+        confirmPassword: "",
+      };
+
+      setAccount(updatedAccount);
+      setValues(nextValues);
+      setSavedValues(nextValues);
+      setAvatar(updatedAvatar);
+      setSavedAvatar(updatedAvatar);
+      setAvatarFile(undefined);
+      setErrors({});
+      navigate(`${ACCOUNT_PATH}/${encodeURIComponent(updatedAccount.username)}`);
+    } catch (err) {
+      console.error("Lỗi cập nhật tài khoản:", err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (loading) {
@@ -384,11 +420,11 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="fullName"
               label="Tên người dùng"
-              value={isCreate ? values.fullName : (account?.fullName ?? "")}
+              value={values.fullName}
               onChange={(value) => updateField("fullName", value)}
-              placeholder={isCreate ? "Nhập tên người dùng" : ""}
-              error={isCreate ? errors.fullName : undefined}
-              readOnly={!isCreate}
+              placeholder={!isView ? "Nhập tên người dùng" : ""}
+              error={!isView ? errors.fullName : undefined}
+              readOnly={isView}
               position="left"
             />
 

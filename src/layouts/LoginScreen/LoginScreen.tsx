@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import styles from "./LoginScreen.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
@@ -12,6 +12,7 @@ import eyeIcon from "../../assets/icons/Eye.svg";
 import eyeOffIcon from "../../assets/icons/EyeOff.svg";
 import alertCircle from "../../assets/icons/AlertCircle.svg";
 import loginApi from "../../services/apiLogin";
+import { ApiStatusError } from "../../services/apiHelper";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import Checkbox from "../../components/Checkbox/Checkbox";
 import { useAuth } from "../../context/AuthContext";
@@ -27,9 +28,13 @@ const LoginScreen = () => {
   const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
 
   const navigate = useNavigate();
+
+  if (!authLoading && isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleLogin = async (e: any) => {
     e.preventDefault();
@@ -44,17 +49,22 @@ const LoginScreen = () => {
     setError("");
     setLoading(true);
     try {
-      // await new Promise((resolve) => setTimeout(resolve, 2000));
-      const authData = await loginApi(email, password);
-      // console.log(accessToken);
+      const authData = await loginApi(email.trim(), password);
       if (!authData || !authData.token) {
         setError("Email hoặc mật khẩu không chính xác.");
         return;
       }
-      login(authData);
+      login(authData, remember);
       navigate("/", { replace: true });
     } catch (err) {
-      setError("Đăng nhập thất bại");
+      if (
+        err instanceof ApiStatusError &&
+        (err.status === 401 || err.status === 400)
+      ) {
+        setError("Email hoặc mật khẩu không chính xác.");
+        return;
+      }
+      setError("Không thể kết nối máy chủ. Vui lòng thử lại sau.");
     } finally {
       setLoading(false);
     }

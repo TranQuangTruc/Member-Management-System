@@ -169,4 +169,23 @@ export class SponsorService {
             },
         });
     }
+    /**
+     * @param id
+     * @param fileName
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiSponsorDownload(
+        id: number,
+        fileName: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Sponsor/download/{id}/{fileName}',
+            path: {
+                'id': id,
+                'fileName': fileName,
+            },
+        });
+    }
 }

@@ -1,6 +1,7 @@
 import { toast } from "../utils/toast";
-import { handleApiError, withSignal } from "./apiHelper";
-import { AdminAccountService } from "./generated";
+import { handleApiError, showApiErrorToast, withSignal } from "./apiHelper";
+import { AdminAccountService, OpenAPI } from "./generated";
+import { request as __request } from "./generated/core/request";
 
 export type AdminAccountResponse = {
   username: string;
@@ -22,9 +23,29 @@ export type CreateAdminAccountPayload = {
   avatarImage?: File;
 };
 
+export type UpdateAdminAccountPayload = {
+  fullName: string;
+  phone: string;
+  roleId: number;
+  isActive: boolean;
+  password?: string;
+  avatar?: string | null;
+  avatarImage?: File;
+};
+
 export interface GetListAdminAccountProps {
   signal?: AbortSignal;
 }
+
+const mapAdminAccountDto = (account: any): AdminAccountResponse => ({
+  username: account?.username ?? account?.userName ?? "",
+  fullName: account?.fullName ?? "",
+  phone: account?.phone ?? "",
+  role: account?.role ?? account?.roleId ?? null,
+  isActive: Boolean(account?.isActive),
+  lastAccess: account?.lastAccess ?? null,
+  avatar: account?.avatar ?? null,
+});
 
 export const getListAdminAccount = async ({
   signal,
@@ -33,17 +54,7 @@ export const getListAdminAccount = async ({
   try {
     const promise = AdminAccountService.getApiAdminAccount();
     const data = await withSignal(promise, signal);
-    return Array.isArray(data)
-      ? data.map((account) => ({
-          username: account.username,
-          fullName: account.fullName,
-          phone: account.phone,
-          role: account.role,
-          isActive: Boolean(account.isActive),
-          lastAccess: account.lastAccess,
-          avatar: account.avatar,
-        }))
-      : [];
+    return Array.isArray(data) ? data.map(mapAdminAccountDto) : [];
   } catch (error) {
     return handleApiError(
       error,
@@ -67,7 +78,7 @@ export const getAdminAccountByUsername = async (
 
 export const addAdminAccount = async (
   account: CreateAdminAccountPayload,
-): Promise<string> => {
+): Promise<AdminAccountResponse> => {
   // Thêm mới tài khoản quản trị kèm ảnh đại diện qua AdminAccountService
   const payload = {
     UserName: account.username,
@@ -81,14 +92,74 @@ export const addAdminAccount = async (
   try {
     const result = await AdminAccountService.postApiAdminAccount(payload);
     if (result?.username === null) {
-      toast.error(`Tài khoản đã tồn tại.`);
-      throw new Error(`Tài khoản đã tồn tại.`);
+      const duplicateErr = new Error("Tài khoản đã tồn tại.");
+      toast.error(duplicateErr.message);
+      throw duplicateErr;
     }
     toast.success("Thêm tài khoản thành công");
-    return result;
+    return mapAdminAccountDto(result);
   } catch (error: any) {
-    if (error?.message?.includes("tồn tại")) throw error;
-    toast.error("Không thể thêm tài khoản.");
+    if (!error?.message?.includes("tồn tại")) {
+      showApiErrorToast(toast.error, error, "Không thể thêm tài khoản.");
+    }
     return handleApiError(error, "Không thể thêm tài khoản.");
+  }
+};
+
+export const updateAdminAccount = async (
+  username: string,
+  account: UpdateAdminAccountPayload,
+): Promise<AdminAccountResponse> => {
+  // Cập nhật tài khoản quản trị theo username (dùng MSW khi BE chưa mở endpoint)
+  const formData: Record<string, unknown> = {
+    FullName: account.fullName,
+    Phone: account.phone,
+    RoleId: Number(account.roleId),
+    IsActive: Boolean(account.isActive),
+  };
+  if (account.password) {
+    formData.Password = account.password;
+  }
+  if (account.avatarImage) {
+    formData.AvatarImage = account.avatarImage;
+  } else if (account.avatar !== undefined) {
+    formData.Avatar = account.avatar ?? "";
+  }
+
+  try {
+    const result = await __request<any>(OpenAPI, {
+      method: "PUT",
+      url: "/api/AdminAccount/{username}",
+      path: { username },
+      formData,
+      mediaType: "multipart/form-data",
+    });
+    toast.success("Cập nhật thông tin tài khoản thành công!");
+    return mapAdminAccountDto(result);
+  } catch (error) {
+    showApiErrorToast(
+      toast.error,
+      error,
+      "Cập nhật thông tin tài khoản thất bại.",
+    );
+    return handleApiError(error, "Cập nhật thông tin tài khoản thất bại.");
+  }
+};
+
+export const deleteAdminAccount = async (
+  username: string,
+): Promise<boolean> => {
+  // Xóa tài khoản quản trị theo username (dùng MSW khi BE chưa mở endpoint)
+  try {
+    await __request(OpenAPI, {
+      method: "DELETE",
+      url: "/api/AdminAccount/{username}",
+      path: { username },
+    });
+    toast.success(`Đã xóa tài khoản "${username}" thành công!`);
+    return true;
+  } catch (error) {
+    showApiErrorToast(toast.error, error, "Xóa tài khoản thất bại.");
+    return handleApiError(error, "Xóa tài khoản thất bại.");
   }
 };

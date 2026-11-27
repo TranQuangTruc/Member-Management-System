@@ -1,74 +1,207 @@
+import type { VerifyAuthResponse } from "../types/auth";
 import { toast } from "../utils/toast";
-import { AuthenticateService } from "./generated";
+import {
+  ApiStatusError,
+  handleApiError,
+  isAbortError,
+  showApiErrorToast,
+  withSignal,
+} from "./apiHelper";
+import { ApiError, AuthenticateService, OpenAPI } from "./generated";
+import { request as __request } from "./generated/core/request";
 
-const authVerifyUrl = "";
+export type MyProfileData = {
+  username: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  roleName: string;
+  avatar: string | null;
+};
 
-const authApi = async (signal?: AbortSignal) => {
-  // Gửi token hiện tại lên máy chủ để xác thực và lấy dữ liệu phiên đăng nhập
-  const token = localStorage.getItem("accessToken");
+export type UpdateMyProfilePayload = {
+  fullName: string;
+  phone: string;
+  newPassword?: string;
+  avatarImage?: File;
+};
+
+export const getStoredToken = (): string =>
+  localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken") ||
+  "";
+
+const authApi = async (
+  signal?: AbortSignal,
+): Promise<VerifyAuthResponse | null> => {
+  // Gửi token hiện tại lên máy chủ để xác thực và lấy dữ liệu phiên đăng nhập (dùng MSW khi BE chưa mở endpoint).
+  const token = getStoredToken();
   if (!token) {
     return null;
   }
-  if (!authVerifyUrl) {
-    return {};
+  try {
+    const promise = __request<VerifyAuthResponse>(OpenAPI, {
+      method: "GET",
+      url: "/api/Authenticate/verify",
+    });
+    return await withSignal(promise, signal);
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error;
+    }
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 403)
+    ) {
+      return null;
+    }
+    return handleApiError(error, "Không thể kiểm tra phiên đăng nhập");
   }
-  const res = await fetch(authVerifyUrl, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    signal,
-  });
-  if (res.status === 401 || res.status === 403) {
-    return null;
-  }
-  if (!res.ok) {
-    throw new Error("Không thể kiểm tra phiên đăng nhập");
-  }
-  const text = await res.text();
-  return text ? JSON.parse(text) : {};
 };
 
 export default authApi;
 
-export const getProfile = async (loginCode: string) => {
-  // Lấy thông tin hồ sơ tài khoản qua AuthenticateService
+export const getProfile = async (
+  loginCode: string,
+  signal?: AbortSignal,
+) => {
+  // Lấy thông tin hồ sơ tài khoản qua AuthenticateService với AbortSignal.
   try {
-    const data = await AuthenticateService.getApiAuthenticateProfile(loginCode);
+    const data = await withSignal(
+      AuthenticateService.getApiAuthenticateProfile(loginCode),
+      signal,
+    );
     if (!data || data.memberCode === null) {
       throw new Error("Không thể lấy thông tin profile");
     }
     return data;
   } catch (error) {
+    if (isAbortError(error)) {
+      throw error;
+    }
     toast.error("Không thể lấy thông tin cá nhân");
     throw new Error("Không thể lấy thông tin profile");
   }
 };
 
-export const requestPasswordReset = async (_email: string): Promise<void> => {
-  // Yêu cầu gửi mã đặt lại mật khẩu qua email
-  await new Promise((resolve) => setTimeout(resolve, 300));
+export const getMyProfile = async (
+  signal?: AbortSignal,
+): Promise<MyProfileData> => {
+  // Lấy thông tin hồ sơ của tài khoản đang đăng nhập (dùng MSW khi BE chưa mở endpoint).
+  try {
+    const promise = __request<any>(OpenAPI, {
+      method: "GET",
+      url: "/api/Authenticate/me",
+    });
+    const data = await withSignal(promise, signal);
+    return {
+      username: data?.username ?? data?.userName ?? "",
+      fullName: data?.fullName ?? data?.name ?? "",
+      email: data?.email ?? data?.username ?? data?.userName ?? "",
+      phone: data?.phone ?? "",
+      roleName: data?.roleName ?? data?.role ?? "",
+      avatar: data?.avatar ?? null,
+    };
+  } catch (error) {
+    return handleApiError(error, "Không thể tải hồ sơ cá nhân");
+  }
+};
+
+export const updateMyProfile = async (
+  payload: UpdateMyProfilePayload,
+): Promise<MyProfileData> => {
+  // Cập nhật thông tin hồ sơ & mật khẩu mới của tài khoản đang đăng nhập (dùng MSW khi BE chưa mở endpoint).
+  const formData: Record<string, unknown> = {
+    FullName: payload.fullName,
+    Phone: payload.phone,
+  };
+  if (payload.newPassword) {
+    formData.NewPassword = payload.newPassword;
+  }
+  if (payload.avatarImage) {
+    formData.AvatarImage = payload.avatarImage;
+  }
+
+  try {
+    const data = await __request<any>(OpenAPI, {
+      method: "PUT",
+      url: "/api/Authenticate/me",
+      formData,
+      mediaType: "multipart/form-data",
+    });
+    toast.success("Cập nhật hồ sơ cá nhân thành công");
+    return {
+      username: data?.username ?? data?.userName ?? "",
+      fullName: data?.fullName ?? payload.fullName,
+      email: data?.email ?? data?.username ?? "",
+      phone: data?.phone ?? payload.phone,
+      roleName: data?.roleName ?? "",
+      avatar: data?.avatar ?? null,
+    };
+  } catch (error) {
+    showApiErrorToast(toast.error, error, "Cập nhật hồ sơ cá nhân thất bại");
+    return handleApiError(error, "Cập nhật hồ sơ cá nhân thất bại");
+  }
+};
+
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  // Gửi yêu cầu cấp mã xác nhận đặt lại mật khẩu qua API (dùng MSW khi BE chưa mở endpoint).
+  try {
+    await __request(OpenAPI, {
+      method: "POST",
+      url: "/api/Authenticate/forgot-password",
+      body: { email: email.trim() },
+      mediaType: "application/json",
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      throw new ApiStatusError("Email không tồn tại trong hệ thống.", 404);
+    }
+    return handleApiError(error, "Không thể gửi mã xác nhận.");
+  }
 };
 
 export const verifyResetCode = async (
-  _email: string,
+  email: string,
   code: string,
 ): Promise<void> => {
-  // Xác thực mã xác nhận đặt lại mật khẩu
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  if (code.trim() !== "123456") {
-    throw new Error("Mã xác nhận không đúng.");
+  // Xác thực mã OTP đặt lại mật khẩu qua API (dùng MSW khi BE chưa mở endpoint).
+  try {
+    await __request(OpenAPI, {
+      method: "POST",
+      url: "/api/Authenticate/verify-reset-code",
+      body: { email: email.trim(), code: code.trim() },
+      mediaType: "application/json",
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) {
+      throw new ApiStatusError("Mã xác nhận không đúng.", 400);
+    }
+    return handleApiError(error, "Mã xác nhận không đúng.");
   }
 };
 
 export const resetPassword = async (
-  _email: string,
+  email: string,
   code: string,
-  _newPassword: string,
+  newPassword: string,
 ): Promise<void> => {
-  // Cập nhật lại mật khẩu mới
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  if (code.trim() !== "123456") {
-    throw new Error("Mã xác nhận không đúng.");
+  // Đặt lại mật khẩu mới qua API (dùng MSW khi BE chưa mở endpoint).
+  try {
+    await __request(OpenAPI, {
+      method: "POST",
+      url: "/api/Authenticate/reset-password",
+      body: {
+        email: email.trim(),
+        code: code.trim(),
+        newPassword,
+      },
+      mediaType: "application/json",
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) {
+      throw new ApiStatusError("Mã xác nhận không đúng.", 400);
+    }
+    return handleApiError(error, "Đặt lại mật khẩu thất bại.");
   }
 };

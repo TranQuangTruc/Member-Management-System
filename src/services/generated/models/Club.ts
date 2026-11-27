@@ -21,6 +21,7 @@ export type Club = {
     market?: string | null;
     memberCount?: number | null;
     contacts?: Array<Contact> | null;
+    members?: Array<string> | null;
     isActive?: boolean;
 };
 

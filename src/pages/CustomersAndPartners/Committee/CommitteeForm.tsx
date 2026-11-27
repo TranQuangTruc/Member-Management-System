@@ -254,6 +254,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
             "dateOfBirth",
             "Ngày sinh",
             {
+              required: true,
               placeholder: "dd/mm/yyyy",
               max: `${TODAY}`,
             },

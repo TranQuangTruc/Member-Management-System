@@ -53,6 +53,7 @@ const ClubFields = ({
     fields: true,
     markets: true,
     industryCode: values.industry,
+    freshness: mode === "create" ? "swr" : "cache-first",
   });
   const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
     fields: fieldOptions,

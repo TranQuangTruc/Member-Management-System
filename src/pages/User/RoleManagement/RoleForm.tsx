@@ -9,9 +9,9 @@ import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
 import { usePermission } from "../../../hooks/usePermission";
 import { toast } from "../../../utils/toast";
+import { isAbortError } from "../../../services/apiHelper";
 import {
   getRole,
-  getRoleById,
   postRole,
   putRole,
 } from "../../../services/apiRole";
@@ -72,50 +72,47 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     name: "",
   });
 
-  // Tai toan bo danh sach vai tro de kiem tra trung ma vai tro.
+  // Tải danh sách vai trò một lần để vừa kiểm tra trùng mã vừa lấy chi tiết khi xem/sửa.
   useEffect(() => {
     const controller = new AbortController();
-    getRole(controller.signal)
-      .then((data) => {
-        setExistingRoles(data);
-      })
-      .catch((err) => {
-        if (err.name === "AbortError") return;
-        console.error("Lỗi lấy danh sách vai trò:", err);
-      });
-    return () => {
-      controller.abort();
-    };
-  }, []);
-
-  // Tai thong tin chi tiet vai tro tu API khi xem hoac chinh sua.
-  useEffect(() => {
     if (isCreate) {
       setRole(null);
       setValues(getEmptyValues());
       setLoading(false);
-      return;
+    } else if (id) {
+      setLoading(true);
     }
-    if (!id) return;
-    const controller = new AbortController();
-    setLoading(true);
-    getRoleById(id, controller.signal)
+
+    getRole(controller.signal)
       .then((data) => {
-        setRole(data);
-        setValues(getRoleValues(data));
+        if (controller.signal.aborted) return;
+        setExistingRoles(data);
+        if (!isCreate && id) {
+          const matched = data.find((item) => String(item.id) === String(id));
+          if (!matched) {
+            setRole(null);
+            toast.error("Không tìm thấy vai trò");
+            return;
+          }
+          setRole(matched);
+          setValues(getRoleValues(matched));
+        }
       })
       .catch((err) => {
-        if (err.name === "AbortError") return; // Bỏ qua nếu unmount/chuyển trang
+        if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Lỗi lấy thông tin vai trò:", err);
-        toast.error("Không thể tải thông tin vai trò");
+        if (!isCreate) {
+          toast.error("Không thể tải thông tin vai trò");
+        }
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && !isCreate) {
           setLoading(false);
         }
       });
+
     return () => {
-      controller.abort(); // Hủy request ngay lập tức khi unmount
+      controller.abort();
     };
   }, [id, isCreate]);
 

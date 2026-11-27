@@ -18,7 +18,7 @@ export const initialIndividuals: IndividualCustomer[] = [
     field: "LV002",
     isBoard: true,
     boardTitle: "chairman",
-    boardTerm: "term-1",
+    boardTerm: "NK 1",
     isActive: true,
   },
   {
@@ -52,7 +52,7 @@ export const initialIndividuals: IndividualCustomer[] = [
     field: "LV003",
     isBoard: true,
     boardTitle: "vice-chairman",
-    boardTerm: "term-2",
+    boardTerm: "NK 2",
     isActive: true,
   },
   {
@@ -103,7 +103,7 @@ export const initialIndividuals: IndividualCustomer[] = [
     field: "LV004",
     isBoard: true,
     boardTitle: "secretary",
-    boardTerm: "term-1",
+    boardTerm: "NK 1",
     isActive: true,
   },
   {

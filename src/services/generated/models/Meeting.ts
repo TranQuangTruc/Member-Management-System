@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { JoinMeeting } from './JoinMeeting';
 export type Meeting = {
     meetingId?: number;
     meetingTitle?: string | null;
@@ -12,5 +13,6 @@ export type Meeting = {
     meetingAbstraction?: string | null;
     meetingType?: string | null;
     meetingOptions?: Array<string> | null;
+    joinMeetings?: Array<JoinMeeting> | null;
 };
 

@@ -2,7 +2,13 @@ import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 import { toast } from "../utils/toast";
-import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  handleApiError,
+  showApiErrorToast,
+  withSignal,
+} from "./apiHelper";
+import { invalidateCategoryCache } from "./categoryCache";
 import { EnterpriseCustomerService } from "./generated";
 
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
@@ -12,13 +18,18 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     const result = await EnterpriseCustomerService.postApiEnterpriseCustomer(
       data
     );
+    if (result && !result.loginCode && result.nameVi) {
+      throw new ApiStatusError(result.nameVi, 400);
+    }
     if (result?.loginCode) {
       toast.success(
         `Đã thêm khách hàng doanh nghiệp ${result.loginCode} ${result.nameVi}`
       );
     }
+    invalidateCategoryCache(["enterprises"]);
     return result ? mapApiToForm(result) : mapApiToForm(data as any);
   } catch (error) {
+    showApiErrorToast(toast.error, error, "Thêm khách hàng doanh nghiệp thất bại");
     return handleApiError(error, "Thêm khách hàng doanh nghiệp thất bại");
   }
 };
@@ -51,8 +62,10 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
       data
     );
     toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
+    invalidateCategoryCache(["enterprises"]);
     return result ?? { msg: "Updated" };
   } catch (error) {
+    showApiErrorToast(toast.error, error, "Cập nhật khách hàng doanh nghiệp thất bại");
     return handleApiError(error, "Cập nhật thất bại");
   }
 };
@@ -140,6 +153,7 @@ export const deleteEnterpriseCustomer = async (loginCode: string) => {
       loginCode
     );
     toast.success(`Đã xóa khách hàng doanh nghiệp ${loginCode}`);
+    invalidateCategoryCache(["enterprises"]);
     return res ?? { success: true };
   } catch (error) {
     toast.error(`Xóa khách hàng doanh nghiệp ${loginCode} thất bại`);
