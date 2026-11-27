@@ -145,6 +145,7 @@ export const validateEnterprise = (
       "position",
       "phone",
       "gender",
+      "email",
     ]),
   );
 

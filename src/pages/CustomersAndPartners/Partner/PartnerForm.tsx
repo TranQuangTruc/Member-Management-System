@@ -144,6 +144,7 @@ const PartnerForm = ({
                 prev.personalInfo.phone ||
                 prev.companyPhone ||
                 prev.leaderPhone,
+              email: prev.personalInfo.email || prev.leaderEmail,
               gender:
                 prev.personalInfo.gender ||
                 prev.leaderGender ||
@@ -163,6 +164,7 @@ const PartnerForm = ({
           companyNameVi: prev.companyNameVi || prev.personalInfo.fullName,
           companyPhone: prev.companyPhone || prev.personalInfo.phone,
           leaderPhone: prev.leaderPhone || prev.personalInfo.phone,
+          leaderEmail: prev.leaderEmail || prev.personalInfo.email,
           leaderGender: prev.leaderGender || prev.personalInfo.gender || "male",
           category1: prev.category1 || prev.personalInfo.emailRegion || "vn",
           leaderPosition: prev.leaderPosition || prev.personalInfo.position,
@@ -270,6 +272,8 @@ const PartnerForm = ({
       setLoading(true);
       try {
         await onSubmit(values, additionalContacts);
+      } catch (err) {
+        console.log(err);
       } finally {
         setLoading(false);
       }
@@ -457,6 +461,20 @@ const PartnerForm = ({
                       readOnly={readOnly}
                       error={
                         readOnly ? undefined : errors["personalInfo.phone"]
+                      }
+                    />
+                    <Input
+                      name="email"
+                      label="Email"
+                      value={values.personalInfo.email}
+                      onChange={(val) =>
+                        handlePersonalInfoChange("email", val)
+                      }
+                      placeholder={readOnly ? undefined : "Nhập địa chỉ email"}
+                      required
+                      readOnly={readOnly}
+                      error={
+                        readOnly ? undefined : errors["personalInfo.email"]
                       }
                     />
                     <div

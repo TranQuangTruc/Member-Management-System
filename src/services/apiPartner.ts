@@ -6,7 +6,13 @@ import {
   mapApiToFormPartner,
   mapFormToApiPartner,
 } from "../utils/mapper/mapperPartner";
-import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  extractReasonFromBody,
+  formatApiToastError,
+  handleApiError,
+  withSignal,
+} from "./apiHelper";
 import { PartnerService } from "./generated";
 import { toast } from "../utils/toast";
 
@@ -71,23 +77,52 @@ export const getCountPartner = async ({
   }
 };
 
+// Chọn endpoint đúng theo loại đối tác: doanh nghiệp dùng /customer/partner, cá nhân dùng /api/Partner.
+const getPartnerMutationUrl = (
+  partnerType: PartnerType = "individual",
+  loginCode?: string,
+): string => {
+  const base =
+    partnerType === "company" ? "/api/Partner/customer/partner" : "/api/Partner";
+  return loginCode ? `${base}/${encodeURIComponent(loginCode)}` : base;
+};
+
+// Trích xuất lý do ngắn gọn từ HTTP response lỗi (400/500) để không ném cả stack trace ra UI.
+const buildPartnerError = async (
+  res: Response,
+  fallbackMessage: string,
+): Promise<ApiStatusError> => {
+  const rawText = typeof res.text === "function" ? await res.text().catch(() => "") : "";
+  const reason = extractReasonFromBody(rawText);
+  return new ApiStatusError(
+    reason ? `${fallbackMessage}: ${reason}` : fallbackMessage,
+    res.status,
+  );
+};
+
 export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
   // Thêm mới đối tác vào hệ thống
   const payload = mapFormToApiPartner(partner);
   try {
-    const res = await fetch("/api/Partner", {
+    const res = await fetch(getPartnerMutationUrl(partner.partnerType), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error("Thêm đối tác thất bại");
+    if (!res.ok) throw await buildPartnerError(res, "Thêm đối tác thất bại");
     const dataResult =
       res.status === 204 ? null : await res.json().catch(() => null);
+    if (dataResult && typeof dataResult === "object" && "loginCode" in dataResult && !dataResult.loginCode) {
+      throw new ApiStatusError(
+        "Thêm đối tác thất bại: Máy chủ không lưu được dữ liệu đối tác",
+        500,
+      );
+    }
     const saved = dataResult ? mapApiToFormPartner(dataResult) : partner;
     toast.success(`Đã thêm đối tác ${saved.loginCode} - ${saved.name}`);
     return saved;
   } catch (error) {
-    toast.error("Thêm đối tác thất bại");
+    toast.error(formatApiToastError(error, "Thêm đối tác thất bại"));
     return handleApiError(error, "Thêm đối tác thất bại");
   }
 };
@@ -101,22 +136,31 @@ export const updatePartnerApi = async (
   // Cập nhật thông tin đối tác theo mã
   const payload = mapFormToApiPartner(partner);
   try {
-    const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!res.ok) throw new Error("Cập nhật đối tác thất bại");
+    const res = await fetch(
+      getPartnerMutationUrl(partner.partnerType, loginCode),
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
+    if (!res.ok) throw await buildPartnerError(res, "Cập nhật đối tác thất bại");
     if (res.status === 204) {
       toast.success(`${partner.loginCode} - ${partner.name}`, "Đã cập nhập");
       return partner;
     }
     const data = await res.json().catch(() => null);
+    if (data && typeof data === "object" && "loginCode" in data && !data.loginCode) {
+      throw new ApiStatusError(
+        "Cập nhật đối tác thất bại: Máy chủ không lưu được dữ liệu đối tác",
+        500,
+      );
+    }
     const updated = data ? mapApiToFormPartner(data) : partner;
     toast.success(`${updated.loginCode} - ${updated.name}`, "Đã cập nhập");
     return updated;
   } catch (error) {
-    toast.error("Cập nhật đối tác thất bại");
+    toast.error(formatApiToastError(error, "Cập nhật đối tác thất bại"));
     return handleApiError(error, "Cập nhật đối tác thất bại");
   }
 };
@@ -150,17 +194,20 @@ export const getPartnerByCode = async (
 
 export const getPartner = getPartnerByCode;
 
-export const deletePartnerApi = async (loginCode: string): Promise<boolean> => {
+export const deletePartnerApi = async (
+  loginCode: string,
+  partnerType?: PartnerType,
+): Promise<boolean> => {
   // Xóa đối tác khỏi hệ thống theo mã
   try {
-    const res = await fetch(`/api/Partner/${encodeURIComponent(loginCode)}`, {
+    const res = await fetch(getPartnerMutationUrl(partnerType ?? "individual", loginCode), {
       method: "DELETE",
     });
-    if (!res.ok) throw new Error("Xóa đối tác thất bại");
+    if (!res.ok) throw await buildPartnerError(res, "Xóa đối tác thất bại");
     toast.success(`Đã xóa đối tác ${loginCode}`);
     return true;
   } catch (error) {
-    toast.error(`Xóa đối tác thất bại: ${error instanceof Error ? error.message : String(error)}`);
+    toast.error(formatApiToastError(error, "Xóa đối tác thất bại"));
     return handleApiError(error, "Xóa đối tác thất bại");
   }
 };

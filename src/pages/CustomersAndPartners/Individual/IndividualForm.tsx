@@ -10,8 +10,8 @@ import { emptyIndividual } from "../../../constants/initialValues";
 import type { Option } from "../../../constants/options";
 import {
   activeOptions,
-  boardTermOptions,
   boardTitleOptions,
+  committeeMemberTermOptions,
   yesNoOptions,
 } from "../../../constants/options";
 import {
@@ -21,7 +21,11 @@ import {
   type Gender,
   type IndividualFormState,
 } from "../../../types/typesCustomer";
-import { asString, formatPhoneInput } from "../../../utils/formatCustomer";
+import {
+  asArray,
+  asString,
+  formatPhoneInput,
+} from "../../../utils/formatCustomer";
 import {
   validateIndividual,
   validateIndividualField,
@@ -330,12 +334,28 @@ const IndividualForm = ({
                     "Chọn chức danh",
                     boardTitleOptions,
                   )}
-                  {boardSelect(
-                    "boardTerm",
-                    "Nhiệm kỳ",
-                    "Chọn nhiệm kỳ",
-                    boardTermOptions,
-                  )}
+                  <div>
+                    <Select
+                      required
+                      multiple
+                      label="Nhiệm kỳ"
+                      placeholder="Chọn nhiệm kỳ (được phép chọn nhiều)"
+                      options={committeeMemberTermOptions}
+                      value={values.boardTerm
+                        .split(/[;,]/)
+                        .map((term) => term.trim())
+                        .filter(Boolean)}
+                      onChange={(v) => set("boardTerm", asArray(v).join("; "))}
+                      readOnly={readOnly}
+                    />
+                    {errors.boardTerm && (
+                      <div className={styles.boardRadio}>
+                        <span className={inputStyles["input-error-message"]}>
+                          {errors.boardTerm}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </FormSection>

@@ -70,6 +70,12 @@ export const validateCommittee = (
     "Vui lòng nhập mã đăng nhập",
   );
   checkRequired(errors, "fullName", values.fullName, "Vui lòng nhập họ và tên");
+  checkRequired(
+    errors,
+    "dateOfBirth",
+    values.dateOfBirth,
+    "Vui lòng nhập ngày sinh",
+  );
   checkRequired(errors, "gender", values.gender, "Vui lòng chọn giới tính");
   checkRequired(errors, "email", values.email, "Vui lòng nhập địa chỉ email");
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại");

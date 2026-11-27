@@ -48,6 +48,7 @@ export type PersonalInfoValues = {
   position: string;
   gender: string;
   phone: string;
+  email: string;
   emailRegion: string;
   organization: string;
 };

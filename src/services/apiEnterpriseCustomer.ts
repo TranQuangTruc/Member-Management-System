@@ -2,7 +2,12 @@ import { toWildcard, WILDCARD } from "../types/api";
 import { EnterpriseFormValues } from "../types/typesCustomer";
 import { mapApiToForm, mapFormToApi } from "../utils/mapper/mapperEnterprise";
 import { toast } from "../utils/toast";
-import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  formatApiToastError,
+  handleApiError,
+  withSignal,
+} from "./apiHelper";
 import { EnterpriseCustomerService } from "./generated";
 
 export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
@@ -12,6 +17,9 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     const result = await EnterpriseCustomerService.postApiEnterpriseCustomer(
       data
     );
+    if (result && !result.loginCode && result.nameVi) {
+      throw new ApiStatusError(result.nameVi, 400);
+    }
     if (result?.loginCode) {
       toast.success(
         `Đã thêm khách hàng doanh nghiệp ${result.loginCode} ${result.nameVi}`
@@ -19,6 +27,7 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     }
     return result ? mapApiToForm(result) : mapApiToForm(data as any);
   } catch (error) {
+    toast.error(formatApiToastError(error, "Thêm khách hàng doanh nghiệp thất bại"));
     return handleApiError(error, "Thêm khách hàng doanh nghiệp thất bại");
   }
 };
@@ -53,6 +62,7 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
     return result ?? { msg: "Updated" };
   } catch (error) {
+    toast.error(formatApiToastError(error, "Cập nhật thất bại"));
     return handleApiError(error, "Cập nhật thất bại");
   }
 };

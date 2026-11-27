@@ -508,7 +508,13 @@ const EnterpriseForm = ({
                     }
                     errors={errors}
                     readOnly={readOnly}
-                    required={["fullName", "position", "phone", "gender"]}
+                    required={[
+                      "fullName",
+                      "position",
+                      "phone",
+                      "gender",
+                      "email",
+                    ]}
                   />
                 </div>
               ))}

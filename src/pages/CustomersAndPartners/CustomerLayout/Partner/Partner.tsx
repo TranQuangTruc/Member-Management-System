@@ -218,8 +218,9 @@ const Partner = () => {
   const handleConfirmDelete = async () => {
     // Xóa đối tác theo mã đối tác và tải lại danh sách.
     if (!deleteCode) return;
+    const targetPartner = partners.find((p) => p.loginCode === deleteCode);
     try {
-      await deletePartnerApi(deleteCode);
+      await deletePartnerApi(deleteCode, targetPartner?.partnerType);
       await fetchList();
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);
