@@ -70,13 +70,6 @@ export const certificateOptions: Option[] = [
   { label: "CMMI", value: "cmmi" },
 ];
 
-export const clubOptions: Option[] = [
-  { label: "Câu lạc bộ Công nghệ", value: "tech" },
-  { label: "Câu lạc bộ Khởi nghiệp", value: "startup" },
-  { label: "Câu lạc bộ Chuyển đổi số", value: "digital" },
-  { label: "Câu lạc bộ Doanh nhân trẻ", value: "young" },
-];
-
 export const boardTitleOptions: Option[] = [
   { label: "Chủ tịch", value: "chairman" },
   { label: "Phó chủ tịch", value: "vice-chairman" },

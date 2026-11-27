@@ -1,6 +1,7 @@
 import {
   mapFormToApiActivity,
   mapApiToActivity,
+  enrichActivityParticipants,
 } from "../mapperActivity";
 import { Event as ApiEvent } from "../../../services/generated";
 import type { ActivityValues } from "../../../types/typesActivity";
@@ -27,7 +28,7 @@ describe("Hoạt Động - mapperActivity.ts (Kiểm thử tìm lỗi & Biên)",
     expect(payload.joinEvents).toEqual([]);
   });
 
-  test("1.2 mapApiToActivity giải nén quan hệ lồng nhau member -> individual/enterprise/executive", () => {
+  test("1.2 mapApiToActivity & enrichActivityParticipants ánh xạ joinEvents và bổ sung thông tin thành viên", () => {
     const apiEvent: ApiEvent = {
       eventId: 5,
       eventTitle: "Workshop Cloud",
@@ -42,32 +43,11 @@ describe("Hoạt Động - mapperActivity.ts (Kiểm thử tìm lỗi & Biên)",
           memberCode: "CN01",
           eventId: 5,
           registerDate: "2026-05-01T09:00:00.000Z",
-          member: {
-            loginCode: "CN01",
-            memberType: "Cá nhân",
-            individualCustomer: {
-              loginCode: "CN01",
-              fullName: "Lê Văn C",
-              email: "c@gmail.com",
-              phone: "090",
-            },
-          },
         },
         {
           memberCode: "DN01",
           eventId: 5,
           registerDate: "2026-05-02T10:00:00.000Z",
-          member: {
-            loginCode: "DN01",
-            memberType: "Doanh nghiệp",
-            enterpriseCustomer: {
-              loginCode: "DN01",
-              nameVi: "Công ty Cổ phần VNG",
-              headOffice: "TP.HCM",
-              email: "contact@vng.com.vn",
-              phone: "028",
-            },
-          },
         },
       ],
     };
@@ -76,13 +56,31 @@ describe("Hoạt Động - mapperActivity.ts (Kiểm thử tìm lỗi & Biên)",
     expect(record.id).toBe("5");
     expect(record.name).toBe("Workshop Cloud");
     expect(record.participants.length).toBe(2);
-
-    expect(record.participants[0].name).toBe("Lê Văn C");
-    expect(record.participants[0].email).toBe("c@gmail.com");
+    expect(record.participants[0].code).toBe("CN01");
     expect(record.participants[0].attended).toBe(true);
 
-    expect(record.participants[1].name).toBe("Công ty Cổ phần VNG");
-    expect(record.participants[1].email).toBe("contact@vng.com.vn");
+    const enriched = enrichActivityParticipants(record, [
+      {
+        code: "cn01",
+        name: "Lê Văn C",
+        email: "c@gmail.com",
+        memberType: "Khách hàng cá nhân",
+      },
+      {
+        code: "DN01",
+        name: "Công ty Cổ phần VNG",
+        email: "contact@vng.com.vn",
+        memberType: "Khách hàng doanh nghiệp",
+      },
+    ]);
+
+    expect(enriched.participants[0].name).toBe("Lê Văn C");
+    expect(enriched.participants[0].email).toBe("c@gmail.com");
+    expect(enriched.participants[0].audience).toBe("individual");
+
+    expect(enriched.participants[1].name).toBe("Công ty Cổ phần VNG");
+    expect(enriched.participants[1].email).toBe("contact@vng.com.vn");
+    expect(enriched.participants[1].audience).toBe("unit");
   });
 
   test("1.3 CHỐT CHẶN NGÀY THÁNG LỖI HOẶC 0001-01-01: Không crash khi Backend trả ngày bất thường", () => {

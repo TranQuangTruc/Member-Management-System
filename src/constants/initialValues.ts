@@ -74,7 +74,7 @@ export const emptyCommitteeMemberForm: CommitteeMemberFormState = {
   cardCode: "",
   fullName: "",
   dateOfBirth: "",
-  gender: "male",
+  gender: "",
   phone: "",
   email: "",
   password: "",

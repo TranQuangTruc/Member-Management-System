@@ -8,6 +8,13 @@ import {
   getMarkets,
   getTargetCustomers,
 } from "../services/apiCategory";
+import {
+  CategoryCacheKey,
+  fetchCategoryWithCache,
+  getCachedCategoryData,
+  isCategoryCacheFresh,
+  shouldSwrRevalidate,
+} from "../services/categoryCache";
 import { getClubs } from "../services/apiClub";
 import { getListEnterprise } from "../services/apiEnterpriseCustomer";
 import type { ClubDto } from "../types/typesClub";
@@ -22,6 +29,8 @@ export type FieldOption = SelectOption & {
   industryCode?: string;
 };
 
+export type CategoryFreshnessMode = "cache-first" | "swr" | "always";
+
 export type CategoryOptionsConfig = {
   industries?: boolean;
   fields?: boolean;
@@ -31,6 +40,8 @@ export type CategoryOptionsConfig = {
   clubs?: boolean;
   enterprises?: boolean;
   industryCode?: string;
+  freshness?: CategoryFreshnessMode;
+  ttlMs?: number;
 };
 
 const toOptions = (list?: CategoryItem[] | unknown): SelectOption[] => {
@@ -74,8 +85,20 @@ const toEnterpriseOptions = (
   }));
 };
 
+const shouldFetchCategory = (
+  key: CategoryCacheKey,
+  hasCached: boolean,
+  freshness: CategoryFreshnessMode,
+  ttlMs?: number,
+): boolean => {
+  // Chưa có dữ liệu trong cache hoặc buộc làm mới thì luôn gọi API.
+  if (!hasCached || freshness === "always") return true;
+  if (freshness === "swr") return shouldSwrRevalidate(key, ttlMs);
+  return !isCategoryCacheFresh(key, ttlMs);
+};
+
 export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
-  // Tải song song chỉ các danh mục được bật cờ và lọc lĩnh vực theo ngành nếu có.
+  // Tải song song các danh mục được bật cờ, ưu tiên cache và lọc lĩnh vực theo ngành.
   const needIndustries = Boolean(config.industries);
   const needFields = Boolean(config.fields);
   const needMarkets = Boolean(config.markets);
@@ -83,87 +106,137 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const needCertificates = Boolean(config.certificates);
   const needClubs = Boolean(config.clubs);
   const needEnterprises = Boolean(config.enterprises);
+  const freshness: CategoryFreshnessMode = config.freshness ?? "cache-first";
+  const ttlMs = config.ttlMs;
 
-  const [industries, setIndustries] = useState<SelectOption[]>([]);
-  const [allFields, setAllFields] = useState<FieldOption[]>([]);
-  const [markets, setMarkets] = useState<SelectOption[]>([]);
-  const [targetCustomers, setTargetCustomers] = useState<SelectOption[]>([]);
-  const [certificates, setCertificates] = useState<SelectOption[]>([]);
-  const [clubs, setClubs] = useState<SelectOption[]>([]);
-  const [enterprises, setEnterprises] = useState<SelectOption[]>([]);
+  const [industries, setIndustries] = useState<SelectOption[]>(() =>
+    needIndustries ? toOptions(getCachedCategoryData("industries")) : [],
+  );
+  const [allFields, setAllFields] = useState<FieldOption[]>(() =>
+    needFields ? toFieldOptions(getCachedCategoryData("fields")) : [],
+  );
+  const [markets, setMarkets] = useState<SelectOption[]>(() =>
+    needMarkets ? toOptions(getCachedCategoryData("markets")) : [],
+  );
+  const [targetCustomers, setTargetCustomers] = useState<SelectOption[]>(() =>
+    needTargetCustomers
+      ? toOptions(getCachedCategoryData("targetCustomers"))
+      : [],
+  );
+  const [certificates, setCertificates] = useState<SelectOption[]>(() =>
+    needCertificates ? toOptions(getCachedCategoryData("certificates")) : [],
+  );
+  const [clubs, setClubs] = useState<SelectOption[]>(() =>
+    needClubs ? toClubOptions(getCachedCategoryData("clubs")) : [],
+  );
+  const [enterprises, setEnterprises] = useState<SelectOption[]>(() =>
+    needEnterprises
+      ? toEnterpriseOptions(getCachedCategoryData("enterprises"))
+      : [],
+  );
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Chỉ gọi API cho các danh mục có cờ bằng true và hủy khi unmount.
-    const controller = new AbortController();
+    // Nạp ngay từ cache nếu có và chỉ gọi API khi hết hạn hoặc chế độ SWR/always.
+    let cancelled = false;
+    let hasBlockingFetch = false;
+
+    const descriptors: Array<{
+      key: CategoryCacheKey;
+      enabled: boolean;
+      fetcher: (signal: AbortSignal) => Promise<unknown[]>;
+      apply: (data: unknown[]) => void;
+    }> = [
+      {
+        key: "industries",
+        enabled: needIndustries,
+        fetcher: (signal) => getIndustries(undefined, signal),
+        apply: (data) => setIndustries(toOptions(data)),
+      },
+      {
+        key: "fields",
+        enabled: needFields,
+        fetcher: (signal) => getFields({ signal }),
+        apply: (data) => setAllFields(toFieldOptions(data)),
+      },
+      {
+        key: "markets",
+        enabled: needMarkets,
+        fetcher: (signal) => getMarkets(undefined, signal),
+        apply: (data) => setMarkets(toOptions(data)),
+      },
+      {
+        key: "targetCustomers",
+        enabled: needTargetCustomers,
+        fetcher: (signal) => getTargetCustomers(undefined, signal),
+        apply: (data) => setTargetCustomers(toOptions(data)),
+      },
+      {
+        key: "certificates",
+        enabled: needCertificates,
+        fetcher: (signal) => getCertificates(undefined, signal),
+        apply: (data) => setCertificates(toOptions(data)),
+      },
+      {
+        key: "clubs",
+        enabled: needClubs,
+        fetcher: (signal) => getClubs(signal),
+        apply: (data) => setClubs(toClubOptions(data)),
+      },
+      {
+        key: "enterprises",
+        enabled: needEnterprises,
+        fetcher: (signal) =>
+          getListEnterprise({
+            pageNumber: 1,
+            pageSize: 1000,
+            signal,
+          }),
+        apply: (data) => setEnterprises(toEnterpriseOptions(data)),
+      },
+    ];
+
     const tasks: Array<{
       run: () => Promise<unknown[]>;
       apply: (data: unknown[]) => void;
     }> = [];
 
-    if (needIndustries) {
-      tasks.push({
-        run: () => getIndustries(undefined, controller.signal),
-        apply: (data) => setIndustries(toOptions(data)),
-      });
-    }
-    if (needFields) {
-      tasks.push({
-        run: () => getFields({ signal: controller.signal }),
-        apply: (data) => setAllFields(toFieldOptions(data)),
-      });
-    }
-    if (needMarkets) {
-      tasks.push({
-        run: () => getMarkets(undefined, controller.signal),
-        apply: (data) => setMarkets(toOptions(data)),
-      });
-    }
-    if (needTargetCustomers) {
-      tasks.push({
-        run: () => getTargetCustomers(undefined, controller.signal),
-        apply: (data) => setTargetCustomers(toOptions(data)),
-      });
-    }
-    if (needCertificates) {
-      tasks.push({
-        run: () => getCertificates(undefined, controller.signal),
-        apply: (data) => setCertificates(toOptions(data)),
-      });
-    }
-    if (needClubs) {
-      tasks.push({
-        run: () => getClubs(controller.signal),
-        apply: (data) => setClubs(toClubOptions(data)),
-      });
-    }
-    if (needEnterprises) {
-      tasks.push({
-        run: () =>
-          getListEnterprise({
-            pageNumber: 1,
-            pageSize: 1000,
-            signal: controller.signal,
-          }),
-        apply: (data) => setEnterprises(toEnterpriseOptions(data)),
-      });
-    }
+    descriptors.forEach(({ key, enabled, fetcher, apply }) => {
+      if (!enabled) return;
+      const cached = getCachedCategoryData(key);
+      if (cached !== null) {
+        apply(cached);
+      }
+      if (shouldFetchCategory(key, cached !== null, freshness, ttlMs)) {
+        if (cached === null) {
+          hasBlockingFetch = true;
+        }
+        tasks.push({
+          run: () => fetchCategoryWithCache(key, fetcher),
+          apply,
+        });
+      }
+    });
 
     if (tasks.length === 0) {
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    setLoading(hasBlockingFetch);
     Promise.allSettled(tasks.map((task) => task.run())).then((results) => {
-      if (controller.signal.aborted) return;
+      if (cancelled) return;
       results.forEach((result, index) => {
-        tasks[index].apply(result.status === "fulfilled" ? result.value : []);
+        if (result.status === "fulfilled") {
+          tasks[index].apply(result.value);
+        }
       });
       setLoading(false);
     });
 
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [
     needIndustries,
     needFields,
@@ -172,6 +245,8 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     needCertificates,
     needClubs,
     needEnterprises,
+    freshness,
+    ttlMs,
   ]);
 
   const fields = useMemo(() => {

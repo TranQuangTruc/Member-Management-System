@@ -1,9 +1,34 @@
 import { http, HttpResponse, delay } from "msw";
-import { initialAdminAccounts } from "../data/adminAccount.mock";
+import {
+  initialAdminAccounts,
+  type AdminAccountBackendDto,
+} from "../data/adminAccount.mock";
 import { initialRoles } from "../data/role.mock";
 import { initialEnterprises } from "../data/enterprise.mock";
 import { initialIndividuals } from "../data/individual.mock";
 import { initialCommittees } from "../data/committee.mock";
+
+const authAccounts: AdminAccountBackendDto[] = initialAdminAccounts.map(
+  (account) => ({ ...account }),
+);
+
+const MOCK_RESET_CODE = "123456";
+
+const getAccountFromRequest = (request: Request): AdminAccountBackendDto | null => {
+  const authHeader = request.headers.get("authorization") || "";
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (!token || token === "invalid") {
+    return null;
+  }
+  const match = token.match(/^mock-jwt-token::([^:]+)::/);
+  if (match) {
+    const username = decodeURIComponent(match[1]).toLowerCase();
+    return (
+      authAccounts.find((a) => a.userName.toLowerCase() === username) ?? null
+    );
+  }
+  return authAccounts[0] ?? null;
+};
 
 export const authHandlers = [
   // 1. Đăng nhập trang quản trị: POST /api/Authenticate
@@ -15,7 +40,7 @@ export const authHandlers = [
       .toLowerCase();
     const password = body.password || "";
 
-    const foundAccount = initialAdminAccounts.find(
+    const foundAccount = authAccounts.find(
       (a) =>
         a.userName.toLowerCase() === userEmail &&
         (!password ||
@@ -39,33 +64,169 @@ export const authHandlers = [
     const role = initialRoles.find((r) => r.id === foundAccount.roleId);
     const permisions = role ? role.permisions : ["1.1", "2.1", "3.1"];
 
-    const mockToken = `mock-jwt-token-${foundAccount.userName}-${Date.now()}`;
+    const mockToken = `mock-jwt-token::${encodeURIComponent(foundAccount.userName)}::${Date.now()}`;
 
     return HttpResponse.json({
       token: mockToken,
       fullName: foundAccount.fullName,
       permisions,
       roleId: foundAccount.roleId,
+      roleName: role?.name ?? "Admin",
+      avatar: foundAccount.avatar,
       username: foundAccount.userName,
     });
   }),
 
-  // 2. Xác thực token: GET /api/Authenticate/verify hoặc kiểm tra token
-  http.get("/api/Authenticate/verify", async () => {
+  // 2. Xác thực token hiện tại: GET /api/Authenticate/verify
+  http.get("/api/Authenticate/verify", async ({ request }) => {
     await delay(50);
+    const account = getAccountFromRequest(request);
+    if (!account) {
+      return HttpResponse.json(
+        { valid: false, message: "Phiên đăng nhập không hợp lệ" },
+        { status: 401 },
+      );
+    }
+    const role = initialRoles.find((r) => r.id === account.roleId);
     return HttpResponse.json({
       valid: true,
-      username: "cuongnv.tg@ut.edu.vn",
-      fullName: "Nguyễn Viết Cường",
-      permisions: initialRoles[2].permisions,
+      username: account.userName,
+      fullName: account.fullName,
+      phone: account.phone,
+      roleId: account.roleId,
+      roleName: role?.name ?? "Admin",
+      avatar: account.avatar,
+      permisions: role ? role.permisions : initialRoles[2].permisions,
     });
   }),
 
-  // 3. Xem hồ sơ tài khoản: GET /api/Authenticate/profile/:loginCode
+  // 3. Lấy thông tin hồ sơ người dùng đang đăng nhập: GET /api/Authenticate/me
+  http.get("/api/Authenticate/me", async ({ request }) => {
+    await delay(80);
+    const account = getAccountFromRequest(request);
+    if (!account) {
+      return new HttpResponse("Chưa đăng nhập", { status: 401 });
+    }
+    const role = initialRoles.find((r) => r.id === account.roleId);
+    return HttpResponse.json({
+      username: account.userName,
+      fullName: account.fullName,
+      email: account.userName,
+      phone: account.phone,
+      roleId: account.roleId,
+      roleName: role?.name ?? "Admin",
+      avatar: account.avatar,
+    });
+  }),
+
+  // 4. Cập nhật hồ sơ & mật khẩu người dùng đang đăng nhập: PUT /api/Authenticate/me
+  http.put("/api/Authenticate/me", async ({ request }) => {
+    await delay(100);
+    const account = getAccountFromRequest(request);
+    if (!account) {
+      return new HttpResponse("Chưa đăng nhập", { status: 401 });
+    }
+
+    const contentType = request.headers.get("content-type") || "";
+    let fullName = account.fullName;
+    let phone = account.phone;
+    let newPassword = "";
+
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      fullName = String(formData.get("FullName") || fullName).trim();
+      phone = String(formData.get("Phone") ?? phone).trim();
+      newPassword = String(formData.get("NewPassword") || "");
+    } else {
+      const body = (await request.json()) as any;
+      fullName = String(body.fullName || fullName).trim();
+      phone = String(body.phone ?? phone).trim();
+      newPassword = String(body.newPassword || "");
+    }
+
+    account.fullName = fullName;
+    account.phone = phone;
+    if (newPassword) {
+      account.password = newPassword;
+    }
+
+    const role = initialRoles.find((r) => r.id === account.roleId);
+    return HttpResponse.json({
+      username: account.userName,
+      fullName: account.fullName,
+      email: account.userName,
+      phone: account.phone,
+      roleId: account.roleId,
+      roleName: role?.name ?? "Admin",
+      avatar: account.avatar,
+    });
+  }),
+
+  // 5. Gửi mã OTP đặt lại mật khẩu: POST /api/Authenticate/forgot-password
+  http.post("/api/Authenticate/forgot-password", async ({ request }) => {
+    await delay(100);
+    const body = (await request.json()) as { email?: string };
+    const email = (body.email || "").trim().toLowerCase();
+    const exists = authAccounts.some(
+      (a) => a.userName.toLowerCase() === email,
+    );
+    if (!exists) {
+      return HttpResponse.json(
+        { message: "Email không tồn tại trong hệ thống." },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      success: true,
+      message: "Đã gửi mã xác nhận qua email.",
+    });
+  }),
+
+  // 6. Xác thực mã OTP đặt lại mật khẩu: POST /api/Authenticate/verify-reset-code
+  http.post("/api/Authenticate/verify-reset-code", async ({ request }) => {
+    await delay(100);
+    const body = (await request.json()) as { email?: string; code?: string };
+    if ((body.code || "").trim() !== MOCK_RESET_CODE) {
+      return HttpResponse.json(
+        { message: "Mã xác nhận không đúng." },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ valid: true });
+  }),
+
+  // 7. Đặt lại mật khẩu mới: POST /api/Authenticate/reset-password
+  http.post("/api/Authenticate/reset-password", async ({ request }) => {
+    await delay(100);
+    const body = (await request.json()) as {
+      email?: string;
+      code?: string;
+      newPassword?: string;
+    };
+    if ((body.code || "").trim() !== MOCK_RESET_CODE) {
+      return HttpResponse.json(
+        { message: "Mã xác nhận không đúng." },
+        { status: 400 },
+      );
+    }
+    const email = (body.email || "").trim().toLowerCase();
+    const account = authAccounts.find(
+      (a) => a.userName.toLowerCase() === email,
+    );
+    if (account && body.newPassword) {
+      account.password = body.newPassword;
+    }
+    return HttpResponse.json({
+      success: true,
+      message: "Đặt lại mật khẩu thành công.",
+    });
+  }),
+
+  // 8. Xem hồ sơ tài khoản / hội viên: GET /api/Authenticate/profile/:loginCode
   http.get("/api/Authenticate/profile/:loginCode", async ({ params }) => {
     await delay(100);
     const code = String(params.loginCode);
-    const found = initialAdminAccounts.find(
+    const found = authAccounts.find(
       (a) => a.userName.toLowerCase() === code.toLowerCase(),
     );
     if (found) return HttpResponse.json(found);
@@ -77,8 +238,12 @@ export const authHandlers = [
       ...initialCommittees,
     ].find((item) => item.loginCode?.toLowerCase() === code.toLowerCase());
     if (member) {
-      const fullName = "nameVi" in member ? member.nameVi
-        : "fullName" in member ? member.fullName : "";
+      const fullName =
+        "nameVi" in member
+          ? member.nameVi
+          : "fullName" in member
+            ? member.fullName
+            : "";
       return HttpResponse.json({
         memberCode: member.loginCode,
         fullName,

@@ -1,44 +1,49 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import PartnerForm from "./PartnerForm";
 import {
   extractAdditionalContacts,
   mapPartnerToForm,
 } from "../../../utils/mapper/mapperPartner";
+import { isAbortError } from "../../../services/apiHelper";
 import { getPartnerByCode } from "../../../services/apiPartner";
-import type { Partner } from "../../../types/typesPartner";
+import type { Partner, PartnerType } from "../../../types/typesPartner";
 import styles from "./PartnerForm.module.css";
 
 // Trang xem chi tiết đối tác theo mã đăng nhập.
 const PartnerDetail = () => {
   // Trang hiển thị thông tin chi tiết của đối tác ở chế độ view.
   const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const partnerType = (location.state as { partnerType?: PartnerType } | null)
+    ?.partnerType;
   const [partner, setPartner] = useState<Partner | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     // Tải dữ liệu chi tiết của đối tác từ API theo id.
     if (!id) return;
-    let active = true;
+    const controller = new AbortController();
     setLoading(true);
 
-    getPartnerByCode(id)
+    getPartnerByCode(id, controller.signal, partnerType)
       .then((data) => {
-        if (!active || !data) return;
+        if (controller.signal.aborted || !data) return;
         setPartner(data);
       })
       .catch((err) => {
+        if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Lỗi tải thông tin chi tiết đối tác:", err);
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       });
 
     return () => {
-      active = false;
+      controller.abort();
     };
-  }, [id]);
+  }, [id, partnerType]);
 
   if (loading) {
     return (

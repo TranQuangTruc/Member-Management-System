@@ -16,29 +16,11 @@ export const initialActivities: Event[] = [
         memberCode: "BC1156",
         eventId: 1,
         registerDate: "2026-03-01T09:00:00Z",
-        member: {
-          loginCode: "BC1156",
-          memberType: "Ban chấp hành",
-          executiveCommitee: {
-            loginCode: "BC1156",
-            fullName: "Cường Nguyễn Viết",
-            email: "cuongnv.tg@ut.edu.vn",
-          },
-        },
       },
       {
         memberCode: "BCH57",
         eventId: 1,
         registerDate: "2026-03-02T10:15:00Z",
-        member: {
-          loginCode: "BCH57",
-          memberType: "Ban chấp hành",
-          executiveCommitee: {
-            loginCode: "BCH57",
-            fullName: "Võ Phương Nghi",
-            email: "phuongnghi@gmail.com",
-          },
-        },
       },
     ],
   },
@@ -77,5 +59,74 @@ export const initialActivities: Event[] = [
       "Chia sẻ kinh nghiệm thực tiễn về quản lý chi phí điện toán đám mây cho các doanh nghiệp vừa và nhỏ (SME).",
     eventOptions: ["Tất cả hội viên"],
     joinEvents: [],
+  },
+  {
+    eventId: 5,
+    eventTitle: "Hội thảo Kết nối Hội viên & Đối tác HCA 2026 (Dữ liệu mẫu)",
+    eventStart: "2026-11-20T08:30:00Z",
+    eventEnd: "2026-11-20T12:00:00Z",
+    eventOrganizer: "Hội Tin học TP.HCM (HCA)",
+    eventLocation: "Hội trường HCA, Quận 1, TP.HCM",
+    eventAbstraction:
+      "Sự kiện giao lưu, kết nối và tổng kết hoạt động giữa Ban chấp hành, Hội viên và Đối tác.",
+    eventOptions: [
+      "committee",
+      "unit",
+      "individual",
+      "business-partner",
+      "individual-partner",
+    ],
+    joinEvents: [
+      {
+        memberCode: "BCH01",
+        eventId: 5,
+        registerDate: "2026-11-18T08:15:00Z",
+      },
+      {
+        memberCode: "BCH02",
+        eventId: 5,
+        registerDate: "2026-11-18T09:30:00Z",
+      },
+      {
+        memberCode: "DN001",
+        eventId: 5,
+        registerDate: "2026-11-18T14:20:00Z",
+      },
+      {
+        memberCode: "DN002",
+        eventId: 5,
+        registerDate: "2026-11-19T07:45:00Z",
+      },
+      {
+        memberCode: "CN001",
+        eventId: 5,
+        registerDate: "2026-11-19T10:10:00Z",
+      },
+      {
+        memberCode: "CN002",
+        eventId: 5,
+        registerDate: null,
+      },
+      {
+        memberCode: "DT001",
+        eventId: 5,
+        registerDate: "2026-11-19T15:05:00Z",
+      },
+      {
+        memberCode: "DT002",
+        eventId: 5,
+        registerDate: "2026-11-19T16:40:00Z",
+      },
+      {
+        memberCode: "DT004",
+        eventId: 5,
+        registerDate: "2026-11-20T01:15:00Z",
+      },
+      {
+        memberCode: "DT005",
+        eventId: 5,
+        registerDate: null,
+      },
+    ],
   },
 ];

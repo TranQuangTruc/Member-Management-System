@@ -5,7 +5,12 @@ import {
   mapFormToApiIndividual,
 } from "../utils/mapper/mapperIndividual";
 import { toast } from "../utils/toast";
-import { ApiStatusError, handleApiError, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  handleApiError,
+  showApiErrorToast,
+  withSignal,
+} from "./apiHelper";
 import { IndividualService } from "./generated";
 
 export const addIndividualCustomer = async (customer: IndividualFormState) => {
@@ -19,7 +24,7 @@ export const addIndividualCustomer = async (customer: IndividualFormState) => {
     toast.success(`Đã thêm khách hàng ${data.loginCode} ${data.fullName}`);
     return result ?? "Added";
   } catch (error) {
-    toast.error(`${error}`);
+    showApiErrorToast(toast.error, error, "Thêm khách hàng cá nhân thất bại");
     return handleApiError(error, "Thêm khách hàng cá nhân thất bại");
   }
 };
@@ -54,7 +59,7 @@ export const putIndividualCustomer = async (customer: IndividualFormState) => {
     toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
     return result ?? { msg: "Updated" };
   } catch (error) {
-    toast.error(`${error}`);
+    showApiErrorToast(toast.error, error, "Cập nhật khách hàng cá nhân thất bại");
     return handleApiError(error, "Cập nhật thất bại");
   }
 };

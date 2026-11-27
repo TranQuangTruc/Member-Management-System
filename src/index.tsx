@@ -10,7 +10,10 @@ OpenAPI.BASE = "";
 OpenAPI.WITH_CREDENTIALS = true;
 OpenAPI.CREDENTIALS = "include";
 OpenAPI.ENCODE_PATH = encodeURIComponent;
-OpenAPI.TOKEN = async () => localStorage.getItem("accessToken") || "";
+OpenAPI.TOKEN = async () =>
+  localStorage.getItem("accessToken") ||
+  sessionStorage.getItem("accessToken") ||
+  "";
 
 async function enableMocking() {
   // Khởi chạy MSW và duy trì Service Worker luôn thức khi ở môi trường dev

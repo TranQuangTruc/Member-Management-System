@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import ProfileForm from "../../features/ProfileForm/ProfileForm";
+import { useAuth } from "../../context/AuthContext";
 
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
 import styles from "./Profile.module.css";
@@ -10,6 +11,7 @@ import styles from "./Profile.module.css";
 const Profile: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
+  const { logout } = useAuth();
 
   const [isEditing, setIsEditing] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -30,10 +32,8 @@ const Profile: React.FC = () => {
   // XÁC NHẬN ĐĂNG XUẤT
   const handleConfirmLogout = () => {
     setShowLogoutConfirm(false);
-    localStorage.removeItem("accessToken");
+    logout();
     navigate("/login", { replace: true });
-    // const token = localStorage.getItem("accessToken")
-    // console.log(token);
   };
 
   useEffect(() => {

@@ -200,6 +200,7 @@ export const createEmptyValues = (): FormValues => {
       position: "",
       gender: "",
       phone: "",
+      email: "",
       emailRegion: "",
       organization: "",
     },
@@ -264,6 +265,7 @@ export const mapPartnerToForm = (partner: Partner): FormValues => {
       formatGenderForForm(partner.gender) ||
       formatGenderForForm(partner.leaderGender),
     phone: partner.phone || "",
+    email: partner.email || "",
     emailRegion: partner.category || "vn",
     organization: partner.unit || "",
   };
@@ -358,7 +360,7 @@ export const buildPartnerPayload = (
     position: isIndividual ? values.personalInfo.position : "",
     gender: isIndividual ? values.personalInfo.gender : "",
     email: isIndividual
-      ? (existingPartner?.email || values.leaderEmail || "")
+      ? (values.personalInfo.email?.trim() || existingPartner?.email || "")
       : values.leaderEmail,
     unit: isIndividual ? values.personalInfo.organization : "",
     industry: isIndividual

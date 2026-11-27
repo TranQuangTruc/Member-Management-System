@@ -1,6 +1,11 @@
 import { toast } from "../utils/toast";
 import type { Role } from "../types/typesRole";
-import { handleApiError, withSignal } from "./apiHelper";
+import {
+  ApiStatusError,
+  handleApiError,
+  showApiErrorToast,
+  withSignal,
+} from "./apiHelper";
 import { RoleService } from "./generated";
 
 export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
@@ -45,8 +50,7 @@ export const postRole = async (
       permisions: permisions as any,
     });
     if (data?.id === 0) {
-      toast.error("Thêm vai trò thất bại");
-      throw new Error("Thêm vai trò thất bại");
+      throw new ApiStatusError("Thêm vai trò thất bại", 400);
     }
     toast.success("Thêm vai trò thành công");
     return {
@@ -56,7 +60,7 @@ export const postRole = async (
       permissionIds: data.permissionIds ?? data.permisions ?? permisions ?? [],
     };
   } catch (error) {
-    toast.error("Thêm vai trò thất bại");
+    showApiErrorToast(toast.error, error, "Thêm vai trò thất bại");
     return handleApiError(error, "Thêm vai trò thất bại");
   }
 };
@@ -67,31 +71,44 @@ export const putRole = async (
   name: string,
   permisions: string[] | null,
 ): Promise<Role> => {
-  // Cập nhật thông tin và phân quyền của vai trò
-  const res = await fetch(`/api/Role/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      id,
-      code,
-      name,
-      permisions,
-    }),
-  });
-  if (!res.ok) {
-    toast.error("Cập nhật vai trò thất bại");
-    throw new Error("Cập nhật vai trò thất bại");
+  // Cập nhật thông tin và phân quyền của vai trò (vẫn giữ fetch('/api/Role/${id}') cho MSW khi BE chưa có)
+  try {
+    const token =
+      typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
+    const res = await fetch(`/api/Role/${id}`, {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        id,
+        code,
+        name,
+        permisions,
+      }),
+    });
+    if (!res.ok) {
+      const errorText = (await res.text().catch(() => "")).trim();
+      throw new ApiStatusError(
+        errorText || "Cập nhật vai trò thất bại",
+        res.status,
+      );
+    }
+    const data = await res.json().catch(() => ({ id, code, name, permisions }));
+    toast.success("Cập nhật vai trò thành công");
+    return {
+      id: data.id ?? id,
+      code: data.code ?? code,
+      name: data.name ?? name,
+      permissionIds:
+        data.permissionIds ?? data.permisions ?? permisions ?? [],
+    };
+  } catch (error) {
+    showApiErrorToast(toast.error, error, "Cập nhật vai trò thất bại");
+    return handleApiError(error, "Cập nhật vai trò thất bại");
   }
-  const data = await res.json().catch(() => ({ id, code, name, permisions }));
-  toast.success("Cập nhật vai trò thành công");
-  return {
-    id: data.id ?? id,
-    code: data.code ?? code,
-    name: data.name ?? name,
-    permissionIds: data.permissionIds ?? data.permisions ?? permisions ?? [],
-  };
 };
 
 export const deleteRole = async (roleId: number): Promise<boolean> => {
@@ -101,6 +118,7 @@ export const deleteRole = async (roleId: number): Promise<boolean> => {
     toast.success("Đã xóa vai trò thành công");
     return true;
   } catch (error) {
+    showApiErrorToast(toast.error, error, "Xóa vai trò thất bại");
     return handleApiError(error, "Xóa vai trò thất bại");
   }
 };
