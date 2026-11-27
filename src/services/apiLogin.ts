@@ -1,20 +1,30 @@
 import { LoginApiResponse } from "../types/auth";
-import { AuthenticateService } from "./generated";
+import { ApiError, AuthenticateService } from "./generated";
+import { ApiStatusError, handleApiError } from "./apiHelper";
 
-const loginApi = async (userEmail: string, password: string) => {
-  // Đăng nhập hệ thống qua AuthenticateService
+const loginApi = async (
+  userEmail: string,
+  password: string,
+): Promise<LoginApiResponse | null> => {
+  // Đăng nhập hệ thống qua AuthenticateService; phân biệt sai thông tin (401/400) và lỗi kết nối/5xx.
   try {
     const data: LoginApiResponse =
       await AuthenticateService.postApiAuthenticate({
         userEmail,
         password,
       });
-    if (data?.token) {
-      localStorage.setItem("accessToken", data.token);
-    }
     return data;
   } catch (error) {
-    return null;
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 400)
+    ) {
+      throw new ApiStatusError(
+        "Email hoặc mật khẩu không chính xác.",
+        error.status,
+      );
+    }
+    return handleApiError(error, "Đăng nhập thất bại.");
   }
 };
 

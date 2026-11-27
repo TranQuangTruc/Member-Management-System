@@ -10,11 +10,17 @@ import type {
   CurrentUser,
   LoginApiResponse,
 } from "../types/auth";
-import authApi from "../services/apiAuth";
+import authApi, { getStoredToken } from "../services/apiAuth";
+import { clearCategoryCache } from "../services/categoryCache";
 
-// Đọc thông tin người dùng đã lưu trong localStorage.
+const getActiveStorage = (): Storage =>
+  localStorage.getItem("accessToken") ? localStorage : sessionStorage;
+
+// Đọc thông tin người dùng đã lưu trong localStorage hoặc sessionStorage.
 const getSavedUser = (): CurrentUser | null => {
-  const savedUser = localStorage.getItem("currentUser");
+  const savedUser =
+    localStorage.getItem("currentUser") ||
+    sessionStorage.getItem("currentUser");
   if (!savedUser) {
     return null;
   }
@@ -22,14 +28,17 @@ const getSavedUser = (): CurrentUser | null => {
     return JSON.parse(savedUser) as CurrentUser;
   } catch {
     localStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentUser");
     return null;
   }
 };
 
-// Xóa toàn bộ dữ liệu phiên đăng nhập khỏi localStorage.
+// Xóa toàn bộ dữ liệu phiên đăng nhập khỏi cả localStorage và sessionStorage.
 const clearAuthStorage = () => {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("currentUser");
+  sessionStorage.removeItem("accessToken");
+  sessionStorage.removeItem("currentUser");
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,7 +47,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() =>
-    Boolean(localStorage.getItem("accessToken")),
+    Boolean(getStoredToken()),
   );
 
   useEffect(() => {
@@ -46,7 +55,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     let isMounted = true;
     // Xác thực lại token với máy chủ trước khi cấp quyền hiển thị giao diện.
     const verifyToken = async () => {
-      const token = localStorage.getItem("accessToken");
+      const token = getStoredToken();
       if (!token) {
         clearAuthStorage();
         if (isMounted) {
@@ -57,7 +66,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       try {
         const authData = await authApi(controller.signal);
-        if (localStorage.getItem("accessToken") !== token) {
+        if (getStoredToken() !== token) {
           return;
         }
         if (!authData) {
@@ -70,10 +79,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (Array.isArray(authData.permisions)) {
           const savedUser = getSavedUser();
           const updatedUser: CurrentUser = {
-            fullName: authData.fullName || savedUser?.fullName || "Người dùng",
+            fullName:
+              authData.fullName || savedUser?.fullName || "Người dùng",
+            username: authData.username || savedUser?.username,
             permisions: authData.permisions,
           };
-          localStorage.setItem("currentUser", JSON.stringify(updatedUser));
+          getActiveStorage().setItem(
+            "currentUser",
+            JSON.stringify(updatedUser),
+          );
           if (isMounted) {
             setUser(updatedUser);
           }
@@ -91,7 +105,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
         console.error("Không thể xác thực token:", error);
-        if (localStorage.getItem("accessToken") !== token) {
+        if (getStoredToken() !== token) {
           return;
         }
         const savedUser = getSavedUser();
@@ -111,22 +125,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  // Lưu thông tin phiên đăng nhập và quyền hạn vào localStorage.
-  const login = (authData: LoginApiResponse) => {
-    const { token, fullName, permisions } = authData;
+  // Lưu thông tin phiên đăng nhập và quyền hạn theo lựa chọn "Ghi nhớ mật khẩu".
+  const login = (authData: LoginApiResponse, remember = true) => {
+    const { token, fullName, username, permisions } = authData;
     const newUser: CurrentUser = {
       fullName: fullName || "Người dùng",
+      ...(username ? { username } : {}),
       permisions: permisions || [],
     };
-    localStorage.setItem("accessToken", token);
-    localStorage.setItem("currentUser", JSON.stringify(newUser));
+    clearAuthStorage();
+    const targetStorage = remember ? localStorage : sessionStorage;
+    targetStorage.setItem("accessToken", token);
+    targetStorage.setItem("currentUser", JSON.stringify(newUser));
     setUser(newUser);
     setIsLoading(false);
   };
 
-  // Xóa dữ liệu phiên đăng nhập và đăng xuất người dùng.
+  // Cập nhật một phần thông tin người dùng hiện tại (sau khi chỉnh sửa Profile).
+  const updateUser = (partial: Partial<CurrentUser>) => {
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, ...partial };
+      getActiveStorage().setItem("currentUser", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  // Xóa dữ liệu phiên đăng nhập, cache danh mục và đăng xuất người dùng.
   const logout = () => {
     clearAuthStorage();
+    clearCategoryCache();
     setUser(null);
     setIsLoading(false);
   };
@@ -138,6 +166,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isAuthenticated: Boolean(user),
         isLoading,
         login,
+        updateUser,
         logout,
       }}
     >
