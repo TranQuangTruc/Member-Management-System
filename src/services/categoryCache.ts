@@ -5,7 +5,6 @@ export type CategoryCacheKey =
   | "targetCustomers"
   | "certificates"
   | "clubs"
-  | "organizations"
   | "enterprises";
 
 export const DEFAULT_CATEGORY_TTL_MS = 5 * 60 * 1000;
@@ -27,7 +26,6 @@ const ALL_CATEGORY_KEYS: CategoryCacheKey[] = [
   "targetCustomers",
   "certificates",
   "clubs",
-  "organizations",
   "enterprises",
 ];
 

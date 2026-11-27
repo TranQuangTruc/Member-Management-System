@@ -6,7 +6,6 @@ import {
   getFields,
   getIndustries,
   getMarkets,
-  getOrganizations,
   getTargetCustomers,
 } from "../services/apiCategory";
 import {
@@ -39,7 +38,6 @@ export type CategoryOptionsConfig = {
   targetCustomers?: boolean;
   certificates?: boolean;
   clubs?: boolean;
-  organizations?: boolean;
   enterprises?: boolean;
   industryCode?: string;
   freshness?: CategoryFreshnessMode;
@@ -107,7 +105,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   const needTargetCustomers = Boolean(config.targetCustomers);
   const needCertificates = Boolean(config.certificates);
   const needClubs = Boolean(config.clubs);
-  const needOrganizations = Boolean(config.organizations);
   const needEnterprises = Boolean(config.enterprises);
   const freshness: CategoryFreshnessMode = config.freshness ?? "cache-first";
   const ttlMs = config.ttlMs;
@@ -131,9 +128,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   );
   const [clubs, setClubs] = useState<SelectOption[]>(() =>
     needClubs ? toClubOptions(getCachedCategoryData("clubs")) : [],
-  );
-  const [organizations, setOrganizations] = useState<SelectOption[]>(() =>
-    needOrganizations ? toOptions(getCachedCategoryData("organizations")) : [],
   );
   const [enterprises, setEnterprises] = useState<SelectOption[]>(() =>
     needEnterprises
@@ -188,12 +182,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
         enabled: needClubs,
         fetcher: (signal) => getClubs(signal),
         apply: (data) => setClubs(toClubOptions(data)),
-      },
-      {
-        key: "organizations",
-        enabled: needOrganizations,
-        fetcher: (signal) => getOrganizations(undefined, signal),
-        apply: (data) => setOrganizations(toOptions(data)),
       },
       {
         key: "enterprises",
@@ -256,7 +244,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     needTargetCustomers,
     needCertificates,
     needClubs,
-    needOrganizations,
     needEnterprises,
     freshness,
     ttlMs,
@@ -280,7 +267,6 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     targetCustomers,
     certificates,
     clubs,
-    organizations,
     enterprises,
     loading,
   };

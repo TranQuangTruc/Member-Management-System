@@ -15,7 +15,6 @@ jest.mock("../../services/apiCategory", () => ({
   getMarkets: jest.fn(),
   getTargetCustomers: jest.fn(),
   getCertificates: jest.fn(),
-  getOrganizations: jest.fn(),
 }));
 
 jest.mock("../../services/apiClub", () => ({
@@ -44,7 +43,6 @@ const mockMarkets = [{ code: "TT_VN", name: "Việt Nam" }];
 const mockTargets = [{ code: "KH_SME", name: "Doanh nghiệp vừa và nhỏ" }];
 const mockCertificates = [{ code: "ISO9001", name: "ISO 9001" }];
 const mockClubs = [{ code: "CLB0001", nameVi: "Câu lạc bộ CIO" }];
-const mockOrganizations = [{ code: "VINASA", name: "VINASA" }];
 const mockEnterprises = [{ loginCode: "DN001", nameVi: "Công ty Alta" }];
 
 describe("useCategoryOptions", () => {
@@ -56,7 +54,6 @@ describe("useCategoryOptions", () => {
     mockedApi.getMarkets.mockResolvedValue(mockMarkets);
     mockedApi.getTargetCustomers.mockResolvedValue(mockTargets);
     mockedApi.getCertificates.mockResolvedValue(mockCertificates);
-    mockedApi.getOrganizations.mockResolvedValue(mockOrganizations);
     mockedClubApi.getClubs.mockResolvedValue(mockClubs as any);
     mockedEnterpriseApi.getListEnterprise.mockResolvedValue(
       mockEnterprises as any,
@@ -70,7 +67,6 @@ describe("useCategoryOptions", () => {
         fields: true,
         markets: true,
         clubs: true,
-        organizations: true,
         enterprises: true,
       }),
     );
@@ -83,9 +79,6 @@ describe("useCategoryOptions", () => {
     expect(result.current.clubs).toEqual([
       { value: "CLB0001", label: "Câu lạc bộ CIO" },
     ]);
-    expect(result.current.organizations).toEqual([
-      { value: "VINASA", label: "VINASA" },
-    ]);
     expect(result.current.enterprises).toEqual([
       { value: "DN001", label: "Công ty Alta" },
     ]);
@@ -97,10 +90,6 @@ describe("useCategoryOptions", () => {
       expect.any(AbortSignal),
     );
     expect(mockedClubApi.getClubs).toHaveBeenCalledWith(expect.any(AbortSignal));
-    expect(mockedApi.getOrganizations).toHaveBeenCalledWith(
-      undefined,
-      expect.any(AbortSignal),
-    );
     expect(mockedEnterpriseApi.getListEnterprise).toHaveBeenCalledWith({
       pageNumber: 1,
       pageSize: 1000,
