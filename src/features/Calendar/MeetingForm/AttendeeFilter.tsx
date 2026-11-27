@@ -1,12 +1,12 @@
 import React from "react";
 import styles from "./AttendeeFilter.module.css";
-import Filter from "../../../components/Filter/Filter";
+import Filter, { FilterOption } from "../../../components/Filter/Filter";
 import Search from "../../../components/Search/Search";
 import { filterFields } from "../../../constants/meeting";
-import { useAttendeeFilterOptions } from "../../../hooks/useAttendeeFilterOptions";
 import type { AttendeeFilters, FilterKey } from "../../../types/typesMeeting";
 
 type AttendeeFilterProps = {
+  options: Record<FilterKey, FilterOption[]>;
   filters: AttendeeFilters;
   keyword: string;
   onFilterChange: (key: FilterKey, value: string) => void;
@@ -16,15 +16,13 @@ type AttendeeFilterProps = {
 
 // Hàng lọc người tham dự gồm các bộ lọc lựa chọn và ô tìm kiếm từ khóa.
 const AttendeeFilter: React.FC<AttendeeFilterProps> = ({
+  options,
   filters,
   keyword,
   onFilterChange,
   onKeywordChange,
   onKeywordKeyDown,
 }) => {
-  // lĩnh vực, thị trường, KH mục tiêu lấy từ API trong hook
-  const { options } = useAttendeeFilterOptions();
-
   return (
     <div className={styles.filter}>
       <div className={styles["filter__selects"]}>

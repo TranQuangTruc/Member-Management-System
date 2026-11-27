@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import styles from "./MeetingForm.module.css";
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
@@ -11,12 +11,22 @@ import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
 import useTableParams from "../../../hooks/useTableParams";
 import { useAttendeeSearch } from "../../../hooks/useAttendeeSearch";
-import { emptyFilters, eventKindText } from "../../../constants/meeting";
+import { useAttendeeFilterOptions } from "../../../hooks/useAttendeeFilterOptions";
+import {
+  emptyFilters,
+  eventKindText,
+  filterFields,
+} from "../../../constants/meeting";
 import {
   createEmptyForm,
   validateMeetingTimePart,
   validateMeetingForm,
 } from "../../../utils/meeting";
+import { buildFilterMeta } from "../../../utils/optionsCustomer";
+import {
+  recipientFilterCode,
+  splitRecipientValues,
+} from "../../../utils/notificationRecipients";
 import type {
   EventType,
   ExtraEmail,
@@ -79,7 +89,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
 
-  // Người tham dự của trang hiện tại: lọc, tìm kiếm và phân trang qua API Search (về trang cuối nếu vượt tổng số trang)
+  // gọi API Search theo lọc, từ khóa, trang; vượt trang cuối thì lùi về trang cuối
   const {
     items: pageItems,
     total: totalAttendees,
@@ -92,6 +102,25 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
     onPageOutOfRange: setPage,
   });
   const startIndex = (page - 1) * ATTENDEE_PAGE_SIZE;
+
+  // option dùng chung cho Filter và để tra tên cho các cột mã trong bảng
+  const { options: filterOptions } = useAttendeeFilterOptions();
+  const tableItems = useMemo(() => {
+    const meta = filterFields.map(({ key }) => ({
+      key,
+      getLabel: buildFilterMeta(filterOptions[key]).getLabel,
+    }));
+    return pageItems.map((attendee) => {
+      const row = { ...attendee };
+      for (const { key, getLabel } of meta) {
+        const codes = splitRecipientValues(attendee[key]);
+        row[key] = getLabel(
+          codes.map((code) => recipientFilterCode(code, key)),
+        );
+      }
+      return row;
+    });
+  }, [pageItems, filterOptions]);
 
   // Enter trên Input: kiểm tra trường, hiện lỗi tại trường; trả về false nếu không hợp lệ
   const validateField = (name: string) => {
@@ -366,6 +395,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
       <div className={styles["form__attendees"]}>
         <h2 className={styles["form__section"]}>Người tham dự</h2>
         <AttendeeFilter
+          options={filterOptions}
           filters={filters}
           keyword={searchInput}
           onFilterChange={setFilter}
@@ -374,7 +404,7 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
         />
         <AttendeeTable
           mode="select"
-          attendees={pageItems}
+          attendees={tableItems}
           loading={attendeesLoading}
           startIndex={startIndex}
           pagination={
