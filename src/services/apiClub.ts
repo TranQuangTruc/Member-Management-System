@@ -1,5 +1,6 @@
 import type { ClubDto, ClubPayload } from "../types/typesClub";
 import { handleApiError, withSignal } from "./apiHelper";
+import { invalidateCategoryCache } from "./categoryCache";
 import { ClubService, OpenAPI } from "./generated";
 import { request } from "./generated/core/request";
 
@@ -16,6 +17,7 @@ export const getClubs = async (signal?: AbortSignal): Promise<ClubDto[]> => {
 export const createClub = async (club: ClubPayload): Promise<void> => {
   try {
     await ClubService.postApiClub(club);
+    invalidateCategoryCache(["clubs"]);
   } catch (error) {
     return handleApiError(error, "Thêm câu lạc bộ thất bại.");
   }
@@ -53,6 +55,7 @@ export const updateClub = async (
       body: club,
       mediaType: "application/json",
     });
+    invalidateCategoryCache(["clubs"]);
   } catch (error) {
     return handleApiError(error, "Không thể cập nhật câu lạc bộ.");
   }
@@ -66,6 +69,7 @@ export const deleteClub = async (code: string): Promise<boolean> => {
       url: "/api/Club/{code}",
       path: { code },
     });
+    invalidateCategoryCache(["clubs"]);
     return result !== false;
   } catch (error) {
     return handleApiError(error, "Xóa câu lạc bộ thất bại.");

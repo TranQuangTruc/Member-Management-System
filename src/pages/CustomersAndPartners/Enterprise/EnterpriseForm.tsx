@@ -109,6 +109,7 @@ const EnterpriseForm = ({
       certificates: true,
       clubs: true,
       industryCode: values.industry,
+      freshness: mode === "view" ? "cache-first" : "swr",
     });
 
   const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({

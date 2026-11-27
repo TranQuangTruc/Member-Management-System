@@ -315,9 +315,10 @@ const PartnerForm = ({
     : values.industryInfo.field;
 
   const { industries, fields } = useCategoryOptions({
-    industries: true,
-    fields: true,
+    industries: isIndividual,
+    fields: isIndividual,
     industryCode: selectedIndustry,
+    freshness: mode === "view" ? "cache-first" : "swr",
   });
 
   const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({

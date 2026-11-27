@@ -91,6 +91,7 @@ const IndividualForm = ({
     industries: true,
     fields: true,
     industryCode: values.industry,
+    freshness: mode === "view" ? "cache-first" : "swr",
   });
 
   const { handleIndustryChange, handleFieldChange } = useIndustryFieldSelect({
