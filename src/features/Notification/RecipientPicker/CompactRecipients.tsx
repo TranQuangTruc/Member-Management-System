@@ -10,6 +10,7 @@ import { isValidNotificationEmail } from "../../../utils/validate/validateNotifi
 
 type CompactRecipientsProps = {
   attendees: Attendee[]; // Danh sách đang hiển thị (sau lọc)
+  loading?: boolean;
   startIndex?: number;
   selectedIds: string[];
   onToggle: (id: string) => void;
@@ -26,6 +27,7 @@ type CompactRecipientsProps = {
  */
 const CompactRecipients: React.FC<CompactRecipientsProps> = ({
   attendees,
+  loading = false,
   startIndex = 0,
   selectedIds,
   onToggle,
@@ -86,6 +88,7 @@ const CompactRecipients: React.FC<CompactRecipientsProps> = ({
       <Table<Attendee>
         columns={columns}
         data={attendees}
+        loading={loading}
         rowKey="id"
         className={styles.table}
       />

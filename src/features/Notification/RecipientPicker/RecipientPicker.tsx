@@ -18,6 +18,7 @@ import {
   recipientFilterCode,
   filterNotificationRecipients,
   getRecipientFilterOptions,
+  mapRecipientLabels,
 } from "../../../utils/notificationRecipients";
 import type {
   Attendee,
@@ -163,11 +164,28 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         Math.max(1, Math.ceil(shown.length / RECIPIENT_PAGE_SIZE)),
       );
   const startIndex = (currentPage - 1) * RECIPIENT_PAGE_SIZE;
+  // Đổi điều kiện của pageRecipients sang !loadError && result ? result.items : [] để giữ dữ liệu cũ trong lúc chuyển trang
   const pageRecipients = remoteMode
-    ? !pending && !loadError && result?.key === queryKey
+    ? !loadError && result
       ? result.items
       : []
     : shown.slice(startIndex, startIndex + RECIPIENT_PAGE_SIZE);
+
+  // đổi sang tên cho 3 cột field, market, targetCustomer bằng fields, markets, targetCustomers lấy từ useCategoryOptions, rồi truyền attendees={displayedRecipients} vào <CompactRecipients> và <AttendeeTable>.
+  const displayedRecipients = useMemo(
+    () =>
+      pageRecipients.map((recipient) => ({
+        ...recipient,
+        field: mapRecipientLabels(recipient.field, "field", fields),
+        market: mapRecipientLabels(recipient.market, "market", markets),
+        targetCustomer: mapRecipientLabels(
+          recipient.targetCustomer,
+          "targetCustomer",
+          targetCustomers,
+        ),
+      })),
+    [pageRecipients, fields, markets, targetCustomers],
+  );
 
   const handleFilter = (key: FilterKey, value: string) => setFilter(key, value);
 
@@ -215,13 +233,10 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         </div>
       </div>
 
-      {pending ? (
-        <p role="status" aria-label="Đang tải người nhận">
-          Đang tải danh sách người nhận...
-        </p>
-      ) : compact ? (
+      {compact ? (
         <CompactRecipients
-          attendees={pageRecipients}
+          attendees={displayedRecipients}
+          loading={pending}
           startIndex={startIndex}
           selectedIds={selectedIds}
           onToggle={toggle}
@@ -234,7 +249,8 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
       ) : (
         <AttendeeTable
           mode="select"
-          attendees={pageRecipients}
+          attendees={displayedRecipients}
+          loading={pending}
           startIndex={startIndex}
           selectedIds={selectedIds}
           onToggle={toggle}
