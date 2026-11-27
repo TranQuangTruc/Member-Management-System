@@ -147,54 +147,54 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
       fetcher: (signal: AbortSignal) => Promise<unknown[]>;
       apply: (data: unknown[]) => void;
     }> = [
-      {
-        key: "industries",
-        enabled: needIndustries,
-        fetcher: (signal) => getIndustries(undefined, signal),
-        apply: (data) => setIndustries(toOptions(data)),
-      },
-      {
-        key: "fields",
-        enabled: needFields,
-        fetcher: (signal) => getFields({ signal }),
-        apply: (data) => setAllFields(toFieldOptions(data)),
-      },
-      {
-        key: "markets",
-        enabled: needMarkets,
-        fetcher: (signal) => getMarkets(undefined, signal),
-        apply: (data) => setMarkets(toOptions(data)),
-      },
-      {
-        key: "targetCustomers",
-        enabled: needTargetCustomers,
-        fetcher: (signal) => getTargetCustomers(undefined, signal),
-        apply: (data) => setTargetCustomers(toOptions(data)),
-      },
-      {
-        key: "certificates",
-        enabled: needCertificates,
-        fetcher: (signal) => getCertificates(undefined, signal),
-        apply: (data) => setCertificates(toOptions(data)),
-      },
-      {
-        key: "clubs",
-        enabled: needClubs,
-        fetcher: (signal) => getClubs(signal),
-        apply: (data) => setClubs(toClubOptions(data)),
-      },
-      {
-        key: "enterprises",
-        enabled: needEnterprises,
-        fetcher: (signal) =>
-          getListEnterprise({
-            pageNumber: 1,
-            pageSize: 1000,
-            signal,
-          }),
-        apply: (data) => setEnterprises(toEnterpriseOptions(data)),
-      },
-    ];
+        {
+          key: "industries",
+          enabled: needIndustries,
+          fetcher: (signal) => getIndustries(undefined, signal),
+          apply: (data) => setIndustries(toOptions(data)),
+        },
+        {
+          key: "fields",
+          enabled: needFields,
+          fetcher: (signal) => getFields({ signal }),
+          apply: (data) => setAllFields(toFieldOptions(data)),
+        },
+        {
+          key: "markets",
+          enabled: needMarkets,
+          fetcher: (signal) => getMarkets(undefined, signal),
+          apply: (data) => setMarkets(toOptions(data)),
+        },
+        {
+          key: "targetCustomers",
+          enabled: needTargetCustomers,
+          fetcher: (signal) => getTargetCustomers(undefined, signal),
+          apply: (data) => setTargetCustomers(toOptions(data)),
+        },
+        {
+          key: "certificates",
+          enabled: needCertificates,
+          fetcher: (signal) => getCertificates(undefined, signal),
+          apply: (data) => setCertificates(toOptions(data)),
+        },
+        {
+          key: "clubs",
+          enabled: needClubs,
+          fetcher: (signal) => getClubs(signal),
+          apply: (data) => setClubs(toClubOptions(data)),
+        },
+        {
+          key: "enterprises",
+          enabled: needEnterprises,
+          fetcher: (signal) =>
+            getListEnterprise({
+              pageNumber: 1,
+              pageSize: 1000,
+              signal,
+            }),
+          apply: (data) => setEnterprises(toEnterpriseOptions(data)),
+        },
+      ];
 
     const tasks: Array<{
       run: () => Promise<unknown[]>;
