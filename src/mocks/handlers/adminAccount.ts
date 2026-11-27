@@ -117,14 +117,23 @@ export const adminAccountHandlers = [
     const contentType = request.headers.get("content-type") || "";
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
+      const avatarField = formData.get("Avatar");
+      const avatarImage = formData.get("AvatarImage");
       updates = {
         fullName: formData.get("FullName") || formData.get("fullName"),
         phone: formData.get("Phone") || formData.get("phone"),
         roleId: formData.get("RoleId") || formData.get("roleId"),
+        password: formData.get("Password") || formData.get("password"),
         isActive:
           formData.get("IsActive") !== null
             ? formData.get("IsActive") !== "false"
             : undefined,
+        avatar:
+          avatarImage instanceof File
+            ? undefined
+            : avatarField !== null
+              ? String(avatarField) || null
+              : undefined,
       };
     } else {
       updates = await request.json();
@@ -145,6 +154,7 @@ export const adminAccountHandlers = [
           ? Boolean(updates.isActive)
           : current.isActive,
       avatar: updates.avatar !== undefined ? updates.avatar : current.avatar,
+      password: updates.password ? String(updates.password) : current.password,
     };
 
     return HttpResponse.json(adminAccounts[index], { status: 200 });

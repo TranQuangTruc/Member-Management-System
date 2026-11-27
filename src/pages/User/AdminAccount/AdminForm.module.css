@@ -16,6 +16,14 @@
   min-width: 0;
 }
 
+/* Cột trái cần nhãn rộng hơn cho "Tên đăng nhập(email)" và căn thẳng với ô mật khẩu */
+.accountColumn :global([class*="input-position-left"] label[class*="input-label"]),
+.accountColumn :global([class*="passwordLabel"]) {
+  flex: 0 0 calc(18.5rem * var(--s));
+  width: calc(18.5rem * var(--s));
+  white-space: nowrap;
+}
+
 .inputRow {
   width: 100%;
   min-width: 0;
@@ -153,7 +161,7 @@
   white-space: nowrap;
 }
 
-.uploaderInput:focus-visible + .uploaderFrame {
+.uploaderInput:focus-visible+.uploaderFrame {
   outline: 2px solid var(--color-orange-500);
   outline-offset: 2px;
 }
@@ -229,8 +237,7 @@
   border: 1px solid var(--color-gray-100, #e0e0e0);
   border-radius: 50%;
   background: var(--color-white, #fff);
-  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s))
-    var(--00000033, rgb(0 0 0 / 20%));
+  box-shadow: 0 calc(2px * var(--s)) calc(6px * var(--s)) var(--00000033, rgb(0 0 0 / 20%));
   cursor: pointer;
 }
 
@@ -255,7 +262,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap; /* Đóng / Chỉnh sửa luôn nằm ngang nhau */
+  flex-wrap: nowrap;
+  /* Đóng / Chỉnh sửa luôn nằm ngang nhau */
   gap: var(--sp-16);
   width: 100%;
   min-width: 0;
@@ -300,10 +308,12 @@
     gap: var(--sp-04);
   }
 
-  .formColumn :global(label[class*="input-label"]) {
+  .formColumn :global(label[class*="input-label"]),
+  .accountColumn :global([class*="passwordLabel"]) {
     flex: 0 0 auto;
     width: 100%;
     padding-top: 0;
+    white-space: normal;
   }
 
   .formColumn :global([class*="input-control"]) {

@@ -12,7 +12,6 @@ import {
 export type AdminAccountFormValues = {
   username: string;
   fullName: string;
-  email: string;
   phone: string;
   password: string;
   confirmPassword: string;
@@ -32,8 +31,11 @@ export const validateAdminAccount = (
       errors,
       "username",
       values.username,
-      "Vui lòng nhập tên đăng nhập.",
+      "Vui lòng nhập email người dùng.",
     );
+    if (!errors.username) {
+      checkEmail(errors, "username", values.username);
+    }
   }
 
   checkRequired(
@@ -42,16 +44,6 @@ export const validateAdminAccount = (
     values.fullName,
     "Vui lòng nhập tên người dùng.",
   );
-
-  checkRequired(
-    errors,
-    "email",
-    values.email,
-    "Vui lòng nhập email người dùng.",
-  );
-  if (!errors.email) {
-    checkEmail(errors, "email", values.email);
-  }
 
   checkRequired(errors, "phone", values.phone, "Vui lòng nhập số điện thoại.");
   if (!errors.phone) {
@@ -128,8 +120,11 @@ export const validateAdminAccountField = (
 
   switch (field) {
     case "username":
-      if (creating && !trimmed) {
-        return "Vui lòng nhập tên đăng nhập.";
+      if (creating) {
+        if (!trimmed) {
+          return "Vui lòng nhập email người dùng.";
+        }
+        return validateEmail(value);
       }
       return undefined;
 
@@ -138,12 +133,6 @@ export const validateAdminAccountField = (
         return "Vui lòng nhập tên người dùng.";
       }
       return undefined;
-
-    case "email":
-      if (!trimmed) {
-        return "Vui lòng nhập email người dùng.";
-      }
-      return validateEmail(value);
 
     case "phone":
       if (!trimmed) {
