@@ -71,6 +71,8 @@ export const authHandlers = [
       fullName: foundAccount.fullName,
       permisions,
       roleId: foundAccount.roleId,
+      roleName: role?.name ?? "Admin",
+      avatar: foundAccount.avatar,
       username: foundAccount.userName,
     });
   }),

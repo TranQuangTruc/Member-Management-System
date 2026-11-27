@@ -82,6 +82,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             fullName:
               authData.fullName || savedUser?.fullName || "Người dùng",
             username: authData.username || savedUser?.username,
+            roleName: authData.roleName || savedUser?.roleName,
+            avatar:
+              authData.avatar !== undefined
+                ? authData.avatar
+                : savedUser?.avatar,
             permisions: authData.permisions,
           };
           getActiveStorage().setItem(
@@ -127,10 +132,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Lưu thông tin phiên đăng nhập và quyền hạn theo lựa chọn "Ghi nhớ mật khẩu".
   const login = (authData: LoginApiResponse, remember = true) => {
-    const { token, fullName, username, permisions } = authData;
+    const { token, fullName, username, roleName, avatar, permisions } =
+      authData;
     const newUser: CurrentUser = {
       fullName: fullName || "Người dùng",
       ...(username ? { username } : {}),
+      ...(roleName ? { roleName } : {}),
+      ...(avatar !== undefined ? { avatar } : {}),
       permisions: permisions || [],
     };
     clearAuthStorage();

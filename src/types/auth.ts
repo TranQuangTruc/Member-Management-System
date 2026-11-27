@@ -2,6 +2,8 @@ export interface LoginApiResponse {
   token: string;
   fullName: string;
   username?: string;
+  roleName?: string;
+  avatar?: string | null;
   permisions: string[];
 }
 
@@ -19,6 +21,8 @@ export interface VerifyAuthResponse {
 export interface CurrentUser {
   fullName: string;
   username?: string;
+  roleName?: string;
+  avatar?: string | null;
   permisions: string[];
 }
 

@@ -16,14 +16,6 @@
   min-width: 0;
 }
 
-/* Cột trái cần nhãn rộng hơn cho "Tên đăng nhập(email)" và căn thẳng với ô mật khẩu */
-.accountColumn :global([class*="input-position-left"] label[class*="input-label"]),
-.accountColumn :global([class*="passwordLabel"]) {
-  flex: 0 0 calc(18.5rem * var(--s));
-  width: calc(18.5rem * var(--s));
-  white-space: nowrap;
-}
-
 .inputRow {
   width: 100%;
   min-width: 0;
@@ -308,12 +300,10 @@
     gap: var(--sp-04);
   }
 
-  .formColumn :global(label[class*="input-label"]),
-  .accountColumn :global([class*="passwordLabel"]) {
+  .formColumn :global(label[class*="input-label"]) {
     flex: 0 0 auto;
     width: 100%;
     padding-top: 0;
-    white-space: normal;
   }
 
   .formColumn :global([class*="input-control"]) {

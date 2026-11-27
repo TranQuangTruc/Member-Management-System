@@ -48,6 +48,7 @@ const STATUS_OPTIONS = [
 const INITIAL_VALUES: FormValues = {
   username: "",
   fullName: "",
+  email: "",
   phone: "",
   password: "",
   confirmPassword: "",
@@ -64,6 +65,7 @@ function getInitialValues(account: AdminAccountModel): FormValues {
   return {
     username: account.username ?? "",
     fullName: account.fullName ?? "",
+    email: account.email ?? account.username ?? "",
     phone: account.phone ?? "",
     password: "",
     confirmPassword: "",
@@ -403,14 +405,13 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       >
         <div className={styles.formGrid}>
           {/* Cột thông tin tài khoản */}
-          <div className={`${styles.formColumn} ${styles.accountColumn}`}>
+          <div className={styles.formColumn}>
             <Input
               name="username"
-              label="Tên đăng nhập(email)"
-              type="email"
+              label="Tên đăng nhập"
               value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
-              placeholder={isCreate ? "Nhập email người dùng" : ""}
+              placeholder={isCreate ? "Nhập tên đăng nhập" : ""}
               error={isCreate ? errors.username : undefined}
               readOnly={!isCreate}
               position="left"
@@ -423,6 +424,18 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               onChange={(value) => updateField("fullName", value)}
               placeholder={!isView ? "Nhập tên người dùng" : ""}
               error={!isView ? errors.fullName : undefined}
+              readOnly={isView}
+              position="left"
+            />
+
+            <Input
+              name="email"
+              label="Email người dùng"
+              type="email"
+              value={values.email}
+              onChange={(value) => updateField("email", value)}
+              placeholder={!isView ? "Nhập email người dùng" : ""}
+              error={!isView ? errors.email : undefined}
               readOnly={isView}
               position="left"
             />

@@ -84,6 +84,12 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
           setAvatarUrl(profile.avatar);
           setSavedAvatar(profile.avatar);
         }
+        updateUser({
+          fullName: loaded.name,
+          ...(loaded.username ? { username: loaded.username } : {}),
+          ...(loaded.role ? { roleName: loaded.role } : {}),
+          ...(profile.avatar !== undefined ? { avatar: profile.avatar } : {}),
+        });
       })
       .catch((err) => {
         if (isAbortError(err) || controller.signal.aborted) return;
@@ -91,7 +97,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       });
 
     return () => controller.abort();
-  }, [user?.fullName, user?.username]);
+  }, [user?.fullName, user?.username, updateUser]);
 
   // Cập nhật giá trị từng thông tin
   const handleChange = (field: keyof ProfileData, value: string) => {

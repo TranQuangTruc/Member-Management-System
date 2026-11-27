@@ -32,12 +32,13 @@ describe("Quản lý người dùng - API & Validation", () => {
     jest.restoreAllMocks();
   });
 
-  describe("validateAdminAccount (gộp Tên đăng nhập(email))", () => {
-    test("bắt buộc nhập đúng định dạng email cho username khi tạo mới", () => {
+  describe("validateAdminAccount (tách riêng Tên đăng nhập loginCode & Email)", () => {
+    test("cho phép username dạng loginCode và bắt buộc nhập đúng định dạng email riêng", () => {
       const emptyErrors = validateAdminAccount(
         {
           username: "",
           fullName: "Nguyễn Văn A",
+          email: "",
           phone: "0901234567",
           password: "Password123!",
           confirmPassword: "Password123!",
@@ -46,14 +47,16 @@ describe("Quản lý người dùng - API & Validation", () => {
         },
         true,
       );
-      expect(emptyErrors.username).toBe("Vui lòng nhập email người dùng.");
+      expect(emptyErrors.username).toBe("Vui lòng nhập tên đăng nhập.");
+      expect(emptyErrors.email).toBe("Vui lòng nhập email người dùng.");
 
       const invalidEmail = validateAdminAccountField(
-        "username",
+        "email",
         "khong-phai-email",
         {
-          username: "khong-phai-email",
+          username: "AD001",
           fullName: "",
+          email: "khong-phai-email",
           phone: "",
           password: "",
           confirmPassword: "",
@@ -66,8 +69,9 @@ describe("Quản lý người dùng - API & Validation", () => {
 
       const validErrors = validateAdminAccount(
         {
-          username: "admin@hca.org.vn",
+          username: "AD001",
           fullName: "Nguyễn Văn A",
+          email: "admin@hca.org.vn",
           phone: "0901234567",
           password: "Password123!",
           confirmPassword: "Password123!",
