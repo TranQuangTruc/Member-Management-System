@@ -5,8 +5,14 @@ import type { FormEvent, KeyboardEvent } from "react";
 import Input from "../../components/Input/Input";
 import Button from "../../components/Button/Button";
 import type { MainContext } from "../../layouts/MainScreen/MainScreen";
+import {
+  getContactInfo,
+  updateContactInfo,
+  type SystemContactInfo,
+} from "../../services/apiContact";
+import { isAbortError } from "../../services/apiHelper";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
-import { formatPhoneInput } from "../../utils/formatCustomer";
+import { toast } from "../../utils/toast";
 import {
   validateContact,
   validateContactField,
@@ -14,21 +20,15 @@ import {
 
 import styles from "./ContactEdit.module.css";
 
-export type ContactInfo = {
-  hotline: string;
-  website: string;
-  fanpage: string;
-  email: string;
-  address: string;
-};
+export type ContactInfo = SystemContactInfo;
 
-const initialContactInfo: ContactInfo = {
-  hotline: "(+84) 283 932 0999",
-  website: "www.hca.org.vn",
-  fanpage: "HCAVietNam",
-  email: "hca@hca.org.vn",
-  address:
-    "224 Điện Biên Phủ, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh",
+const EMPTY_CONTACT_INFO: SystemContactInfo = {
+  hotline: "",
+  website: "",
+  fanpage: "",
+  email: "",
+  address: "",
+  coordinates: "",
 };
 
 const contactFields = [
@@ -37,6 +37,7 @@ const contactFields = [
   { name: "fanpage", label: "Fanpage" },
   { name: "email", label: "Email" },
   { name: "address", label: "Địa chỉ" },
+  { name: "coordinates", label: "Kinh độ x vĩ độ" },
 ] as const;
 
 /** Cho phep chinh sua va cap nhat thong tin lien he. */
@@ -46,16 +47,43 @@ const ContactEdit = () => {
   const { setActions } = useOutletContext<MainContext>();
 
   const savedInfo = location.state?.contactInfo as
-    Partial<ContactInfo> | undefined;
+    | Partial<SystemContactInfo>
+    | undefined;
 
-  const [formData, setFormData] = useState<ContactInfo>(() => ({
-    ...initialContactInfo,
+  const [initialLoaded, setInitialLoaded] = useState<SystemContactInfo>(() => ({
+    ...EMPTY_CONTACT_INFO,
     ...savedInfo,
   }));
 
+  const [formData, setFormData] = useState<SystemContactInfo>(() => ({
+    ...EMPTY_CONTACT_INFO,
+    ...savedInfo,
+  }));
+
+  const [submitting, setSubmitting] = useState(false);
+
   const [errors, setErrors] = useState<
-    Partial<Record<keyof ContactInfo, string>>
+    Partial<Record<keyof SystemContactInfo, string>>
   >({});
+
+  // Tai thong tin lien he tu API neu mo truc tiep URL chinh sua.
+  useEffect(() => {
+    if (savedInfo) return;
+    const controller = new AbortController();
+    getContactInfo(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setInitialLoaded(data);
+        setFormData(data);
+      })
+      .catch((error) => {
+        if (isAbortError(error) || controller.signal.aborted) return;
+        console.error("Không thể tải thông tin liên hệ:", error);
+        toast.error("Không thể tải thông tin liên hệ.");
+      });
+
+    return () => controller.abort();
+  }, [savedInfo]);
 
   // An action ben phai khi dang chinh sua.
   useEffect(() => {
@@ -67,22 +95,19 @@ const ContactEdit = () => {
   /**
    * Cap nhat gia tri va validate truong thong tin lien he.
    */
-  const handleChange = (name: keyof ContactInfo, value: string) => {
-    const normalizedValue =
-      name === "hotline" ? formatPhoneInput(value) : value;
-
+  const handleChange = (name: keyof SystemContactInfo, value: string) => {
     setFormData((previous) => ({
       ...previous,
-      [name]: normalizedValue,
+      [name]: value,
     }));
 
     setErrors((previous) => {
       const next = { ...previous };
 
-      if (!normalizedValue.trim()) {
+      if (!value.trim()) {
         delete next[name];
       } else {
-        const error = validateContactField(name, normalizedValue);
+        const error = validateContactField(name, value);
 
         if (error) next[name] = error;
         else delete next[name];
@@ -104,16 +129,24 @@ const ContactEdit = () => {
   };
 
   /**
-   * Cap nhat thong tin va quay lai trang xem.
+   * Cap nhat thong tin qua API va quay lai trang xem.
    */
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!validateForm()) return;
+    if (submitting || !validateForm()) return;
 
-    navigate("/settings/contact", {
-      state: { contactInfo: formData },
-    });
+    setSubmitting(true);
+    try {
+      const updated = await updateContactInfo(formData);
+      navigate("/settings/contact", {
+        state: { contactInfo: updated },
+      });
+    } catch (error) {
+      console.error("Lỗi cập nhật thông tin liên hệ:", error);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   /**
@@ -140,7 +173,9 @@ const ContactEdit = () => {
 
     // Kiem tra truong bat buoc va dinh dang.
     const error = !value
-      ? `Vui lòng nhập ${field?.label.toLowerCase() ?? "thông tin"}`
+      ? fieldName === "coordinates"
+        ? undefined
+        : `Vui lòng nhập ${field?.label.toLowerCase() ?? "thông tin"}`
       : validateContactField(fieldName, value);
 
     // Giu con tro tai truong hien tai neu du lieu khong hop le.
@@ -173,7 +208,7 @@ const ContactEdit = () => {
    */
   const handleCancel = () => {
     navigate("/settings/contact", {
-      state: { contactInfo: savedInfo ?? initialContactInfo },
+      state: { contactInfo: savedInfo ?? initialLoaded },
     });
   };
 
@@ -208,14 +243,16 @@ const ContactEdit = () => {
             <Button
               text="Hủy"
               primary={false}
+              disabled={submitting}
               onClick={handleCancel}
               className={styles["contact-edit-button"]}
             />
 
             <Button
-              text="Cập nhật"
+              text={submitting ? "Đang lưu..." : "Cập nhật"}
               primary
               type="submit"
+              disabled={submitting}
               className={styles["contact-edit-button"]}
             />
           </div>
