@@ -56,17 +56,12 @@ const Sponsor = () => {
     filters,
   } = useTableParams({ defaultFilters });
   const memberCode = filters.memberCode.trim() || "All";
-  // Mặc định một tháng gần nhất; giữ ngày hợp lệ khi tháng trước ngắn hơn.
+  // Mặc định từ ngày đầu đến ngày cuối tháng hiện tại.
   const [dateRange, setDateRange] = useState<DateRangeValue>(() => {
     const today = new Date();
-    const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-    const lastDay = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      0,
-    ).getDate();
-    start.setDate(Math.min(today.getDate(), lastDay));
-    return { startDate: toDateKey(start), endDate: toDateKey(today) };
+    const start = new Date(today.getFullYear(), today.getMonth(), 1);
+    const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    return { startDate: toDateKey(start), endDate: toDateKey(end) };
   });
   // Dùng toàn bộ miền DateTime khi người dùng chưa giới hạn ngày.
   const from = dateRange.startDate
