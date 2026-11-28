@@ -23,7 +23,7 @@ const PAGE_SIZE = 6;
 
 // Xem trước CSV ngay trong trang; chỉ gửi các Club mới sau khi người dùng xác nhận.
 const ClubImport = ({ file, categories, existingCodes, onClose, onSaved }: ImportProps) => {
-  const { hasPermission } = usePermission();
+  const { hasAllPermissions } = usePermission();
   const initial = useRef({ categories, existingCodes });
   const [rows, setRows] = useState<ClubCsvRow[] | null>(null);
   const [page, setPage] = useState(1);
@@ -53,7 +53,7 @@ const ClubImport = ({ file, categories, existingCodes, onClose, onSaved }: Impor
   // Kiểm tra mã mới nhất, gửi tuần tự và xác nhận bằng GET để không báo thành công sai.
   const save = async () => {
     if (submitting.current || !rows?.length || rows.some((row) => Object.keys(row.errors).length)) return;
-    if (!hasPermission("2.5")) { toast.error("Bạn không có quyền thêm câu lạc bộ."); return; }
+    if (!hasAllPermissions(["2.1", "2.5"])) { toast.error("Bạn không có quyền thêm câu lạc bộ."); return; }
     submitting.current = true;
     setSaving(true);
     const readController = new AbortController();
