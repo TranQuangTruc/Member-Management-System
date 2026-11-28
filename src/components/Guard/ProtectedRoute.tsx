@@ -7,6 +7,7 @@ import styles from "./ProtectedRoute.module.css";
 interface ProtectedRouteProps {
   permision?: string;
   anyPermisions?: string[];
+  allPermisions?: string[];
   children: React.ReactElement;
 }
 
@@ -14,10 +15,11 @@ interface ProtectedRouteProps {
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   permision,
   anyPermisions,
+  allPermisions,
   children,
 }) => {
   const { isAuthenticated, isLoading } = useAuth();
-  const { hasPermission, hasAnyPermission } = usePermission();
+  const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermission();
   if (isLoading) {
     return (
       <div
@@ -38,7 +40,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     ? hasPermission(permision)
     : anyPermisions
       ? hasAnyPermission(anyPermisions)
-      : true;
+      : allPermisions
+        ? hasAllPermissions(allPermisions)
+        : true;
   if (!isAllowed) {
     return <Navigate to="/403" replace />;
   }

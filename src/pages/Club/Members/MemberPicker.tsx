@@ -30,8 +30,9 @@ const SelectionCheckbox = ({ label, ...props }: CheckboxProps) => {
 const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   const { clubId = "" } = useParams();
   const navigate = useNavigate();
-  const { hasPermission } = usePermission();
-  const { clubs, loading: clubLoading, error: clubError, reload } = useClubs(hasPermission("2.4"), clubId);
+  const { hasAllPermissions } = usePermission();
+  const canManageMembers = hasAllPermissions(["2.1", "2.4"]);
+  const { clubs, loading: clubLoading, error: clubError, reload } = useClubs(canManageMembers, clubId);
   const club = clubs[0];
   const { page, setPage, search, searchInput, setSearchInput, flushSearch } = useTableParams();
   const [records, setRecords] = useState<SearchMemberDto[]>([]);
@@ -115,7 +116,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   // Helper đọc lại Club để chặn cả thành viên vừa được thêm bởi phiên khác.
   const save = async () => {
     if (submitting.current || !selectedCodes.size) return;
-    if (!hasPermission("2.4")) { toast.error("Bạn không có quyền thêm thành viên vào câu lạc bộ."); return; }
+    if (!canManageMembers) { toast.error("Bạn không có quyền thêm thành viên vào câu lạc bộ."); return; }
     submitting.current = true;
     setSaving(true);
     try {
@@ -185,7 +186,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
     </div>}
     <div className={styles["form-footer"]}>
       <Button text="Hủy" primary={false} disabled={saving} onClick={() => navigate(listPath)} />
-      {hasPermission("2.4") && <Button text="Thêm" loading={saving} disabled={!selectedCodes.size || saving || loading} onClick={save} />}
+      {canManageMembers && <Button text="Thêm" loading={saving} disabled={!selectedCodes.size || saving || loading} onClick={save} />}
     </div>
   </section>;
 };
