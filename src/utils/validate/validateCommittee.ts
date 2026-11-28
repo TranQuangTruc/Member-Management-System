@@ -1,35 +1,13 @@
 import type { CommitteeMemberFormState } from "../../types/typesCommittee";
 import type { FormMode, Errors } from "../../types/typesCustomer";
 import {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
   checkRequired,
   checkEmail,
   checkPhone,
   checkLoginCode,
   checkDate,
-  checkPassword,
   validateCommonField,
 } from "./validateCommon";
-
-// Re-export để đảm bảo tương thích ngược
-export {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
-  checkRequired,
-  checkEmail,
-  checkPhone,
-  checkLoginCode,
-  checkDate,
-  checkPassword,
-  validateCommonField,
-};
 
 /**
  * Validate regex cho từng trường Ban Chấp Hành khi nhập liệu (Real-time).

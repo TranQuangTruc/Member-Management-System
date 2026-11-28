@@ -24,8 +24,8 @@ import formStyles from "../CustomerForm.module.css";
 import inputStyles from "../../../components/Input/Input.module.css";
 import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import { genderOptions } from "../../../types/typesCustomer";
+import { TODAY } from "../../../utils/validate/validateCommon";
 import {
-  TODAY,
   validateCommittee,
   validateCommitteeField,
 } from "../../../utils/validate/validateCommittee";

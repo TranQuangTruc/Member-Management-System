@@ -6,35 +6,13 @@ import type {
   IndividualFormState,
 } from "../../types/typesCustomer";
 import {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
   checkRequired,
   checkEmail,
   checkPhone,
   checkLoginCode,
   checkDate,
-  checkPassword,
   validateCommonField,
 } from "./validateCommon";
-
-// Re-export để đảm bảo tương thích ngược cho các component đang import từ validateCustomer
-export {
-  EMAIL_REGEX,
-  PHONE_REGEX,
-  LOGIN_CODE_REGEX,
-  TODAY,
-  isBlank,
-  checkRequired,
-  checkEmail,
-  checkPhone,
-  checkLoginCode,
-  checkDate,
-  checkPassword,
-  validateCommonField,
-};
 
 export const validateContact = (
   errors: Errors,
