@@ -2,8 +2,6 @@ import { CommitteeMemberFormState } from "../../types/typesCommittee";
 import { ExecutiveCommitee } from "../../services/generated";
 import { formatDateForInput } from "../formatCustomer";
 
-export type CommitteeBackendDto = ExecutiveCommitee;
-
 export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
   // Chuyển dữ liệu form ban chấp hành sang payload API
   const handleGender = (gender?: string | null): boolean | undefined => {
