@@ -1,23 +1,14 @@
 /** Các hàm xử lý nghiệp vụ Lịch họp dùng chung */
-import { searchItems } from "./search";
 import { buildDateTime, splitDateTime, toDateKey } from "./date";
 import { validateExtraEmails } from "./validate/validateCalendar";
-import {
-  DEFAULT_DURATION_MS,
-  eventKindText,
-  filterFields,
-} from "../constants/meeting";
+import { DEFAULT_DURATION_MS, eventKindText } from "../constants/meeting";
 import type {
   CalendarEvent,
   EventType,
-  Attendee,
-  AttendeeFilters,
-  FilterKey,
   FormMode,
   Meeting,
   MeetingFormValues,
   MeetingStatus,
-  Option,
 } from "../types/typesMeeting";
 
 /** Xác định trạng thái lịch họp theo thời gian hiện tại */
@@ -32,26 +23,6 @@ export const getMeetingStatus = (
   if (t < s) return "upcoming";
   if (t <= e) return "ongoing";
   return "ended";
-};
-
-/** Tạo option cho Select lọc từ danh sách người tham dự (bỏ trùng, không gồm "Tất cả" - dùng placeholder của Select) */
-export const getOptions = (items: Attendee[], key: FilterKey): Option[] => {
-  const values = Array.from(new Set(items.map((i) => i[key]).filter(Boolean)));
-  return values.map((v) => ({ value: v, label: v }));
-};
-
-/** Lọc người tham dự theo các Select + từ khoá */
-export const filterAttendees = (
-  items: Attendee[],
-  filters: AttendeeFilters,
-  keyword: string,
-): Attendee[] => {
-  const byFilter = items.filter((a) =>
-    filterFields.every(({ key }) => !filters[key] || a[key] === filters[key]),
-  );
-  return keyword.trim()
-    ? searchItems(byFilter, keyword, (a) => [a.code, a.name, a.email])
-    : byFilter;
 };
 
 /** Giá trị mặc định của form Thêm */

@@ -80,28 +80,6 @@ export const createEmptyNotificationForm = (): NotificationFormValues => ({
   extraEmails: [{ value: "", checked: false }],
 });
 
-/** Đổi NotificationItem thành giá trị form Sửa */
-export const formFromNotification = (
-  n: NotificationItem,
-): NotificationFormValues => {
-  const s = splitDateTime(n.sendAt);
-  return {
-    title: n.title,
-    programCode: n.programCode ?? "",
-    channel: n.channel,
-    sendMode: "custom",
-    sendHour: s.hour,
-    sendMinute: s.minute,
-    sendDate: s.date,
-    content: n.content,
-    recipientIds: n.recipientIds,
-    extraEmails: [
-      ...n.extraEmails.map((value) => ({ value, checked: true })),
-      { value: "", checked: false },
-    ],
-  };
-};
-
 /** Đổi sendMode: "now" lấy giờ hiện tại, "custom" để trống giờ/phút cho người dùng nhập */
 export const applySendMode = (
   v: NotificationFormValues,

@@ -41,5 +41,3 @@ export function searchItems<T>(
     return tokens.every((token) => haystack.includes(token));
   });
 }
-
-export const NO_DATA_MESSAGE = "Không tìm thấy dữ liệu";

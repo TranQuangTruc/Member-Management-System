@@ -1,27 +1,13 @@
-import type {
-  ContactInfo,
-  FormValues,
-} from "../../types/typesPartner";
+import type { ContactInfo, FormValues } from "../../types/typesPartner";
 import type { Errors } from "./validateCommon";
 import {
   checkRequired,
   checkLoginCode,
   checkPhone,
   checkEmail,
-  validateCommonField,
 } from "./validateCommon";
 
 const VALID_CATEGORIES = ["vn", "intl"];
-
-/**
- * Validate regex cho từng trường của Đối tác khi đang nhập liệu (Real-time).
- */
-export const validatePartnerField = (
-  fieldName: string,
-  value: any,
-): string | undefined => {
-  return validateCommonField(fieldName, value);
-};
 
 /**
  * Validate toàn bộ form Đối tác khi submit.

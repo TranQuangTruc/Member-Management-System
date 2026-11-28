@@ -29,7 +29,3 @@ export const buildFilterMeta = (
     },
   };
 };
-
-// Tìm nhãn hiển thị tương ứng với mã giá trị.
-export const labelOf = (options: Option[], value: string): string =>
-  options.find((option) => option.value === value)?.label ?? "";
