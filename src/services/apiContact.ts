@@ -12,14 +12,19 @@ export type SystemContactInfo = {
   coordinates: string;
 };
 
-const normalizeSystemContact = (data: any): SystemContactInfo => ({
-  hotline: String(data?.hotline ?? ""),
-  website: String(data?.website ?? ""),
-  fanpage: String(data?.fanpage ?? ""),
-  email: String(data?.email ?? ""),
-  address: String(data?.address ?? ""),
-  coordinates: String(data?.coordinates ?? ""),
-});
+const normalizeSystemContact = (data: any): SystemContactInfo => {
+  if (data != null && (typeof data !== "object" || Array.isArray(data))) {
+    throw new Error("Thông tin liên hệ trả về không hợp lệ.");
+  }
+  return {
+    hotline: String(data?.hotline ?? ""),
+    website: String(data?.website ?? ""),
+    fanpage: String(data?.fanpage ?? ""),
+    email: String(data?.email ?? ""),
+    address: String(data?.address ?? ""),
+    coordinates: String(data?.coordinates ?? ""),
+  };
+};
 
 /** Lấy thông tin liên hệ hệ thống từ API (dùng MSW khi BE chưa mở endpoint). */
 export const getContactInfo = async (
@@ -48,8 +53,9 @@ export const updateContactInfo = async (
       body: contact,
       mediaType: "application/json",
     });
+    const updated = normalizeSystemContact(data ?? contact);
     toast.success("Cập nhật thông tin liên hệ thành công!");
-    return normalizeSystemContact(data ?? contact);
+    return updated;
   } catch (error) {
     showApiErrorToast(
       toast.error,

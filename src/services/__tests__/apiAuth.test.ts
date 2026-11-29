@@ -1,6 +1,7 @@
 import authApi, {
   getMyProfile,
   getProfile,
+  getStoredToken,
   requestPasswordReset,
   resetPassword,
   updateMyProfile,
@@ -8,6 +9,7 @@ import authApi, {
 } from "../apiAuth";
 import loginApi from "../apiLogin";
 import { ApiStatusError } from "../apiHelper";
+import { OpenAPI } from "../generated";
 import { createMockResponse } from "../../utils/testHelpers";
 import { toast } from "../../utils/toast";
 
@@ -18,6 +20,24 @@ jest.mock("../../utils/toast", () => ({
   },
 }));
 
+// Điều khiển phản hồi fetch để kiểm tra hủy khi request thật sự đang chờ.
+const createDeferred = <T>() => {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+};
+
+const profileData = {
+  username: "qa@example.test",
+  fullName: "Nguyễn An",
+  email: "qa@example.test",
+  phone: "0903123456",
+  roleName: "Quản trị",
+  avatar: "/avatars/qa.png",
+};
+
 describe("Authenticate APIs (apiLogin & apiAuth)", () => {
   const originalFetch = global.fetch;
 
@@ -25,6 +45,7 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
     jest.clearAllMocks();
     localStorage.clear();
     sessionStorage.clear();
+    global.fetch = jest.fn().mockRejectedValue(new Error("Chưa cấu hình fetch cho unit test"));
   });
 
   afterEach(() => {
@@ -75,6 +96,180 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       await expect(loginApi("admin@hca.org.vn", "abc123!")).rejects.toBeInstanceOf(
         ApiStatusError,
       );
+    });
+
+    test("gửi đúng POST JSON và giữ nguyên mật khẩu, không ghi phiên hoặc tự Toast", async () => {
+      const body = { token: "opaque-test-token", fullName: "Nguyễn An", permisions: ["9.1", "22.2"] };
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      global.fetch = fetchMock;
+      await expect(loginApi("qa+login@example.test", "  Test+Pass!  ")).resolves.toEqual(body);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("/api/Authenticate");
+      expect(init.method).toBe("POST");
+      expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
+      expect(JSON.parse(init.body as string)).toEqual({ userEmail: "qa+login@example.test", password: "  Test+Pass!  " });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(localStorage.length).toBe(0);
+      expect(sessionStorage.length).toBe(0);
+      expect(toast.success).not.toHaveBeenCalled();
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test("chuyển đầy đủ dữ liệu và quyền backend trả về, không tự thêm quyền", async () => {
+      const body = { token: "opaque-test-token", ...profileData, permisions: ["1.1"] };
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      const result = await loginApi("qa@example.test", "TestPass123!");
+      expect(result).toEqual(body);
+      expect(result?.permisions).toEqual(["1.1"]);
+    });
+
+    test.each([[], null, undefined].map((permisions) => ({ permisions })))(
+      "không từ chối token hợp lệ chỉ vì tài khoản chưa có quyền: $permisions",
+      async ({ permisions }) => {
+        const body = { token: "opaque-test-token", fullName: "Nguyễn An", permisions };
+        global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+        await expect(loginApi("qa@example.test", "TestPass123!")).resolves.toEqual(body);
+      },
+    );
+
+    test.each([
+      { body: null },
+      { body: {} },
+      { body: [] },
+      { body: "<html>Proxy error</html>", isHtml: true },
+    ])("response thiếu dữ liệu đăng nhập không được trở thành phiên hợp lệ: %p", async (response) => {
+      const server = createMockResponse(response);
+      global.fetch = jest.fn().mockResolvedValue(server);
+      await expect(loginApi("qa@example.test", "TestPass123!")).resolves.toBeNull();
+      expect(localStorage.getItem("accessToken")).toBeNull();
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    test("HTTP 204 trả null và không cố parse JSON rỗng", async () => {
+      const response = createMockResponse({ status: 204 });
+      const readJson = jest.spyOn(response, "json");
+      global.fetch = jest.fn().mockResolvedValue(response);
+      await expect(loginApi("qa@example.test", "TestPass123!")).resolves.toBeNull();
+      expect(readJson).not.toHaveBeenCalled();
+      expect(localStorage.getItem("accessToken")).toBeNull();
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    test.each([null, "", " \t\n ", 123, true, {}].map((token) => ({ token })))(
+      "token rỗng hoặc sai kiểu không được đưa tới AuthProvider: $token",
+      async ({ token }) => {
+        global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: { token, fullName: "Nguyễn An", permisions: [] } }));
+        await expect(loginApi("qa@example.test", "TestPass123!")).resolves.toBeNull();
+      },
+    );
+
+    test.each([
+      "19.1",
+      { "9.1": true },
+      9,
+      ["9.1", null],
+      [9],
+    ].map((permisions) => ({ permisions })))(
+      "không trả phiên có định dạng quyền sai: $permisions",
+      async ({ permisions }) => {
+        global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: { token: "opaque-test-token", fullName: "Nguyễn An", permisions } }));
+        await expect(loginApi("qa@example.test", "TestPass123!")).resolves.toBeNull();
+      },
+    );
+
+    test("JSON hỏng không trở thành kết quả đăng nhập thành công", async () => {
+      const error = new SyntaxError("Invalid login JSON");
+      const response = createMockResponse({ body: { token: "opaque-test-token" } });
+      response.json = jest.fn().mockRejectedValue(error);
+      const logged = jest.spyOn(console, "error").mockImplementation(() => undefined);
+      global.fetch = jest.fn().mockResolvedValue(response);
+      await expect(loginApi("qa@example.test", "TestPass123!")).resolves.toBeNull();
+      expect(logged).toHaveBeenCalledWith(error);
+    });
+
+    test.each([400, 401])("HTTP %i báo sai thông tin chung, không lộ chi tiết tài khoản", async (status) => {
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: "User exists but password is wrong" } }));
+      global.fetch = fetchMock;
+      await expect(loginApi("qa@example.test", "wrong-password")).rejects.toMatchObject({
+        name: "ApiStatusError", status, message: "Email hoặc mật khẩu không chính xác.",
+      });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test.each([403, 404, 429, 500, 503])("HTTP %i giữ status và không bị biến thành sai mật khẩu", async (status) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: "Không thể xử lý yêu cầu" } }));
+      const failure = await loginApi("qa@example.test", "TestPass123!").catch((error: unknown) => error);
+      expect(failure).toMatchObject({ name: "ApiStatusError", status });
+      expect(failure).toHaveProperty("message", expect.not.stringContaining("Email hoặc mật khẩu không chính xác."));
+    });
+
+    test("HTTP 500 có body HTML không làm lộ HTML/stack trace trong lỗi", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 500, isHtml: true, body: "<html>private-server-detail</html>" }));
+      await expect(loginApi("qa@example.test", "TestPass123!")).rejects.toMatchObject({
+        status: 500, message: "Đăng nhập thất bại.",
+      });
+    });
+
+    test.each([
+      new TypeError("Failed to fetch"),
+      new DOMException("Request timed out", "TimeoutError"),
+    ])("giữ nguyên lỗi network/timeout, không đổi thành sai mật khẩu: %p", async (error) => {
+      global.fetch = jest.fn().mockRejectedValue(error);
+      await expect(loginApi("qa@example.test", "TestPass123!")).rejects.toBe(error);
+    });
+
+    test("lỗi hủy từ dependency không bị biến thành lỗi đăng nhập sai", async () => {
+      global.fetch = jest.fn().mockRejectedValue(new DOMException("Request aborted", "AbortError"));
+      await expect(loginApi("qa@example.test", "TestPass123!")).rejects.toMatchObject({ name: "AbortError" });
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test("đăng nhập thất bại không tự xóa hoặc thay phiên đang lưu", async () => {
+      localStorage.setItem("accessToken", "existing-test-token");
+      sessionStorage.setItem("currentUser", JSON.stringify({ fullName: "Phiên đang lưu" }));
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 401 }));
+      await expect(loginApi("qa@example.test", "wrong-password")).rejects.toMatchObject({ status: 401 });
+      expect(localStorage.getItem("accessToken")).toBe("existing-test-token");
+      expect(sessionStorage.getItem("currentUser")).toBe(JSON.stringify({ fullName: "Phiên đang lưu" }));
+    });
+
+    test("chuyển tiếp cấu hình credentials để browser gửi cookie khi được bật", async () => {
+      const originalCredentials = OpenAPI.CREDENTIALS;
+      const originalWithCredentials = OpenAPI.WITH_CREDENTIALS;
+      try {
+        OpenAPI.WITH_CREDENTIALS = true;
+        OpenAPI.CREDENTIALS = "include";
+        const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: { token: "opaque-test-token", permisions: [] } }));
+        global.fetch = fetchMock;
+        await loginApi("qa@example.test", "TestPass123!");
+        expect(fetchMock.mock.calls[0][1].credentials).toBe("include");
+      } finally {
+        OpenAPI.CREDENTIALS = originalCredentials;
+        OpenAPI.WITH_CREDENTIALS = originalWithCredentials;
+      }
+    });
+
+    test("hai request trả ngược thứ tự vẫn trả đúng dữ liệu riêng, không ghi phiên", async () => {
+      const firstResponse = createDeferred<Response>();
+      const secondResponse = createDeferred<Response>();
+      const first = { token: "first-test-token", fullName: "Người thứ nhất", permisions: ["1.1"] };
+      const second = { token: "second-test-token", fullName: "Người thứ hai", permisions: [] };
+      const fetchMock = jest.fn()
+        .mockImplementationOnce(() => firstResponse.promise)
+        .mockImplementationOnce(() => secondResponse.promise);
+      global.fetch = fetchMock;
+      const firstRequest = loginApi("first@example.test", "FirstPass123!");
+      const secondRequest = loginApi("second@example.test", "SecondPass123!");
+      secondResponse.resolve(createMockResponse({ body: second }));
+      await expect(secondRequest).resolves.toEqual(second);
+      firstResponse.resolve(createMockResponse({ body: first }));
+      await expect(firstRequest).resolves.toEqual(first);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(fetchMock.mock.calls[0][1].body as string).userEmail).toBe("first@example.test");
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body as string).userEmail).toBe("second@example.test");
+      expect(localStorage.length).toBe(0);
+      expect(sessionStorage.length).toBe(0);
     });
   });
 
@@ -216,6 +411,340 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       await expect(verifyResetCode("admin@hca.org.vn", "000000")).rejects.toThrow(
         "Mã xác nhận không đúng.",
       );
+    });
+  });
+
+  describe("getStoredToken và xác minh phiên", () => {
+    test("không có token trả chuỗi rỗng và không gọi API", () => {
+      expect(getStoredToken()).toBe("");
+      expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test("ưu tiên localStorage khi cả hai storage đều có token", () => {
+      localStorage.setItem("accessToken", "local-test-token");
+      sessionStorage.setItem("accessToken", "session-test-token");
+      expect(getStoredToken()).toBe("local-test-token");
+    });
+
+    test("localStorage rỗng dùng token sessionStorage", () => {
+      localStorage.setItem("accessToken", "");
+      sessionStorage.setItem("accessToken", "session-test-token");
+      expect(getStoredToken()).toBe("session-test-token");
+    });
+
+    test("gửi Bearer token và không tự ghi/xóa dữ liệu phiên", async () => {
+      localStorage.setItem("accessToken", "local-test-token");
+      localStorage.setItem("currentUser", JSON.stringify({ fullName: "Người dùng đã lưu" }));
+      const fetchMock = jest.fn().mockImplementation(() => Promise.resolve(
+        createMockResponse({ body: { valid: true, permisions: ["9.1"] } }),
+      ));
+      global.fetch = fetchMock;
+      await authApi();
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("/api/Authenticate/verify");
+      expect(init.method).toBe("GET");
+      expect(new Headers(init.headers).get("Authorization")).toBe("Bearer local-test-token");
+      expect(localStorage.getItem("accessToken")).toBe("local-test-token");
+      expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ fullName: "Người dùng đã lưu" });
+    });
+
+    test("valid=false không được coi là phiên hợp lệ dù HTTP 200 và có quyền", async () => {
+      localStorage.setItem("accessToken", "invalid-test-token");
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+        body: { valid: false, fullName: "Không được cấp phiên", permisions: ["9.1"] },
+      }));
+      await expect(authApi()).resolves.toBeNull();
+    });
+
+    test("verify 204 không có dữ liệu trả null, không trả phiên thành công giả", async () => {
+      sessionStorage.setItem("accessToken", "session-test-token");
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 204 }));
+      await expect(authApi()).resolves.toBeNull();
+    });
+
+    test.each([
+      { body: null },
+      { body: [] },
+      { body: "<html>Proxy error</html>", isHtml: true },
+    ])("verify không có object phản hồi hợp lệ phải trả null: %p", async (response) => {
+      localStorage.setItem("accessToken", "test-token");
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse(response));
+      await expect(authApi()).resolves.toBeNull();
+    });
+
+    test("giữ tương thích response quyền chưa có cờ valid", async () => {
+      localStorage.setItem("accessToken", "local-test-token");
+      const body = { fullName: "Nguyễn An", permisions: [] };
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(authApi()).resolves.toEqual(body);
+    });
+
+    test("verify 403 trả null; việc xóa storage thuộc về AuthProvider", async () => {
+      localStorage.setItem("accessToken", "forbidden-test-token");
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 403, body: {} }));
+      await expect(authApi()).resolves.toBeNull();
+      expect(localStorage.getItem("accessToken")).toBe("forbidden-test-token");
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test.each([404, 500, 503])("verify HTTP %i không bị hiểu nhầm thành token sai", async (status) => {
+      localStorage.setItem("accessToken", "test-token");
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: "Không thể xử lý" } }));
+      await expect(authApi()).rejects.toMatchObject({ name: "ApiStatusError", status });
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      new TypeError("Failed to fetch"),
+      new DOMException("Request timed out", "TimeoutError"),
+    ])("verify giữ lỗi network/timeout để caller xử lý: %p", async (error) => {
+      localStorage.setItem("accessToken", "test-token");
+      global.fetch = jest.fn().mockRejectedValue(error);
+      await expect(authApi()).rejects.toBe(error);
+    });
+
+    test("signal đã hủy không gửi request verify hoặc báo lỗi người dùng", async () => {
+      localStorage.setItem("accessToken", "test-token");
+      const controller = new AbortController();
+      controller.abort();
+      await expect(authApi(controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("getProfile theo mã tài khoản/hội viên", () => {
+    test("encode mã trên URL và giữ nguyên hồ sơ hội viên", async () => {
+      const body = { memberCode: "DV01", fullName: "Công ty Demo", email: "contact@example.test" };
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      global.fetch = fetchMock;
+      await expect(getProfile("DV/01?#")).resolves.toEqual(body);
+      expect(fetchMock.mock.calls[0][0]).toBe("/api/Authenticate/profile/DV%2F01%3F%23");
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test("hồ sơ quản trị hợp lệ không bắt buộc có memberCode", async () => {
+      const body = { userName: "admin@example.test", fullName: "Quản trị viên", roleId: 3 };
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getProfile("admin@example.test")).resolves.toEqual(body);
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      { body: null },
+      { body: { memberCode: null } },
+      { body: [] },
+      { body: "<html>Server error</html>", isHtml: true },
+    ])("không trả hồ sơ thành công khi response không dùng được: %p", async (response) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse(response));
+      await expect(getProfile("DV01")).rejects.toThrow("Không thể lấy thông tin profile");
+      expect(toast.error).toHaveBeenCalledTimes(1);
+    });
+
+    test.each([404, 503])("HTTP %i giữ thông báo tương thích với Sponsor, chỉ Toast một lần", async (status) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: "Không thể xử lý" } }));
+      await expect(getProfile("DV01")).rejects.toThrow("Không thể lấy thông tin profile");
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    test("lỗi network lấy hồ sơ không bị trả thành object rỗng", async () => {
+      global.fetch = jest.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+      await expect(getProfile("DV01")).rejects.toThrow("Không thể lấy thông tin profile");
+      expect(toast.error).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("getMyProfile", () => {
+    test("mapping đầy đủ hồ sơ hiện tại, không tự thay đổi storage", async () => {
+      localStorage.setItem("currentUser", "unchanged-test-value");
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: profileData }));
+      await expect(getMyProfile()).resolves.toEqual(profileData);
+      expect(localStorage.getItem("currentUser")).toBe("unchanged-test-value");
+    });
+
+    test("mapping các alias đã hỗ trợ cho username, tên, vai trò và email", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+        body: { userName: "qa@example.test", name: "Nguyễn An", role: "Quản trị" },
+      }));
+      await expect(getMyProfile()).resolves.toEqual({
+        username: "qa@example.test", fullName: "Nguyễn An", email: "qa@example.test",
+        phone: "", roleName: "Quản trị", avatar: null,
+      });
+    });
+
+    test("trường tùy chọn bị thiếu không làm hỏng hồ sơ còn hợp lệ", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: { username: "qa@example.test" } }));
+      await expect(getMyProfile()).resolves.toEqual({
+        username: "qa@example.test", email: "qa@example.test", fullName: "", phone: "", roleName: "", avatar: null,
+      });
+    });
+
+    test.each([
+      { body: null },
+      { status: 204 },
+      { body: [] },
+      { body: "<html>Server error</html>", isHtml: true },
+    ])("response không phải hồ sơ không được biến thành hồ sơ trống thành công: %p", async (response) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse(response));
+      await expect(getMyProfile()).rejects.toBeInstanceOf(Error);
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    test("JSON lỗi không bị biến thành hồ sơ trống thành công", async () => {
+      const error = new SyntaxError("Invalid JSON");
+      const response = createMockResponse({ body: profileData });
+      response.json = jest.fn().mockRejectedValue(error);
+      const logged = jest.spyOn(console, "error").mockImplementation(() => undefined);
+      global.fetch = jest.fn().mockResolvedValue(response);
+      await expect(getMyProfile()).rejects.toBeInstanceOf(Error);
+      expect(logged).toHaveBeenCalledWith(error);
+    });
+
+    test.each([401, 500])("HTTP %i khi đọc hồ sơ giữ đúng status", async (status) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status, body: { message: "Không thể tải" } }));
+      await expect(getMyProfile()).rejects.toMatchObject({ name: "ApiStatusError", status });
+    });
+
+    test("network thất bại không bị trả thành hồ sơ rỗng", async () => {
+      const error = new TypeError("Failed to fetch");
+      global.fetch = jest.fn().mockRejectedValue(error);
+      await expect(getMyProfile()).rejects.toBe(error);
+    });
+
+    test("hủy khi fetch đang chờ chặn phản hồi muộn và hủy signal của request", async () => {
+      const response = createDeferred<Response>();
+      const started = createDeferred<RequestInit>();
+      global.fetch = jest.fn().mockImplementation((_url: string, init: RequestInit) => {
+        started.resolve(init);
+        return response.promise;
+      });
+      const controller = new AbortController();
+      const request = getMyProfile(controller.signal);
+      const init = await started.promise;
+      controller.abort();
+      response.resolve(createMockResponse({ body: profileData }));
+      await expect(request).rejects.toMatchObject({ name: "AbortError" });
+      expect(init.signal?.aborted).toBe(true);
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("updateMyProfile multipart và lỗi thao tác", () => {
+    test("gửi đúng field, không gửi mật khẩu/avatar khi không chỉnh", async () => {
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: profileData }));
+      global.fetch = fetchMock;
+      await expect(updateMyProfile({ fullName: "Nguyễn An", phone: "0903123456" })).resolves.toEqual(profileData);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe("/api/Authenticate/me");
+      expect(init.method).toBe("PUT");
+      expect(init.body).toBeInstanceOf(FormData);
+      const body = init.body as FormData;
+      expect(body.get("FullName")).toBe("Nguyễn An");
+      expect(body.get("Phone")).toBe("0903123456");
+      expect(body.has("NewPassword")).toBe(false);
+      expect(body.has("AvatarImage")).toBe(false);
+      expect(new Headers(init.headers).has("Content-Type")).toBe(false);
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+
+    test("gửi File avatar thật trong FormData và giữ nguyên mật khẩu được truyền", async () => {
+      const avatar = new File(["avatar-bytes"], "avatar.png", { type: "image/png" });
+      // jsdom thiếu hai API Blob mà client codegen dùng để nhận diện File trên browser.
+      Object.defineProperties(avatar, { stream: { value: jest.fn() }, arrayBuffer: { value: jest.fn() } });
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: profileData }));
+      global.fetch = fetchMock;
+      await updateMyProfile({ fullName: "Nguyễn An", phone: "0903123456", newPassword: "  TestPass123!  ", avatarImage: avatar });
+      const body = fetchMock.mock.calls[0][1].body as FormData;
+      expect(body.get("NewPassword")).toBe("  TestPass123!  ");
+      const uploaded = body.get("AvatarImage") as File;
+      expect(uploaded).toBeInstanceOf(File);
+      expect(uploaded.name).toBe("avatar.png");
+      expect(uploaded.type).toBe("image/png");
+      expect(uploaded.size).toBe(avatar.size);
+    });
+
+    test("PUT 204 vẫn thành công và dùng lại tên/số điện thoại đã gửi", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 204 }));
+      const updated = await updateMyProfile({ fullName: "Nguyễn An", phone: "0903123456" });
+      expect(updated).toMatchObject({ fullName: "Nguyễn An", phone: "0903123456" });
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+
+    test("fallback email từ alias userName nhất quán với GET hồ sơ", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+        body: { userName: "qa@example.test", fullName: "Nguyễn An", phone: "0903123456" },
+      }));
+      const updated = await updateMyProfile({ fullName: "Nguyễn An", phone: "0903123456" });
+      expect(updated.username).toBe("qa@example.test");
+      expect(updated.email).toBe("qa@example.test");
+    });
+
+    test("validation 400 giữ nguyên lý do và chỉ hiện một Toast lỗi", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+        status: 400, body: { errors: { Phone: ["Số điện thoại không hợp lệ"] } },
+      }));
+      await expect(updateMyProfile({ fullName: "Nguyễn An", phone: "invalid" }))
+        .rejects.toMatchObject({ status: 400, message: expect.stringContaining("Số điện thoại không hợp lệ") });
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    test("server 503 không hiện Toast thành công hoặc nuốt lỗi", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 503, body: { message: "Dịch vụ tạm ngừng" } }));
+      await expect(updateMyProfile({ fullName: "Nguyễn An", phone: "0903123456" }))
+        .rejects.toMatchObject({ status: 503 });
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    test("lỗi network được truyền lại và không hiện Toast thành công", async () => {
+      const error = new TypeError("Failed to fetch");
+      global.fetch = jest.fn().mockRejectedValue(error);
+      await expect(updateMyProfile({ fullName: "Nguyễn An", phone: "0903123456" })).rejects.toBe(error);
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Payload và lỗi của luồng đặt lại mật khẩu", () => {
+    const operations = [
+      { name: "forgot-password", call: () => requestPasswordReset("  qa@example.test  "), body: { email: "qa@example.test" } },
+      { name: "verify-reset-code", call: () => verifyResetCode("  qa@example.test  ", "  001234  "), body: { email: "qa@example.test", code: "001234" } },
+      { name: "reset-password", call: () => resetPassword("  qa@example.test  ", "  001234  ", "  TestPass123!  "), body: { email: "qa@example.test", code: "001234", newPassword: "  TestPass123!  " } },
+    ];
+
+    test.each(operations)("$name gửi đúng JSON; trim email/OTP nhưng không sửa password", async ({ name, call, body }) => {
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: { success: true, valid: true } }));
+      global.fetch = fetchMock;
+      await call();
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe(`/api/Authenticate/${name}`);
+      expect(init.method).toBe("POST");
+      expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
+      expect(JSON.parse(init.body as string)).toEqual(body);
+    });
+
+    test.each(operations)("$name giữ lỗi 503 và không báo nhầm mã OTP sai", async ({ call }) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 503, body: { message: "Dịch vụ tạm ngừng" } }));
+      const failure = await call().catch((error: unknown) => error);
+      expect(failure).toMatchObject({
+        status: 503,
+        message: expect.stringContaining("Dịch vụ tạm ngừng"),
+      });
+      expect(failure).toHaveProperty("message", expect.not.stringContaining("Mã xác nhận không đúng."));
+    });
+
+    test.each(operations)("$name không biến lỗi network thành lỗi nghiệp vụ", async ({ call }) => {
+      const error = new TypeError("Failed to fetch");
+      global.fetch = jest.fn().mockRejectedValue(error);
+      await expect(call()).rejects.toBe(error);
+    });
+
+    test("reset-password 400 vẫn thông báo đúng khi mã xác nhận sai", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ status: 400, body: { message: "Mã xác nhận không đúng." } }));
+      await expect(resetPassword("qa@example.test", "invalid-code", "TestPass123!"))
+        .rejects.toMatchObject({ status: 400, message: "Mã xác nhận không đúng." });
     });
   });
 });

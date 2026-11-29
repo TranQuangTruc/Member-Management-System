@@ -7,22 +7,23 @@ import type {
   SponsorYearParams,
 } from "../types/typesDonation";
 import { handleApiError, withSignal } from "./apiHelper";
-import { SponsorService } from "./generated";
+import { OpenAPI, SponsorService } from "./generated";
+import { getHeaders, request } from "./generated/core/request";
 
 export const addSponsor = async (
   sponsor: FormData,
   signal?: AbortSignal,
 ): Promise<SponsorResult> => {
-  // Thêm mới tài trợ với dữ liệu tệp đính kèm FormData
-  const response = await fetch("/api/Sponsor", {
-    method: "POST",
-    body: sponsor,
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`Thêm tài trợ thất bại (HTTP ${response.status}).`);
+  // Giữ nguyên FormData để trình duyệt đặt multipart boundary và dùng cấu hình API chung.
+  try {
+    return await withSignal(request<SponsorResult>(OpenAPI, {
+      method: "POST",
+      url: "/api/Sponsor",
+      body: sponsor,
+    }), signal);
+  } catch (error) {
+    return handleApiError(error, "Thêm tài trợ thất bại.");
   }
-  return response.json();
 };
 
 export const getSponsorHistory = async ({
@@ -38,7 +39,9 @@ export const getSponsorHistory = async ({
       quarter,
       year,
     );
-    return await withSignal(promise, signal);
+    const data = await withSignal(promise, signal);
+    if (!Array.isArray(data)) throw new Error("Phản hồi lịch sử tài trợ không hợp lệ.");
+    return data;
   } catch (error) {
     return handleApiError(error, "Lấy lịch sử tài trợ thất bại.");
   }
@@ -52,7 +55,9 @@ export const getSponsorHistoryByYear = async ({
   // Lấy lịch sử tài trợ cả năm qua SponsorService
   try {
     const promise = SponsorService.getApiSponsor1(memberCode.trim(), year);
-    return await withSignal(promise, signal);
+    const data = await withSignal(promise, signal);
+    if (!Array.isArray(data)) throw new Error("Phản hồi lịch sử tài trợ không hợp lệ.");
+    return data;
   } catch (error) {
     return handleApiError(error, "Lấy lịch sử tài trợ theo năm thất bại.");
   }
@@ -64,7 +69,7 @@ export const updateSponsor = async (
 ): Promise<SponsorResult> => {
   // Cập nhật thông tin tài trợ qua SponsorService
   try {
-    const promise = SponsorService.putApiSponsor(sponsor.id, sponsor as any);
+    const promise = SponsorService.putApiSponsor(sponsor.id, sponsor);
     return await withSignal(promise, signal);
   } catch (error) {
     return handleApiError(error, "Cập nhật tài trợ thất bại.");
@@ -90,7 +95,9 @@ export const getListSponsor = async ({
       pageSize,
       searchText.trim() || "__@_@__",
     );
-    return await withSignal(promise, signal);
+    const data = await withSignal(promise, signal);
+    if (!Array.isArray(data)) throw new Error("Phản hồi danh sách tài trợ không hợp lệ.");
+    return data;
   } catch (error) {
     return handleApiError(error, "Lấy danh sách tài trợ thất bại.");
   }
@@ -114,7 +121,9 @@ export const getCountSponsor = async ({
       searchText.trim() || "__@_@__",
     );
     const result = await withSignal(promise, signal);
-    return typeof result === "number" ? { count: result } : result;
+    const count = typeof result === "number" ? result : result?.count;
+    if (typeof count !== "number") throw new Error("Phản hồi số lượng tài trợ không hợp lệ.");
+    return { count };
   } catch (error) {
     return handleApiError(error, "Lấy số lượng tài trợ thất bại.");
   }
@@ -140,10 +149,12 @@ export const downloadSponsor = async (
   signal?: AbortSignal,
 ): Promise<Blob> => {
   // Tải tệp đính kèm tài trợ theo ID và tên tệp
-  const response = await fetch(
-    `/api/Sponsor/download/${id}/${encodeURIComponent(fileName)}`,
-    { method: "GET", signal },
-  );
+  const url = `/api/Sponsor/download/${id}/${encodeURIComponent(fileName)}`;
+  const headers = await getHeaders(OpenAPI, { method: "GET", url });
+  const response = await fetch(`${OpenAPI.BASE}${url}`, {
+    method: "GET", headers, signal,
+    ...(OpenAPI.WITH_CREDENTIALS ? { credentials: OpenAPI.CREDENTIALS } : {}),
+  });
   if (!response.ok) {
     throw new Error(`Tải tệp tài trợ thất bại (HTTP ${response.status}).`);
   }

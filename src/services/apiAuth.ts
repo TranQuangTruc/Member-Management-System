@@ -44,7 +44,11 @@ const authApi = async (
       method: "GET",
       url: "/api/Authenticate/verify",
     });
-    return await withSignal(promise, signal);
+    const data = await withSignal(promise, signal);
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.valid === false) {
+      return null;
+    }
+    return data;
   } catch (error) {
     if (isAbortError(error)) {
       throw error;
@@ -71,7 +75,7 @@ export const getProfile = async (
       AuthenticateService.getApiAuthenticateProfile(loginCode),
       signal,
     );
-    if (!data || data.memberCode === null) {
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.memberCode === null) {
       throw new Error("Không thể lấy thông tin profile");
     }
     return data;
@@ -94,6 +98,9 @@ export const getMyProfile = async (
       url: "/api/Authenticate/me",
     });
     const data = await withSignal(promise, signal);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("Phản hồi hồ sơ cá nhân không hợp lệ.");
+    }
     return {
       username: data?.username ?? data?.userName ?? "",
       fullName: data?.fullName ?? data?.name ?? "",
@@ -133,7 +140,7 @@ export const updateMyProfile = async (
     return {
       username: data?.username ?? data?.userName ?? "",
       fullName: data?.fullName ?? payload.fullName,
-      email: data?.email ?? data?.username ?? "",
+      email: data?.email ?? data?.username ?? data?.userName ?? "",
       phone: data?.phone ?? payload.phone,
       roleName: data?.roleName ?? "",
       avatar: data?.avatar ?? null,
@@ -177,7 +184,7 @@ export const verifyResetCode = async (
     if (error instanceof ApiError && error.status === 400) {
       throw new ApiStatusError("Mã xác nhận không đúng.", 400);
     }
-    return handleApiError(error, "Mã xác nhận không đúng.");
+    return handleApiError(error, "Không thể xác thực mã xác nhận.");
   }
 };
 

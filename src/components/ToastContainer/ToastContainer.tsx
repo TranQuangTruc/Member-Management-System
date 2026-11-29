@@ -92,19 +92,21 @@ const iconMap = {
 const ToastContainer: React.FC = () => {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [closingIds, setClosingIds] = useState<Set<string>>(new Set());
-  const timersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
+  const timersRef = useRef<
+    Map<string, { timer: NodeJS.Timeout; closing?: boolean }>
+  >(new Map());
 
   // Kích hoạt animation đóng trượt ra ngoài trước khi gỡ khỏi DOM
   const triggerClose = useCallback((id: string) => {
+    const timers = timersRef.current;
+    const existing = timers.get(id);
+    if (existing?.closing) return;
+    if (existing) clearTimeout(existing.timer);
     setClosingIds((prev) => new Set(prev).add(id));
 
     // Sau khi kết thúc animation slideOutRight (400ms) thì mới gỡ khỏi state
-    setTimeout(() => {
-      const timer = timersRef.current.get(id);
-      if (timer) {
-        clearTimeout(timer);
-        timersRef.current.delete(id);
-      }
+    const timer = setTimeout(() => {
+      timers.delete(id);
       setToasts((prev) => prev.filter((item) => item.id !== id));
       setClosingIds((prev) => {
         const next = new Set(prev);
@@ -112,6 +114,7 @@ const ToastContainer: React.FC = () => {
         return next;
       });
     }, 380);
+    timers.set(id, { timer, closing: true });
   }, []);
 
   useEffect(() => {
@@ -125,13 +128,13 @@ const ToastContainer: React.FC = () => {
         const timer = setTimeout(() => {
           triggerClose(newToast.id);
         }, duration);
-        timers.set(newToast.id, timer);
+        timers.set(newToast.id, { timer });
       }
     });
 
     return () => {
       unsubscribe();
-      timers.forEach((t) => clearTimeout(t));
+      timers.forEach(({ timer }) => clearTimeout(timer));
       timers.clear();
     };
   }, [triggerClose]);

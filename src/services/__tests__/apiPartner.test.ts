@@ -100,6 +100,16 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
   // 2. getCountPartner
   // ---------------------------------------------------------------------------
   describe("getCountPartner()", () => {
+    test.each([0, { count: 0 }, { total: 0 }])("tổng 0 hợp lệ ở response %j", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountPartner()).resolves.toBe(0);
+    });
+
+    test.each([null, {}, { count: "18" }, { total: "18" }])("count sai dạng %j không được tạo tổng giả", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountPartner()).rejects.toThrow();
+    });
+
     test("2.1 Thành công: Trả về số lượng count", async () => {
       global.fetch = jest
         .fn()
@@ -124,6 +134,30 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
   // 3. getPartnerByCode (Chi tiết)
   // ---------------------------------------------------------------------------
   describe("getPartnerByCode()", () => {
+    test("biết loại cá nhân chỉ gọi đúng endpoint cá nhân", async () => {
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: { loginCode: "DT/01", fullName: "Nguyễn An" } }));
+      global.fetch = fetchMock;
+      await expect(getPartnerByCode("DT/01", undefined, "individual")).resolves.toMatchObject({ loginCode: "DT/01", name: "Nguyễn An" });
+      expect(fetchMock.mock.calls[0][0]).toBe("/api/Partner/partner/DT%2F01");
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    test("không biết loại: 404 doanh nghiệp mới chuyển sang endpoint cá nhân", async () => {
+      const fetchMock = jest.fn()
+        .mockResolvedValueOnce(createMockResponse({ status: 404 }))
+        .mockResolvedValueOnce(createMockResponse({ body: { loginCode: "DT01", fullName: "Nguyễn An" } }));
+      global.fetch = fetchMock;
+      await expect(getPartnerByCode("DT01")).resolves.toMatchObject({ loginCode: "DT01" });
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(["/api/Partner/customer/DT01", "/api/Partner/partner/DT01"]);
+    });
+
+    test("lỗi 500 không bị che bằng cách thử tiếp endpoint khác", async () => {
+      const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ status: 500 }));
+      global.fetch = fetchMock;
+      await expect(getPartnerByCode("DT01")).rejects.toMatchObject({ status: 500 });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
     test("3.1 Thành công: Lấy chi tiết đối tác theo mã loginCode", async () => {
       const mockRaw = { loginCode: "DT01", nameVi: "Hiệp hội VINASA" };
       global.fetch = jest
@@ -137,7 +171,7 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
     test("3.2 LỖI 404: Không tìm thấy đối tác", async () => {
       global.fetch = jest
         .fn()
-        .mockResolvedValue(createMockResponse({ status: 404 }));
+        .mockImplementation(() => Promise.resolve(createMockResponse({ status: 404 })));
       await expect(getPartnerByCode("DT_KHONG_CO")).rejects.toThrow(
         "Lấy thông tin đối tác thất bại"
       );
@@ -156,6 +190,14 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
       category: "vn",
       isActive: true,
     };
+
+    test.each(["company", "individual"] as const)("POST %s trả false không được báo thêm thành công", async (partnerType) => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(addPartnerApi({ ...mockPartner, partnerType })).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
 
     test("4.1 Thành công: Gửi POST JSON và nhận kết quả đối tác", async () => {
       global.fetch = jest.fn().mockResolvedValue(
@@ -219,6 +261,14 @@ describe("Tab 4: Đối Tác - apiPartner.ts (Kiểm thử toàn diện tìm ki�
       category: "vn",
       isActive: true,
     };
+
+    test.each(["company", "individual"] as const)("PUT %s trả false không được báo cập nhật thành công", async (partnerType) => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(updatePartnerApi(mockPartner.loginCode, { ...mockPartner, partnerType })).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
 
     test("5.1 Thành công: Cập nhật đối tác và nhận kết quả", async () => {
       global.fetch = jest.fn().mockResolvedValue(

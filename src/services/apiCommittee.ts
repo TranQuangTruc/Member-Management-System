@@ -6,7 +6,7 @@ import {
   mapFormToApiCommittee,
 } from "../utils/mapper/mapperCommittee";
 import { toast } from "../utils/toast";
-import { handleApiError, showApiErrorToast, withSignal } from "./apiHelper";
+import { ApiStatusError, handleApiError, showApiErrorToast, withSignal } from "./apiHelper";
 import { MemberService } from "./generated";
 
 export const getCommittee = async (
@@ -19,6 +19,7 @@ export const getCommittee = async (
       MemberService.getApiMemberMember(loginCode),
       signal,
     );
+    if (!data) throw new ApiStatusError("Không tìm thấy ban chấp hành.", 404);
     return mapApiToFormCommittee(data);
   } catch (error) {
     return handleApiError(error, "Lấy thông tin BCH thất bại");
@@ -36,6 +37,7 @@ export const addCommittee = async (
   };
   try {
     const result = await MemberService.postApiMember(payload as any);
+    if (result === false) throw new Error("Thêm ban chấp hành thất bại");
     if (typeof result === "string" && result.toLowerCase() !== "added") {
       throw new Error(result);
     }
@@ -67,6 +69,7 @@ export const updateCommittee = async (
       committee.loginCode,
       payload as any
     );
+    if (data === false) throw new Error("Cập nhật ban chấp hành thất bại");
     toast.success(
       `${committee.loginCode} - ${committee.fullName}`,
       "Đã cập nhập"
@@ -136,8 +139,9 @@ export const getCountCommittee = async ({
       searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
-    if (typeof data === "number") return data;
-    return data?.count ?? data?.total ?? 0;
+    const count = typeof data === "number" ? data : data?.count ?? data?.total;
+    if (typeof count !== "number") throw new Error("Số lượng ban chấp hành không hợp lệ.");
+    return count;
   } catch (error) {
     return handleApiError(error, "Lấy số lượng ban chấp hành thất bại");
   }

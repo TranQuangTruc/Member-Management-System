@@ -95,7 +95,8 @@ export const createMeeting = async (
   const meeting = mapFormToMeetingDto(values, type);
   // Thêm mới lịch họp hoặc sự kiện qua service tự sinh
   try {
-    await MeetingService.postApiMeeting({ ...meeting, meetingId: 0 });
+    const result = await MeetingService.postApiMeeting({ ...meeting, meetingId: 0 });
+    if (result === false) throw new Error("Thêm lịch thất bại");
     toast.success(`Đã thêm ${meeting.meetingTitle}`);
   } catch (error) {
     toast.error("Thêm lịch thất bại");
@@ -113,7 +114,8 @@ export const updateMeeting = async (
   const meeting = mapFormToMeetingDto(values, prev.type, meetingId);
   // Cập nhật thông tin lịch họp qua service tự sinh
   try {
-    await MeetingService.putApiMeeting(meetingId, { ...meeting, meetingId });
+    const result = await MeetingService.putApiMeeting(meetingId, { ...meeting, meetingId });
+    if (result === false) throw new Error("Cập nhật thất bại");
     toast.success(meeting.meetingTitle ?? "", "Đã cập nhập");
   } catch (error) {
     toast.error("Cập nhật thất bại");
@@ -128,7 +130,8 @@ export const cancelMeeting = async (
 ): Promise<void> => {
   // Xóa hoặc hủy lịch họp qua service tự sinh
   try {
-    await MeetingService.deleteApiMeeting(Number(id));
+    const result = await MeetingService.deleteApiMeeting(Number(id));
+    if (result === false) throw new Error("Hủy lịch thất bại");
     toast.success(title ? `Đã hủy ${title}` : "Đã hủy lịch");
   } catch (error) {
     toast.error("Hủy lịch thất bại");
@@ -219,7 +222,11 @@ export const getCountMember = async ({
       searchText?.trim() || WILDCARD,
     );
     const data = await withSignal(promise, signal);
-    return typeof data === "number" ? data : (data?.count ?? 0);
+    const count = typeof data === "number" ? data : data?.count;
+    if (typeof count !== "number") {
+      throw new Error("Số lượng thành viên trả về không hợp lệ.");
+    }
+    return count;
   } catch (error) {
     return handleApiError(error, "Lấy số lượng member thất bại");
   }

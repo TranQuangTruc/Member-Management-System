@@ -18,6 +18,7 @@ export const addIndividualCustomer = async (customer: IndividualFormState) => {
   const data = mapFormToApiIndividual(customer);
   try {
     const result = await IndividualService.postApiIndividual(data);
+    if (result === false) throw new Error("Thêm khách hàng cá nhân thất bại");
     if (typeof result === "string" && result.toLowerCase() !== "added") {
       throw new Error(result);
     }
@@ -56,6 +57,7 @@ export const putIndividualCustomer = async (customer: IndividualFormState) => {
       customer.loginCode,
       data
     );
+    if (result === false) throw new Error("Cập nhật khách hàng cá nhân thất bại");
     toast.success(`${data.loginCode} ${data.fullName}`, "Đã cập nhập");
     return result ?? { msg: "Updated" };
   } catch (error) {
@@ -124,8 +126,9 @@ export const getCountIndividual = async ({
       searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
-    if (typeof data === "number") return data;
-    return data?.count ?? data?.total ?? 0;
+    const count = typeof data === "number" ? data : data?.count ?? data?.total;
+    if (typeof count !== "number") throw new Error("Số lượng khách hàng cá nhân không hợp lệ.");
+    return count;
   } catch (error) {
     return handleApiError(error, "Lấy số lượng khách hàng cá nhân thất bại");
   }
@@ -135,6 +138,7 @@ export const deleteIndividualCustomer = async (loginCode: string) => {
   // Xóa khách hàng cá nhân theo mã qua service tự sinh
   try {
     const res = await IndividualService.deleteApiIndividual(loginCode);
+    if (res === false) throw new Error("Không thể xóa khách hàng cá nhân.");
     toast.success(`Đã xóa khách hàng cá nhân ${loginCode} thành công!`);
     return res ?? { success: true };
   } catch (error) {

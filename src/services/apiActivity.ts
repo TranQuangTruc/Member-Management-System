@@ -13,7 +13,7 @@ import { EventService } from "./generated";
 export const ALL_FROM = "1900-01-01";
 export const ALL_TO = "2999-12-31";
 
-// Số hoạt động tối đa lấy về khi tìm chi tiết theo ID (backend chưa có API lấy theo ID).
+// Kích thước mỗi trang khi tìm chi tiết theo ID (backend chưa có API lấy theo ID).
 const LOOKUP_PAGE_SIZE = 1000;
 
 export interface ActivityPageResult {
@@ -75,7 +75,9 @@ export const getCountActivity = async ({
       searchText?.trim() || WILDCARD,
     );
     const data = await withSignal(promise, signal);
-    return typeof data === "number" ? data : (data?.count ?? 0);
+    const count = typeof data === "number" ? data : data?.count;
+    if (typeof count !== "number") throw new Error("Số lượng hoạt động không hợp lệ.");
+    return count;
   } catch (error) {
     return handleApiError(error, "Lấy số lượng hoạt động thất bại");
   }
@@ -149,14 +151,18 @@ export const getActivityById = async (
   id: string,
   signal?: AbortSignal,
 ): Promise<ActivityRecord | null> => {
-  const items = await getListActivity({
-    from: ALL_FROM,
-    to: ALL_TO,
-    pageNumber: 1,
-    pageSize: LOOKUP_PAGE_SIZE,
-    signal,
-  });
-  return items.find((item) => item.id === id) ?? null;
+  const seen = new Set<string>();
+  for (let pageNumber = 1; ; pageNumber += 1) {
+    const items = await getListActivity({
+      from: ALL_FROM, to: ALL_TO, pageNumber, pageSize: LOOKUP_PAGE_SIZE, signal,
+    });
+    const found = items.find((item) => item.id === id);
+    if (found) return found;
+    if (items.length < LOOKUP_PAGE_SIZE) return null;
+    const previousSize = seen.size;
+    items.forEach((item) => seen.add(item.id));
+    if (seen.size === previousSize) throw new Error("Không thể tải tiếp danh sách hoạt động.");
+  }
 };
 
 /** Thêm hoạt động mới */
@@ -166,9 +172,10 @@ export const createActivity = async (
 ): Promise<void> => {
   // Thêm hoạt động sự kiện mới qua EventService
   try {
-    await EventService.postApiEvent(
+    const result = await EventService.postApiEvent(
       mapFormToApiActivity(values, 0, organizer) as any,
     );
+    if (result === false) throw new Error("Thêm hoạt động thất bại");
   } catch (error) {
     return failWithToast(error, "Thêm hoạt động thất bại");
   }
@@ -183,10 +190,11 @@ export const editActivity = async (
   const eventId = Number(prev.id);
   // Cập nhật thông tin hoạt động sự kiện qua EventService
   try {
-    await EventService.putApiEvent(
+    const result = await EventService.putApiEvent(
       eventId,
       mapFormToApiActivity(values, eventId, prev.organizer ?? "") as any,
     );
+    if (result === false) throw new Error("Cập nhật hoạt động thất bại");
   } catch (error) {
     return failWithToast(error, "Cập nhật hoạt động thất bại");
   }
@@ -199,7 +207,8 @@ export const removeActivity = async (
 ): Promise<void> => {
   // Xóa hoạt động sự kiện theo mã ID qua EventService
   try {
-    await EventService.deleteApiEvent(Number(activity.id));
+    const result = await EventService.deleteApiEvent(Number(activity.id));
+    if (result === false) throw new Error("Xóa hoạt động thất bại");
   } catch (error) {
     return failWithToast(error, "Xóa hoạt động thất bại");
   }

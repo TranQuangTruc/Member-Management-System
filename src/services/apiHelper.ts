@@ -28,38 +28,35 @@ export const withSignal = <T>(
   promise: CancelablePromise<T> | Promise<T>,
   signal?: AbortSignal,
 ): Promise<T> => {
-  if (signal) {
-    if (signal.aborted) {
-      if ("cancel" in promise && typeof (promise as any).cancel === "function") {
-        (promise as any).cancel();
-      }
-    } else {
-      signal.addEventListener(
-        "abort",
-        () => {
-          if (
-            "cancel" in promise &&
-            typeof (promise as any).cancel === "function"
-          ) {
-            (promise as any).cancel();
-          }
-        },
-        { once: true },
-      );
-    }
-  }
-  return promise.catch((err) => {
-    if (
-      err &&
-      typeof err === "object" &&
-      (err.name === "CancelError" || err.name === "AbortError")
-    ) {
+  let handleAbort: (() => void) | undefined;
+  const request = new Promise<T>((resolve, reject) => {
+    promise.then(resolve, reject);
+    if (!signal) return;
+
+    handleAbort = () => {
       const abortError = new Error("The user aborted a request.");
       abortError.name = "AbortError";
-      throw abortError;
-    }
-    throw err;
-  }) as Promise<T>;
+      reject(abortError);
+      if ("cancel" in promise && typeof promise.cancel === "function") {
+        promise.cancel();
+      }
+    };
+    if (signal.aborted) handleAbort();
+    else signal.addEventListener("abort", handleAbort, { once: true });
+  });
+
+  return request
+    .catch((error) => {
+      if (isAbortError(error)) {
+        const abortError = new Error("The user aborted a request.");
+        abortError.name = "AbortError";
+        throw abortError;
+      }
+      throw error;
+    })
+    .finally(() => {
+      if (signal && handleAbort) signal.removeEventListener("abort", handleAbort);
+    });
 };
 
 const MAX_REASON_LENGTH = 180;
@@ -161,10 +158,10 @@ export const extractReasonFromBody = (body: unknown): string => {
   if (typeof body === "object") {
     const obj = body as Record<string, unknown>;
     if (obj.errors && typeof obj.errors === "object") {
-      const firstError = Object.values(obj.errors as Record<string, unknown>)
-        .flat()
-        .find((item): item is string => typeof item === "string" && item.trim() !== "");
-      if (firstError) return normalizeReasonText(firstError);
+      for (const value of Object.values(obj.errors as Record<string, unknown>).flat()) {
+        const reason = typeof value === "string" ? normalizeReasonText(value) : "";
+        if (reason) return reason;
+      }
     }
     for (const key of ["detail", "message", "msg", "error", "title"]) {
       const value = obj[key];
@@ -173,7 +170,8 @@ export const extractReasonFromBody = (body: unknown): string => {
         value.trim() &&
         !/^One or more validation errors occurred\.?$/i.test(value.trim())
       ) {
-        return normalizeReasonText(value);
+        const reason = normalizeReasonText(value);
+        if (reason) return reason;
       }
     }
   }
@@ -185,7 +183,7 @@ export const extractApiErrorReason = (error: unknown): string => {
     return extractReasonFromBody(error.body);
   }
   if (error instanceof ApiStatusError) {
-    return normalizeReasonText(error.message) || error.message;
+    return normalizeReasonText(error.message);
   }
   if (error instanceof Error && error.message) {
     return normalizeReasonText(error.message);
@@ -203,7 +201,7 @@ export const showApiErrorToast = (
   let detail = extractApiErrorReason(error);
   const prefix = `${title}:`;
   if (detail.startsWith(prefix)) {
-    detail = normalizeReasonText(detail.slice(prefix.length)) || detail.slice(prefix.length).trim();
+    detail = normalizeReasonText(detail.slice(prefix.length));
   }
   toastFn(!detail || detail === title ? fallbackDetail : detail, title);
 };

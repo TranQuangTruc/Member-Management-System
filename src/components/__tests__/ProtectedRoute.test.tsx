@@ -1,17 +1,17 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import ProtectedRoute from "../ProtectedRoute";
+import ProtectedRoute from "../Guard/ProtectedRoute";
 
 const mockUseAuth = jest.fn();
 const mockHasPermission = jest.fn();
 const mockHasAnyPermission = jest.fn();
 const mockHasAllPermissions = jest.fn();
 
-jest.mock("../../../context/AuthContext", () => ({
+jest.mock("../../context/AuthContext", () => ({
   useAuth: () => mockUseAuth(),
 }));
 
-jest.mock("../../../hooks/usePermission", () => ({
+jest.mock("../../hooks/usePermission", () => ({
   usePermission: () => ({
     hasPermission: mockHasPermission,
     hasAnyPermission: mockHasAnyPermission,

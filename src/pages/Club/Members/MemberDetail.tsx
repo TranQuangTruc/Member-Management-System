@@ -16,7 +16,7 @@ import { clubMemberCodes } from "../../../utils/clubMembers";
 import { toast } from "../../../utils/toast";
 import { extractAdditionalContacts, mapPartnerToForm } from "../../../utils/mapper/mapperPartner";
 import ClubNotice from "../ClubNotice";
-import { useClubs } from "../useClubs";
+import { useClubs } from "../../../hooks/useClubs";
 import styles from "../Club.module.css";
 
 type Profile =

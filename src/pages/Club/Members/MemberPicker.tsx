@@ -11,7 +11,7 @@ import type { SearchMemberDto } from "../../../services/apiMeeting";
 import type { MemberKind } from "../../../types/typesClub";
 import { addClubMembers, clubMemberCodes, clubMemberTypes, loadMemberSearch } from "../../../utils/clubMembers";
 import { toast } from "../../../utils/toast";
-import { useClubs } from "../useClubs";
+import { useClubs } from "../../../hooks/useClubs";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
 

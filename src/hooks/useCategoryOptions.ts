@@ -44,45 +44,57 @@ export type CategoryOptionsConfig = {
   ttlMs?: number;
 };
 
-const toOptions = (list?: CategoryItem[] | unknown): SelectOption[] => {
+// Giữ tham chiếu ổn định khi danh mục bị tắt.
+const emptyOptions: SelectOption[] = [];
+
+// Chỉ tạo lựa chọn có mã hợp lệ; dùng mã khi API thiếu tên hiển thị.
+const toOption = (
+  item: unknown,
+  valueKey = "code",
+  labelKey = "name",
+): SelectOption | null => {
+  if (!item || typeof item !== "object") return null;
+  const record = item as Record<string, unknown>;
+  const value = record[valueKey];
+  if (typeof value !== "string" || !value.trim()) return null;
+  const label = record[labelKey];
+  return { value, label: typeof label === "string" && label.trim() ? label : value };
+};
+
+const toOptions = (
+  list?: CategoryItem[] | unknown,
+  valueKey = "code",
+  labelKey = "name",
+): SelectOption[] => {
   // Chuyển danh sách danh mục thô từ API sang dạng SelectOption chuẩn.
   if (!Array.isArray(list)) return [];
-  return list.map((item: { code?: string; name?: string }) => ({
-    value: item.code ?? "",
-    label: item.name ?? item.code ?? "",
-  }));
+  return list.flatMap((item) => {
+    const option = toOption(item, valueKey, labelKey);
+    return option ? [option] : [];
+  });
 };
 
 const toFieldOptions = (list?: FieldItem[] | unknown): FieldOption[] => {
   // Chuyển danh sách lĩnh vực từ API sang dạng FieldOption có kèm mã ngành cha.
   if (!Array.isArray(list)) return [];
-  return list.map(
-    (item: { code?: string; name?: string; industryCode?: string }) => ({
-      value: item.code ?? "",
-      label: item.name ?? item.code ?? "",
-      industryCode: item.industryCode,
-    }),
+  return list.flatMap(
+    (item: { code?: string; name?: string; industryCode?: string }) => {
+      const option = toOption(item);
+      return option ? [{ ...option, industryCode: item.industryCode }] : [];
+    },
   );
 };
 
 const toClubOptions = (list?: ClubDto[] | unknown): SelectOption[] => {
   // Chuyển danh sách câu lạc bộ từ API sang dạng SelectOption chuẩn.
-  if (!Array.isArray(list)) return [];
-  return list.map((item: { code?: string; nameVi?: string }) => ({
-    value: item.code ?? "",
-    label: item.nameVi || item.code || "",
-  }));
+  return toOptions(list, "code", "nameVi");
 };
 
 const toEnterpriseOptions = (
   list?: EnterpriseFormValues[] | unknown,
 ): SelectOption[] => {
   // Chuyển danh sách khách hàng doanh nghiệp từ API sang dạng SelectOption chuẩn.
-  if (!Array.isArray(list)) return [];
-  return list.map((item: { loginCode?: string; nameVi?: string }) => ({
-    value: item.loginCode ?? "",
-    label: item.nameVi || item.loginCode || "",
-  }));
+  return toOptions(list, "loginCode", "nameVi");
 };
 
 const shouldFetchCategory = (
@@ -197,6 +209,7 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
       ];
 
     const tasks: Array<{
+      key: CategoryCacheKey;
       run: () => Promise<unknown[]>;
       apply: (data: unknown[]) => void;
     }> = [];
@@ -212,7 +225,14 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
           hasBlockingFetch = true;
         }
         tasks.push({
-          run: () => fetchCategoryWithCache(key, fetcher),
+          key,
+          run: () => fetchCategoryWithCache(key, async (signal) => {
+            const data = await fetcher(signal);
+            if (data != null && !Array.isArray(data)) {
+              throw new Error("Dữ liệu danh mục không hợp lệ.");
+            }
+            return data ?? [];
+          }),
           apply,
         });
       }
@@ -224,12 +244,12 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
     }
 
     setLoading(hasBlockingFetch);
-    Promise.allSettled(tasks.map((task) => task.run())).then((results) => {
+    Promise.allSettled(tasks.map((task) => task.run())).then(() => {
       if (cancelled) return;
-      results.forEach((result, index) => {
-        if (result.status === "fulfilled") {
-          tasks[index].apply(result.value);
-        }
+      tasks.forEach((task) => {
+        // Dùng cache hiện tại, kể cả khi lượt tải cũ lỗi sau một lần cập nhật mới.
+        const current = getCachedCategoryData(task.key);
+        if (current !== null) task.apply(current);
       });
       setLoading(false);
     });
@@ -261,13 +281,13 @@ export const useCategoryOptions = (config: CategoryOptionsConfig = {}) => {
   }, [needFields, allFields, config.industryCode]);
 
   return {
-    industries,
+    industries: needIndustries ? industries : emptyOptions,
     fields,
-    markets,
-    targetCustomers,
-    certificates,
-    clubs,
-    enterprises,
+    markets: needMarkets ? markets : emptyOptions,
+    targetCustomers: needTargetCustomers ? targetCustomers : emptyOptions,
+    certificates: needCertificates ? certificates : emptyOptions,
+    clubs: needClubs ? clubs : emptyOptions,
+    enterprises: needEnterprises ? enterprises : emptyOptions,
     loading,
   };
 };

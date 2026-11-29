@@ -14,6 +14,7 @@ interface SearchProps {
   signal?: AbortSignal;
 }
 
+// Tìm kiếm thành viên theo bộ lọc và phân trang.
 export const search = async ({
   pageNumber = 1,
   pageSize = 6,
@@ -25,7 +26,6 @@ export const search = async ({
   searchText,
   signal,
 }: SearchProps = {}) => {
-  // Tìm kiếm dữ liệu nâng cao qua SearchService
   try {
     const promise = SearchService.getApiSearch(
       memberType,
@@ -37,12 +37,17 @@ export const search = async ({
       pageSize,
       searchText?.trim() || WILDCARD
     );
-    return await withSignal(promise, signal);
+    const data = await withSignal(promise, signal);
+    if (!Array.isArray(data)) {
+      throw new Error("Phản hồi tìm kiếm không hợp lệ.");
+    }
+    return data;
   } catch (error) {
     return handleApiError(error, "Tìm kiếm thất bại");
   }
 };
 
+// Lấy tổng bản ghi; không xem response thiếu hoặc sai count là tổng 0.
 export const searchCount = async ({
   pageNumber = 1,
   pageSize = 6,
@@ -66,7 +71,11 @@ export const searchCount = async ({
       searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
-    return typeof data === "number" ? data : data?.count ?? 0;
+    const count = typeof data === "number" ? data : data?.count;
+    if (typeof count !== "number") {
+      throw new Error("Phản hồi số lượng tìm kiếm không hợp lệ.");
+    }
+    return count;
   } catch (error) {
     return handleApiError(error, "Tìm kiếm thất bại");
   }

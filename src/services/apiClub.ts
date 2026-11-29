@@ -7,7 +7,9 @@ import { request } from "./generated/core/request";
 // Lấy toàn bộ câu lạc bộ; backend hiện chưa cung cấp tham số phân trang.
 export const getClubs = async (signal?: AbortSignal): Promise<ClubDto[]> => {
   try {
-    return await withSignal(ClubService.getApiClub(), signal);
+    const data = await withSignal(ClubService.getApiClub(), signal);
+    if (!Array.isArray(data)) throw new Error("Phản hồi danh sách câu lạc bộ không hợp lệ.");
+    return data;
   } catch (error) {
     return handleApiError(error, "Lấy danh sách câu lạc bộ thất bại.");
   }
@@ -29,7 +31,7 @@ export const getClubByCode = async (
   signal?: AbortSignal,
 ): Promise<ClubDto> => {
   try {
-    return await withSignal(
+    const data = await withSignal(
       request<ClubDto>(OpenAPI, {
         method: "GET",
         url: "/api/Club/bycode/{code}",
@@ -37,6 +39,10 @@ export const getClubByCode = async (
       }),
       signal,
     );
+    if (!data || Array.isArray(data) || typeof data.code !== "string") {
+      throw new Error("Phản hồi thông tin câu lạc bộ không hợp lệ.");
+    }
+    return data;
   } catch (error) {
     return handleApiError(error, "Không thể tải thông tin câu lạc bộ.");
   }

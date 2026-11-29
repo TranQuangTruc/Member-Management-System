@@ -6,7 +6,8 @@ import {
   showApiErrorToast,
   withSignal,
 } from "./apiHelper";
-import { RoleService } from "./generated";
+import { OpenAPI, RoleService } from "./generated";
+import { getStoredToken } from "./apiAuth";
 
 export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
   // Lấy danh sách tất cả các vai trò từ hệ thống qua RoleService
@@ -49,7 +50,7 @@ export const postRole = async (
       name,
       permisions: permisions as any,
     });
-    if (data?.id === 0) {
+    if (!data?.id) {
       throw new ApiStatusError("Thêm vai trò thất bại", 400);
     }
     toast.success("Thêm vai trò thành công");
@@ -74,8 +75,8 @@ export const putRole = async (
   // Cập nhật thông tin và phân quyền của vai trò (vẫn giữ fetch('/api/Role/${id}') cho MSW khi BE chưa có)
   try {
     const token =
-      typeof window !== "undefined" ? localStorage.getItem("accessToken") : "";
-    const res = await fetch(`/api/Role/${id}`, {
+      typeof window !== "undefined" ? getStoredToken() : "";
+    const res = await fetch(`${OpenAPI.BASE}/api/Role/${id}`, {
       method: "PUT",
       credentials: "include",
       headers: {
@@ -96,7 +97,8 @@ export const putRole = async (
         res.status,
       );
     }
-    const data = await res.json().catch(() => ({ id, code, name, permisions }));
+    const data = res.status === 204 ? { id, code, name, permisions } : await res.json();
+    if (!data) throw new Error("Không thể xác nhận vai trò đã được cập nhật.");
     toast.success("Cập nhật vai trò thành công");
     return {
       id: data.id ?? id,
@@ -114,7 +116,8 @@ export const putRole = async (
 export const deleteRole = async (roleId: number): Promise<boolean> => {
   // Xóa vai trò theo mã roleId qua RoleService
   try {
-    await RoleService.deleteApiRole(roleId);
+    const deleted = await RoleService.deleteApiRole(roleId);
+    if (deleted === false) throw new Error("Không thể xóa vai trò.");
     toast.success("Đã xóa vai trò thành công");
     return true;
   } catch (error) {

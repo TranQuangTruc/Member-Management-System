@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 // Cung cấp các hàm kiểm tra quyền theo mảng permisions.
 export const usePermission = () => {
   const { user, isLoading } = useAuth();
-  const permisions = user?.permisions || [];
+  const permisions = user && Array.isArray(user.permisions) ? user.permisions : [];
 
   const bypassPermission =
     process.env.NODE_ENV === "development" &&

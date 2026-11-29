@@ -1,5 +1,6 @@
 import { handleApiError, withSignal } from "./apiHelper";
-import { DocumentService } from "./generated";
+import { DocumentService, OpenAPI } from "./generated";
+import { getHeaders } from "./generated/core/request";
 
 export type DocumentResponse = {
   fileName: string;
@@ -24,7 +25,8 @@ export const getListDocument = async ({
   try {
     const promise = DocumentService.getApiDocument();
     const data = await withSignal(promise, signal);
-    return Array.isArray(data) ? data : [];
+    if (data != null && !Array.isArray(data)) throw new Error("Danh sách tài liệu không hợp lệ.");
+    return data ?? [];
   } catch (error) {
     return handleApiError(error, "Lấy danh sách tài liệu thất bại.");
   }
@@ -58,8 +60,12 @@ export const deleteDocument = async (fileName: string): Promise<void> => {
 export const downloadDocument = async (fileName: string): Promise<Blob> => {
   // Tải tệp tài liệu theo tên tệp
   const query = new URLSearchParams({ fileName });
-  const res = await fetch(`/api/Document/download?${query}`, {
+  const url = `/api/Document/download?${query}`;
+  const headers = await getHeaders(OpenAPI, { method: "GET", url });
+  const res = await fetch(`${OpenAPI.BASE}${url}`, {
     method: "GET",
+    headers,
+    ...(OpenAPI.WITH_CREDENTIALS ? { credentials: OpenAPI.CREDENTIALS } : {}),
   });
   if (!res.ok) {
     throw new Error(`Tải tài liệu thất bại (${res.status}).`);
