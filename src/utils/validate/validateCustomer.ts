@@ -20,26 +20,28 @@ export const validateContact = (
   contact: Contact,
   required: Array<keyof Contact>,
 ) => {
+  const data: Partial<Contact> = contact ?? {};
   const messages: Partial<Record<keyof Contact, string>> = {
     fullName: "Vui lòng nhập họ và tên",
     position: "Vui lòng nhập chức vụ",
     phone: "Vui lòng nhập số điện thoại",
     email: "Vui lòng nhập email",
     gender: "Vui lòng chọn giới tính",
+    birthday: "Vui lòng nhập ngày sinh",
   };
 
   required.forEach((field) => {
     const message = messages[field];
     if (message)
-      checkRequired(errors, `${prefix}.${field}`, contact[field], message);
+      checkRequired(errors, `${prefix}.${field}`, data[field], message);
   });
 
-  checkPhone(errors, `${prefix}.phone`, contact.phone);
-  checkEmail(errors, `${prefix}.email`, contact.email);
+  checkPhone(errors, `${prefix}.phone`, data.phone);
+  checkEmail(errors, `${prefix}.email`, data.email);
   checkDate(
     errors,
     `${prefix}.birthday`,
-    contact.birthday,
+    data.birthday,
     "Ngày sinh không được lớn hơn ngày hiện tại",
   );
 };
@@ -117,7 +119,7 @@ export const validateEnterprise = (
   );
 
   validateContact(errors, "leader", values.leader, ["email"]);
-  values.contacts.forEach((contact, index) =>
+  (values.contacts ?? []).forEach((contact, index) =>
     validateContact(errors, `contacts.${index}`, contact, [
       "fullName",
       "position",

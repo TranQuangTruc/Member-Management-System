@@ -1,6 +1,7 @@
 import type { CommitteeMemberFormState } from "../../types/typesCommittee";
 import type { FormMode, Errors } from "../../types/typesCustomer";
 import {
+  isBlank,
   checkRequired,
   checkEmail,
   checkPhone,
@@ -8,6 +9,10 @@ import {
   checkDate,
   validateCommonField,
 } from "./validateCommon";
+
+const hasTerm = (terms: unknown): boolean =>
+  Array.isArray(terms) &&
+  terms.some((term) => typeof term === "string" && !isBlank(term));
 
 /**
  * Validate regex cho từng trường Ban Chấp Hành khi nhập liệu (Real-time).
@@ -22,10 +27,8 @@ export const validateCommitteeField = (
   if (commonError) return commonError;
 
   // 2. Kiểm tra trường riêng của Ban Chấp Hành
-  if (key === "terms" && Array.isArray(value)) {
-    if (value.length === 0) {
-      return "Vui lòng chọn nhiệm kỳ";
-    }
+  if (key === "terms" && !hasTerm(value)) {
+    return "Vui lòng chọn nhiệm kỳ";
   }
 
   return undefined;
@@ -64,7 +67,7 @@ export const validateCommittee = (
     mode === "create" ? "Vui lòng nhập chức danh" : "Vui lòng nhập chức vụ",
   );
 
-  if (!values.terms || values.terms.length === 0) {
+  if (!hasTerm(values.terms)) {
     errors.terms = "Vui lòng chọn nhiệm kỳ";
   }
 
