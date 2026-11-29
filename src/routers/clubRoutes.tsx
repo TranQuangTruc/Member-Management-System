@@ -14,7 +14,7 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/new",
-    element: <ProtectedRoute permision="2.5"><ClubForm mode="create" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.5"]}><ClubForm mode="create" /></ProtectedRoute>,
     handle: { breadcrumbs: [{ label: "Câu lạc bộ", to: "/clubs" }, { label: "Thêm mới" }] },
   },
   {
@@ -24,26 +24,26 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/:clubId/members",
-    element: <ProtectedRoute permision="2.1"><Navigate to="enterprise" replace /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><Navigate to="enterprise" replace /></ProtectedRoute>,
   },
   {
     path: "clubs/:clubId/members/enterprise",
-    element: <ProtectedRoute permision="2.1"><Members key="enterprise" kind="enterprise" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><Members key="enterprise" kind="enterprise" /></ProtectedRoute>,
     handle: { breadcrumbs: [{ label: "Câu lạc bộ", to: "/clubs" }, { label: "Danh sách thành viên" }] },
   },
   {
     path: "clubs/:clubId/members/individual",
-    element: <ProtectedRoute permision="2.1"><Members key="individual" kind="individual" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><Members key="individual" kind="individual" /></ProtectedRoute>,
     handle: { breadcrumbs: [{ label: "Câu lạc bộ", to: "/clubs" }, { label: "Danh sách thành viên" }] },
   },
   {
     path: "clubs/:clubId/members/partner",
-    element: <ProtectedRoute permision="2.1"><Members key="partner" kind="partner" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><Members key="partner" kind="partner" /></ProtectedRoute>,
     handle: { breadcrumbs: [{ label: "Câu lạc bộ", to: "/clubs" }, { label: "Danh sách thành viên" }] },
   },
   {
     path: "clubs/:clubId/members/enterprise/new",
-    element: <ProtectedRoute permision="2.4"><MemberPicker kind="enterprise" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><MemberPicker kind="enterprise" /></ProtectedRoute>,
     handle: { breadcrumbs: [
       { label: "Câu lạc bộ", to: "/clubs" },
       { label: "Danh sách thành viên", to: "/clubs/:clubId/members/enterprise" },
@@ -52,7 +52,7 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/:clubId/members/individual/new",
-    element: <ProtectedRoute permision="2.4"><MemberPicker kind="individual" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><MemberPicker kind="individual" /></ProtectedRoute>,
     handle: { breadcrumbs: [
       { label: "Câu lạc bộ", to: "/clubs" },
       { label: "Danh sách thành viên", to: "/clubs/:clubId/members/enterprise" },
@@ -61,7 +61,7 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/:clubId/members/partner/new",
-    element: <ProtectedRoute permision="2.4"><MemberPicker kind="partner" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><MemberPicker kind="partner" /></ProtectedRoute>,
     handle: { breadcrumbs: [
       { label: "Câu lạc bộ", to: "/clubs" },
       { label: "Danh sách thành viên", to: "/clubs/:clubId/members/enterprise" },
@@ -70,7 +70,7 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/:clubId/members/enterprise/:id",
-    element: <ProtectedRoute permision="2.1"><MemberDetail kind="enterprise" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><MemberDetail kind="enterprise" /></ProtectedRoute>,
     handle: { breadcrumbs: [
       { label: "Câu lạc bộ", to: "/clubs" },
       { label: "Danh sách thành viên", to: "/clubs/:clubId/members/enterprise" },
@@ -79,7 +79,7 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/:clubId/members/individual/:id",
-    element: <ProtectedRoute permision="2.1"><MemberDetail kind="individual" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><MemberDetail kind="individual" /></ProtectedRoute>,
     handle: { breadcrumbs: [
       { label: "Câu lạc bộ", to: "/clubs" },
       { label: "Danh sách thành viên", to: "/clubs/:clubId/members/enterprise" },
@@ -88,7 +88,7 @@ export const clubRoutes: RouteObject[] = [
   },
   {
     path: "clubs/:clubId/members/partner/:id",
-    element: <ProtectedRoute permision="2.1"><MemberDetail kind="partner" /></ProtectedRoute>,
+    element: <ProtectedRoute allPermisions={["2.1", "2.4"]}><MemberDetail kind="partner" /></ProtectedRoute>,
     handle: { breadcrumbs: [
       { label: "Câu lạc bộ", to: "/clubs" },
       { label: "Danh sách thành viên", to: "/clubs/:clubId/members/enterprise" },

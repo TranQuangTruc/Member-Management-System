@@ -43,7 +43,7 @@ const ClubFields = ({
   clubs: ClubRecord[];
 }) => {
   const navigate = useNavigate();
-  const { hasPermission } = usePermission();
+  const { hasAllPermissions } = usePermission();
   const saveController = useRef<AbortController | null>(null);
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
@@ -97,7 +97,7 @@ const ClubFields = ({
   };
   // Chỉ thông báo thành công khi GET xác nhận mã vừa gửi đã được lưu.
   const save = async () => {
-    if (!hasPermission("2.5")) throw new Error("Bạn không có quyền thêm câu lạc bộ.");
+    if (!hasAllPermissions(["2.1", "2.5"])) throw new Error("Bạn không có quyền thêm câu lạc bộ.");
     const controller = new AbortController();
     saveController.current = controller;
     try {
@@ -193,7 +193,9 @@ const ClubFields = ({
 // Đọc chi tiết theo code trong danh sách API; không dùng dữ liệu Club giả lập dự phòng.
 const ClubForm = ({ mode }: { mode: ClubMode }) => {
   const { clubId } = useParams();
-  const { clubs, loading, error } = useClubs(true, mode === "create" ? undefined : clubId);
+  const { hasPermission, hasAllPermissions } = usePermission();
+  const canAccess = mode === "create" ? hasAllPermissions(["2.1", "2.5"]) : hasPermission("2.1");
+  const { clubs, loading, error } = useClubs(canAccess, mode === "create" ? undefined : clubId);
   const club = clubs.find((item) => item.code === clubId);
   if (mode !== "create" && loading) return <ClubNotice title="Đang tải dữ liệu" message="Đang tải thông tin câu lạc bộ." />;
   if (mode !== "create" && error) return <ClubNotice title="Không thể tải dữ liệu" message="Vui lòng mở lại trang để thử lại." />;
