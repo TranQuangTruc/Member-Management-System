@@ -59,7 +59,7 @@ function CategoryList({
   searchPlaceholder,
   codeTitle,
   nameTitle,
-  pageSize = 10,
+  pageSize = 6,
   canCreate = true,
   canView = true,
   canDelete = true,
@@ -72,11 +72,9 @@ function CategoryList({
   const [selectedItem, setSelectedItem] = useState<CategoryItem | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const allowCreate =
-    process.env.NODE_ENV === "development" ? true : canCreate;
+  const allowCreate = process.env.NODE_ENV === "development" ? true : canCreate;
   const allowView = process.env.NODE_ENV === "development" ? true : canView;
-  const allowDelete =
-    process.env.NODE_ENV === "development" ? true : canDelete;
+  const allowDelete = process.env.NODE_ENV === "development" ? true : canDelete;
 
   useEffect(() => {
     const actions: PageAction[] = [];
@@ -129,7 +127,10 @@ function CategoryList({
       const ok = await onDelete(selectedItem.code);
       if (ok) {
         const remainingCount = filteredItems.length - 1;
-        const nextTotalPages = Math.max(1, Math.ceil(remainingCount / pageSize));
+        const nextTotalPages = Math.max(
+          1,
+          Math.ceil(remainingCount / pageSize),
+        );
         setCurrentPage((page) => Math.min(page, nextTotalPages));
       }
       setShowDeleteModal(false);

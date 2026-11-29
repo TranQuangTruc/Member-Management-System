@@ -34,7 +34,15 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
       .catch((err) => {
         if (err.name === "AbortError") return;
         setActivity(null);
-        toast.error(err.message);
+        const isNetworkError =
+          err instanceof TypeError ||
+          (err instanceof Error &&
+            /failed to fetch|networkerror|load failed/i.test(err.message));
+        const message =
+          !isNetworkError && err instanceof Error && err.message.trim()
+            ? err.message
+            : "Không thể tải thông tin hoạt động. Vui lòng thử lại.";
+        toast.error(message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

@@ -8,6 +8,7 @@ import {
   mapPartnerToForm,
 } from "../../../utils/mapper/mapperPartner";
 import { isAbortError } from "../../../services/apiHelper";
+import { toast } from "../../../utils/toast";
 import {
   getPartnerByCode,
   updatePartnerApi,
@@ -45,6 +46,11 @@ const PartnerEdit = () => {
       .catch((err) => {
         if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Lỗi tải thông tin đối tác để chỉnh sửa:", err);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin đối tác.",
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

@@ -1,7 +1,6 @@
 .container {
   box-sizing: border-box;
   width: 100%;
-  max-width: calc(1556px * var(--s));
   min-width: 0;
   min-height: 100%;
   margin: 0;

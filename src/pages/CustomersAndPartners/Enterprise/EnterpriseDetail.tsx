@@ -4,6 +4,8 @@ import CustomerNotFound from "../../../features/Customers/CustomerNotFound/Custo
 import EnterpriseForm from "./EnterpriseForm";
 import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
 import { EnterpriseFormValues } from "../../../types/typesCustomer";
+import { isAbortError } from "../../../services/apiHelper";
+import { toast } from "../../../utils/toast";
 
 // Trang xem chi tiết khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseDetail = () => {
@@ -25,7 +27,13 @@ const EnterpriseDetail = () => {
           setCustomer(data);
         }
       } catch (err) {
+        if (isAbortError(err)) return;
         console.log(err);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin khách hàng doanh nghiệp.",
+        );
       }
     };
     handleDetail();

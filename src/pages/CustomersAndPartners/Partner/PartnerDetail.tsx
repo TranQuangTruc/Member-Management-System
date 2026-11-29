@@ -7,6 +7,7 @@ import {
   mapPartnerToForm,
 } from "../../../utils/mapper/mapperPartner";
 import { isAbortError } from "../../../services/apiHelper";
+import { toast } from "../../../utils/toast";
 import { getPartnerByCode } from "../../../services/apiPartner";
 import type { Partner, PartnerType } from "../../../types/typesPartner";
 import styles from "./PartnerForm.module.css";
@@ -35,6 +36,11 @@ const PartnerDetail = () => {
       .catch((err) => {
         if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Lỗi tải thông tin chi tiết đối tác:", err);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin chi tiết đối tác.",
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

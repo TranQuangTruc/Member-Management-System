@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { getCommittee } from "../../../services/apiCommittee";
+import { isAbortError } from "../../../services/apiHelper";
+import { toast } from "../../../utils/toast";
 
 // Hiển thị dữ liệu hội viên bằng form chung ở chế độ chỉ xem.
 const CommitteeDetail = () => {
@@ -23,7 +25,13 @@ const CommitteeDetail = () => {
           setCommittee(data);
         }
       } catch (err) {
+        if (isAbortError(err)) return;
         console.log(err);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin ban chấp hành.",
+        );
       }
     };
     handleDetail();

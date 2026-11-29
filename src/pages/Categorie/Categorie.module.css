@@ -11,7 +11,7 @@
 }
 
 .page {
-  width: min(100%, calc(1484px * var(--s)));
+  width: 100%;
   min-width: 0;
 }
 
@@ -23,7 +23,6 @@
 }
 
 .industryForm {
-  max-width: calc(1484px * var(--s));
   gap: var(--sp-24);
   min-height: calc(438px * var(--s));
   border-radius: calc(var(--r-16) * var(--s));

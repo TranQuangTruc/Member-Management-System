@@ -3,6 +3,7 @@ import type { StatusType } from "../components/Status/Status";
 import { getCommittee } from "../services/apiCommittee";
 import { getEnterpriseCustomer } from "../services/apiEnterpriseCustomer";
 import { isAbortError, isNotFoundError } from "../services/apiHelper";
+import { toast } from "../utils/toast";
 import { getIndividualCustomer } from "../services/apiIndividualCustomer";
 import { getListPartner, getPartnerByCode } from "../services/apiPartner";
 import { getPaymentMobile, getPaymentStatus } from "../services/apiPayment";
@@ -282,8 +283,17 @@ export const useFeeHistory = (
         if (!active || controller.signal.aborted || isAbortError(error)) {
           return;
         }
+        const isNetworkError =
+          error instanceof TypeError ||
+          (error instanceof Error &&
+            /failed to fetch|networkerror|load failed/i.test(error.message));
+        const message =
+          !isNetworkError && error instanceof Error && error.message.trim()
+            ? error.message
+            : "Không thể tải lịch sử đóng hội phí. Vui lòng thử lại.";
         setFeeRecords([]);
         setMemberRequest({ id, status: "error" });
+        toast.error(message);
       }
     };
 
@@ -297,4 +307,3 @@ export const useFeeHistory = (
 
   return { memberRequest, feeRecords, retry };
 };
-

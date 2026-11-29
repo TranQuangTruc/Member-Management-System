@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useId, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  type MouseEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -21,6 +27,8 @@ import type {
   PageAction,
 } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
+import { toast } from "../../utils/toast";
+import { isAbortError } from "../../services/apiHelper";
 import { useTableParams } from "../../hooks/useTableParams";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import infoIcon from "../../assets/icons/fi_info.svg";
@@ -108,7 +116,7 @@ type FieldPayload = {
   }>;
 };
 
-const CATEGORY_PAGE_SIZE = 10;
+const CATEGORY_PAGE_SIZE = 6;
 const industryPath = "/settings/categories";
 const fieldPath = `${industryPath}/fields`;
 
@@ -201,13 +209,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
   const context = useOutletContext<IndustryContext>();
   const { setActions } = context;
   const resource = getResourceByKind(context, kind);
-  const {
-    items: records,
-    loading,
-    error,
-    submitting,
-    deleteItem,
-  } = resource;
+  const { items: records, loading, error, submitting, deleteItem } = resource;
 
   const { label, path, codeTitle, nameTitle, deleteMessage, permissions } =
     simpleCategoryConfig[kind];
@@ -286,7 +288,9 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
               type="button"
               className={styles.iconButton}
               aria-label={`Chi tiết ${label} ${record.name}`}
-              onClick={() => navigate(`${path}/${encodeURIComponent(record.code)}`)}
+              onClick={() =>
+                navigate(`${path}/${encodeURIComponent(record.code)}`)
+              }
             >
               <img src={infoIcon} alt="" />
             </button>
@@ -561,15 +565,32 @@ export const FieldList = () => {
 
 // Icon dấu trừ tròn đỏ xóa nhóm con
 const RemoveCircleIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
     <circle cx="12" cy="12" r="9" stroke="#DC2626" strokeWidth="1.5" />
-    <path d="M8 12H16" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" />
+    <path
+      d="M8 12H16"
+      stroke="#DC2626"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
 // Icon dấu cộng tròn cam thêm nhóm con
 const AddCircleIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
     <circle cx="12" cy="12" r="9" stroke="#EA580C" strokeWidth="1.5" />
     <path
       d="M12 8V16M8 12H16"
@@ -590,12 +611,7 @@ const FieldForm = ({
   const { fieldResource } = useOutletContext<IndustryContext>();
   const { industries } = useCategoryOptions({ industries: true });
 
-  const {
-    items: fields,
-    submitting,
-    createItem,
-    updateItem,
-  } = fieldResource;
+  const { items: fields, submitting, createItem, updateItem } = fieldResource;
 
   const can = useCategoryPermission();
   const navigate = useNavigate();
@@ -651,7 +667,8 @@ const FieldForm = ({
   };
 
   // Chia nhóm con thành từng hàng 2 cột để hiển thị đúng layout panel
-  const groupRows: Array<Array<{ group: FieldGroupRecord; index: number }>> = [];
+  const groupRows: Array<Array<{ group: FieldGroupRecord; index: number }>> =
+    [];
   for (let i = 0; i < groups.length; i += 2) {
     const row = [{ group: groups[i], index: i }];
     if (i + 1 < groups.length) {
@@ -903,9 +920,7 @@ const FieldForm = ({
             type={readOnly ? "button" : "submit"}
             disabled={submitting}
             onClick={
-              readOnly
-                ? () => navigate(`${detailPath}/edit`)
-                : undefined
+              readOnly ? () => navigate(`${detailPath}/edit`) : undefined
             }
           />
         )}
@@ -938,7 +953,12 @@ export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
         setLoadingDetail(false);
       })
       .catch((err) => {
-        if ((err as Error)?.name !== "AbortError") {
+        if (!isAbortError(err) && !controller.signal.aborted) {
+          toast.error(
+            err instanceof Error
+              ? err.message
+              : "Không thể tải thông tin lĩnh vực.",
+          );
           setNotFound(true);
           setLoadingDetail(false);
         }
@@ -1134,9 +1154,7 @@ const CategoryForm = ({
             type={readOnly ? "button" : "submit"}
             disabled={submitting}
             onClick={
-              readOnly
-                ? () => navigate(`${detailPath}/edit`)
-                : undefined
+              readOnly ? () => navigate(`${detailPath}/edit`) : undefined
             }
           />
         )}
@@ -1145,13 +1163,7 @@ const CategoryForm = ({
   );
 };
 
-const MissingCategory = ({
-  label,
-  path,
-}: {
-  label: string;
-  path: string;
-}) => {
+const MissingCategory = ({ label, path }: { label: string; path: string }) => {
   const navigate = useNavigate();
 
   return (

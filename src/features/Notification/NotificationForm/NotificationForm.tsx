@@ -8,6 +8,7 @@ import { mergeNotificationRecipients } from "../../../utils/notificationRecipien
 import RecipientPicker from "../RecipientPicker/RecipientPicker";
 import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
+import { toast } from "../../../utils/toast";
 import {
   channelOptions,
   sendModeOptions,
@@ -136,13 +137,15 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     try {
       await onSubmit(values);
     } catch (reason) {
+      const message =
+        reason instanceof Error
+          ? reason.message
+          : "Không thể tạo thông báo. Vui lòng thử lại.";
       setErrors((previous) => ({
         ...previous,
-        submit:
-          reason instanceof Error
-            ? reason.message
-            : "Không thể tạo thông báo. Vui lòng thử lại.",
+        submit: message,
       }));
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }

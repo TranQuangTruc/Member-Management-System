@@ -7,6 +7,8 @@ import {
   getEnterpriseCustomer,
   putEnterpriseCustomer,
 } from "../../../services/apiEnterpriseCustomer";
+import { isAbortError } from "../../../services/apiHelper";
+import { toast } from "../../../utils/toast";
 
 // Trang chỉnh sửa khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseEdit = () => {
@@ -27,7 +29,13 @@ const EnterpriseEdit = () => {
           setCustomer(data);
         }
       } catch (err) {
+        if (isAbortError(err)) return;
         console.log(err);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin khách hàng doanh nghiệp.",
+        );
       }
     };
     handleLoadCustomer();

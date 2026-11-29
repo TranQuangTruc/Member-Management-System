@@ -4,6 +4,8 @@ import CustomerNotFound from "../../../features/Customers/CustomerNotFound/Custo
 import IndividualForm from "./IndividualForm";
 import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
 import { IndividualFormState } from "../../../types/typesCustomer";
+import { isAbortError } from "../../../services/apiHelper";
+import { toast } from "../../../utils/toast";
 
 // Trang xem chi tiết khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const IndividualDetail = () => {
@@ -25,7 +27,13 @@ const IndividualDetail = () => {
           setCustomer(data);
         }
       } catch (err) {
+        if (isAbortError(err)) return;
         console.log(err);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin khách hàng cá nhân.",
+        );
       }
     };
     handleDetail();

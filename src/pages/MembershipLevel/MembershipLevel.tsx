@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { isAbortError } from "../../services/apiHelper";
+import { isAbortError, isNotFoundError } from "../../services/apiHelper";
 import { getMembershipLevels } from "../../services/membershipLevelService";
 import type { Level } from "../../types/typesLevel";
 import { formatMoneyInput } from "../../utils/formatCustomer";
@@ -34,6 +34,7 @@ const MembershipLevel = () => {
       .catch((err) => {
         if (!active || controller.signal.aborted || isAbortError(err)) return;
         setLevelList([]);
+        if (isNotFoundError(err)) return;
         setError(
           err instanceof Error
             ? err.message

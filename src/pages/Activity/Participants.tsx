@@ -6,6 +6,8 @@ import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { getActivityById } from "../../services/apiActivity";
+import { isAbortError } from "../../services/apiHelper";
+import { toast } from "../../utils/toast";
 import { getAttendees } from "../../services/apiMeeting";
 import { enrichActivityParticipants } from "../../utils/mapper/mapperActivity";
 import type {
@@ -203,8 +205,13 @@ const Participants = () => {
       setActivity(enrichActivityParticipants(found, attendees));
     })()
       .catch((err) => {
-        if (err.name === "AbortError" || controller.signal.aborted) return;
+        if (isAbortError(err) || controller.signal.aborted) return;
         setActivity(null);
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin hoạt động.",
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
