@@ -116,7 +116,7 @@ describe("API Liên hệ (apiContact & validateContact)", () => {
     const valid = validateContact({
       hotline: "(+84) 283 932 0999",
       website: "www.hca.org.vn",
-      fanpage: "HCAVietNam",
+      fanpage: "https://facebook.com/HCAVietNam",
       email: "hca@hca.org.vn",
       address: "224 Điện Biên Phủ",
       coordinates: "10.782095897064256, 106.68896174907589",
@@ -126,7 +126,7 @@ describe("API Liên hệ (apiContact & validateContact)", () => {
     const invalidCoords = validateContact({
       hotline: "(+84) 283 932 0999",
       website: "www.hca.org.vn",
-      fanpage: "HCAVietNam",
+      fanpage: "https://facebook.com/HCAVietNam",
       email: "hca@hca.org.vn",
       address: "224 Điện Biên Phủ",
       coordinates: "sai-dinh-dang",
@@ -134,4 +134,3 @@ describe("API Liên hệ (apiContact & validateContact)", () => {
     expect(invalidCoords.coordinates).toBeTruthy();
   });
 });
-
