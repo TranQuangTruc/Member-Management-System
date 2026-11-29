@@ -6,7 +6,8 @@ import {
   mapFormToApiActivity,
 } from "../utils/mapper/mapperActivity";
 import { toast } from "../utils/toast";
-import { getErrorMessage, handleApiError, withSignal } from "./apiHelper";
+import { handleApiError, withSignal } from "./apiHelper";
+import { getErrorMessage } from "../utils/errorMessage";
 import { EventService } from "./generated";
 
 // Khoảng ngày rộng dùng khi không lọc theo thời gian.

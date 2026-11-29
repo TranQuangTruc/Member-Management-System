@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import {
-  getErrorMessage,
   isAbortError,
   isNotFoundError,
 } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import {
   getMembershipLevelById,
   updateMembershipLevel,

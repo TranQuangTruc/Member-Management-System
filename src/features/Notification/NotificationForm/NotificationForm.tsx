@@ -9,7 +9,7 @@ import RecipientPicker from "../RecipientPicker/RecipientPicker";
 import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { toast } from "../../../utils/toast";
-import { getErrorMessage } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import {
   channelOptions,
   sendModeOptions,

@@ -25,7 +25,7 @@ import type {
   PaymentSummary,
 } from "../../types/typesMembershipFee";
 import { getPayments, createPayment } from "../../services/apiPayment";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";

@@ -5,7 +5,7 @@ import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
 import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import {
   formFromMeeting,
   getMeetingById,

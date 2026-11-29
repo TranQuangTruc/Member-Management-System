@@ -4,7 +4,7 @@ import TabNavigation from "../../../components/TabNavigation/TabNavigation";
 import type { ClubMemberDto, MemberKind } from "../../../types/typesClub";
 import type { SearchMemberDto } from "../../../services/apiMeeting";
 import { deleteClubMember } from "../../../services/apiClub";
-import { getErrorMessage } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { usePermission } from "../../../hooks/usePermission";
 import { clubMemberTypes, loadMemberSearch } from "../../../utils/clubMembers";
 import { toast } from "../../../utils/toast";

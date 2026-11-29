@@ -5,7 +5,8 @@ import CommitteeForm from "./CommitteeForm";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { CommitteeMemberFormState } from "../../../types/typesCommittee";
-import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
+import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
 
 // Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.

@@ -4,10 +4,10 @@ import Button from "../../components/Button/Button";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import {
-  getErrorMessage,
   isAbortError,
   isNotFoundError,
 } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { getMembershipLevels } from "../../services/membershipLevelService";
 import type { Level } from "../../types/typesLevel";
 import { formatMoneyInput } from "../../utils/formatCustomer";

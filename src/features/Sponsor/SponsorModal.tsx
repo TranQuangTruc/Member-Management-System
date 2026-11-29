@@ -16,7 +16,7 @@ import type {
 } from "../../types/typesDonation";
 import { getProfile } from "../../services/apiAuth";
 import { downloadSponsor } from "../../services/apiSponsor";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { mapSponsorForm } from "../../utils/mapper/mapperSponsor";
 import {
   SPONSOR_FILE_ACCEPT,

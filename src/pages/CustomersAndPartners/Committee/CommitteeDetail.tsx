@@ -5,7 +5,8 @@ import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { getCommittee } from "../../../services/apiCommittee";
-import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
+import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
 
 // Hiển thị dữ liệu hội viên bằng form chung ở chế độ chỉ xem.

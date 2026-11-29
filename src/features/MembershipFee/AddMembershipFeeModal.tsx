@@ -10,7 +10,7 @@ import type {
   SearchMember,
 } from "../../types/typesMembershipFee";
 import { getUnpaidFeeYears } from "../../services/apiPayment";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { search as searchMembers } from "../../services/apiSearch";
 import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";

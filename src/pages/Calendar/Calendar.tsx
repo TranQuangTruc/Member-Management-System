@@ -14,7 +14,7 @@ import {
   monthOptions,
 } from "../../constants/meeting";
 import { getAttendees, getMeetings } from "../../services/apiMeeting";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
 import { cacheMeeting, meetingToEvent } from "../../utils/meeting";

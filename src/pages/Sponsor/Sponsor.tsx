@@ -21,7 +21,7 @@ import {
   getCountSponsor,
   getListSponsor,
 } from "../../services/apiSponsor";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type {
   SponsorCustomer,
   SponsorDisplayRecord,

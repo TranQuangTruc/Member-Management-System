@@ -13,7 +13,7 @@ import {
   getNotificationRecipientPage,
   getNotificationRecipientCount,
 } from "../../../services/apiNotificationRecipient";
-import { getErrorMessage } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import {
   notificationRecipientQuery,
   recipientFilterCode,

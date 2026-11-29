@@ -25,7 +25,7 @@ import {
   downloadDocument,
 } from "../../services/apiDocument";
 import { toast } from "../../utils/toast";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import downloadIcon from "../../assets/icons/fi_download.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 

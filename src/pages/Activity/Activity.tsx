@@ -9,7 +9,7 @@ import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { getActivities, removeActivity } from "../../services/apiActivity";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type { ActivityRecord } from "../../types/typesActivity";
 import type {
   MainContext,

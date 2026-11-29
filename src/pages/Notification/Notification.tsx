@@ -24,7 +24,7 @@ import {
   deleteNotification,
   getNotifications,
 } from "../../services/apiNotification";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { toDateKey } from "../../utils/date";
 import {
   formatSendTime,

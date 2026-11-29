@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getCountMember, getListMember } from "../services/apiMeeting";
-import { getErrorMessage } from "../services/apiHelper";
+import { getErrorMessage } from "../utils/errorMessage";
 import type { NotificationRecipientQuery } from "../services/apiNotificationRecipient";
 import type { Attendee, AttendeeFilters } from "../types/typesMeeting";
 import { mapMemberToAttendee } from "../utils/mapper/mapperMeeting";

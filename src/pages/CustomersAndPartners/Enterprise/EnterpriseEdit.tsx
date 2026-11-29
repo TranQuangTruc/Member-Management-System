@@ -8,7 +8,8 @@ import {
   getEnterpriseCustomer,
   putEnterpriseCustomer,
 } from "../../../services/apiEnterpriseCustomer";
-import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
+import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
 
 // Trang chỉnh sửa khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.

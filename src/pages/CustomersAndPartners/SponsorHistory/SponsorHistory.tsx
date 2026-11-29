@@ -8,7 +8,8 @@ import Table, { type TableColumn } from "../../../components/Table/Table";
 import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 import { useTableParams } from "../../../hooks/useTableParams";
-import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
+import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import {
   downloadSponsor,
   getCountSponsor,

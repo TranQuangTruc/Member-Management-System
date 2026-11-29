@@ -48,10 +48,14 @@ export const toast = {
       title = titleOrDuration;
       if (typeof duration === "number") dur = duration;
     }
+    const safeMessage =
+      /^(failed to fetch|networkerror|load failed)$/i.test(message.trim())
+        ? "Không thể kết nối đến máy chủ. Vui lòng thử lại!"
+        : message;
     emit({
       id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       title,
-      message,
+      message: safeMessage,
       type: "error",
       duration: dur,
     });

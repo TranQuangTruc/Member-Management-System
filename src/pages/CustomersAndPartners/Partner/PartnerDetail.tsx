@@ -7,7 +7,8 @@ import {
   extractAdditionalContacts,
   mapPartnerToForm,
 } from "../../../utils/mapper/mapperPartner";
-import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
+import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
 import { getPartnerByCode } from "../../../services/apiPartner";
 import type { Partner, PartnerType } from "../../../types/typesPartner";

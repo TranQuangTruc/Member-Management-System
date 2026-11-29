@@ -19,7 +19,7 @@ import { formatPhoneInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Club.module.css";
 import { toast } from "../../utils/toast";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import DeleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
 export type Field = {

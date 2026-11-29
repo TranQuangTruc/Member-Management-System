@@ -28,7 +28,8 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { toast } from "../../utils/toast";
-import { getErrorMessage, isAbortError } from "../../services/apiHelper";
+import { isAbortError } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { useTableParams } from "../../hooks/useTableParams";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import infoIcon from "../../assets/icons/fi_info.svg";

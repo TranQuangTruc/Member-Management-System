@@ -19,7 +19,7 @@ import { downloadCsv } from "../../utils/downloadCsvCustomer";
 
 import { useTableParams } from "../../hooks/useTableParams";
 import { toast } from "../../utils/toast";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import styles from "./Club.module.css";
 
 export type FilterSpec<T> = {

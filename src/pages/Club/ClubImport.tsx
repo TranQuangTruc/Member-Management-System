@@ -4,7 +4,7 @@ import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { usePermission } from "../../hooks/usePermission";
 import { createClub, getClubs } from "../../services/apiClub";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type { ClubCsvRow } from "../../types/typesClub";
 import { clubLabel } from "../../utils/club";
 import { parseClubCsv } from "../../utils/clubCsv";

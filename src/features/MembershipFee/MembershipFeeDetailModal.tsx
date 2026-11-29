@@ -4,7 +4,7 @@ import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
 import { getPaymentStatus } from "../../services/apiPayment";
-import { getErrorMessage } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type { PaymentYearStatus } from "../../types/typesMembershipFee";
 import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";
