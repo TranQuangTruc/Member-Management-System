@@ -969,9 +969,12 @@ export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
 
   if (mode !== "create" && loadingDetail) {
     return (
-      <section className={`content ${styles.industryForm}`}>
+      <section className={`content ${styles.industryForm}`} aria-busy="true">
+        <h1 className="h1">
+          {mode === "view" ? "Chi tiết lĩnh vực" : "Cập nhật lĩnh vực"}
+        </h1>
         <p role="status" className={styles.statusText}>
-          Đang tải dữ liệu...
+          Đang tải thông tin lĩnh vực...
         </p>
       </section>
     );
@@ -1196,9 +1199,12 @@ export const CategoryPage = ({
 
   if (mode !== "create" && loading) {
     return (
-      <section className={`content ${styles.industryForm}`}>
+      <section className={`content ${styles.industryForm}`} aria-busy="true">
+        <h1 className="h1">
+          {mode === "view" ? `Chi tiết ${label}` : `Cập nhật ${label}`}
+        </h1>
         <p role="status" className={styles.statusText}>
-          Đang tải dữ liệu...
+          Đang tải thông tin {label}...
         </p>
       </section>
     );

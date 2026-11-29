@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import EnterpriseForm from "./EnterpriseForm";
 import { EnterpriseFormValues } from "../../../types/typesCustomer";
@@ -18,27 +19,47 @@ const EnterpriseEdit = () => {
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
     location.state?.customer ?? null,
   );
+  const [loading, setLoading] = useState(
+    !location.state?.customer && Boolean(id),
+  );
 
   useEffect(() => {
-    if (location.state?.customer) return;
+    if (location.state?.customer) {
+      setLoading(false);
+      return;
+    }
+    if (!id) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    const controller = new AbortController();
+    setLoading(true);
     const handleLoadCustomer = async () => {
       try {
-        if (id) {
-          const data = await getEnterpriseCustomer(id);
-          if (!data) return;
-          setCustomer(data);
-        }
+        const data = await getEnterpriseCustomer(id, controller.signal);
+        if (!active || controller.signal.aborted) return;
+        if (!data) return;
+        setCustomer(data);
       } catch (err) {
-        if (isAbortError(err)) return;
+        if (!active || controller.signal.aborted || isAbortError(err)) return;
         console.log(err);
         toast.error(
           err instanceof Error
             ? err.message
             : "Không thể tải thông tin khách hàng doanh nghiệp.",
         );
+      } finally {
+        if (active && !controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
     handleLoadCustomer();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [id, location.state]);
 
   const handleEdit = async (value: EnterpriseFormValues) => {
@@ -59,6 +80,13 @@ const EnterpriseEdit = () => {
     }
   };
 
+  if (loading) {
+    return (
+      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
+        <p role="status">Đang tải thông tin khách hàng doanh nghiệp...</p>
+      </CustomerFormLayout>
+    );
+  }
   if (!customer) return <CustomerNotFound />;
   return (
     <EnterpriseForm

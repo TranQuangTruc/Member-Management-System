@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import PartnerForm from "./PartnerForm";
 import {
@@ -10,7 +11,6 @@ import { isAbortError } from "../../../services/apiHelper";
 import { toast } from "../../../utils/toast";
 import { getPartnerByCode } from "../../../services/apiPartner";
 import type { Partner, PartnerType } from "../../../types/typesPartner";
-import styles from "./PartnerForm.module.css";
 
 // Trang xem chi tiết đối tác theo mã đăng nhập.
 const PartnerDetail = () => {
@@ -24,7 +24,10 @@ const PartnerDetail = () => {
 
   useEffect(() => {
     // Tải dữ liệu chi tiết của đối tác từ API theo id.
-    if (!id) return;
+    if (!id) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
 
@@ -53,11 +56,9 @@ const PartnerDetail = () => {
 
   if (loading) {
     return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <h1 className={styles.title}>Đang tải thông tin đối tác...</h1>
-        </div>
-      </div>
+      <CustomerFormLayout title="Chi tiết đối tác" footer={null}>
+        <p role="status">Đang tải thông tin đối tác...</p>
+      </CustomerFormLayout>
     );
   }
 

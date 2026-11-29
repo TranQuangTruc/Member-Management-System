@@ -219,7 +219,17 @@ const Participants = () => {
     return () => controller.abort();
   }, [id]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <section
+        className={`content ${styles.card} ${styles["notice-card"]}`}
+        aria-busy="true"
+      >
+        <h1 className="h1">Danh sách khách hàng tham gia</h1>
+        <p role="status">Đang tải danh sách khách hàng tham gia...</p>
+      </section>
+    );
+  }
   return activity ? (
     <ParticipantList key={activity.id} activity={activity} />
   ) : (

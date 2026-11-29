@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getCommittee, updateCommittee } from "../../../services/apiCommittee";
 import CommitteeForm from "./CommitteeForm";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { CommitteeMemberFormState } from "../../../types/typesCommittee";
 import { isAbortError } from "../../../services/apiHelper";
@@ -15,28 +16,48 @@ const CommitteeEdit = () => {
   const [committee, setCommittee] = useState<CommitteeMemberFormState | null>(
     location.state?.committee ?? null,
   );
+  const [loading, setLoading] = useState(
+    !location.state?.committee && Boolean(id),
+  );
 
   useEffect(() => {
-    if (location.state?.committee) return;
+    if (location.state?.committee) {
+      setLoading(false);
+      return;
+    }
+    if (!id) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    const controller = new AbortController();
+    setLoading(true);
     const handleGetCommittee = async () => {
       try {
-        if (id) {
-          const data = await getCommittee(id);
-          if (data && data.loginCode) {
-            setCommittee(data);
-          }
+        const data = await getCommittee(id, controller.signal);
+        if (!active || controller.signal.aborted) return;
+        if (data && data.loginCode) {
+          setCommittee(data);
         }
       } catch (err) {
-        if (isAbortError(err)) return;
+        if (!active || controller.signal.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy thông tin BCH để chỉnh sửa:", err);
         toast.error(
           err instanceof Error
             ? err.message
             : "Không thể tải thông tin ban chấp hành.",
         );
+      } finally {
+        if (active && !controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
     handleGetCommittee();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [id, location.state]);
 
   const hanldeEdit = async (
@@ -48,6 +69,13 @@ const CommitteeEdit = () => {
     //
     navigate(-1);
   };
+  if (loading) {
+    return (
+      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
+        <p role="status">Đang tải thông tin ban chấp hành...</p>
+      </CustomerFormLayout>
+    );
+  }
   if (!committee) return <CustomerNotFound />;
   return (
     <CommitteeForm
