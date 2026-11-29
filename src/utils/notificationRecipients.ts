@@ -38,8 +38,17 @@ const recipientCatalogs: Record<FilterKey, Option[]> = {
   scale: sizeOptions,
 };
 
+const hasOwn = (target: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(target, key);
+
+// Bộ lọc chỉ có khoảng trắng được coi như chưa chọn.
+const isActiveFilter = (value: string | undefined): boolean =>
+  Boolean(value?.trim());
+
 export const splitRecipientValues = (value: RecipientValue): string[] => {
-  const entries = Array.isArray(value) ? value : [value ?? ""];
+  const entries = (Array.isArray(value) ? value : [value]).filter(
+    (entry): entry is string => typeof entry === "string",
+  );
   const values = entries.reduce<string[]>(
     (result, entry) =>
       result.concat(entry.split(";").map((part) => part.trim())),
@@ -54,7 +63,7 @@ export const recipientFilterCode = (
   catalog?: Option[],
 ): string => {
   const normalized = value.trim();
-  if (key === "memberType" && memberTypeCodes[normalized])
+  if (key === "memberType" && hasOwn(memberTypeCodes, normalized))
     return memberTypeCodes[normalized];
   const source = catalog ?? recipientCatalogs[key];
   return (
@@ -85,8 +94,8 @@ export const mapNotificationRecipient = (
   return {
     id: code,
     code,
-    name: member.memberName || code,
-    email: member.email ?? "",
+    name: member.memberName?.trim() || code,
+    email: member.email?.trim() ?? "",
     memberType: mapRecipientLabels(
       memberType ? String(memberType) : member.memberType,
       "memberType",
@@ -123,7 +132,7 @@ export const getRecipientFilterOptions = (
   const options = new Map(source.map((option) => [option.value, option]));
   const values = attendees.reduce<string[]>(
     (result, attendee) => result.concat(splitRecipientValues(attendee[key])),
-    [currentValue],
+    [currentValue.trim()],
   );
   for (const value of values.filter(Boolean)) {
     const code = recipientFilterCode(value, key, source);
@@ -132,18 +141,20 @@ export const getRecipientFilterOptions = (
   return Array.from(options.values());
 };
 
+// catalogs: danh mục API dùng để đối chiếu mã với nhãn; thiếu thì dùng danh mục mặc định.
 export const filterNotificationRecipients = (
   attendees: Attendee[],
   filters: AttendeeFilters,
+  catalogs: Partial<Record<FilterKey, Option[]>> = {},
 ): Attendee[] =>
   attendees.filter((attendee) =>
     (Object.keys(filters) as FilterKey[]).every(
       (key) =>
-        !filters[key] ||
+        !isActiveFilter(filters[key]) ||
         splitRecipientValues(attendee[key]).some(
           (value) =>
-            recipientFilterCode(value, key) ===
-            recipientFilterCode(filters[key], key),
+            recipientFilterCode(value, key, catalogs[key]) ===
+            recipientFilterCode(filters[key], key, catalogs[key]),
         ),
     ),
   );
@@ -161,7 +172,7 @@ export const notificationRecipientQuery = (
     filters.market,
     filters.targetCustomer,
     filters.scale,
-  ].some(Boolean);
+  ].some(isActiveFilter);
   // BE chỉ áp dụng bốn thuộc tính này cho khách hàng doanh nghiệp; các loại khác không có dữ liệu tương ứng.
   if (hasEnterpriseFilter) {
     if (memberType && memberType !== 2) return null;

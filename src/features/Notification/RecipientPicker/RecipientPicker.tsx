@@ -74,8 +74,8 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
   );
 
   const shown = useMemo(
-    () => filterNotificationRecipients(attendees, filters),
-    [attendees, filters],
+    () => filterNotificationRecipients(attendees, filters, categoryCatalogs),
+    [attendees, filters, categoryCatalogs],
   );
   // Dùng cùng điều kiện cho API danh sách và API đếm tổng.
   const query = useMemo(

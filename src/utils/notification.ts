@@ -7,6 +7,7 @@ import {
   toDateKey,
 } from "./date";
 import { hasHtmlText } from "./sanitizeHtml";
+import { isBlank } from "./validate/validateCommon";
 import type { ExtraEmail } from "../types/typesMeeting";
 import type {
   NotificationFormMode,
@@ -18,12 +19,15 @@ import type {
 } from "../types/typesNotification";
 
 /** 10:00  24/06/2022 (giờ trước, ngày sau, cách nhau 2 khoảng trắng như thiết kế) */
-export const formatSendTime = (d: Date | string): string =>
-  `${formatTime(d)}  ${formatDate(d)}`;
+export const formatSendTime = (d: Date | string): string => {
+  const time = formatTime(d);
+  const date = formatDate(d);
+  return time && date ? `${time}  ${date}` : "";
+};
 
 /** Tổng số người nhận = khách hàng được chọn + email ngoài danh sách */
 export const getRecipientCount = (n: NotificationItem): number =>
-  n.recipientIds.length + n.extraEmails.length;
+  (n.recipientIds?.length ?? 0) + (n.extraEmails?.length ?? 0);
 
 export const getNotificationDisplayStatus = (
   notification: NotificationItem,
@@ -34,18 +38,27 @@ export const getNotificationDisplayStatus = (
   return Number.isFinite(sendTime) && now > sendTime ? "sent" : "unsent";
 };
 
-const isValidTime = (h: string, m: string) => {
-  const hh = Number(h);
-  const mm = Number(m);
+/** Giờ và phút chỉ gồm 1-2 chữ số, không nhận khoảng trắng hay cách viết số khác (0x10, 1e1, +5) */
+const TIME_PART_REGEX = /^\d{1,2}$/;
+
+const isInRange = (value: string, max: number): boolean =>
+  TIME_PART_REGEX.test(value) && Number(value) <= max;
+
+const isValidTime = (h: string, m: string) =>
+  isInRange(h, 23) && isInRange(m, 59);
+
+/** Ngày yyyy-mm-dd có thật trên lịch (không nhận 30/02, tháng 13...) */
+const isRealDate = (value: string): boolean => {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
   return (
-    h !== "" &&
-    m !== "" &&
-    Number.isInteger(hh) &&
-    hh >= 0 &&
-    hh <= 23 &&
-    Number.isInteger(mm) &&
-    mm >= 0 &&
-    mm <= 59
+    year > 0 &&
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
   );
 };
 
@@ -54,12 +67,9 @@ export const validateTimePart = (
   part: "hour" | "minute",
   value: string,
 ): string => {
-  const n = Number(value);
   const max = part === "hour" ? 23 : 59;
   const label = part === "hour" ? "giờ (0-23)" : "phút (0-59)";
-  return value !== "" && Number.isInteger(n) && n >= 0 && n <= max
-    ? ""
-    : `Vui lòng nhập ${label}`;
+  return isInRange(value, max) ? "" : `Vui lòng nhập ${label}`;
 };
 
 /** Giờ / phút / ngày của thời điểm hiện tại (dùng khi chọn "Ngay lập tức") */
@@ -97,7 +107,9 @@ export const applySendMode = (
 
 /** Các email "Khác" đã tick và có nhập */
 export const getCheckedEmails = (emails: ExtraEmail[]): string[] =>
-  emails.filter((e) => e.checked && e.value.trim()).map((e) => e.value.trim());
+  emails
+    .filter((e) => e.checked && typeof e.value === "string" && e.value.trim())
+    .map((e) => e.value.trim());
 
 /** Kiểm tra form, trả về object lỗi theo tên field (rỗng = hợp lệ) */
 export const validateNotificationForm = (
@@ -106,14 +118,18 @@ export const validateNotificationForm = (
 ): Record<string, string> => {
   const errors: Record<string, string> = {};
 
-  if (!v.title.trim()) errors.title = "Vui lòng nhập tiêu đề thông báo";
+  if (isBlank(v.title)) errors.title = "Vui lòng nhập tiêu đề thông báo";
   else if (v.title.trim().length > 120)
     errors.title = "Tiêu đề không được vượt quá 120 ký tự.";
   if (!v.programCode.trim())
     errors.programCode = "Vui lòng chọn/nhập mã chương trình";
 
   if (v.sendMode === "custom") {
-    if (!v.sendDate || !isValidTime(v.sendHour, v.sendMinute)) {
+    if (
+      !v.sendDate ||
+      !isValidTime(v.sendHour, v.sendMinute) ||
+      !isRealDate(v.sendDate)
+    ) {
       errors.sendTime =
         "Vui lòng nhập giờ (0-23), phút (0-59) và ngày gửi hợp lệ";
     } else {

@@ -1,8 +1,4 @@
-import type {
-
-  ClubValues,
-
-} from "../types/typesClub";
+import type { ClubValues } from "../types/typesClub";
 import type { Errors } from "../types/typesCustomer";
 import { checkRequired, validateCommonField } from "./validate/validateCommon";
 
@@ -120,9 +116,19 @@ export const validateClub = (values: ClubValues): Errors => {
     ...checkContacts(values),
   };
   const limits: Partial<Record<keyof ClubValues, number>> = {
-    code: 50, nameVi: 150, nameEn: 150, address: 150, taxCode: 20, phone: 20,
-    email: 150, website: 150, fanpage: 150, decision: 150,
-    industry: 150, field: 150, market: 150,
+    code: 50,
+    nameVi: 150,
+    nameEn: 150,
+    address: 150,
+    taxCode: 20,
+    phone: 20,
+    email: 150,
+    website: 150,
+    fanpage: 150,
+    decision: 150,
+    industry: 150,
+    field: 150,
+    market: 150,
   };
   Object.entries(limits).forEach(([key, limit]) => {
     const value = values[key as keyof ClubValues];
@@ -131,11 +137,23 @@ export const validateClub = (values: ClubValues): Errors => {
     }
   });
   values.contacts.forEach((contact, index) => {
-    if (!Object.values(contact).some((value) => value.trim())) return;
-    checkRequired(errors, `contacts.${index}.email`, contact.email, "Vui lòng nhập email người phụ trách.");
-    const contactLimits = { fullName: 150, position: 150, phone: 20, email: 254 };
+    const text = (value: unknown): string =>
+      typeof value === "string" ? value : "";
+    if (!Object.values(contact).some((value) => text(value).trim())) return;
+    checkRequired(
+      errors,
+      `contacts.${index}.email`,
+      text(contact.email),
+      "Vui lòng nhập email người phụ trách.",
+    );
+    const contactLimits = {
+      fullName: 150,
+      position: 150,
+      phone: 20,
+      email: 254,
+    };
     Object.entries(contactLimits).forEach(([key, limit]) => {
-      if (contact[key as keyof typeof contact].length > limit) {
+      if (text(contact[key as keyof typeof contact]).length > limit) {
         errors[`contacts.${index}.${key}`] = `Nội dung tối đa ${limit} ký tự.`;
       }
     });
