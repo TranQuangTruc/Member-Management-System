@@ -262,6 +262,17 @@ const Input = ({
               </button>
             )}
           </div>
+        ) : readOnly && type !== "password" ? (
+          <div
+            id={inputId}
+            role="textbox"
+            aria-readonly="true"
+            className={`${styles["input-element"]} ${styles["input-readonly"]} ${
+              error ? styles["input-error"] : ""
+            } ${strValue ? styles["input-filled"] : ""}`}
+          >
+            {strValue || "-"}
+          </div>
         ) : (
           <input
             className={`${styles["input-element"]} ${
