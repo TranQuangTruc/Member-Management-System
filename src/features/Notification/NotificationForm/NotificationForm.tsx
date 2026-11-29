@@ -9,6 +9,7 @@ import RecipientPicker from "../RecipientPicker/RecipientPicker";
 import { isValidNotificationEmail } from "../../../utils/validate/validateNotification";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { toast } from "../../../utils/toast";
+import { getErrorMessage } from "../../../services/apiHelper";
 import {
   channelOptions,
   sendModeOptions,
@@ -137,10 +138,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     try {
       await onSubmit(values);
     } catch (reason) {
-      const message =
-        reason instanceof Error
-          ? reason.message
-          : "Không thể tạo thông báo. Vui lòng thử lại.";
+      const message = getErrorMessage(
+        reason,
+        "Không thể tạo thông báo. Vui lòng thử lại!",
+      );
       setErrors((previous) => ({
         ...previous,
         submit: message,

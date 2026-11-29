@@ -23,6 +23,18 @@ export const isAbortError = (error: unknown): boolean =>
         (error as { name?: string }).name === "CancelError"),
   );
 
+// Chuẩn hóa thông báo lỗi hiển thị trên UI, chuyển lỗi mạng (Failed to fetch) sang fallback tiếng Việt.
+export const getErrorMessage = (error: unknown, fallback: string): string => {
+  const isNetworkError =
+    error instanceof TypeError ||
+    (error instanceof Error &&
+      /failed to fetch|networkerror|load failed/i.test(error.message));
+  if (!isNetworkError && error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+};
+
 // Gắn tín hiệu AbortSignal vào CancelablePromise để hủy yêu cầu khi cần
 export const withSignal = <T>(
   promise: CancelablePromise<T> | Promise<T>,

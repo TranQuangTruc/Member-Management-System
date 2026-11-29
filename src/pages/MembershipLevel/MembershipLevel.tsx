@@ -3,11 +3,16 @@ import { Link } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
-import { isAbortError, isNotFoundError } from "../../services/apiHelper";
+import {
+  getErrorMessage,
+  isAbortError,
+  isNotFoundError,
+} from "../../services/apiHelper";
 import { getMembershipLevels } from "../../services/membershipLevelService";
 import type { Level } from "../../types/typesLevel";
 import { formatMoneyInput } from "../../utils/formatCustomer";
 import { searchItems } from "../../utils/search";
+import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/info.png";
 import styles from "./LevelForm.module.css";
 
@@ -35,11 +40,12 @@ const MembershipLevel = () => {
         if (!active || controller.signal.aborted || isAbortError(err)) return;
         setLevelList([]);
         if (isNotFoundError(err)) return;
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Không thể tải danh sách hạng thành viên.",
+        const message = getErrorMessage(
+          err,
+          "Không thể tải danh sách hạng thành viên. Vui lòng thử lại!",
         );
+        setError(message);
+        toast.error(message);
       })
       .finally(() => {
         if (active && !controller.signal.aborted) {

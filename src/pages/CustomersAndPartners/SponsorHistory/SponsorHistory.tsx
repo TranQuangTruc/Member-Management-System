@@ -8,7 +8,7 @@ import Table, { type TableColumn } from "../../../components/Table/Table";
 import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 import { useTableParams } from "../../../hooks/useTableParams";
-import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
 import {
   downloadSponsor,
   getCountSponsor,
@@ -124,7 +124,7 @@ const handleDownloadAttachment = async (sponsorId: string, fileName: string) => 
     }
   } catch (error) {
     toast.error(
-      error instanceof Error ? error.message : "Không thể tải tệp tài trợ.",
+      getErrorMessage(error, "Không thể tải tệp tài trợ. Vui lòng thử lại!"),
     );
   }
 };

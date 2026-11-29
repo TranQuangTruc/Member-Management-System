@@ -9,6 +9,7 @@ import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { getActivities, removeActivity } from "../../services/apiActivity";
+import { getErrorMessage } from "../../services/apiHelper";
 import type { ActivityRecord } from "../../types/typesActivity";
 import type {
   MainContext,
@@ -86,7 +87,12 @@ const Activity = () => {
         setRecords([]);
         setTotal(0);
         setLoadError(true);
-        toast.error(err.message);
+        toast.error(
+          getErrorMessage(
+            err,
+            "Không thể tải danh sách hoạt động. Vui lòng thử lại!",
+          ),
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

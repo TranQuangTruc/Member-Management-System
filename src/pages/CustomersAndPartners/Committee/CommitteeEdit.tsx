@@ -5,7 +5,7 @@ import CommitteeForm from "./CommitteeForm";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import { CommitteeMemberFormState } from "../../../types/typesCommittee";
-import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
 import { toast } from "../../../utils/toast";
 
 // Đọc hội viên theo loginCode từ API và khởi tạo form chỉnh sửa.
@@ -43,9 +43,10 @@ const CommitteeEdit = () => {
         if (!active || controller.signal.aborted || isAbortError(err)) return;
         console.error("Lỗi lấy thông tin BCH để chỉnh sửa:", err);
         toast.error(
-          err instanceof Error
-            ? err.message
-            : "Không thể tải thông tin ban chấp hành.",
+          getErrorMessage(
+            err,
+            "Không thể tải thông tin ban chấp hành. Vui lòng thử lại!",
+          ),
         );
       } finally {
         if (active && !controller.signal.aborted) {

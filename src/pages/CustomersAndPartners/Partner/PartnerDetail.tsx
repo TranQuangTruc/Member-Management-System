@@ -7,7 +7,7 @@ import {
   extractAdditionalContacts,
   mapPartnerToForm,
 } from "../../../utils/mapper/mapperPartner";
-import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
 import { toast } from "../../../utils/toast";
 import { getPartnerByCode } from "../../../services/apiPartner";
 import type { Partner, PartnerType } from "../../../types/typesPartner";
@@ -40,9 +40,10 @@ const PartnerDetail = () => {
         if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Lỗi tải thông tin chi tiết đối tác:", err);
         toast.error(
-          err instanceof Error
-            ? err.message
-            : "Không thể tải thông tin chi tiết đối tác.",
+          getErrorMessage(
+            err,
+            "Không thể tải thông tin chi tiết đối tác. Vui lòng thử lại!",
+          ),
         );
       })
       .finally(() => {

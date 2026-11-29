@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { getErrorMessage } from "../services/apiHelper";
 import { toast } from "../utils/toast";
 
 export interface BaseCategoryDto {
@@ -30,10 +31,9 @@ const extractErrorMessage = (err: unknown, fallback: string): string => {
 
     if (anyErr.body?.message) return anyErr.body.message;
     if (anyErr.body?.title) return anyErr.body.title;
-    if (anyErr.message) return anyErr.message;
   }
 
-  return fallback;
+  return getErrorMessage(err, fallback);
 };
 
 export function useCategoryResource<

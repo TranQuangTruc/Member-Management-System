@@ -1,4 +1,5 @@
 import { toast } from "./toast";
+import { getErrorMessage } from "../services/apiHelper";
 
 const now = new Date();
 export const date = [
@@ -51,7 +52,7 @@ export const exportTableCsv = async <T>({
   } catch (err) {
     console.error("Lỗi xuất file CSV:", err);
     toast.error(
-      `Xuất file thất bại: ${err instanceof Error ? err.message : String(err)}`,
+      getErrorMessage(err, "Xuất file CSV thất bại. Vui lòng thử lại!"),
     );
   }
 };

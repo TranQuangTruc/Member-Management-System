@@ -13,6 +13,7 @@ import {
   getNotificationRecipientPage,
   getNotificationRecipientCount,
 } from "../../../services/apiNotificationRecipient";
+import { getErrorMessage } from "../../../services/apiHelper";
 import {
   notificationRecipientQuery,
   recipientFilterCode,
@@ -126,10 +127,10 @@ const RecipientPicker: React.FC<RecipientPickerProps> = ({
         onRecipientsLoaded?.(items);
       } catch (reason) {
         if (!controller.signal.aborted) {
-          const message =
-            reason instanceof Error
-              ? reason.message
-              : "Lấy danh sách người nhận thất bại.";
+          const message = getErrorMessage(
+            reason,
+            "Không thể tải danh sách người nhận. Vui lòng thử lại!",
+          );
           setResult(null);
           setLoadError(message);
           toast.error(message);

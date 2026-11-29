@@ -10,6 +10,7 @@ import type {
   SearchMember,
 } from "../../types/typesMembershipFee";
 import { getUnpaidFeeYears } from "../../services/apiPayment";
+import { getErrorMessage } from "../../services/apiHelper";
 import { search as searchMembers } from "../../services/apiSearch";
 import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";
@@ -87,9 +88,10 @@ const AddMembershipFeeForm = ({
         }
 
         toast.error(
-          error instanceof Error
-            ? error.message
-            : "Không thể tải danh sách thành viên.",
+          getErrorMessage(
+            error,
+            "Không thể tải danh sách thành viên. Vui lòng thử lại!",
+          ),
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -134,9 +136,10 @@ const AddMembershipFeeForm = ({
         }
 
         toast.error(
-          error instanceof Error
-            ? error.message
-            : "Không thể tải danh sách năm chưa đóng phí.",
+          getErrorMessage(
+            error,
+            "Không thể tải danh sách năm chưa đóng phí. Vui lòng thử lại!",
+          ),
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -222,9 +225,7 @@ const AddMembershipFeeForm = ({
       await onSubmit(payments);
     } catch (error) {
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Không thể thêm hội phí. Vui lòng thử lại.",
+        getErrorMessage(error, "Không thể thêm hội phí. Vui lòng thử lại!"),
       );
     } finally {
       setIsSubmitting(false);

@@ -8,7 +8,7 @@ import {
   getIndividualCustomer,
   putIndividualCustomer,
 } from "../../../services/apiIndividualCustomer";
-import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage, isAbortError } from "../../../services/apiHelper";
 import { toast } from "../../../utils/toast";
 
 // Trang chỉnh sửa khách hàng cá nhân theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
@@ -45,9 +45,10 @@ const IndividualEdit = () => {
         if (!active || controller.signal.aborted || isAbortError(err)) return;
         console.log(err);
         toast.error(
-          err instanceof Error
-            ? err.message
-            : "Không thể tải thông tin khách hàng cá nhân.",
+          getErrorMessage(
+            err,
+            "Không thể tải thông tin khách hàng cá nhân. Vui lòng thử lại!",
+          ),
         );
       } finally {
         if (active && !controller.signal.aborted) {

@@ -4,6 +4,7 @@ import TabNavigation from "../../../components/TabNavigation/TabNavigation";
 import type { ClubMemberDto, MemberKind } from "../../../types/typesClub";
 import type { SearchMemberDto } from "../../../services/apiMeeting";
 import { deleteClubMember } from "../../../services/apiClub";
+import { getErrorMessage } from "../../../services/apiHelper";
 import { usePermission } from "../../../hooks/usePermission";
 import { clubMemberTypes, loadMemberSearch } from "../../../utils/clubMembers";
 import { toast } from "../../../utils/toast";
@@ -47,7 +48,10 @@ const Members = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
         setRecords(members);
       } catch (error) {
         if (!controller.signal.aborted) {
-          const message = error instanceof Error ? error.message : "Không thể tải danh sách thành viên.";
+          const message = getErrorMessage(
+            error,
+            "Không thể tải danh sách thành viên câu lạc bộ. Vui lòng thử lại!",
+          );
           setError(message);
           toast.error(message);
         }

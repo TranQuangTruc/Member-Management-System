@@ -11,6 +11,7 @@ import type { SearchMemberDto } from "../../../services/apiMeeting";
 import type { MemberKind } from "../../../types/typesClub";
 import { addClubMembers, clubMemberCodes, clubMemberTypes, loadMemberSearch } from "../../../utils/clubMembers";
 import { toast } from "../../../utils/toast";
+import { getErrorMessage } from "../../../services/apiHelper";
 import { useClubs } from "../useClubs";
 import ClubNotice from "../ClubNotice";
 import styles from "../Club.module.css";
@@ -79,7 +80,10 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
         if (!controller.signal.aborted) setRecords(members);
       } catch (error) {
         if (!controller.signal.aborted) {
-          const message = error instanceof Error ? error.message : "Không thể tải danh sách thành viên.";
+          const message = getErrorMessage(
+            error,
+            "Không thể tải danh sách thành viên. Vui lòng thử lại!",
+          );
           setError(message);
           toast.error(message);
         }
@@ -126,7 +130,12 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
       }
     } catch (error) {
       if (active.current) {
-        toast.error(error instanceof Error ? error.message : "Không thể thêm thành viên.");
+        toast.error(
+          getErrorMessage(
+            error,
+            "Không thể thêm thành viên. Vui lòng thử lại!",
+          ),
+        );
         reload();
       }
     } finally {

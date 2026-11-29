@@ -25,6 +25,7 @@ import type {
   PaymentSummary,
 } from "../../types/typesMembershipFee";
 import { getPayments, createPayment } from "../../services/apiPayment";
+import { getErrorMessage } from "../../services/apiHelper";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
@@ -102,9 +103,10 @@ const MembershipFee = () => {
       setPaymentRecords([]);
       setLoadError(true);
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Lấy danh sách hội phí thất bại.",
+        getErrorMessage(
+          error,
+          "Không thể tải danh sách hội phí. Vui lòng thử lại!",
+        ),
       );
     } finally {
       if (!signal?.aborted) {

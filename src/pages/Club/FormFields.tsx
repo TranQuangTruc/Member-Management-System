@@ -19,6 +19,7 @@ import { formatPhoneInput } from "../../utils/formatCustomer";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Club.module.css";
 import { toast } from "../../utils/toast";
+import { getErrorMessage } from "../../services/apiHelper";
 import DeleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
 export type Field = {
@@ -258,7 +259,12 @@ export const FormShell = ({
           if (error) toast.error(error);
         } catch (error) {
           if (!(error instanceof Error && error.name === "AbortError")) {
-            toast.error(error instanceof Error ? error.message : "Không thể lưu dữ liệu.");
+            toast.error(
+              getErrorMessage(
+                error,
+                "Không thể lưu dữ liệu. Vui lòng thử lại!",
+              ),
+            );
           }
         } finally {
           submitting.current = false;

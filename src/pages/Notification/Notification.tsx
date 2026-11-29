@@ -24,6 +24,7 @@ import {
   deleteNotification,
   getNotifications,
 } from "../../services/apiNotification";
+import { getErrorMessage } from "../../services/apiHelper";
 import { toDateKey } from "../../utils/date";
 import {
   formatSendTime,
@@ -97,10 +98,10 @@ const Notification: React.FC = () => {
       if (!signal?.aborted) setItems(next);
     } catch (reason) {
       if (!signal?.aborted) {
-        const message =
-          reason instanceof Error
-            ? reason.message
-            : "Lấy danh sách thông báo thất bại.";
+        const message = getErrorMessage(
+          reason,
+          "Không thể tải danh sách thông báo. Vui lòng thử lại!",
+        );
         setItems([]);
         setLoadError(message);
         toast.error(message);
@@ -161,7 +162,7 @@ const Notification: React.FC = () => {
       await loadItems();
     } catch (reason) {
       toast.error(
-        reason instanceof Error ? reason.message : "Không thể xóa thông báo.",
+        getErrorMessage(reason, "Không thể xóa thông báo. Vui lòng thử lại!"),
       );
     } finally {
       setDeleting(false);

@@ -3,7 +3,7 @@ import { getClubs, getClubByCode } from "../../services/apiClub";
 import type { ClubRecord } from "../../types/typesClub";
 import { mapApiToFormClub } from "../../utils/mapper/mapperClub";
 import { toast } from "../../utils/toast";
-import { isNotFoundError } from "../../services/apiHelper";
+import { getErrorMessage, isNotFoundError } from "../../services/apiHelper";
 
 // Dùng cùng nguồn API cho danh sách, chi tiết và kiểm tra mã khi thêm Club.
 export const useClubs = (enabled = true, code?: string) => {
@@ -32,7 +32,12 @@ export const useClubs = (enabled = true, code?: string) => {
         if (!controller.signal.aborted) setClubs(records.map(mapApiToFormClub));
       } catch (requestError) {
         if (!controller.signal.aborted) {
-          const message = requestError instanceof Error ? requestError.message : "Không thể tải câu lạc bộ.";
+          const message = getErrorMessage(
+            requestError,
+            code
+              ? "Không thể tải thông tin câu lạc bộ. Vui lòng thử lại!"
+              : "Không thể tải danh sách câu lạc bộ. Vui lòng thử lại!",
+          );
           setError(message);
           setNotFound(isNotFoundError(requestError));
           toast.error(message);

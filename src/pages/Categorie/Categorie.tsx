@@ -28,7 +28,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { searchItems } from "../../utils/search";
 import { toast } from "../../utils/toast";
-import { isAbortError } from "../../services/apiHelper";
+import { getErrorMessage, isAbortError } from "../../services/apiHelper";
 import { useTableParams } from "../../hooks/useTableParams";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import infoIcon from "../../assets/icons/fi_info.svg";
@@ -955,9 +955,10 @@ export const FieldPage = ({ mode }: { mode: CategoryFormMode }) => {
       .catch((err) => {
         if (!isAbortError(err) && !controller.signal.aborted) {
           toast.error(
-            err instanceof Error
-              ? err.message
-              : "Không thể tải thông tin lĩnh vực.",
+            getErrorMessage(
+              err,
+              "Không thể tải thông tin lĩnh vực. Vui lòng thử lại!",
+            ),
           );
           setNotFound(true);
           setLoadingDetail(false);
