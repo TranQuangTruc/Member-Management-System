@@ -74,8 +74,9 @@ export const getCountPartner = async ({
       searchText?.trim() || WILDCARD,
     );
     const data = await withSignal(promise, signal);
-    if (typeof data === "number") return data;
-    return data?.count ?? data?.total ?? 0;
+    const count = typeof data === "number" ? data : data?.count ?? data?.total;
+    if (typeof count !== "number") throw new Error("Số lượng đối tác không hợp lệ.");
+    return count;
   } catch (error) {
     return handleApiError(error, "Lấy số lượng đối tác thất bại");
   }
@@ -91,6 +92,7 @@ export const addPartnerApi = async (partner: Partner): Promise<Partner> => {
             payload as CustomerPartner,
           )
         : await PartnerService.postApiPartner(payload as IndividualPartner);
+    if (dataResult === false) throw new Error("Thêm đối tác thất bại");
     if (
       dataResult &&
       typeof dataResult === "object" &&
@@ -130,6 +132,7 @@ export const updatePartnerApi = async (
             loginCode,
             payload as IndividualPartner,
           );
+    if (data === false) throw new Error("Cập nhật đối tác thất bại");
     if (
       data &&
       typeof data === "object" &&

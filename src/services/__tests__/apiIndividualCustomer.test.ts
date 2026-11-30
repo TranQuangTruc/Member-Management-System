@@ -98,6 +98,16 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
   // 2. getCountIndividual
   // ---------------------------------------------------------------------------
   describe("getCountIndividual()", () => {
+    test.each([0, { count: 0 }, { total: 0 }])("tổng 0 hợp lệ ở response %j", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountIndividual()).resolves.toBe(0);
+    });
+
+    test.each([null, {}, { count: "28" }, { total: "28" }])("count sai dạng %j không được thành tổng giả", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountIndividual()).rejects.toThrow();
+    });
+
     test("2.1 Thành công: Trả về số lượng count { count: 28 }", async () => {
       global.fetch = jest
         .fn()
@@ -174,6 +184,21 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
       email: "d@gmail.com",
     } as any;
 
+    test("POST trả false không được báo đã tạo khách hàng cá nhân", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(addIndividualCustomer(mockForm)).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
+    test("POST nhận ACK dạng text/plain mà không cần JSON", async () => {
+      const response = createMockResponse({ body: "Added" });
+      response.headers.set("Content-Type", "text/plain");
+      global.fetch = jest.fn().mockResolvedValue(response);
+      await expect(addIndividualCustomer(mockForm)).resolves.toBe("Added");
+    });
+
     test("4.1 Thành công: Khi server trả về text 'Added'", async () => {
       global.fetch = jest
         .fn()
@@ -227,6 +252,14 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
       fullName: "Lê Văn C Cập Nhật",
     } as any;
 
+    test("PUT trả false không được báo cập nhật khách hàng cá nhân thành công", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(putIndividualCustomer(mockForm)).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
     test("5.1 Thành công: Khi server trả về { msg: 'Updated' }", async () => {
       global.fetch = jest
         .fn()
@@ -261,6 +294,14 @@ describe("Tab 3: Khách Hàng Cá Nhân - apiIndividualCustomer.ts (Tiêu chuẩ
   // 6. deleteIndividualCustomer (Xóa)
   // ---------------------------------------------------------------------------
   describe("deleteIndividualCustomer()", () => {
+    test("backend trả false không được phát Toast xóa thành công", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(deleteIndividualCustomer("CN01")).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
     test("6.1 Thành công: Khi server trả về JSON xác nhận", async () => {
       global.fetch = jest
         .fn()

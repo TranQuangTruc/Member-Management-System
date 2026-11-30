@@ -15,7 +15,7 @@ import { usePermission } from "../../hooks/usePermission";
 import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
-import { useClubs } from "./useClubs";
+import { useClubs } from "../../hooks/useClubs";
 import styles from "./Club.module.css";
 
 const basicFields: Field[] = [

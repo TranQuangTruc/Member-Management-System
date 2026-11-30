@@ -64,6 +64,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsOpen(false);
+        triggerRef.current?.focus();
       }
     };
     //đóng menu lại khi trang cuộn và thay đổi kích thước
@@ -84,6 +85,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
   // xử lý khi người dùng họn 1 hành động
   const handleSelect = (item: ActionMenuOption) => {
     setIsOpen(false);
+    triggerRef.current?.focus();
     onSelect?.(item.key);
 
     if (item.path) {

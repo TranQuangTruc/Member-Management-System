@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { extractReasonFromBody, isAbortError, withSignal } from "../services/apiHelper";
 import { toast } from "../utils/toast";
 
 export interface BaseCategoryDto {
@@ -21,19 +22,10 @@ export interface CategoryResourceOptions<
   remove?: (code: string) => Promise<unknown>;
 }
 
+// Lấy lý do lỗi dùng chung, không đưa HTML hoặc object vào Toast.
 const extractErrorMessage = (err: unknown, fallback: string): string => {
-  if (err && typeof err === "object") {
-    const anyErr = err as {
-      body?: { message?: string; title?: string };
-      message?: string;
-    };
-
-    if (anyErr.body?.message) return anyErr.body.message;
-    if (anyErr.body?.title) return anyErr.body.title;
-    if (anyErr.message) return anyErr.message;
-  }
-
-  return fallback;
+  const body = err && typeof err === "object" && "body" in err ? err.body : undefined;
+  return extractReasonFromBody(body) || extractReasonFromBody(err) || fallback;
 };
 
 export function useCategoryResource<
@@ -55,15 +47,38 @@ export function useCategoryResource<
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const mounted = useRef(true);
+  const loadController = useRef<AbortController | null>(null);
+  // Chặn nhấn hai lần trước khi React kịp cập nhật submitting.
+  const actionPending = useRef(false);
 
+  // Hủy cả lượt tải thủ công và chặn cập nhật sau khi rời màn hình.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      loadController.current?.abort();
+    };
+  }, []);
+
+  // Chỉ lượt tải mới nhất còn hoạt động được cập nhật danh sách.
   const reload = useCallback(
     async (signal?: AbortSignal) => {
+      if (!mounted.current || signal?.aborted) return;
+      loadController.current?.abort();
+      const controller = new AbortController();
+      loadController.current = controller;
+      const abort = () => controller.abort();
+      signal?.addEventListener("abort", abort, { once: true });
       setLoading(true);
       setError(null);
 
       try {
-        const rawList = await list(signal);
-        if (signal?.aborted) return;
+        const rawList = await withSignal(list(controller.signal), controller.signal);
+        if (!mounted.current || controller.signal.aborted || loadController.current !== controller) return;
+        if (rawList != null && !Array.isArray(rawList)) {
+          throw new Error(`Dữ liệu danh sách ${resourceLabel} không hợp lệ.`);
+        }
 
         const mapped = Array.isArray(rawList)
           ? rawList.map((item, idx) => mapItem(item, idx))
@@ -72,7 +87,7 @@ export function useCategoryResource<
         setItems(mapped);
         setHasLoaded(true);
       } catch (err) {
-        if (signal?.aborted || (err as Error)?.name === "AbortError") return;
+        if (!mounted.current || loadController.current !== controller || controller.signal.aborted || isAbortError(err)) return;
 
         const message = extractErrorMessage(
           err,
@@ -82,34 +97,54 @@ export function useCategoryResource<
         setError(message);
         toast.error(message);
       } finally {
-        if (!signal?.aborted) {
-          setLoading(false);
+        signal?.removeEventListener("abort", abort);
+        if (loadController.current === controller) {
+          loadController.current = null;
+          if (mounted.current) setLoading(false);
         }
       }
     },
     [list, mapItem, resourceLabel],
   );
 
+  // Quay lại tab phải được thử tải lại danh sách đã lỗi.
   useEffect(() => {
-    if (!enabled || hasLoaded) return;
+    if (!enabled && error) setHasLoaded(false);
+  }, [enabled, error]);
+
+  useEffect(() => {
+    if (!enabled) {
+      if (loadController.current) {
+        loadController.current.abort();
+        setHasLoaded(false);
+      }
+      setLoading(false);
+      return;
+    }
+    if (hasLoaded) return;
 
     const controller = new AbortController();
     void reload(controller.signal);
     return () => controller.abort();
   }, [enabled, hasLoaded, reload]);
 
+  // Thêm và tải lại danh sách; kết quả trả về phản ánh thao tác ghi.
   const createItem = useCallback(
     async (payload: TCreatePayload): Promise<boolean> => {
-      if (!create) return false;
+      if (!create || !mounted.current || actionPending.current) return false;
+      actionPending.current = true;
       setSubmitting(true);
       setActionError(null);
 
       try {
-        await create(payload);
+        const saved = await create(payload);
+        if (saved === false) throw new Error(`Thêm ${resourceLabel} thất bại.`);
+        if (!mounted.current) return true;
         await reload();
-        toast.success(`Đã thêm ${resourceLabel} thành công.`);
+        if (mounted.current) toast.success(`Đã thêm ${resourceLabel} thành công.`);
         return true;
       } catch (err) {
+        if (!mounted.current || isAbortError(err)) return false;
         const message = extractErrorMessage(
           err,
           `Thêm ${resourceLabel} thất bại.`,
@@ -118,24 +153,30 @@ export function useCategoryResource<
         toast.error(message);
         return false;
       } finally {
-        setSubmitting(false);
+        actionPending.current = false;
+        if (mounted.current) setSubmitting(false);
       }
     },
     [create, reload, resourceLabel],
   );
 
+  // Cập nhật đúng mã và chỉ mở lại thao tác khi refresh kết thúc.
   const updateItem = useCallback(
     async (code: string, payload: TUpdatePayload): Promise<boolean> => {
-      if (!update) return false;
+      if (!update || !mounted.current || actionPending.current) return false;
+      actionPending.current = true;
       setSubmitting(true);
       setActionError(null);
 
       try {
-        await update(code, payload);
+        const saved = await update(code, payload);
+        if (saved === false) throw new Error(`Cập nhật ${resourceLabel} thất bại.`);
+        if (!mounted.current) return true;
         await reload();
-        toast.success(`Đã cập nhật ${resourceLabel} thành công.`);
+        if (mounted.current) toast.success(`Đã cập nhật ${resourceLabel} thành công.`);
         return true;
       } catch (err) {
+        if (!mounted.current || isAbortError(err)) return false;
         const message = extractErrorMessage(
           err,
           `Cập nhật ${resourceLabel} thất bại.`,
@@ -144,24 +185,30 @@ export function useCategoryResource<
         toast.error(message);
         return false;
       } finally {
-        setSubmitting(false);
+        actionPending.current = false;
+        if (mounted.current) setSubmitting(false);
       }
     },
     [update, reload, resourceLabel],
   );
 
+  // Xóa theo mã, không báo thành công khi callback từ chối thao tác.
   const deleteItem = useCallback(
     async (code: string): Promise<boolean> => {
-      if (!remove) return false;
+      if (!remove || !mounted.current || actionPending.current) return false;
+      actionPending.current = true;
       setSubmitting(true);
       setActionError(null);
 
       try {
-        await remove(code);
+        const removed = await remove(code);
+        if (removed === false) throw new Error(`Xóa ${resourceLabel} thất bại.`);
+        if (!mounted.current) return true;
         await reload();
-        toast.success(`Đã xóa ${resourceLabel} thành công.`);
+        if (mounted.current) toast.success(`Đã xóa ${resourceLabel} thành công.`);
         return true;
       } catch (err) {
+        if (!mounted.current || isAbortError(err)) return false;
         const message = extractErrorMessage(
           err,
           `Xóa ${resourceLabel} thất bại.`,
@@ -170,7 +217,8 @@ export function useCategoryResource<
         toast.error(message);
         return false;
       } finally {
-        setSubmitting(false);
+        actionPending.current = false;
+        if (mounted.current) setSubmitting(false);
       }
     },
     [remove, reload, resourceLabel],

@@ -9,7 +9,7 @@ import { toast } from "../../utils/toast";
 import { deleteClub } from "../../services/apiClub";
 import ClubList from "./ClubList";
 import ClubImport from "./ClubImport";
-import { useClubs } from "./useClubs";
+import { useClubs } from "../../hooks/useClubs";
 import styles from "./Club.module.css";
 
 const csvHeaders = [

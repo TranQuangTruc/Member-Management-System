@@ -18,6 +18,7 @@ export const addEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
     const result = await EnterpriseCustomerService.postApiEnterpriseCustomer(
       data
     );
+    if (result === false) throw new Error("Thêm khách hàng doanh nghiệp thất bại");
     if (result && !result.loginCode && result.nameVi) {
       throw new ApiStatusError(result.nameVi, 400);
     }
@@ -61,6 +62,7 @@ export const putEnterpriseCustomer = async (customer: EnterpriseFormValues) => {
       customer.loginCode,
       data
     );
+    if (result === false) throw new Error("Cập nhật khách hàng doanh nghiệp thất bại");
     toast.success(`${data.loginCode} - ${data.nameVi}`, "Đã cập nhập");
     invalidateCategoryCache(["enterprises"]);
     return result ?? { msg: "Updated" };
@@ -139,8 +141,9 @@ export const getCountEnterprise = async ({
       searchText?.trim() || WILDCARD
     );
     const data = await withSignal(promise, signal);
-    if (typeof data === "number") return data;
-    return data?.count ?? data?.total ?? 0;
+    const count = typeof data === "number" ? data : data?.count ?? data?.total;
+    if (typeof count !== "number") throw new Error("Số lượng khách hàng doanh nghiệp không hợp lệ.");
+    return count;
   } catch (error) {
     return handleApiError(error, "Phân trang thất bại");
   }
@@ -152,6 +155,7 @@ export const deleteEnterpriseCustomer = async (loginCode: string) => {
     const res = await EnterpriseCustomerService.deleteApiEnterpriseCustomer(
       loginCode
     );
+    if (res === false) throw new Error("Không thể xóa khách hàng doanh nghiệp.");
     toast.success(`Đã xóa khách hàng doanh nghiệp ${loginCode}`);
     invalidateCategoryCache(["enterprises"]);
     return res ?? { success: true };

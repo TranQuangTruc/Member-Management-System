@@ -71,6 +71,7 @@ function Table<T>({
     record: T,
     index: number,
   ) => {
+    if (e.target !== e.currentTarget) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onRowClick?.(record, index);

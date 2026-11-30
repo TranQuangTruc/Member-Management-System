@@ -10,7 +10,7 @@ import { toast } from "../../../utils/toast";
 import { mapClubMember, mapMemberKind } from "../../../utils/mapper/mapperClub";
 import ClubList from "../ClubList";
 import ClubNotice from "../ClubNotice";
-import { useClubs } from "../useClubs";
+import { useClubs } from "../../../hooks/useClubs";
 import styles from "../Club.module.css";
 
 // Ưu tiên members từ Club; chỉ tra cứu Search khi response còn trả mã thành viên.

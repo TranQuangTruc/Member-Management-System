@@ -97,7 +97,8 @@ export const deleteNotification = async (id: string): Promise<boolean> => {
     throw new Error("Mã thông báo không hợp lệ.");
   }
   try {
-    await NotificationService.deleteApiNotification(numericId);
+    const deleted = await NotificationService.deleteApiNotification(numericId);
+    if (deleted === false) throw new Error("Không thể xóa thông báo.");
     return true;
   } catch (error) {
     return handleApiError(error, "Xóa thông báo thất bại.");
