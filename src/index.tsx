@@ -16,7 +16,7 @@ OpenAPI.TOKEN = async () =>
   "";
 
 async function enableMocking() {
-  // Khởi chạy MSW và duy trì Service Worker luôn thức khi ở môi trường dev
+  // Khởi chạy MSW khi đang ở môi trường dev và cờ REACT_APP_ENABLE_MSW chưa tắt.
   if (process.env.NODE_ENV !== "development") {
     return;
   }
@@ -27,30 +27,16 @@ async function enableMocking() {
   await worker.start({
     onUnhandledRequest: "bypass",
   });
-
-  // Gửi heartbeat định kỳ 20 giây để trình duyệt không cho Service Worker đi ngủ
-  setInterval(() => {
-    if (navigator.serviceWorker?.controller) {
-      navigator.serviceWorker.controller.postMessage("PING");
-    }
-  }, 20000);
-
-  // Đánh thức lại Service Worker ngay khi người dùng mở lại tab
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && navigator.serviceWorker?.controller) {
-      navigator.serviceWorker.controller.postMessage("PING");
-    }
-  });
 }
 
 enableMocking().then(() => {
   const root = ReactDOM.createRoot(
-    document.getElementById("root") as HTMLElement,
+    document.getElementById("root") as HTMLElement
   );
   root.render(
     <React.StrictMode>
       <App />
-    </React.StrictMode>,
+    </React.StrictMode>
   );
   reportWebVitals();
 });

@@ -9,7 +9,7 @@ import { toast } from "../../utils/toast";
 import { deleteClub } from "../../services/apiClub";
 import ClubList from "./ClubList";
 import ClubImport from "./ClubImport";
-import { useClubs } from "./useClubs";
+import { useClubs } from "../../hooks/useClubs";
 import styles from "./Club.module.css";
 
 const csvHeaders = [
@@ -22,9 +22,13 @@ const csvHeaders = [
 ];
 // Tìm kiếm và phân trang trên toàn bộ danh sách Club do backend trả về.
 const Club = () => {
-  const { hasPermission } = usePermission();
+  const { hasPermission, hasAllPermissions } = usePermission();
+  const canView = hasPermission("2.1");
+  const canCreate = hasAllPermissions(["2.1", "2.5"]);
+  const canDelete = hasAllPermissions(["2.1", "2.2"]);
+  const canManageMembers = hasAllPermissions(["2.1", "2.4"]);
   const [csvFile, setCsvFile] = useState<File | null>(null);
-  const { clubs, loading, error, reload } = useClubs(hasPermission("2.1"));
+  const { clubs, loading, error, reload } = useClubs(canView);
   const { industries: industryOptions, fields: fieldOptions, markets: marketOptions, loading: categoriesLoading } =
     useCategoryOptions({ industries: true, fields: true, markets: true });
 
@@ -37,7 +41,7 @@ const Club = () => {
   }, [reload]);
   // Chỉ nhận CSV và kiểm tra mã trùng khi dữ liệu Club, danh mục đã tải xong.
   const uploadCsv = (file: File) => {
-    if (!hasPermission("2.5")) { toast.error("Bạn không có quyền thêm câu lạc bộ."); return; }
+    if (!canCreate) { toast.error("Bạn không có quyền thêm câu lạc bộ."); return; }
     if (!/\.csv$/i.test(file.name)) { toast.error("Vui lòng chọn file .csv."); return; }
     if (loading || categoriesLoading) { toast.info("Vui lòng chờ tải dữ liệu câu lạc bộ và danh mục."); return; }
     if (error) { toast.error("Chưa tải được câu lạc bộ để kiểm tra mã trùng."); return; }
@@ -112,27 +116,31 @@ const Club = () => {
         },
       ]}
       menu={(club) => [
-        {
-          key: "detail",
-          label: "Chi tiết câu lạc bộ",
-          path: `/clubs/${encodeURIComponent(club.id)}`,
-        },
-        {
-          key: "members",
-          label: "Danh sách thành viên",
-          path: `/clubs/${encodeURIComponent(club.id)}/members`,
-        },
-        ...(hasPermission("2.2")
+        ...(canView
+          ? [{
+            key: "detail",
+            label: "Chi tiết câu lạc bộ",
+            path: `/clubs/${encodeURIComponent(club.id)}`,
+          }]
+          : []),
+        ...(canManageMembers
+          ? [{
+            key: "members",
+            label: "Danh sách thành viên",
+            path: `/clubs/${encodeURIComponent(club.id)}/members`,
+          }]
+          : []),
+        ...(canDelete
           ? [{ key: "delete", label: "Xóa", danger: true }]
           : []),
       ]}
       addPath="/clubs/new"
-      canCreate={hasPermission("2.5")}
+      canCreate={canCreate}
       onUpload={uploadCsv}
-      canExport={hasPermission("2.1")}
+      canExport={canView}
       deleteMessage="Bạn có muốn xóa câu lạc bộ này?"
       onDelete={async (club) => {
-        if (!hasPermission("2.2")) throw new Error("Bạn không có quyền xóa câu lạc bộ.");
+        if (!canDelete) throw new Error("Bạn không có quyền xóa câu lạc bộ.");
         const deleted = await deleteClub(club.code);
         if (deleted) {
           toast.success("Đã xóa câu lạc bộ thành công.");

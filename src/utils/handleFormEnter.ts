@@ -16,6 +16,17 @@ const NON_TEXT_TYPES = [
   "image",
 ];
 
+// Ô có phím ↑/↓ dùng để tăng giảm giá trị nên không dùng để chuyển trường
+const NATIVE_ARROW_TYPES = [
+  "number",
+  "date",
+  "time",
+  "datetime-local",
+  "month",
+  "week",
+  "range",
+];
+
 // Các phần tử được coi là "trường" khi chuyển bằng ↑/↓/Enter
 const FIELD_SELECTOR = [
   'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"])',
@@ -125,6 +136,12 @@ export const createFormKeyDown =
     // Radio ←/→: giữ hành vi mặc định của trình duyệt
     // ↑/↓ trên Input / Radio / Checkbox / Select đóng: trường trước / tiếp theo
     if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      if (
+        target instanceof HTMLInputElement &&
+        NATIVE_ARROW_TYPES.includes(target.type)
+      ) {
+        return;
+      }
       const { stops, index } = findStop(form, target);
       if (index === -1) return;
       e.preventDefault();
@@ -134,7 +151,11 @@ export const createFormKeyDown =
     }
     // Enter trên Input: kiểm tra bắt buộc, hợp lệ thì sang trường tiếp theo
     if (e.key === "Enter" && isTextInput(target)) {
-      if (target.readOnly || target.disabled) return;
+      if (target.disabled) return;
+      if (target.readOnly) {
+        e.preventDefault(); // không để Enter trên ô chỉ đọc gửi form
+        return;
+      }
       const isValid = validateField ? validateField(target.name, target) : true;
       if (!isValid) {
         e.preventDefault(); // giữ focus tại trường
@@ -157,6 +178,8 @@ export const createFormKeyDown =
 //Login
 export const handleFormEnter = (e: KeyboardEvent<HTMLFormElement>) => {
   if (e.key !== "Enter") return;
+  // Đang gõ bằng bộ gõ hoặc component con đã xử lý
+  if (e.defaultPrevented || e.nativeEvent.isComposing) return;
   const target = e.target;
   if (!(target instanceof HTMLInputElement)) return;
   // Bỏ qua các input không cần chuyển focus
@@ -175,7 +198,9 @@ export const handleFormEnter = (e: KeyboardEvent<HTMLFormElement>) => {
     form.querySelectorAll<HTMLInputElement>(
       'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([disabled]):not([readonly])',
     ),
-  ).filter((field) => field.tabIndex !== -1);
+  ).filter(
+    (field) => field.tabIndex !== -1 && field.getClientRects().length > 0,
+  );
   const index = fields.indexOf(target);
   if (index === -1) return;
   // Còn ô tiếp theo thì chuyển focus

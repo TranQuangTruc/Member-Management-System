@@ -38,11 +38,12 @@ function Checkbox({
   const inputId = id ?? generatedId;
   const errorId = error ? `${generatedErrorId}-error` : undefined;
 
+  // Native click tự xóa mixed state; đồng bộ lại theo prop ở mỗi lần render.
   useEffect(() => {
     if (inputRef.current) {
       inputRef.current.indeterminate = indeterminate;
     }
-  }, [indeterminate]);
+  });
 
   const checkboxClassName = [
     styles.checkbox,

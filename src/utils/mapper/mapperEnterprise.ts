@@ -1,4 +1,7 @@
-import { EnterpriseFormValues, Gender as FormGender } from "../../types/typesCustomer";
+import {
+  EnterpriseFormValues,
+  Gender as FormGender,
+} from "../../types/typesCustomer";
 import {
   EnterpriseCustomer,
   Contact as ApiContact,
@@ -11,9 +14,10 @@ import {
 } from "../formatCustomer";
 
 export type EnterpriseBackendDto = EnterpriseCustomer;
-export type EnterpriseContactBackendDto = ApiContact;
 
-export const mapFormToApi = (dataFe: EnterpriseFormValues): EnterpriseCustomer => {
+export const mapFormToApi = (
+  dataFe: EnterpriseFormValues,
+): EnterpriseCustomer => {
   // Chuyển dữ liệu form doanh nghiệp sang payload API EnterpriseCustomer
   const { password, ...rest } = dataFe;
   const handleGender = (gender: FormGender): ApiGender | undefined => {
@@ -67,7 +71,9 @@ export const mapFormToApi = (dataFe: EnterpriseFormValues): EnterpriseCustomer =
     contacts: contactsList,
     leader: leaderContact,
     markets: Array.isArray(dataFe.markets) ? dataFe.markets : [],
-    targetCustomers: Array.isArray(dataFe.targetCustomers) ? dataFe.targetCustomers : [],
+    targetCustomers: Array.isArray(dataFe.targetCustomers)
+      ? dataFe.targetCustomers
+      : [],
     clubs: Array.isArray(dataFe.clubs) ? dataFe.clubs : [],
     isActive: Boolean(dataFe.isActive),
   };

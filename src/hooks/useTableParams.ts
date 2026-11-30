@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import debounce from "lodash/debounce";
 
@@ -9,22 +9,39 @@ export interface UseTableParamsOptions<T extends Record<string, string>> {
   maxWaitMs?: number;
 }
 
+// Giữ số trang nguyên dương, dùng mặc định nếu đầu vào không hợp lệ.
+const normalizePage = (value: number, fallback = 1) =>
+  Number.isInteger(value) && value > 0 ? value : fallback;
+
 // Hook đồng bộ phân trang, tìm kiếm và bộ lọc với query params trên URL.
 export const useTableParams = <T extends Record<string, string>>({
-  defaultPage = 1,
+  defaultPage: configuredPage = 1,
   defaultFilters = {} as T,
   searchDebounceMs = 400,
   maxWaitMs = 3000,
 }: UseTableParamsOptions<T> = {}) => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const defaultPage = normalizePage(configuredPage);
 
-  const page = useMemo(() => {
-    const raw = Number(searchParams.get("page"));
-    return Math.max(1, Number.isInteger(raw) && raw > 0 ? raw : defaultPage);
-  }, [searchParams, defaultPage]);
+  const page = useMemo(
+    () => normalizePage(Number(searchParams.get("page")), defaultPage),
+    [searchParams, defaultPage],
+  );
 
   const search = searchParams.get("search") || "";
   const [searchInput, setSearchInputState] = useState(search);
+  const paramsRef = useRef(searchParams);
+  const setParamsRef = useRef(setSearchParams);
+
+  // Gộp các thay đổi cùng lượt trước khi router kịp render URL mới.
+  const updateParams = useCallback(
+    (updater: (current: URLSearchParams) => URLSearchParams) => {
+      const next = updater(paramsRef.current);
+      paramsRef.current = next;
+      setParamsRef.current(next, { replace: true });
+    },
+    [],
+  );
 
   useEffect(() => {
     setSearchInputState(search);
@@ -44,30 +61,30 @@ export const useTableParams = <T extends Record<string, string>>({
   // Cập nhật số trang hiện tại vào URL params.
   const setPage = useCallback(
     (updater: number | ((prev: number) => number)) => {
-      setSearchParams(
+      updateParams(
         (prev) => {
-          const current = Math.max(1, Number(prev.get("page")) || defaultPage);
+          const current = normalizePage(Number(prev.get("page")), defaultPage);
           const nextVal =
             typeof updater === "function" ? updater(current) : updater;
+          const nextPage = normalizePage(nextVal, defaultPage);
           const next = new URLSearchParams(prev);
-          if (nextVal <= 1) {
+          if (nextPage === defaultPage) {
             next.delete("page");
           } else {
-            next.set("page", String(nextVal));
+            next.set("page", String(nextPage));
           }
           return next;
         },
-        { replace: true },
       );
     },
-    [defaultPage, setSearchParams],
+    [defaultPage, updateParams],
   );
 
   const debouncedSetSearch = useMemo(
     () =>
       debounce(
         (val: string) => {
-          setSearchParams(
+          updateParams(
             (prev) => {
               const next = new URLSearchParams(prev);
               const trimmed = val.trim();
@@ -79,14 +96,24 @@ export const useTableParams = <T extends Record<string, string>>({
               next.delete("page");
               return next;
             },
-            { replace: true },
           );
         },
         searchDebounceMs,
         maxWaitMs ? { maxWait: maxWaitMs } : undefined,
       ),
-    [searchDebounceMs, maxWaitMs, setSearchParams],
+    [searchDebounceMs, maxWaitMs, updateParams],
   );
+
+  // Điều hướng ngoài hook phải bỏ từ khóa nhập dở và nhận URL mới.
+  useEffect(() => {
+    const externalChange = paramsRef.current.toString() !== searchParams.toString();
+    paramsRef.current = searchParams;
+    setParamsRef.current = setSearchParams;
+    if (externalChange) {
+      debouncedSetSearch.cancel();
+      setSearchInputState(search);
+    }
+  }, [searchParams, setSearchParams, search, debouncedSetSearch]);
 
   useEffect(() => {
     return () => {
@@ -108,10 +135,10 @@ export const useTableParams = <T extends Record<string, string>>({
     debouncedSetSearch.flush();
   }, [debouncedSetSearch]);
 
-  // Cập nhật giá trị của một tiêu chí lọc và reset về trang 1.
+  // Cập nhật một tiêu chí lọc và đặt lại trang về mặc định.
   const setFilter = useCallback(
     (key: keyof T, val: string) => {
-      setSearchParams(
+      updateParams(
         (prev) => {
           const next = new URLSearchParams(prev);
           const defaultVal = defaultFilters[key] ?? "";
@@ -123,15 +150,14 @@ export const useTableParams = <T extends Record<string, string>>({
           next.delete("page");
           return next;
         },
-        { replace: true },
       );
     },
-    [defaultFilters, setSearchParams],
+    [defaultFilters, updateParams],
   );
 
   const setMultipleFilters = useCallback(
     (updates: Partial<T>) => {
-      setSearchParams(
+      updateParams(
         (prev) => {
           const next = new URLSearchParams(prev);
 
@@ -149,15 +175,16 @@ export const useTableParams = <T extends Record<string, string>>({
           next.delete("page");
           return next;
         },
-        { replace: true },
       );
     },
-    [defaultFilters, setSearchParams],
+    [defaultFilters, updateParams],
   );
 
   // Đặt lại toàn bộ tìm kiếm, bộ lọc và số trang về mặc định.
   const resetAll = useCallback(() => {
-    setSearchParams(
+    debouncedSetSearch.cancel();
+    setSearchInputState("");
+    updateParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         next.delete("page");
@@ -167,9 +194,8 @@ export const useTableParams = <T extends Record<string, string>>({
         }
         return next;
       },
-      { replace: true },
     );
-  }, [defaultFilters, setSearchParams]);
+  }, [debouncedSetSearch, defaultFilters, updateParams]);
 
   return {
     page,

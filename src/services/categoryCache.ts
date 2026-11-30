@@ -87,8 +87,11 @@ export const fetchCategoryWithCache = <T extends unknown[]>(
   const controller = new AbortController();
   const promise = fetcher(controller.signal)
     .then((data) => {
-      entry.data = data;
-      entry.updatedAt = Date.now();
+      // Request đã bị invalidate không được ghi đè dữ liệu cache mới.
+      if (entry.inFlight === promise) {
+        entry.data = data;
+        entry.updatedAt = Date.now();
+      }
       return data;
     })
     .finally(() => {

@@ -68,12 +68,13 @@ const fetchMemberSummary = async (
   id: string,
   variant: FeeHistoryVariant,
   signal: AbortSignal,
-): Promise<MemberSummary | undefined> => {
+): Promise<(MemberSummary & { loginCode: string }) | undefined> => {
   try {
     if (variant === "committee") {
       const res = await getCommittee(id, signal);
       if (!res || !res.loginCode) return undefined;
       return {
+        loginCode: res.loginCode,
         name: res.fullName || id,
         email: res.email || "",
         activityStatus: buildActivityStatus(res.activityStatus === "active"),
@@ -84,6 +85,7 @@ const fetchMemberSummary = async (
       const res = await getEnterpriseCustomer(id, signal);
       if (!res || !res.loginCode) return undefined;
       return {
+        loginCode: res.loginCode,
         name: res.nameVi || id,
         email: res.email || "",
         activityStatus: buildActivityStatus(res.isActive !== false),
@@ -94,6 +96,7 @@ const fetchMemberSummary = async (
       const res = await getIndividualCustomer(id, signal);
       if (!res || !res.loginCode) return undefined;
       return {
+        loginCode: res.loginCode,
         name: res.fullName || id,
         email: res.email || "",
         activityStatus: buildActivityStatus(res.isActive !== false),
@@ -123,6 +126,7 @@ const fetchMemberSummary = async (
     if (!matched || !matched.loginCode) return undefined;
 
     return {
+      loginCode: matched.loginCode,
       name: matched.name || id,
       email: matched.email || matched.leaderEmail || "",
       activityStatus: buildActivityStatus(matched.isActive),
@@ -229,23 +233,28 @@ export const useFeeHistory = (
 
     const loadData = async () => {
       try {
-        const memberSummary = await fetchMemberSummary(
+        const member = await fetchMemberSummary(
           id,
           variant,
           controller.signal,
         );
         if (!active || controller.signal.aborted) return;
 
-        if (!memberSummary) {
+        if (!member) {
           setFeeRecords([]);
           setMemberRequest({ id, status: "notFound" });
           return;
         }
 
-        const statuses = await getPaymentStatus(id, controller.signal);
+        // API hội phí nhận mã đăng nhập, kể cả khi trang được mở bằng mã thẻ.
+        const { loginCode, ...memberSummary } = member;
+        const statuses = await getPaymentStatus(loginCode, controller.signal);
         if (!active || controller.signal.aborted) return;
 
-        const safeStatuses = Array.isArray(statuses) ? statuses : [];
+        if (statuses != null && !Array.isArray(statuses)) {
+          throw new Error("Dữ liệu trạng thái hội phí không hợp lệ.");
+        }
+        const safeStatuses = statuses ?? [];
         const paidYears = Array.from(
           new Set(
             safeStatuses
@@ -258,7 +267,7 @@ export const useFeeHistory = (
           paidYears.map(async (year): Promise<[number, PaymentDetail[]]> => {
             try {
               const details = await getPaymentMobile(
-                id,
+                loginCode,
                 year,
                 controller.signal,
               );

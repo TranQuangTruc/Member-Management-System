@@ -157,7 +157,7 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
             </button>
             {settingsOpen && (
               <div className={styles["sidebar-nav"]}>
-                {settingItems.map((item) => (
+                {visibleSettingItems.map((item) => (
                   <NavLink
                     key={item.path}
                     to={item.path}

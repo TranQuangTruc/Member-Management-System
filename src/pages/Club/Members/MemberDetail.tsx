@@ -17,7 +17,7 @@ import { clubMemberCodes } from "../../../utils/clubMembers";
 import { toast } from "../../../utils/toast";
 import { extractAdditionalContacts, mapPartnerToForm } from "../../../utils/mapper/mapperPartner";
 import ClubNotice from "../ClubNotice";
-import { useClubs } from "../useClubs";
+import { useClubs } from "../../../hooks/useClubs";
 import styles from "../Club.module.css";
 
 type Profile =
@@ -29,8 +29,8 @@ type Profile =
 const MemberDetail = ({ kind }: { kind: MemberKind }) => {
   const { clubId = "", id = "" } = useParams();
   const navigate = useNavigate();
-  const { hasPermission } = usePermission();
-  const { clubs, loading: clubLoading, error: clubError, notFound } = useClubs(hasPermission("2.1"), clubId);
+  const { hasAllPermissions } = usePermission();
+  const { clubs, loading: clubLoading, error: clubError, notFound } = useClubs(hasAllPermissions(["2.1", "2.4"]), clubId);
   const club = clubs[0];
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);

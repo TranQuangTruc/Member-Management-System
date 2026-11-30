@@ -11,14 +11,15 @@ import { toast } from "../../../utils/toast";
 import { mapClubMember, mapMemberKind } from "../../../utils/mapper/mapperClub";
 import ClubList from "../ClubList";
 import ClubNotice from "../ClubNotice";
-import { useClubs } from "../useClubs";
+import { useClubs } from "../../../hooks/useClubs";
 import styles from "../Club.module.css";
 
 // Ưu tiên members từ Club; chỉ tra cứu Search khi response còn trả mã thành viên.
 const Members = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   const { clubId = "" } = useParams();
-  const { hasPermission } = usePermission();
-  const { clubs, loading: clubLoading, error: clubError, notFound, reload } = useClubs(hasPermission("2.1"), clubId);
+  const { hasAllPermissions } = usePermission();
+  const canManageMembers = hasAllPermissions(["2.1", "2.4"]);
+  const { clubs, loading: clubLoading, error: clubError, notFound, reload } = useClubs(canManageMembers, clubId);
   const club = clubs[0];
   const [records, setRecords] = useState<SearchMemberDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,21 +81,21 @@ const Members = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
     ]}
     getFields={(member) => [member.loginCode, member.memberName, member.email, member.memberType]}
     filters={[]}
-    menu={(member) => [
-      ...(hasPermission("2.1") ? [{
+    menu={(member) => canManageMembers ? [
+      {
         key: "detail", label: "Chi tiết",
         path: `/clubs/${encodeURIComponent(clubId)}/members/${kind}/${encodeURIComponent(member.loginCode)}`,
-      }] : []),
-      ...(hasPermission("2.4") ? [{ key: "delete", label: "Xóa khỏi câu lạc bộ", danger: true }] : []),
-    ]}
+      },
+      { key: "delete", label: "Xóa khỏi câu lạc bộ", danger: true },
+    ] : []}
     addPath={`/clubs/${encodeURIComponent(clubId)}/members/${kind}/new`}
     addText="Thêm mới"
-    canCreate={hasPermission("2.4")}
+    canCreate={canManageMembers}
     canUpload={false}
-    canExport={hasPermission("2.1")}
+    canExport={canManageMembers}
     deleteMessage="Bạn có muốn xóa thành viên này khỏi câu lạc bộ?"
     onDelete={async (member) => {
-      if (!hasPermission("2.4")) throw new Error("Bạn không có quyền xóa thành viên khỏi câu lạc bộ.");
+      if (!canManageMembers) throw new Error("Bạn không có quyền xóa thành viên khỏi câu lạc bộ.");
       const deleted = await deleteClubMember(clubId, member.loginCode);
       if (deleted) {
         reload();

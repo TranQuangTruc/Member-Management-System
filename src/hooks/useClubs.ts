@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { getClubs, getClubByCode } from "../../services/apiClub";
-import type { ClubRecord } from "../../types/typesClub";
-import { mapApiToFormClub } from "../../utils/mapper/mapperClub";
-import { toast } from "../../utils/toast";
-import { isNotFoundError } from "../../services/apiHelper";
-import { getErrorMessage } from "../../utils/errorMessage";
+import { getClubs, getClubByCode } from "../services/apiClub";
+import type { ClubRecord } from "../types/typesClub";
+import { mapApiToFormClub } from "../utils/mapper/mapperClub";
+import { toast } from "../utils/toast";
+import { isNotFoundError } from "../services/apiHelper";
+import { getErrorMessage } from "../utils/errorMessage";
 
 // Dùng cùng nguồn API cho danh sách, chi tiết và kiểm tra mã khi thêm Club.
 export const useClubs = (enabled = true, code?: string) => {

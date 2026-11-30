@@ -77,13 +77,14 @@ export const useAttendeeSearch = ({
       .then(([list, count]) => {
         if (controller.signal.aborted) return;
         countCache.current.set(criteriaKey, count);
+        setTotal(count);
         const lastPage = Math.max(1, Math.ceil(count / query.pageSize));
         if (query.pageNumber > lastPage && outOfRangeRef.current) {
+          setItems([]);
           outOfRangeRef.current(lastPage); // đổi trang xong effect tự chạy lại
           return;
         }
         setItems(list.map(mapMemberToAttendee));
-        setTotal(count);
         setLoading(false);
       })
       .catch((err) => {

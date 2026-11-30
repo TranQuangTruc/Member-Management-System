@@ -100,6 +100,16 @@ describe("Tab 2: Khách Hàng Doanh Nghiệp - apiEnterpriseCustomer.ts (Tiêu c
   // 2. getCountEnterprise
   // ---------------------------------------------------------------------------
   describe("getCountEnterprise()", () => {
+    test.each([0, { count: 0 }, { total: 0 }])("tổng 0 hợp lệ ở response %j", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountEnterprise()).resolves.toBe(0);
+    });
+
+    test.each([null, {}, { count: "42" }, { total: "42" }])("response count sai dạng %j không được tạo tổng giả", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountEnterprise()).rejects.toThrow();
+    });
+
     test("2.1 Thành công: Trả về số lượng count từ server { count: 42 }", async () => {
       global.fetch = jest
         .fn()
@@ -165,6 +175,14 @@ describe("Tab 2: Khách Hàng Doanh Nghiệp - apiEnterpriseCustomer.ts (Tiêu c
       taxCode: "0309999999",
     } as any;
 
+    test("POST trả false không được xem như đã tạo doanh nghiệp", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(addEnterpriseCustomer(mockForm)).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
     test("4.1 Thành công: Gửi POST JSON và nhận kết quả map ngược lại form", async () => {
       global.fetch = jest.fn().mockResolvedValue(
         createMockResponse({
@@ -224,6 +242,14 @@ describe("Tab 2: Khách Hàng Doanh Nghiệp - apiEnterpriseCustomer.ts (Tiêu c
       nameVi: "Công ty ABC Cập Nhật",
     } as any;
 
+    test("PUT trả false không được báo cập nhật doanh nghiệp thành công", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(putEnterpriseCustomer(mockForm)).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
     test("5.1 Thành công: Khi server trả về { msg: 'Updated' }", async () => {
       global.fetch = jest.fn().mockResolvedValue(
         createMockResponse({
@@ -268,6 +294,14 @@ describe("Tab 2: Khách Hàng Doanh Nghiệp - apiEnterpriseCustomer.ts (Tiêu c
   // 6. deleteEnterpriseCustomer (Xóa)
   // ---------------------------------------------------------------------------
   describe("deleteEnterpriseCustomer()", () => {
+    test("backend trả false không được phát Toast xóa thành công", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(deleteEnterpriseCustomer("DN01")).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
     test("6.1 Thành công: Khi server DELETE trả về JSON xác nhận", async () => {
       global.fetch = jest.fn().mockResolvedValue(
         createMockResponse({

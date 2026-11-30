@@ -1,3 +1,5 @@
+import { isBlank } from "./validate/validateCommon";
+
 /**
  * Làm sạch HTML của trình soạn thảo trước khi hiển thị lại (chống chèn script / sự kiện / link độc hại).
  * Chỉ giữ các thẻ định dạng cơ bản, các thẻ lạ bị gỡ (giữ lại chữ bên trong), thẻ nguy hiểm bị bỏ hẳn.
@@ -36,6 +38,35 @@ const DROP_TAGS = new Set([
   "MATH",
   "TEMPLATE",
 ]);
+
+// Thẻ khối không được phép: đổi thành div để chữ của các khối không dính vào nhau
+const BLOCK_LIKE_TAGS = new Set([
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "SECTION",
+  "ARTICLE",
+  "ASIDE",
+  "HEADER",
+  "FOOTER",
+  "MAIN",
+  "NAV",
+  "PRE",
+  "FIGURE",
+  "FIGCAPTION",
+  "ADDRESS",
+  "DL",
+  "DT",
+  "DD",
+  "TABLE",
+  "TR",
+]);
+
+// Ô bảng: giữ chữ và thêm khoảng trắng để các ô cùng hàng không dính nhau
+const CELL_TAGS = new Set(["TD", "TH"]);
 
 const ALLOWED_STYLE_PROPS = new Set([
   "color",
@@ -82,7 +113,15 @@ const cleanNode = (node: Node, doc: Document): Node | null => {
   });
 
   // Thẻ không cho phép: gỡ thẻ, giữ nội dung
-  if (!ALLOWED_TAGS.has(tag)) return fragment;
+  if (!ALLOWED_TAGS.has(tag)) {
+    if (BLOCK_LIKE_TAGS.has(tag)) {
+      const block = doc.createElement("div");
+      block.appendChild(fragment);
+      return block;
+    }
+    if (CELL_TAGS.has(tag)) fragment.appendChild(doc.createTextNode(" "));
+    return fragment;
+  }
 
   const clean = doc.createElement(tag.toLowerCase());
   if (tag === "FONT") {
@@ -115,6 +154,7 @@ export const sanitizeHtml = (html: string): string => {
 /** Nội dung HTML có chữ hay không (dùng để kiểm tra bắt buộc nhập) */
 export const hasHtmlText = (html: string): boolean => {
   if (!html) return false;
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  return (doc.body.textContent ?? "").replace(/ /g, " ").trim() !== "";
+  // Chỉ tính phần còn lại sau khi làm sạch, giống nội dung sẽ được hiển thị
+  const doc = new DOMParser().parseFromString(sanitizeHtml(html), "text/html");
+  return !isBlank(doc.body.textContent);
 };

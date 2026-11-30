@@ -82,7 +82,7 @@ export const getPaymentMobile = async (
     if (!data) return [];
     const items = Array.isArray(data) ? data : [data];
     return items
-      .filter((item): item is RawPaymentDetail => Boolean(item && typeof item === "object"))
+      .filter((item): item is RawPaymentDetail => Boolean(item && typeof item === "object" && !Array.isArray(item)))
       .map((item) => normalizePaymentDetail(item, loginCode, year));
   } catch (error) {
     return handleApiError(error, "Lấy thông tin thanh toán thất bại.");

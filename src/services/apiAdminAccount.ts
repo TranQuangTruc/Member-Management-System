@@ -96,6 +96,9 @@ export const addAdminAccount = async (
       toast.error(duplicateErr.message);
       throw duplicateErr;
     }
+    if (!result || !(result.username || result.userName)) {
+      throw new Error("Không thể xác nhận tài khoản đã được lưu.");
+    }
     toast.success("Thêm tài khoản thành công");
     return mapAdminAccountDto(result);
   } catch (error: any) {
@@ -134,8 +137,12 @@ export const updateAdminAccount = async (
       formData,
       mediaType: "multipart/form-data",
     });
+    if (result === false) throw new Error("Không thể cập nhật tài khoản.");
+    const saved = result?.username || result?.userName
+      ? result
+      : await getAdminAccountByUsername(username);
     toast.success("Cập nhật thông tin tài khoản thành công!");
-    return mapAdminAccountDto(result);
+    return mapAdminAccountDto(saved);
   } catch (error) {
     showApiErrorToast(
       toast.error,
@@ -151,11 +158,12 @@ export const deleteAdminAccount = async (
 ): Promise<boolean> => {
   // Xóa tài khoản quản trị theo username (dùng MSW khi BE chưa mở endpoint)
   try {
-    await __request(OpenAPI, {
+    const deleted = await __request(OpenAPI, {
       method: "DELETE",
       url: "/api/AdminAccount/{username}",
       path: { username },
     });
+    if (deleted === false) throw new Error("Không thể xóa tài khoản.");
     toast.success(`Đã xóa tài khoản "${username}" thành công!`);
     return true;
   } catch (error) {

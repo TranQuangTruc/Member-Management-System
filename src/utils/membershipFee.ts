@@ -5,6 +5,8 @@ export const membershipFeeStatusLabels: Record<MembershipFeeStatus, string> = {
   completed: "Đã hoàn thành",
 };
 
-export const formatMembershipFeeAmount = (amount: number): string =>
-  amount.toLocaleString("vi-VN");
-
+// Dữ liệu thiếu hoặc không phải số hữu hạn được hiển thị là 0; -0 cũng về 0.
+export const formatMembershipFeeAmount = (amount: number): string => {
+  const value = Number(amount);
+  return (Number.isFinite(value) ? value || 0 : 0).toLocaleString("vi-VN");
+};

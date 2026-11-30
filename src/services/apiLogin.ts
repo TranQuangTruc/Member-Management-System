@@ -13,6 +13,16 @@ const loginApi = async (
         userEmail,
         password,
       });
+    if (
+      !data ||
+      typeof data.token !== "string" ||
+      !data.token.trim() ||
+      (data.permisions != null &&
+        (!Array.isArray(data.permisions) ||
+          data.permisions.some((permission) => typeof permission !== "string")))
+    ) {
+      return null;
+    }
     return data;
   } catch (error) {
     if (

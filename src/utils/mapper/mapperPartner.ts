@@ -12,7 +12,6 @@ import {
 } from "../../services/generated";
 
 export type PartnerApiDto = CustomerPartner | IndividualPartner;
-export type PartnerBackendDto = PartnerApiDto;
 
 export const mapFormToApiPartner = (
   dataFe: Partner,
@@ -215,7 +214,8 @@ export const createEmptyValues = (): FormValues => {
 export const formatGenderForForm = (g?: unknown): string => {
   // Định dạng giá trị giới tính sang dạng chuỗi form.
   if (g === true || g === 0 || String(g) === "0" || g === "male") return "male";
-  if (g === false || g === 1 || String(g) === "1" || g === "female") return "female";
+  if (g === false || g === 1 || String(g) === "1" || g === "female")
+    return "female";
   return "";
 };
 
@@ -299,15 +299,13 @@ export const buildPartnerPayload = (
 ): Partner => {
   // Chuyển đổi dữ liệu form và danh sách liên hệ sang model Partner đầy đủ.
   const isIndividual = values.partnerType === "individual";
-  const code = isIndividual
-    ? values.personalInfo.loginCode
-    : values.loginCode;
+  const code = isIndividual ? values.personalInfo.loginCode : values.loginCode;
   const name = isIndividual
     ? values.personalInfo.fullName
     : values.companyNameVi;
   const category = isIndividual
-    ? (values.personalInfo.emailRegion || values.category1 || "vn")
-    : (values.category1 || values.personalInfo.emailRegion || "vn");
+    ? values.personalInfo.emailRegion || values.category1 || "vn"
+    : values.category1 || values.personalInfo.emailRegion || "vn";
   const cardCode = isIndividual
     ? values.personalInfo.cardCode
     : values.cardCode;
@@ -340,7 +338,7 @@ export const buildPartnerPayload = (
     cardCode: cardCode.trim(),
     name: name.trim(),
     partnerType: (isIndividual ? "individual" : "company") as PartnerType,
-    category: ((category as PartnerCategory) || "vn"),
+    category: (category as PartnerCategory) || "vn",
     isActive: values.isActive ?? existingPartner?.isActive ?? true,
     // Chi tiết doanh nghiệp (làm sạch nếu là cá nhân)
     nameEn: isIndividual ? "" : values.companyNameEn,
@@ -360,7 +358,7 @@ export const buildPartnerPayload = (
     position: isIndividual ? values.personalInfo.position : "",
     gender: isIndividual ? values.personalInfo.gender : "",
     email: isIndividual
-      ? (values.personalInfo.email?.trim() || existingPartner?.email || "")
+      ? values.personalInfo.email?.trim() || existingPartner?.email || ""
       : values.leaderEmail,
     unit: isIndividual ? values.personalInfo.organization : "",
     industry: isIndividual

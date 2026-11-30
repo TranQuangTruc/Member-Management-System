@@ -30,7 +30,7 @@ export const getNotificationRecipientPage = async (
       toWildcard(query.size),
       query.pageNumber,
       query.pageSize,
-      query.searchText || WILDCARD,
+      toWildcard(query.searchText),
     );
     const data = await withSignal(promise, signal);
     if (!Array.isArray(data))
@@ -57,10 +57,12 @@ export const getNotificationRecipientCount = async (
       toWildcard(query.size),
       String(query.pageNumber),
       String(query.pageSize),
-      query.searchText || WILDCARD,
+      toWildcard(query.searchText),
     );
     const data = await withSignal(promise, signal);
-    return typeof data === "number" ? data : (data?.count ?? 0);
+    const count = typeof data === "number" ? data : data?.count;
+    if (typeof count !== "number") throw new Error("Số lượng người nhận không hợp lệ.");
+    return count;
   } catch (error) {
     return handleApiError(error, "Lấy danh sách người nhận thất bại.");
   }

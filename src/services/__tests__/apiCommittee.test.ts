@@ -103,6 +103,16 @@ describe("Tab 1: Ban Chấp Hành - apiCommittee.ts (Kiểm thử toàn diện t
   // 2. getCountCommittee
   // ---------------------------------------------------------------------------
   describe("getCountCommittee()", () => {
+    test.each([0, { count: 0 }, { total: 0 }])("tổng 0 hợp lệ ở response %j", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountCommittee()).resolves.toBe(0);
+    });
+
+    test.each([null, {}, { count: "15" }, { total: "15" }])("count sai dạng %j không được tạo tổng giả", async (body) => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+      await expect(getCountCommittee()).rejects.toThrow();
+    });
+
     test("2.1 Thành công: Nhận về số lượng khi backend trả về number hoặc object { count: N }", async () => {
       global.fetch = jest
         .fn()
@@ -127,6 +137,11 @@ describe("Tab 1: Ban Chấp Hành - apiCommittee.ts (Kiểm thử toàn diện t
   // 3. getCommittee (Xem chi tiết)
   // ---------------------------------------------------------------------------
   describe("getCommittee()", () => {
+    test("response null là không tìm thấy, không lộ TypeError của mapper", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: null }));
+      await expect(getCommittee("KHONG_TON_TAI")).rejects.toMatchObject({ name: "ApiStatusError", status: 404 });
+    });
+
     test("3.1 Thành công: Lấy chi tiết BCH theo loginCode hợp lệ", async () => {
       const mockRaw = { loginCode: "BCH01", fullName: "Nguyễn Văn A" };
       global.fetch = jest
@@ -169,6 +184,21 @@ describe("Tab 1: Ban Chấp Hành - apiCommittee.ts (Kiểm thử toàn diện t
       email: "b@gmail.com",
     } as any;
 
+    test("POST trả false không được báo đã tạo ban chấp hành", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(addCommittee(mockForm, null)).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
+
+    test("POST nhận ACK text/plain không cần JSON", async () => {
+      const response = createMockResponse({ body: "added" });
+      response.headers.set("Content-Type", "text/plain");
+      global.fetch = jest.fn().mockResolvedValue(response);
+      await expect(addCommittee(mockForm, null)).resolves.toBe("added");
+    });
+
     test("4.1 Thành công: Gửi kèm avatarFile -> FormData có chứa avatarImage", async () => {
       let sentFormData: any = null;
       global.fetch = jest.fn().mockImplementation((_, init?: RequestInit) => {
@@ -181,10 +211,17 @@ describe("Tab 1: Ban Chấp Hành - apiCommittee.ts (Kiểm thử toàn diện t
       const file = new File(["dummy content"], "avatar.png", {
         type: "image/png",
       });
+      // JSDOM thiếu hai API Blob mà trình duyệt dùng để nhận diện File.
+      Object.assign(file, {
+        stream: () => new ReadableStream(),
+        arrayBuffer: async () => new TextEncoder().encode("dummy content").buffer,
+      });
       const result = await addCommittee(mockForm, file);
       expect(result).toBe("added");
       expect(sentFormData).toBeDefined();
-      expect(sentFormData?.get("avatarImage")).toBeDefined();
+      expect(sentFormData.get("avatarImage")).toBeInstanceOf(File);
+      expect(sentFormData.get("avatarImage").name).toBe("avatar.png");
+      expect(sentFormData.get("avatarImage").size).toBe(file.size);
     });
 
     test("4.2 ĐỘ LINH HOẠT: Server trả về 'Added' (viết hoa) hoặc JSON -> Vẫn phải thành công", async () => {
@@ -229,6 +266,14 @@ describe("Tab 1: Ban Chấp Hành - apiCommittee.ts (Kiểm thử toàn diện t
       loginCode: "BCH01",
       fullName: "Nguyễn Văn A Cập Nhật",
     } as any;
+
+    test("PUT trả false không được báo cập nhật ban chấp hành thành công", async () => {
+      const { toast } = require("../../utils/toast");
+      const success = jest.spyOn(toast, "success").mockImplementation(() => {});
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+      await expect(updateCommittee(mockForm, null)).rejects.toThrow();
+      expect(success).not.toHaveBeenCalled();
+    });
 
     test("5.1 Thành công: Gửi request PUT và map dữ liệu trả về", async () => {
       global.fetch = jest.fn().mockResolvedValue(
