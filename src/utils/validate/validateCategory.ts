@@ -27,6 +27,10 @@ export const validateCategoryCode = (
     return `Vui lòng nhập ${label.toLowerCase()}`;
   }
 
+  if (typeof value === "string" && /\s/.test(value.trim())) {
+    return `${label} không được chứa khoảng trắng`;
+  }
+
   return undefined;
 };
 

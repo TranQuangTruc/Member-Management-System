@@ -2,13 +2,24 @@ import { toDateKey } from "../date";
 
 export type Errors = Record<string, string>;
 
-export const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+export const EMAIL_REGEX =
+  /^(?=[^@]{1,64}@)[a-zA-Z0-9_%+'-]+(?:\.[a-zA-Z0-9_%+'-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
 export const PHONE_REGEX = /^(?:0|\+?84)(?:[35789]\d{8}|2\d{9})$/;
-export const LOGIN_CODE_REGEX = /^[a-zA-Z0-9_.-]+$/;
-export const TODAY = toDateKey(new Date());
+export const LOGIN_CODE_REGEX = /^(?=.*[a-zA-Z0-9])[a-zA-Z0-9_.-]+$/;
+
+const getToday = (): string => toDateKey(new Date());
+
+/** Giữ lại cho các component dùng làm thuộc tính max của ô chọn ngày */
+export const TODAY = getToday();
+
+const INVISIBLE_CHARS = /[\s\u200b-\u200d\u2060\ufeff]/g;
 
 export const isBlank = (value?: string | null): boolean =>
-  !value || value.trim() === "";
+  !value ||
+  (typeof value === "string" && value.replace(INVISIBLE_CHARS, "") === "");
+
+const isFutureDate = (value: string): boolean =>
+  value.trim().slice(0, 10) > getToday();
 
 /* ==========================================================================
    1. VALIDATE REAL-TIME (Kiểm tra từng trường ngay khi người dùng đang gõ)
@@ -35,12 +46,12 @@ export const validateEmail = (value?: string | null): string | undefined => {
 };
 
 /** Kiểm tra mã đăng nhập / mã đối tác (không chứa khoảng trắng hoặc ký tự đặc biệt) */
-export const validateLoginCode = (
+const validateLoginCode = (
   value?: string | null,
   label: string = "Mã đăng nhập",
 ): string | undefined => {
   if (typeof value !== "string" || isBlank(value)) return undefined;
-  if (!LOGIN_CODE_REGEX.test(value.trim())) {
+  if (!LOGIN_CODE_REGEX.test(value)) {
     return `${label} không được chứa khoảng trắng hoặc ký tự đặc biệt`;
   }
   return undefined;
@@ -59,12 +70,12 @@ export const validatePassword = (
 };
 
 /** Kiểm tra ngày không được vượt quá ngày hiện tại */
-export const validateDateNotFuture = (
+const validateDateNotFuture = (
   value?: string | null,
   label: string = "Ngày",
 ): string | undefined => {
   if (typeof value !== "string" || isBlank(value)) return undefined;
-  if (value > TODAY) {
+  if (isFutureDate(value)) {
     return `${label} không được lớn hơn ngày hiện tại`;
   }
   return undefined;
@@ -176,7 +187,7 @@ export const checkDate = (
   value?: string | null,
   message: string = "Ngày không được lớn hơn ngày hiện tại",
 ) => {
-  if (typeof value === "string" && !isBlank(value) && value > TODAY) {
+  if (typeof value === "string" && !isBlank(value) && isFutureDate(value)) {
     errors[key] = message;
   }
 };

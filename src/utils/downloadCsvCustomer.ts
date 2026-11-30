@@ -8,7 +8,8 @@ export const date = [
 ].join("-");
 
 export const downloadCsv = (filename: string, rows: string[][]): void => {
-  const escape = (cell: string) => `"${cell.replace(/"/g, '""')}"`;
+  const escape = (cell: unknown) =>
+    `"${String(cell ?? "").replace(/"/g, '""')}"`;
   const content =
     "﻿" + rows.map((row) => row.map(escape).join(",")).join("\r\n");
 

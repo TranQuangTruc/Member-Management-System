@@ -9,8 +9,6 @@ import {
 } from "../../services/generated";
 import { formatDateForInput } from "../formatCustomer";
 
-export type IndividualBackendDto = IndividualCustomer;
-
 export const mapFormToApiIndividual = (
   dataFe: IndividualFormState,
 ): IndividualFormValues => {

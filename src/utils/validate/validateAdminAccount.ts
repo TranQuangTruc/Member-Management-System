@@ -34,6 +34,9 @@ export const validateAdminAccount = (
       values.username,
       "Vui lòng nhập tên đăng nhập.",
     );
+    if (!errors.username && /\s/.test(values.username.trim())) {
+      errors.username = "Tên đăng nhập không được chứa khoảng trắng.";
+    }
   }
 
   checkRequired(
@@ -124,12 +127,16 @@ export const validateAdminAccountField = (
   values: AdminAccountFormValues,
   creating: boolean,
 ): string | undefined => {
-  const trimmed = value.trim();
+  const text = String(value ?? "");
+  const trimmed = text.trim();
 
   switch (field) {
     case "username":
       if (creating && !trimmed) {
         return "Vui lòng nhập tên đăng nhập.";
+      }
+      if (creating && /\s/.test(trimmed)) {
+        return "Tên đăng nhập không được chứa khoảng trắng.";
       }
       return undefined;
 
@@ -158,7 +165,10 @@ export const validateAdminAccountField = (
         }
         return validatePassword(value, 8);
       }
-      if (trimmed || values.confirmPassword) {
+      if (text || values.confirmPassword) {
+        if (!trimmed) {
+          return "Vui lòng nhập mật khẩu mới.";
+        }
         return validatePassword(value, 8);
       }
       return undefined;
@@ -168,7 +178,7 @@ export const validateAdminAccountField = (
         if (!trimmed) {
           return "Vui lòng xác nhận mật khẩu.";
         }
-        if (values.password && trimmed !== values.password) {
+        if (values.password && text !== values.password) {
           return "Mật khẩu xác nhận không khớp.";
         }
         return undefined;
@@ -177,7 +187,7 @@ export const validateAdminAccountField = (
         if (!trimmed) {
           return "Vui lòng nhập lại mật khẩu mới.";
         }
-        if (values.password && trimmed !== values.password) {
+        if (values.password && text !== values.password) {
           return "Mật khẩu nhập lại không khớp.";
         }
       }

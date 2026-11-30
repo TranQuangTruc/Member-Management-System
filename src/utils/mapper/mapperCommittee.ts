@@ -2,11 +2,7 @@ import { CommitteeMemberFormState } from "../../types/typesCommittee";
 import { ExecutiveCommitee } from "../../services/generated";
 import { formatDateForInput } from "../formatCustomer";
 
-export type CommitteeBackendDto = ExecutiveCommitee;
-
-export const mapFormToApiCommittee = (
-  dataFe: CommitteeMemberFormState,
-) => {
+export const mapFormToApiCommittee = (dataFe: CommitteeMemberFormState) => {
   // Chuyển dữ liệu form ban chấp hành sang payload API
   const handleGender = (gender?: string | null): boolean | undefined => {
     // Chuyển đổi giá trị giới tính form sang boolean API
@@ -96,19 +92,4 @@ export const getStatusNumber = (status?: number | string): number => {
   if (status === "active" || status === "1") return 1;
   if (status === "inactive" || status === "2") return 2;
   return 0;
-};
-
-export const appendFormData = (
-  formData: FormData,
-  data: Record<string, any>,
-) => {
-  // Đóng gói các thuộc tính vào đối tượng FormData để gửi lên API
-  Object.entries(data).forEach(([key, value]) => {
-    if (value === null || value === undefined || value === "") return;
-    if (Array.isArray(value)) {
-      formData.append(key, value.join("; "));
-      return;
-    }
-    formData.append(key, String(value));
-  });
 };

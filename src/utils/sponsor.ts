@@ -13,23 +13,33 @@ export const loadSponsorCustomers = async (
   const seenCodes = new Set<string>();
   let pageNumber = 1;
   while (true) {
-    const records: SponsorSearchRecord[] = await search({
+    if (signal.aborted) return [];
+    const response: unknown = await search({
       memberType: 0,
       pageNumber,
       pageSize,
       signal,
     });
-    const fresh = records.filter((record) => !seenCodes.has(record.loginCode));
-    if (records.length && !fresh.length)
-      throw new Error("Không thể tải đầy đủ danh sách người tài trợ.");
-    fresh.forEach((record) => {
+    const records: SponsorSearchRecord[] = Array.isArray(response)
+      ? response
+      : [];
+    const valid = records.filter(
+      (record) =>
+        typeof record?.loginCode === "string" && record.loginCode.trim() !== "",
+    );
+    let added = 0;
+    valid.forEach((record) => {
+      if (seenCodes.has(record.loginCode)) return;
       seenCodes.add(record.loginCode);
+      added += 1;
       customers.push({
         code: record.loginCode,
         name: record.memberName,
         email: record.email,
       });
     });
+    if (valid.length && !added)
+      throw new Error("Không thể tải đầy đủ danh sách người tài trợ.");
     if (records.length < pageSize) return customers;
     pageNumber += 1;
   }

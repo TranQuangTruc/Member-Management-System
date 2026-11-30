@@ -15,7 +15,7 @@ export const createMockResponse = ({
   return {
     ok: status >= 200 && status < 300,
     status,
-    statusText: status === 200 ? "OK" : `Error ${status}`,
+    statusText: status >= 200 && status < 300 ? "OK" : `Error ${status}`,
     get bodyUsed() {
       return bodyUsed;
     },
@@ -23,8 +23,8 @@ export const createMockResponse = ({
       if (bodyUsed) {
         return Promise.reject(
           new TypeError(
-            "Failed to execute 'json' on 'Response': body stream already read"
-          )
+            "Failed to execute 'json' on 'Response': body stream already read",
+          ),
         );
       }
       bodyUsed = true;
@@ -37,8 +37,8 @@ export const createMockResponse = ({
       if (bodyUsed) {
         return Promise.reject(
           new TypeError(
-            "Failed to execute 'text' on 'Response': body stream already read"
-          )
+            "Failed to execute 'text' on 'Response': body stream already read",
+          ),
         );
       }
       bodyUsed = true;
@@ -49,7 +49,7 @@ export const createMockResponse = ({
     headers: new Headers({
       "Content-Type": isHtml
         ? "text/html"
-        : body === undefined
+        : body === undefined || typeof body === "string"
           ? "text/plain"
           : "application/json",
     }),

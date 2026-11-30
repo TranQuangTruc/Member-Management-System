@@ -1,6 +1,7 @@
 import type {
   ContactInfo,
   FormValues,
+  PersonalInfoValues,
 } from "../../types/typesPartner";
 import type { Errors } from "./validateCommon";
 import {
@@ -8,65 +9,55 @@ import {
   checkLoginCode,
   checkPhone,
   checkEmail,
-  validateCommonField,
 } from "./validateCommon";
 
 const VALID_CATEGORIES = ["vn", "intl"];
-
-/**
- * Validate regex cho từng trường của Đối tác khi đang nhập liệu (Real-time).
- */
-export const validatePartnerField = (
-  fieldName: string,
-  value: any,
-): string | undefined => {
-  return validateCommonField(fieldName, value);
-};
 
 /**
  * Validate toàn bộ form Đối tác khi submit.
  */
 export const validatePartner = (
   values: FormValues,
-  additionalContacts: ContactInfo[] = [],
+  additionalContacts: ContactInfo[] | null = [],
 ): Errors => {
   const errors: Errors = {};
   const isIndividual = values.partnerType === "individual";
+  const personal: Partial<PersonalInfoValues> = values.personalInfo ?? {};
 
   if (isIndividual) {
     checkRequired(
       errors,
       "personalInfo.loginCode",
-      values.personalInfo.loginCode,
+      personal.loginCode,
       "Vui lòng nhập Mã đối tác",
     );
     checkRequired(
       errors,
       "personalInfo.fullName",
-      values.personalInfo.fullName,
+      personal.fullName,
       "Vui lòng nhập Họ và tên",
     );
     checkRequired(
       errors,
       "personalInfo.gender",
-      values.personalInfo.gender,
+      personal.gender,
       "Vui lòng chọn giới tính",
     );
     checkRequired(
       errors,
       "personalInfo.email",
-      values.personalInfo.email,
+      personal.email,
       "Vui lòng nhập Email",
     );
 
     checkLoginCode(
       errors,
       "personalInfo.loginCode",
-      values.personalInfo.loginCode,
+      personal.loginCode,
       "Mã đối tác",
     );
-    checkPhone(errors, "personalInfo.phone", values.personalInfo.phone);
-    checkEmail(errors, "personalInfo.email", values.personalInfo.email);
+    checkPhone(errors, "personalInfo.phone", personal.phone);
+    checkEmail(errors, "personalInfo.email", personal.email);
   } else {
     checkRequired(
       errors,
@@ -93,7 +84,7 @@ export const validatePartner = (
       errors,
       "leaderEmail",
       values.leaderEmail,
-      "Vui lòng nhập Email liên hệ trực tiếp",
+      "Vui lòng nhập Email người đại diện",
     );
     checkRequired(
       errors,
@@ -119,7 +110,7 @@ export const validatePartner = (
     checkPhone(errors, "contactPhone", values.contactPhone);
     checkEmail(errors, "contactEmail", values.contactEmail);
 
-    additionalContacts.forEach((contact, index) => {
+    (additionalContacts ?? []).forEach((contact, index) => {
       checkPhone(errors, `additionalContacts.${index}.phone`, contact.phone);
       checkEmail(errors, `additionalContacts.${index}.email`, contact.email);
     });

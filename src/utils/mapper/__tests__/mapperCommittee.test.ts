@@ -2,7 +2,6 @@ import {
   mapFormToApiCommittee,
   mapApiToFormCommittee,
   getStatusNumber,
-  appendFormData,
 } from "../mapperCommittee";
 import { ExecutiveCommitee } from "../../../services/generated";
 import type { CommitteeMemberFormState } from "../../../types/typesCommittee";
@@ -40,7 +39,7 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
       expect(payload.gender).toBe(true);
       expect(payload.leaderGender).toBe(true);
       expect(payload.incumbency).toBe(
-        "Khóa I (2020-2023); Khóa II (2023-2026)"
+        "Khóa I (2020-2023); Khóa II (2023-2026)",
       );
       expect(payload.operationStatus).toBe(true);
       expect(payload.avatarUrl).toBe("data:image/png;base64,iVBORw0KGgo...");
@@ -121,10 +120,7 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
       expect(form.fullName).toBe("TS. Nguyễn Anh Tuấn");
       expect(form.dateOfBirth).toBe("1975-04-10");
       expect(form.gender).toBe("male");
-      expect(form.terms).toEqual([
-        "Khóa I (2020-2023)",
-        "Khóa II (2023-2026)",
-      ]);
+      expect(form.terms).toEqual(["Khóa I (2020-2023)", "Khóa II (2023-2026)"]);
       expect(form.activityStatus).toBe("active");
       expect(form.avatar).toBe("https://cdn.alta.vn/avatar1.jpg");
     });
@@ -158,9 +154,9 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
   });
 
   // ---------------------------------------------------------------------------
-  // 3. getStatusNumber & appendFormData
+  // 3. getStatusNumber
   // ---------------------------------------------------------------------------
-  describe("Hàm tiện ích getStatusNumber & appendFormData", () => {
+  describe("Hàm tiện ích getStatusNumber", () => {
     test("3.1 getStatusNumber phân giải đúng mã số lọc", () => {
       expect(getStatusNumber("active")).toBe(1);
       expect(getStatusNumber("1")).toBe(1);
@@ -174,25 +170,5 @@ describe("Tab 1: Ban Chấp Hành - mapperCommittee.ts (Kiểm thử tìm lỗi 
       expect(getStatusNumber(0)).toBe(0);
       expect(getStatusNumber()).toBe(0);
     });
-
-    test("3.2 appendFormData đóng gói đúng kiểu FormData với mảng và giá trị rỗng", () => {
-      const formData = new FormData();
-      appendFormData(formData, {
-        name: "Test",
-        terms: ["NK 1", "NK 2"],
-        emptyField: "",
-        nullField: null,
-        undefinedField: undefined,
-        numberField: 42,
-      });
-
-      expect(formData.get("name")).toBe("Test");
-      expect(formData.get("terms")).toBe("NK 1; NK 2");
-      expect(formData.get("numberField")).toBe("42");
-      expect(formData.get("emptyField")).toBeNull();
-      expect(formData.get("nullField")).toBeNull();
-      expect(formData.get("undefinedField")).toBeNull();
-    });
   });
 });
-
