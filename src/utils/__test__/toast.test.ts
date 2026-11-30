@@ -260,6 +260,9 @@ describe("toast.ts", () => {
     });
 
     test("5.7 bên nhận bị lỗi không làm các bên còn lại mất thông báo", () => {
+      const errorSpy = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
       unsubscribers.push(
         subscribeToast(() => {
           throw new Error("Lỗi ở bên nhận");
@@ -274,15 +277,20 @@ describe("toast.ts", () => {
       }
       expect(thrown === undefined || thrown instanceof Error).toBe(true);
       expect(healthy.items.length).toBe(1);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
     });
 
     test("5.8 bên nhận bị lỗi không làm hàm toast văng exception cho nơi gọi", () => {
+      const errorSpy = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
       unsubscribers.push(
         subscribeToast(() => {
           throw new Error("Lỗi ở bên nhận");
         }),
       );
       expect(() => toast.success("Đã lưu")).not.toThrow();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
     });
 
     test("5.9 bên nhận tự hủy đăng ký ngay khi nhận vẫn nhận được thông báo đó, bên khác không bị ảnh hưởng", () => {

@@ -21,11 +21,6 @@ const menuItems = [
 ];
 const settingItems = [
   {
-    label: "Hạng thành viên",
-    path: "/settings/membership-levels",
-    permision: "12.1",
-  },
-  {
     label: "Quản lý người dùng",
     path: "/settings/users",
     anyPermisions: ["13.1", "14.1"],

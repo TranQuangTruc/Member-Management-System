@@ -50,7 +50,7 @@ const LoginScreen = () => {
     setLoading(true);
     try {
       const authData = await loginApi(email.trim(), password);
-      if (!authData || !authData.token) {
+      if (!authData) {
         setError("Email hoặc mật khẩu không chính xác.");
         return;
       }

@@ -290,6 +290,7 @@ describe("sanitizeHtml.ts", () => {
     );
 
     test.each([
+      // eslint-disable-next-line no-script-url
       "javascript:alert(1)",
       "expression(alert(1))",
       "url(x)",

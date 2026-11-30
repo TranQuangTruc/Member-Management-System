@@ -28,6 +28,10 @@
                     "maxLength": 100,
                     "type": "string"
                   },
+                  "Email": {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
                   "Phone": {
                     "maxLength": 20,
                     "type": "string"
@@ -50,6 +54,19 @@
                   "AvatarImage": {
                     "type": "string",
                     "format": "binary"
+                  },
+                  "TwoFactorEnabled": {
+                    "type": "boolean"
+                  },
+                  "TwoFactorSecretEncrypted": {
+                    "type": "string"
+                  },
+                  "PendingTwoFactorSecretEncrypted": {
+                    "type": "string"
+                  },
+                  "PendingTwoFactorExpiresAt": {
+                    "type": "string",
+                    "format": "date-time"
                   }
                 }
               },
@@ -61,6 +78,9 @@
                   "style": "form"
                 },
                 "FullName": {
+                  "style": "form"
+                },
+                "Email": {
                   "style": "form"
                 },
                 "Phone": {
@@ -80,6 +100,18 @@
                 },
                 "AvatarImage": {
                   "style": "form"
+                },
+                "TwoFactorEnabled": {
+                  "style": "form"
+                },
+                "TwoFactorSecretEncrypted": {
+                  "style": "form"
+                },
+                "PendingTwoFactorSecretEncrypted": {
+                  "style": "form"
+                },
+                "PendingTwoFactorExpiresAt": {
+                  "style": "form"
                 }
               }
             }
@@ -94,6 +126,177 @@
       "get": {
         "tags": [
           "AdminAccount"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/AdminAccount/{userName}": {
+      "put": {
+        "tags": [
+          "AdminAccount"
+        ],
+        "parameters": [
+          {
+            "name": "userName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "UserName": {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "Password": {
+                    "maxLength": 255,
+                    "type": "string"
+                  },
+                  "FullName": {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "Email": {
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "Phone": {
+                    "maxLength": 20,
+                    "type": "string"
+                  },
+                  "RoleId": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "IsActive": {
+                    "type": "boolean"
+                  },
+                  "LastAccess": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "Avatar": {
+                    "type": "string",
+                    "format": "byte"
+                  },
+                  "AvatarImage": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "TwoFactorEnabled": {
+                    "type": "boolean"
+                  },
+                  "TwoFactorSecretEncrypted": {
+                    "type": "string"
+                  },
+                  "PendingTwoFactorSecretEncrypted": {
+                    "type": "string"
+                  },
+                  "PendingTwoFactorExpiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "encoding": {
+                "UserName": {
+                  "style": "form"
+                },
+                "Password": {
+                  "style": "form"
+                },
+                "FullName": {
+                  "style": "form"
+                },
+                "Email": {
+                  "style": "form"
+                },
+                "Phone": {
+                  "style": "form"
+                },
+                "RoleId": {
+                  "style": "form"
+                },
+                "IsActive": {
+                  "style": "form"
+                },
+                "LastAccess": {
+                  "style": "form"
+                },
+                "Avatar": {
+                  "style": "form"
+                },
+                "AvatarImage": {
+                  "style": "form"
+                },
+                "TwoFactorEnabled": {
+                  "style": "form"
+                },
+                "TwoFactorSecretEncrypted": {
+                  "style": "form"
+                },
+                "PendingTwoFactorSecretEncrypted": {
+                  "style": "form"
+                },
+                "PendingTwoFactorExpiresAt": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminAccount"
+        ],
+        "parameters": [
+          {
+            "name": "userName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/AdminAccount/byusername/{userName}": {
+      "get": {
+        "tags": [
+          "AdminAccount"
+        ],
+        "parameters": [
+          {
+            "name": "userName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -3137,6 +3340,71 @@
         }
       }
     },
+    "/api/Role/byid/{id}": {
+      "get": {
+        "tags": [
+          "Role"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Role/{id}": {
+      "put": {
+        "tags": [
+          "Role"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Role"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Role"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Role"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Search/{memberType}/{field}/{market}/{targetCustomer}/{size}/{pageNumber}/{pageSize}": {
       "get": {
         "tags": [
@@ -3794,6 +4062,49 @@
         }
       }
     },
+    "/api/2fa/confirm": {
+      "post": {
+        "tags": [
+          "TwoFactor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTwoFactorRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTwoFactorRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTwoFactorRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/2fa/setup": {
+      "post": {
+        "tags": [
+          "TwoFactor"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/WeatherForecast": {
       "get": {
         "tags": [
@@ -3981,6 +4292,16 @@
           },
           "isActive": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConfirmTwoFactorRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4918,9 +5239,6 @@
             "maxLength": 254,
             "type": "string",
             "nullable": true
-          },
-          "member": {
-            "$ref": "#/components/schemas/Member"
           }
         },
         "additionalProperties": false

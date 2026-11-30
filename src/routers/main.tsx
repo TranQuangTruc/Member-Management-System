@@ -15,7 +15,6 @@ import { membershipFeeRoutes } from "./membershipFeeRoutes";
 import { sponsorRoutes } from "./sponsorRoutes";
 import { notificationRoutes } from "./notificationRoutes";
 import { calendarRoutes } from "./calendarRoutes";
-import { levelRoutes } from "./levelRoutes";
 import { userRoutes } from "./userRoutes";
 import { categoryRoutes } from "./categoryRoutes";
 import { contactRoutes } from "./contactRoutes";
@@ -72,7 +71,6 @@ export const router = createBrowserRouter([
       ...sponsorRoutes,
       ...notificationRoutes,
       ...calendarRoutes,
-      ...levelRoutes,
       ...userRoutes,
       ...categoryRoutes,
       ...contactRoutes,

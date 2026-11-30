@@ -65,10 +65,9 @@ test("DELETE tên có ký tự đặc biệt gửi qua query, 204 không parse J
   expect(fetchMock.mock.calls[0][1].method).toBe("DELETE");
 });
 
-test("download dùng token/base/credentials chung và giữ nguyên Blob", async () => {
+test("download dùng base và cookie credentials chung và giữ nguyên Blob", async () => {
   OpenAPI.BASE = "https://api.example.test";
   OpenAPI.WITH_CREDENTIALS = true;
-  sessionStorage.setItem("accessToken", "test-token");
   const blob = new Blob(["pdf"], { type: "application/pdf" });
   const response = createMockResponse({ body: "" });
   response.blob = jest.fn().mockResolvedValue(blob);
@@ -80,7 +79,7 @@ test("download dùng token/base/credentials chung và giữ nguyên Blob", async
   expect(requestUrl.origin).toBe("https://api.example.test");
   expect(requestUrl.pathname).toBe("/api/Document/download");
   expect(requestUrl.searchParams.get("fileName")).toBe("Thư & A#.pdf");
-  expect(new Headers(options.headers).get("Authorization")).toBe("Bearer test-token");
+  expect(new Headers(options.headers).get("Authorization")).toBeNull();
   expect(options.credentials).toBe("include");
 });
 

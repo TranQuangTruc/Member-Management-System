@@ -14,9 +14,22 @@ const authAccounts: AdminAccountBackendDto[] = initialAdminAccounts.map(
 
 const MOCK_RESET_CODE = "123456";
 
+const COOKIE_NAME = "alta_access_token";
+
+const getCookieValue = (request: Request, name: string): string => {
+  const cookieHeader = request.headers.get("cookie") || "";
+  const match = cookieHeader
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : "";
+};
+
 const getAccountFromRequest = (request: Request): AdminAccountBackendDto | null => {
+  const cookieToken = getCookieValue(request, COOKIE_NAME);
   const authHeader = request.headers.get("authorization") || "";
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+  const token = cookieToken || bearerToken;
   if (!token || token === "invalid") {
     return null;
   }
@@ -31,7 +44,7 @@ const getAccountFromRequest = (request: Request): AdminAccountBackendDto | null 
 };
 
 export const authHandlers = [
-  // 1. Đăng nhập trang quản trị: POST /api/Authenticate
+  // 1. Đăng nhập trang quản trị: POST /api/Authenticate (cấp token qua HttpOnly Cookie)
   http.post("/api/Authenticate", async ({ request }) => {
     await delay(100);
     const body = (await request.json()) as any;
@@ -52,7 +65,7 @@ export const authHandlers = [
     if (!foundAccount) {
       return HttpResponse.json(
         {
-          token: null,
+          token: "",
           fullName: null,
           permisions: null,
           message: "Sai tên đăng nhập hoặc mật khẩu",
@@ -65,16 +78,37 @@ export const authHandlers = [
     const permisions = role ? role.permisions : ["1.1", "2.1", "3.1"];
 
     const mockToken = `mock-jwt-token::${encodeURIComponent(foundAccount.userName)}::${Date.now()}`;
+    const maxAgePart = body.remember ? "; Max-Age=604800" : "";
 
-    return HttpResponse.json({
-      token: mockToken,
-      fullName: foundAccount.fullName,
-      permisions,
-      roleId: foundAccount.roleId,
-      roleName: role?.name ?? "Admin",
-      avatar: foundAccount.avatar,
-      username: foundAccount.userName,
-    });
+    return HttpResponse.json(
+      {
+        token: "",
+        fullName: foundAccount.fullName,
+        permisions,
+        roleId: foundAccount.roleId,
+        roleName: role?.name ?? "Admin",
+        avatar: foundAccount.avatar,
+        username: foundAccount.userName,
+      },
+      {
+        headers: {
+          "Set-Cookie": `${COOKIE_NAME}=${encodeURIComponent(mockToken)}; HttpOnly; Path=/; SameSite=Lax${maxAgePart}`,
+        },
+      },
+    );
+  }),
+
+  // 1b. Đăng xuất và xóa HttpOnly Cookie: POST /api/Authenticate/logout
+  http.post("/api/Authenticate/logout", async () => {
+    await delay(50);
+    return HttpResponse.json(
+      { success: true },
+      {
+        headers: {
+          "Set-Cookie": `${COOKIE_NAME}=; HttpOnly; Path=/; Max-Age=0`,
+        },
+      },
+    );
   }),
 
   // 2. Xác thực token hiện tại: GET /api/Authenticate/verify

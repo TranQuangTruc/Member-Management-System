@@ -60,7 +60,6 @@ const emptyIndividualPartner = (): IndividualPartner => ({
   isInternational: null,
   isOperating: false,
   password: "",
-  member: undefined,
 });
 
 const emptyCustomerPartner = (): CustomerPartner => ({
@@ -85,7 +84,6 @@ const emptyCustomerPartner = (): CustomerPartner => ({
   isOperating: false,
   createdDate: null,
   contacts: null,
-  member: undefined,
 });
 
 const filterPartners = (
