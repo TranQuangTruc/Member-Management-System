@@ -5,10 +5,8 @@ import { ReadableStream, TransformStream } from "stream/web";
 import { OpenAPI } from "./services/generated";
 
 OpenAPI.ENCODE_PATH = encodeURIComponent;
-OpenAPI.TOKEN = async () =>
-  localStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken") ||
-  "";
+OpenAPI.WITH_CREDENTIALS = true;
+OpenAPI.CREDENTIALS = "include";
 
 if (typeof global.TextEncoder === "undefined") {
   global.TextEncoder = TextEncoder;

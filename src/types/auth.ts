@@ -1,5 +1,5 @@
 export interface LoginApiResponse {
-  token: string;
+  token?: string;
   fullName: string;
   username?: string;
   roleName?: string;

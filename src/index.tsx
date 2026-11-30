@@ -10,10 +10,6 @@ OpenAPI.BASE = "";
 OpenAPI.WITH_CREDENTIALS = true;
 OpenAPI.CREDENTIALS = "include";
 OpenAPI.ENCODE_PATH = encodeURIComponent;
-OpenAPI.TOKEN = async () =>
-  localStorage.getItem("accessToken") ||
-  sessionStorage.getItem("accessToken") ||
-  "";
 
 async function enableMocking() {
   // Khởi chạy MSW khi đang ở môi trường dev và cờ REACT_APP_ENABLE_MSW chưa tắt.

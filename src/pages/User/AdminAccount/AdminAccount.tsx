@@ -90,6 +90,7 @@ function AdminAccount() {
           id: acc.username,
           username: acc.username,
           fullName: acc.fullName,
+          email: acc.email,
           phone: acc.phone,
           roleId: acc.role,
           isActive: acc.isActive,

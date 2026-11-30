@@ -16,12 +16,17 @@ export class AdminAccountService {
             UserName?: string;
             Password?: string;
             FullName?: string;
+            Email?: string;
             Phone?: string;
             RoleId?: number;
             IsActive?: boolean;
             LastAccess?: string;
             Avatar?: string;
             AvatarImage?: Blob;
+            TwoFactorEnabled?: boolean;
+            TwoFactorSecretEncrypted?: string;
+            PendingTwoFactorSecretEncrypted?: string;
+            PendingTwoFactorExpiresAt?: string;
         },
     ): CancelablePromise<any> {
         return __request(OpenAPI, {
@@ -39,6 +44,73 @@ export class AdminAccountService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/AdminAccount',
+        });
+    }
+    /**
+     * @param userName
+     * @param formData
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static putApiAdminAccount(
+        userName: string,
+        formData?: {
+            UserName?: string;
+            Password?: string;
+            FullName?: string;
+            Email?: string;
+            Phone?: string;
+            RoleId?: number;
+            IsActive?: boolean;
+            LastAccess?: string;
+            Avatar?: string;
+            AvatarImage?: Blob;
+            TwoFactorEnabled?: boolean;
+            TwoFactorSecretEncrypted?: string;
+            PendingTwoFactorSecretEncrypted?: string;
+            PendingTwoFactorExpiresAt?: string;
+        },
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/AdminAccount/{userName}',
+            path: {
+                'userName': userName,
+            },
+            formData: formData,
+            mediaType: 'multipart/form-data',
+        });
+    }
+    /**
+     * @param userName
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static deleteApiAdminAccount(
+        userName: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/AdminAccount/{userName}',
+            path: {
+                'userName': userName,
+            },
+        });
+    }
+    /**
+     * @param userName
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiAdminAccountByusername(
+        userName: string,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/AdminAccount/byusername/{userName}',
+            path: {
+                'userName': userName,
+            },
         });
     }
 }

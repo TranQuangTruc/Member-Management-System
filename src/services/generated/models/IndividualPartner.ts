@@ -2,7 +2,6 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { Member } from './Member';
 export type IndividualPartner = {
     loginCode: string;
     cardCode?: string | null;
@@ -17,6 +16,5 @@ export type IndividualPartner = {
     isInternational?: boolean | null;
     isOperating?: boolean;
     password?: string | null;
-    member?: Member;
 };
 

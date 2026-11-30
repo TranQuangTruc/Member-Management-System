@@ -15,7 +15,20 @@ export const roleHandlers = [
     );
   }),
 
-  // 2. Lấy chi tiết vai trò theo ID: GET /api/Role/:id
+  // 2. Lấy chi tiết vai trò theo ID: GET /api/Role/byid/:id (và giữ /:id tương thích)
+  http.get("/api/Role/byid/:id", async ({ params }) => {
+    await delay(100);
+    const id = Number(params.id);
+    const found = roles.find((r) => r.id === id);
+    if (!found) {
+      return new HttpResponse("Không tìm thấy vai trò", { status: 404 });
+    }
+    return HttpResponse.json({
+      ...found,
+      permissionIds: found.permisions || [],
+    });
+  }),
+
   http.get("/api/Role/:id", async ({ params }) => {
     await delay(100);
     const id = Number(params.id);
