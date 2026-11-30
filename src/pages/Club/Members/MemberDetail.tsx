@@ -9,6 +9,7 @@ import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
 import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
 import { getPartnerByCode } from "../../../services/apiPartner";
 import { isNotFoundError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import type { MemberKind } from "../../../types/typesClub";
 import type { EnterpriseFormValues, IndividualFormState } from "../../../types/typesCustomer";
 import type { Partner } from "../../../types/typesPartner";
@@ -63,7 +64,10 @@ const MemberDetail = ({ kind }: { kind: MemberKind }) => {
         if (!controller.signal.aborted) setProfile(data);
       } catch (requestError) {
         if (!controller.signal.aborted) {
-          const message = requestError instanceof Error ? requestError.message : "Không thể tải thông tin thành viên.";
+          const message = getErrorMessage(
+            requestError,
+            "Không thể tải thông tin thành viên câu lạc bộ. Vui lòng thử lại!",
+          );
           setMissing(isNotFoundError(requestError));
           setError(message);
           toast.error(message);

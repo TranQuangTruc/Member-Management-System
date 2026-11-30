@@ -36,6 +36,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
   const {
     certificates,
+    loading,
     createItem,
     updateItem,
     submitting,
@@ -206,6 +207,17 @@ function CertificateForm({ mode }: CertificateFormProps) {
   const handleCancel = () => {
     navigate(CERTIFICATE_PATH);
   };
+
+  if (mode !== "create" && loading && !certificate) {
+    return (
+      <section className="content">
+        <h1 className="h1">
+          {mode === "detail" ? "Chi tiết chứng chỉ" : "Chỉnh sửa chứng chỉ"}
+        </h1>
+        <p role="status">Đang tải thông tin chứng chỉ...</p>
+      </section>
+    );
+  }
 
   // Hien thi thong bao neu khong tim thay chung chi
   if (mode !== "create" && !certificate) {

@@ -7,6 +7,7 @@ import {
 } from "../utils/mapper/mapperActivity";
 import { toast } from "../utils/toast";
 import { handleApiError, withSignal } from "./apiHelper";
+import { getErrorMessage } from "../utils/errorMessage";
 import { EventService } from "./generated";
 
 // Khoảng ngày rộng dùng khi không lọc theo thời gian.
@@ -110,7 +111,7 @@ const failWithToast = (error: unknown, fallbackMessage: string): never => {
   try {
     return handleApiError(error, fallbackMessage);
   } catch (normalized) {
-    toast.error((normalized as Error).message);
+    toast.error(getErrorMessage(normalized, fallbackMessage));
     throw normalized;
   }
 };

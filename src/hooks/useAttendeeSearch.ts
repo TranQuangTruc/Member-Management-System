@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getCountMember, getListMember } from "../services/apiMeeting";
+import { getErrorMessage } from "../utils/errorMessage";
 import type { NotificationRecipientQuery } from "../services/apiNotificationRecipient";
 import type { Attendee, AttendeeFilters } from "../types/typesMeeting";
 import { mapMemberToAttendee } from "../utils/mapper/mapperMeeting";
@@ -91,7 +92,12 @@ export const useAttendeeSearch = ({
         setItems([]);
         setTotal(0);
         setLoading(false);
-        toast.error(err?.message ?? "Lấy danh sách người tham dự thất bại");
+        toast.error(
+          getErrorMessage(
+            err,
+            "Không thể tải danh sách người tham dự. Vui lòng thử lại!",
+          ),
+        );
       });
 
     return () => controller.abort();

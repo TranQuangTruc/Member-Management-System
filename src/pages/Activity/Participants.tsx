@@ -6,6 +6,9 @@ import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { getActivityById } from "../../services/apiActivity";
+import { isAbortError } from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
+import { toast } from "../../utils/toast";
 import { getAttendees } from "../../services/apiMeeting";
 import { enrichActivityParticipants } from "../../utils/mapper/mapperActivity";
 import type {
@@ -203,8 +206,14 @@ const Participants = () => {
       setActivity(enrichActivityParticipants(found, attendees));
     })()
       .catch((err) => {
-        if (err.name === "AbortError" || controller.signal.aborted) return;
+        if (isAbortError(err) || controller.signal.aborted) return;
         setActivity(null);
+        toast.error(
+          getErrorMessage(
+            err,
+            "Không thể tải danh sách người tham gia hoạt động. Vui lòng thử lại!",
+          ),
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -212,7 +221,17 @@ const Participants = () => {
     return () => controller.abort();
   }, [id]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <section
+        className={`content ${styles.card} ${styles["notice-card"]}`}
+        aria-busy="true"
+      >
+        <h1 className="h1">Danh sách khách hàng tham gia</h1>
+        <p role="status">Đang tải danh sách khách hàng tham gia...</p>
+      </section>
+    );
+  }
   return activity ? (
     <ParticipantList key={activity.id} activity={activity} />
   ) : (

@@ -14,6 +14,7 @@ import {
   monthOptions,
 } from "../../constants/meeting";
 import { getAttendees, getMeetings } from "../../services/apiMeeting";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
 import { cacheMeeting, meetingToEvent } from "../../utils/meeting";
@@ -63,7 +64,13 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
     getAttendees(controller.signal)
       .then(setAttendees)
       .catch((err) => {
-        if (err.name !== "AbortError") toast.error(err.message);
+        if (err.name !== "AbortError")
+          toast.error(
+            getErrorMessage(
+              err,
+              "Không thể tải danh sách người tham dự. Vui lòng thử lại!",
+            ),
+          );
       });
     return () => controller.abort();
   }, []);
@@ -76,7 +83,9 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
       .catch((err) => {
         if (err.name === "AbortError") return;
         setItems([]);
-        toast.error(err.message);
+        toast.error(
+          getErrorMessage(err, "Không thể tải danh sách lịch. Vui lòng thử lại!"),
+        );
       });
     return () => controller.abort();
   }, [type, month, year]);

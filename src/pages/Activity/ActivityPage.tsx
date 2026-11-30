@@ -15,6 +15,7 @@ import type {
 import ActivityForm from "./ActivityForm";
 import ActivityNotice from "./ActivityNotice";
 import { emptyActivity, getStatus } from "./helpers";
+import styles from "./Activity.module.css";
 
 // Cấp dữ liệu theo ID cho form chung của ba màn hình Activity (tải từ API).
 const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
@@ -26,7 +27,10 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
 
   // Xem / sửa: tải hoạt động theo ID
   useEffect(() => {
-    if (mode === "create") return;
+    if (mode === "create") {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
     getActivityById(id, controller.signal)
@@ -34,7 +38,15 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
       .catch((err) => {
         if (err.name === "AbortError") return;
         setActivity(null);
-        toast.error(err.message);
+        const isNetworkError =
+          err instanceof TypeError ||
+          (err instanceof Error &&
+            /failed to fetch|networkerror|load failed/i.test(err.message));
+        const message =
+          !isNetworkError && err instanceof Error && err.message.trim()
+            ? err.message
+            : "Không thể tải thông tin hoạt động. Vui lòng thử lại.";
+        toast.error(message);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -69,7 +81,19 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
     return undefined;
   };
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <section
+        className={`content ${styles.card} ${styles["notice-card"]}`}
+        aria-busy="true"
+      >
+        <h1 className="h1">
+          {mode === "edit" ? "Cập nhật hoạt động" : "Chi tiết hoạt động"}
+        </h1>
+        <p role="status">Đang tải thông tin hoạt động...</p>
+      </section>
+    );
+  }
   if (mode !== "create" && !activity) return <ActivityNotice />;
   if (mode === "edit" && activity && getStatus(activity) !== "upcoming") {
     return (

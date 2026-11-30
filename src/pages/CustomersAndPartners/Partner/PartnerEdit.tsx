@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import PartnerForm from "./PartnerForm";
 import {
@@ -8,6 +9,8 @@ import {
   mapPartnerToForm,
 } from "../../../utils/mapper/mapperPartner";
 import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
+import { toast } from "../../../utils/toast";
 import {
   getPartnerByCode,
   updatePartnerApi,
@@ -18,7 +21,6 @@ import type {
   Partner,
   PartnerType,
 } from "../../../types/typesPartner";
-import styles from "./PartnerForm.module.css";
 
 // Trang chỉnh sửa thông tin đối tác theo mã đăng nhập.
 const PartnerEdit = () => {
@@ -33,7 +35,10 @@ const PartnerEdit = () => {
 
   useEffect(() => {
     // Tải thông tin đối tác hiện tại từ API để điền vào form chỉnh sửa.
-    if (!id) return;
+    if (!id) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     setLoading(true);
 
@@ -45,6 +50,12 @@ const PartnerEdit = () => {
       .catch((err) => {
         if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Lỗi tải thông tin đối tác để chỉnh sửa:", err);
+        toast.error(
+          getErrorMessage(
+            err,
+            "Không thể tải thông tin đối tác. Vui lòng thử lại!",
+          ),
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -72,11 +83,9 @@ const PartnerEdit = () => {
 
   if (loading) {
     return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <h1 className={styles.title}>Đang tải thông tin đối tác...</h1>
-        </div>
-      </div>
+      <CustomerFormLayout title="Chỉnh sửa đối tác" footer={null}>
+        <p role="status">Đang tải thông tin đối tác...</p>
+      </CustomerFormLayout>
     );
   }
 

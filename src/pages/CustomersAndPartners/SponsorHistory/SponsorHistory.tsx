@@ -9,6 +9,7 @@ import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 import { useTableParams } from "../../../hooks/useTableParams";
 import { isAbortError } from "../../../services/apiHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import {
   downloadSponsor,
   getCountSponsor,
@@ -124,7 +125,7 @@ const handleDownloadAttachment = async (sponsorId: string, fileName: string) => 
     }
   } catch (error) {
     toast.error(
-      error instanceof Error ? error.message : "Không thể tải tệp tài trợ.",
+      getErrorMessage(error, "Không thể tải tệp tài trợ. Vui lòng thử lại!"),
     );
   }
 };
@@ -222,15 +223,21 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         if (!active || controller.signal.aborted || isAbortError(error)) {
           return;
         }
+        const isNetworkError =
+          error instanceof TypeError ||
+          (error instanceof Error &&
+            /failed to fetch|networkerror|load failed/i.test(error.message));
+        const message =
+          !isNetworkError && error instanceof Error && error.message.trim()
+            ? error.message
+            : "Không thể tải lịch sử tài trợ. Vui lòng thử lại.";
         setSponsorHistory([]);
         setRequestState({
           id,
           status: "error",
-          errorMessage:
-            error instanceof Error
-              ? error.message
-              : "Không thể tải lịch sử tài trợ. Vui lòng thử lại.",
+          errorMessage: message,
         });
+        toast.error(message);
       }
     };
 

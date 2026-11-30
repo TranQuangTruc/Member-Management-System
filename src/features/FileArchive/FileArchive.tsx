@@ -25,6 +25,7 @@ import {
   downloadDocument,
 } from "../../services/apiDocument";
 import { toast } from "../../utils/toast";
+import { getErrorMessage } from "../../utils/errorMessage";
 import downloadIcon from "../../assets/icons/fi_download.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 
@@ -90,10 +91,10 @@ const FileArchive: React.FC = () => {
       );
     } catch (error) {
       if (!isMounted.current || controller.signal.aborted) return;
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Không thể tải danh sách tài liệu.";
+      const message = getErrorMessage(
+        error,
+        "Không thể tải danh sách tài liệu. Vui lòng thử lại!",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -143,7 +144,7 @@ const FileArchive: React.FC = () => {
       } catch (error) {
         if (!isMounted.current) return;
         toast.error(
-          error instanceof Error ? error.message : "Không thể thêm tài liệu.",
+          getErrorMessage(error, "Không thể thêm tài liệu. Vui lòng thử lại!"),
         );
       } finally {
         pendingMutation.current = false;
@@ -188,7 +189,7 @@ const FileArchive: React.FC = () => {
     } catch (error) {
       if (!isMounted.current) return;
       toast.error(
-        error instanceof Error ? error.message : "Không thể tải tài liệu.",
+        getErrorMessage(error, "Không thể tải tài liệu. Vui lòng thử lại!"),
       );
     }
   };
@@ -205,7 +206,7 @@ const FileArchive: React.FC = () => {
     } catch (error) {
       if (!isMounted.current) return;
       toast.error(
-        error instanceof Error ? error.message : "Không thể xóa tài liệu.",
+        getErrorMessage(error, "Không thể xóa tài liệu. Vui lòng thử lại!"),
       );
     } finally {
       pendingMutation.current = false;

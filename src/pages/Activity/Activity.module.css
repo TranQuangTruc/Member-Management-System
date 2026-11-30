@@ -297,6 +297,15 @@
   margin-top: auto;
 }
 
+.notice-card {
+  min-height: 0;
+  padding-bottom: var(--sp-24);
+}
+
+.notice-card .footer {
+  margin-top: 0;
+}
+
 .form-footer {
   margin-top: calc(50px * var(--s));
 }

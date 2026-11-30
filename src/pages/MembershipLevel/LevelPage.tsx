@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
-import { isAbortError, isNotFoundError } from "../../services/apiHelper";
+import {
+  isAbortError,
+  isNotFoundError,
+} from "../../services/apiHelper";
+import { getErrorMessage } from "../../utils/errorMessage";
 import {
   getMembershipLevelById,
   updateMembershipLevel,
@@ -85,9 +89,10 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
       navigate(`${listPath}/${id}`);
     } catch (err) {
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Cập nhật hạng thành viên thất bại.",
+        getErrorMessage(
+          err,
+          "Cập nhật hạng thành viên thất bại. Vui lòng thử lại!",
+        ),
       );
     }
   };
