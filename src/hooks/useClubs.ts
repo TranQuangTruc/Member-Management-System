@@ -35,9 +35,7 @@ export const useClubs = (enabled = true, code?: string) => {
         if (!controller.signal.aborted) {
           const message = getErrorMessage(
             requestError,
-            code
-              ? "Không thể tải thông tin câu lạc bộ. Vui lòng thử lại!"
-              : "Không thể tải danh sách câu lạc bộ. Vui lòng thử lại!",
+            "Không thể tải câu lạc bộ.",
           );
           setError(message);
           setNotFound(isNotFoundError(requestError));

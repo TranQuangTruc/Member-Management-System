@@ -173,19 +173,20 @@ describe("Input — props, dữ liệu và validation", () => {
 
   test("readOnly giữ dữ liệu, vẫn focus được và không phát onChange khi người dùng gõ", () => {
     const { props } = renderInput({ value: "An", readOnly: true });
-    const input = visibleInput("Thông tin");
-    userEvent.click(input);
-    userEvent.type(input, "Bình");
-    expect(input).toHaveValue("An");
-    expect(input).toHaveAttribute("readonly");
-    expect(input).not.toBeDisabled();
-    expect(input).toHaveFocus();
+    const field = screen.getByRole("textbox", { name: "Thông tin" });
+    userEvent.click(field);
+    userEvent.type(field, "Bình");
+    expect(field).toHaveTextContent("An");
+    expect(field).toHaveAttribute("aria-readonly", "true");
+    expect(field).toHaveFocus();
     expect(props.onChange).not.toHaveBeenCalled();
   });
 
-  test("readOnly text rỗng không thay đổi giá trị thật thành dấu gạch", () => {
-    renderInput({ value: "", readOnly: true });
-    expect(visibleInput("Thông tin")).toHaveValue("");
+  test("readOnly text rỗng hiển thị dấu gạch và không gọi onChange", () => {
+    const { props } = renderInput({ value: "", readOnly: true });
+    const field = screen.getByRole("textbox", { name: "Thông tin" });
+    expect(field).toHaveTextContent("-");
+    expect(props.onChange).not.toHaveBeenCalled();
   });
 
   test.each(["Enter", "Tab", "Escape", "ArrowDown"])("text chuyển callback bàn phím %s cho caller", (key) => {

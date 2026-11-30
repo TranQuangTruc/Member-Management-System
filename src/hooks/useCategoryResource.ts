@@ -24,6 +24,13 @@ export interface CategoryResourceOptions<
 
 // Lấy lý do lỗi dùng chung, không đưa HTML hoặc object vào Toast.
 const extractErrorMessage = (err: unknown, fallback: string): string => {
+  if (
+    err instanceof TypeError ||
+    (err instanceof Error &&
+      /failed to fetch|networkerror|load failed/i.test(err.message))
+  ) {
+    return fallback;
+  }
   const body = err && typeof err === "object" && "body" in err ? err.body : undefined;
   return extractReasonFromBody(body) || extractReasonFromBody(err) || fallback;
 };

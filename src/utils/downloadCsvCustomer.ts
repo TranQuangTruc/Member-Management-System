@@ -1,5 +1,4 @@
 import { toast } from "./toast";
-import { getErrorMessage } from "./errorMessage";
 
 const now = new Date();
 export const date = [
@@ -52,8 +51,14 @@ export const exportTableCsv = async <T>({
     toast.success("Xuất file CSV thành công!");
   } catch (err) {
     console.error("Lỗi xuất file CSV:", err);
-    toast.error(
-      getErrorMessage(err, "Xuất file CSV thất bại. Vui lòng thử lại!"),
-    );
+    const detail =
+      err instanceof TypeError ||
+      (err instanceof Error &&
+        /failed to fetch|networkerror|load failed/i.test(err.message))
+        ? "Không thể kết nối đến máy chủ. Vui lòng thử lại!"
+        : err instanceof Error
+          ? err.message
+          : String(err);
+    toast.error(`Xuất file thất bại: ${detail}`);
   }
 };

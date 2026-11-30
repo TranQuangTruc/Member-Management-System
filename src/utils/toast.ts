@@ -48,16 +48,10 @@ const createToast =
       }
       if (isValidDuration(duration)) dur = duration;
     }
-    const rawMessage = toMessage(message);
-    const finalMessage =
-      type === "error" &&
-      /^(failed to fetch|networkerror|load failed)$/i.test(rawMessage.trim())
-        ? "Không thể kết nối đến máy chủ. Vui lòng thử lại!"
-        : rawMessage;
     emit({
       id: createId(),
       title,
-      message: finalMessage,
+      message: toMessage(message),
       type,
       duration: dur,
     });

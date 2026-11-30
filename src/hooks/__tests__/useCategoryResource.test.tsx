@@ -94,7 +94,7 @@ describe("useCategoryResource — danh sách và vòng đời", () => {
   });
 
   test.each([
-    { label: "Network", failure: new TypeError("Failed to fetch"), expected: "Failed to fetch" },
+    { label: "Network", failure: new TypeError("Failed to fetch"), expected: "Không thể tải danh sách ngành. Vui lòng thử lại." },
     { label: "Timeout", failure: new DOMException("Hết thời gian chờ", "TimeoutError"), expected: "Hết thời gian chờ" },
     { label: "HTTP 403", failure: { status: 403, body: { message: "Không đủ quyền" }, message: "Generic" }, expected: "Không đủ quyền" },
     { label: "ProblemDetails", failure: { body: { title: "Dịch vụ chưa sẵn sàng" } }, expected: "Dịch vụ chưa sẵn sàng" },

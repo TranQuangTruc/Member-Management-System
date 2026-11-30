@@ -163,7 +163,9 @@ const Input = ({
           <div
             id={inputId}
             role="textbox"
+            tabIndex={0}
             aria-readonly="true"
+            aria-labelledby={label ? labelId : undefined}
             className={`${styles["input-element"]} ${styles["input-readonly"]} ${
               error ? styles["input-error"] : ""
             } ${strValue ? styles["input-filled"] : ""}`}
