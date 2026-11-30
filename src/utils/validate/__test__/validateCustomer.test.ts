@@ -217,7 +217,7 @@ describe("validateCustomer.ts", () => {
     test("1.14 không làm thay đổi dữ liệu liên hệ truyền vào", () => {
       const contact = emptyContact();
       const snapshot = { ...contact };
-      validateContact(new Object() as Errors, "c", contact, allRequired);
+      validateContact({} as Errors, "c", contact, allRequired);
       expect(contact).toEqual(snapshot);
     });
 

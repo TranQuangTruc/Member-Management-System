@@ -96,6 +96,7 @@ describe("validateContact.ts", () => {
       "hca..vn",
       "https://hca .vn",
       "ftp://hca.vn",
+      // eslint-disable-next-line no-script-url
       "javascript:alert(1)",
       "https://hca.org.vn/a b",
       "https://.vn",
