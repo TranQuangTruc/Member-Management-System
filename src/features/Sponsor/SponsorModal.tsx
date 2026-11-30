@@ -16,6 +16,7 @@ import type {
 } from "../../types/typesDonation";
 import { getProfile } from "../../services/apiAuth";
 import { downloadSponsor } from "../../services/apiSponsor";
+import { getErrorMessage } from "../../utils/errorMessage";
 import { mapSponsorForm } from "../../utils/mapper/mapperSponsor";
 import {
   SPONSOR_FILE_ACCEPT,
@@ -226,9 +227,10 @@ const SponsorForm = ({
         return;
       if (formActive.current) {
         toast.error(
-          submitError instanceof Error
-            ? submitError.message
-            : "Không thể thêm tài trợ. Vui lòng thử lại.",
+          getErrorMessage(
+            submitError,
+            "Không thể thêm tài trợ. Vui lòng thử lại!",
+          ),
         );
       }
     } finally {
@@ -508,7 +510,7 @@ const SponsorDetail = ({
       URL.revokeObjectURL(url);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Không thể tải tệp tài trợ.",
+        getErrorMessage(error, "Không thể tải tệp tài trợ. Vui lòng thử lại!"),
       );
     }
   };

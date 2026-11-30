@@ -20,10 +20,6 @@
   gap: var(--sp-24);
 }
 
-.form-card {
-  max-width: calc(1556px * var(--s));
-}
-
 .club-form {
   min-height: calc(1142px * var(--s));
 }
@@ -217,7 +213,6 @@
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-
 }
 
 @media (max-width: 767px) {

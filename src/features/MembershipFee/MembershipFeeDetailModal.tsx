@@ -4,6 +4,7 @@ import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
 import type { TableColumn } from "../../components/Table/Table";
 import { getPaymentStatus } from "../../services/apiPayment";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type { PaymentYearStatus } from "../../types/typesMembershipFee";
 import { toast } from "../../utils/toast";
 import MembershipFeeDialog from "./MembershipFeeDialog";
@@ -82,9 +83,10 @@ const MembershipFeeDetailModal = ({
         }
 
         toast.error(
-          error instanceof Error
-            ? error.message
-            : "Không thể tải chi tiết hội phí.",
+          getErrorMessage(
+            error,
+            "Không thể tải chi tiết hội phí. Vui lòng thử lại!",
+          ),
         );
       } finally {
         if (!controller.signal.aborted) {

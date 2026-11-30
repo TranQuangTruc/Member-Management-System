@@ -10,6 +10,7 @@ import { getNotificationRecipients } from "../../services/apiNotificationRecipie
 import { getNotificationById } from "../../services/apiNotification";
 import { formatSendTime } from "../../utils/notification";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
+import { toast } from "../../utils/toast";
 import type { Attendee } from "../../types/typesMeeting";
 import type { NotificationItem } from "../../types/typesNotification";
 
@@ -39,11 +40,16 @@ const NotificationDetail: React.FC = () => {
       })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) {
-          setError(
-            reason instanceof Error
+          const isNetworkError =
+            reason instanceof TypeError ||
+            (reason instanceof Error &&
+              /failed to fetch|networkerror|load failed/i.test(reason.message));
+          const message =
+            !isNetworkError && reason instanceof Error && reason.message.trim()
               ? reason.message
-              : "Không thể tải thông báo.",
-          );
+              : "Không thể tải thông tin thông báo.";
+          setError(message);
+          toast.error(message);
         }
       })
       .finally(() => {
@@ -55,31 +61,49 @@ const NotificationDetail: React.FC = () => {
   const recipients = useMemo(() => {
     if (!item) return [];
     const byId = new Map(attendees.map((attendee) => [attendee.id, attendee]));
-    return item.recipientIds.map((recipientId): Attendee => ({
-      ...(byId.get(recipientId) ?? {
-        id: recipientId,
-        code: recipientId,
-        name: "Chưa có thông tin khách hàng",
-        email: "",
-        memberType: "",
-        field: "",
-        market: "",
-        targetCustomer: "",
-        scale: "",
+    return item.recipientIds.map(
+      (recipientId): Attendee => ({
+        ...(byId.get(recipientId) ?? {
+          id: recipientId,
+          code: recipientId,
+          name: "Chưa có thông tin khách hàng",
+          email: "",
+          memberType: "",
+          field: "",
+          market: "",
+          targetCustomer: "",
+          scale: "",
+        }),
+        confirm: item.confirms?.[recipientId],
       }),
-      confirm: item.confirms?.[recipientId],
-    }));
+    );
   }, [item, attendees]);
 
-  if (loading) return <p role="status">Đang tải thông báo...</p>;
+  if (loading)
+    return (
+      <div className={pageStyles.page}>
+        <h1 className="h1">Chi tiết thông báo</h1>
+        <p className={styles.stateMessage} role="status">
+          Đang tải thông báo...
+        </p>
+      </div>
+    );
   if (error || !item)
     return (
       <div className={pageStyles.page}>
-        <p role="alert">{error || "Không tìm thấy thông báo."}</p>
-        <Button
-          text="Quay lại"
-          onClick={() => navigate(notificationRoutes.list)}
-        />
+        <h1 className="h1">Chi tiết thông báo</h1>
+        <p className={styles.stateMessage} role="alert">
+          {error
+            ? "Không thể tải thông tin thông báo."
+            : "Không tìm thấy thông báo."}
+        </p>
+        <div className={styles.stateActions}>
+          <Button
+            text="Quay lại"
+            primary={false}
+            onClick={() => navigate(notificationRoutes.list)}
+          />
+        </div>
       </div>
     );
 

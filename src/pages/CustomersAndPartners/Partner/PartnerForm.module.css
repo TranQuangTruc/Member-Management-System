@@ -2,11 +2,10 @@
 @value radio-field, radio-label, radio-options, radio-option, radio-circle, radio-input, radio-option-label from "../../../components/Radio/Radio.module.css";
 .container {
   box-sizing: border-box;
-  width: auto;
-  max-width: calc(1556px * var(--s));
+  width: 100%;
   min-width: 0;
   min-height: 0;
-  margin: 0 var(--sp-32) 0 0;
+  margin: 0;
   padding: var(--sp-24);
   border-radius: var(--r-16);
   background: var(--color-white);

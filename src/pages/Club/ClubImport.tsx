@@ -4,6 +4,7 @@ import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { usePermission } from "../../hooks/usePermission";
 import { createClub, getClubs } from "../../services/apiClub";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type { ClubCsvRow } from "../../types/typesClub";
 import { clubLabel } from "../../utils/club";
 import { parseClubCsv } from "../../utils/clubCsv";
@@ -41,7 +42,9 @@ const ClubImport = ({ file, categories, existingCodes, onClose, onSaved }: Impor
         if (active.current) setRows(parseClubCsv(text, initial.current.categories, initial.current.existingCodes));
       } catch (error) {
         if (active.current) {
-          toast.error(error instanceof Error ? error.message : "Không thể đọc file CSV.");
+          toast.error(
+            getErrorMessage(error, "Không thể đọc file CSV. Vui lòng thử lại!"),
+          );
           onClose();
         }
       }
@@ -99,7 +102,12 @@ const ClubImport = ({ file, categories, existingCodes, onClose, onSaved }: Impor
       onSaved(complete);
     } catch (error) {
       if (active.current && !readController.signal.aborted)
-        toast.error(error instanceof Error ? error.message : "Không thể nhập dữ liệu CSV.");
+        toast.error(
+          getErrorMessage(
+            error,
+            "Không thể nhập dữ liệu CSV. Vui lòng thử lại!",
+          ),
+        );
     } finally {
       submitting.current = false;
       if (active.current) setSaving(false);

@@ -19,6 +19,7 @@ import { downloadCsv } from "../../utils/downloadCsvCustomer";
 
 import { useTableParams } from "../../hooks/useTableParams";
 import { toast } from "../../utils/toast";
+import { getErrorMessage } from "../../utils/errorMessage";
 import styles from "./Club.module.css";
 
 export type FilterSpec<T> = {
@@ -247,7 +248,9 @@ const ClubList = <T extends object>({
               setPendingDelete(null);
             }
           } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Không thể xóa dữ liệu.");
+            toast.error(
+              getErrorMessage(error, "Không thể xóa dữ liệu. Vui lòng thử lại!"),
+            );
           } finally {
             processing.current = false;
           }

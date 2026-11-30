@@ -7,15 +7,8 @@ import { usePermission } from "../../../hooks/usePermission";
 
 // Quan ly danh sach chung chi
 function CertificateManagement() {
-  const {
-    items,
-    loading,
-    error,
-    actionError,
-    submitting,
-    reload,
-    deleteItem,
-  } = useOutletContext<MainContext & CertificateContextType>();
+  const { items, loading, error, actionError, submitting, reload, deleteItem } =
+    useOutletContext<MainContext & CertificateContextType>();
 
   const { hasPermission } = usePermission();
 
@@ -28,7 +21,7 @@ function CertificateManagement() {
       searchPlaceholder="Tìm bằng mã/tên chứng chỉ"
       codeTitle="Mã chứng chỉ"
       nameTitle="Tên chứng chỉ"
-      pageSize={4}
+      pageSize={6}
       canCreate={hasPermission("19.4")}
       canView={hasPermission("19.1")}
       canDelete={hasPermission("19.2")}

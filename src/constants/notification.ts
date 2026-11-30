@@ -46,7 +46,7 @@ export const notificationRoutes = {
   detail: (id: string) => `/notifications/${id}`,
 };
 
-export const NOTIFICATION_PAGE_SIZE = 10;
+export const NOTIFICATION_PAGE_SIZE = 6;
 
 export const editorFontSizes = [
   { label: "Nhỏ", value: "2" },

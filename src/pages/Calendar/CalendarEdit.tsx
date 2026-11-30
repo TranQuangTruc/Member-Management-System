@@ -5,6 +5,7 @@ import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
 import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
+import { getErrorMessage } from "../../utils/errorMessage";
 import {
   formFromMeeting,
   getMeetingById,
@@ -31,7 +32,9 @@ const CalendarEdit: React.FC = () => {
       .catch((err) => {
         if (err.name === "AbortError") return;
         setItem(null);
-        toast.error(err.message);
+        toast.error(
+          getErrorMessage(err, "Không thể tải thông tin lịch. Vui lòng thử lại!"),
+        );
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

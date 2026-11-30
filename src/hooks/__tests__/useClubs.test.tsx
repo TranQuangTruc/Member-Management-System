@@ -73,19 +73,19 @@ describe("useClubs — quyền truy cập, reload và phản hồi cũ", () => {
   });
 
   test.each([
-    { error: new ApiStatusError("Không có Club", 404), notFound: true },
-    { error: new ApiStatusError("Lỗi máy chủ", 500), notFound: false },
-    { error: new TypeError("Failed to fetch"), notFound: false },
-    { error: new DOMException("Timeout", "TimeoutError"), notFound: false },
-  ])("lỗi $error chỉ toast một lần, notFound=$notFound", async ({ error, notFound }) => {
+    { error: new ApiStatusError("Không có Club", 404), notFound: true, expected: "Không có Club" },
+    { error: new ApiStatusError("Lỗi máy chủ", 500), notFound: false, expected: "Lỗi máy chủ" },
+    { error: new TypeError("Failed to fetch"), notFound: false, expected: "Không thể tải câu lạc bộ." },
+    { error: new DOMException("Timeout", "TimeoutError"), notFound: false, expected: "Timeout" },
+  ])("lỗi $error chỉ toast một lần, notFound=$notFound", async ({ error, notFound, expected }) => {
     detailApi.mockRejectedValueOnce(error);
     const { result } = renderClubs({ enabled: true, code: "CLB01" });
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.error).toBe(error.message);
+    expect(result.current.error).toBe(expected);
     expect(result.current.notFound).toBe(notFound);
     expect(result.current.clubs).toEqual([]);
     expect(toast.error).toHaveBeenCalledTimes(1);
-    expect(toast.error).toHaveBeenCalledWith(error.message);
+    expect(toast.error).toHaveBeenCalledWith(expected);
   });
 
   test.each([null, undefined, {}, new Error(""), new Error("   ")])("lỗi không có thông báo %p vẫn có fallback và không bị hiểu là tải thành công", async (error) => {

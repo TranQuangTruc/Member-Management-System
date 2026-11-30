@@ -21,6 +21,7 @@ import {
   getCountSponsor,
   getListSponsor,
 } from "../../services/apiSponsor";
+import { getErrorMessage } from "../../utils/errorMessage";
 import type {
   SponsorCustomer,
   SponsorDisplayRecord,
@@ -127,9 +128,10 @@ const Sponsor = () => {
       } catch (requestError) {
         if (!controller.signal.aborted) {
           toast.error(
-            requestError instanceof Error
-              ? requestError.message
-              : "Không thể tải người tài trợ.",
+            getErrorMessage(
+              requestError,
+              "Không thể tải danh sách người tài trợ. Vui lòng thử lại!",
+            ),
           );
         }
       } finally {
@@ -162,10 +164,10 @@ const Sponsor = () => {
         }
       } catch (requestError) {
         if (!signal.aborted) {
-          const message =
-            requestError instanceof Error
-              ? requestError.message
-              : "Không thể tải danh sách tài trợ.";
+          const message = getErrorMessage(
+            requestError,
+            "Không thể tải danh sách tài trợ. Vui lòng thử lại!",
+          );
           setError(message);
           toast.error(message);
         }
@@ -193,9 +195,10 @@ const Sponsor = () => {
       } catch (requestError) {
         if (!signal.aborted) {
           toast.error(
-            requestError instanceof Error
-              ? requestError.message
-              : "Không thể tải số lượng tài trợ.",
+            getErrorMessage(
+              requestError,
+              "Không thể tải số lượng tài trợ. Vui lòng thử lại!",
+            ),
           );
         }
       }
@@ -327,9 +330,10 @@ const Sponsor = () => {
     } catch (requestError) {
       if (pageActive.current) {
         toast.error(
-          requestError instanceof Error
-            ? requestError.message
-            : "Không thể xóa tài trợ.",
+          getErrorMessage(
+            requestError,
+            "Không thể xóa tài trợ. Vui lòng thử lại!",
+          ),
         );
       }
     } finally {
