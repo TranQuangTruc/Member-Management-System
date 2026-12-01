@@ -457,18 +457,18 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       ]);
     });
 
-    test("báo lỗi rõ khi email không tồn tại (404) hoặc OTP sai (400)", async () => {
+    test("báo Không thể gửi mã xác nhận khi 404 và giữ lỗi OTP sai (400)", async () => {
       global.fetch = jest
         .fn()
         .mockResolvedValueOnce(
-          createMockResponse({ body: { message: "Not found" }, status: 404 }),
+          createMockResponse({ status: 404 }),
         )
         .mockResolvedValueOnce(
           createMockResponse({ body: { message: "Bad code" }, status: 400 }),
         );
 
       await expect(requestPasswordReset("missing@hca.org.vn")).rejects.toThrow(
-        "Email không tồn tại trong hệ thống.",
+        "Không thể gửi mã xác nhận.",
       );
       await expect(verifyResetCode("admin@hca.org.vn", "000000")).rejects.toThrow(
         "Mã xác nhận không đúng.",

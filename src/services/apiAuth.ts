@@ -213,9 +213,6 @@ export const requestPasswordReset = async (email: string): Promise<void> => {
       mediaType: "application/json",
     });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      throw new ApiStatusError("Email không tồn tại trong hệ thống.", 404);
-    }
     return handleApiError(error, "Không thể gửi mã xác nhận.");
   }
 };
