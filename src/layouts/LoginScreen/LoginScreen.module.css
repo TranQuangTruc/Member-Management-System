@@ -135,26 +135,9 @@
 .options {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin: var(--sp-12) 0 var(--sp-24);
   font-size: var(--fs-16);
-}
-
-.remember {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-08);
-  cursor: pointer;
-  user-select: none;
-}
-
-.checkbox > input {
-  width: calc(20px * var(--s));
-  height: calc(20px * var(--s));
-}
-
-.checkbox:checked::after {
-  transform: scale(1);
 }
 
 .forgot {
@@ -241,10 +224,6 @@
   .options {
     flex-wrap: wrap;
     gap: var(--sp-08) var(--sp-16);
-  }
-
-  .checkbox > label {
-    min-height: 40px;
   }
 
   .forgot {

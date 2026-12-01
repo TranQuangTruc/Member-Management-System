@@ -14,7 +14,6 @@ import alertCircle from "../../assets/icons/AlertCircle.svg";
 import loginApi from "../../services/apiLogin";
 import { ApiStatusError } from "../../services/apiHelper";
 import { handleFormEnter } from "../../utils/handleFormEnter";
-import Checkbox from "../../components/Checkbox/Checkbox";
 import { AuthLoading } from "../../components/Guard/ProtectedRoute";
 import { useAuth } from "../../context/AuthContext";
 
@@ -26,7 +25,6 @@ const LoginScreen = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [allowShowPassword, setAllowShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { isAuthenticated, isLoading: authLoading, login } = useAuth();
@@ -59,7 +57,7 @@ const LoginScreen = () => {
         setError("Email hoặc mật khẩu không chính xác.");
         return;
       }
-      login(authData, remember);
+      login(authData);
       navigate("/", { replace: true });
     } catch (err) {
       if (
@@ -147,21 +145,6 @@ const LoginScreen = () => {
           )}
 
           <div className={styles.options}>
-            {/* <label className={styles.remember}>
-              <input
-                type="checkbox"
-                className={styles.checkbox}
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
-              <span>Ghi nhớ mật khẩu</span>
-            </label> */}
-            <Checkbox
-              className={styles.checkbox}
-              label="Ghi nhớ mật khẩu"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-            />
             <Link className={styles.forgot} to="/forgot-password">
               Quên mật khẩu?
             </Link>
