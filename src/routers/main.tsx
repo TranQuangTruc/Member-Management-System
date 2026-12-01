@@ -21,19 +21,10 @@ import { contactRoutes } from "./contactRoutes";
 import Forbidden from "../pages/Forbidden/Forbidden";
 import ProtectedRoute from "../components/Guard/ProtectedRoute";
 
-const guestOnly = async () => {
-  // const res = await authApi();
-  // if (res) {
-  //   throw redirect("/");
-  // }
-  return null;
-};
-
 export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginScreen />,
-    loader: guestOnly,
   },
   {
     path: "/forgot-password",
