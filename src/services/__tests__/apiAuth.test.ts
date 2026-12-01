@@ -460,11 +460,22 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ fullName: "Người dùng đã lưu" });
     });
 
-    test("valid=false không được coi là phiên hợp lệ dù HTTP 200 và có quyền", async () => {
-      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+    test("valid=false hoặc status=false không được coi là phiên hợp lệ dù HTTP 200 và có quyền", async () => {
+      global.fetch = jest.fn().mockResolvedValueOnce(createMockResponse({
         body: { valid: false, fullName: "Không được cấp phiên", permisions: ["9.1"] },
+      })).mockResolvedValueOnce(createMockResponse({
+        body: { status: false, fullName: "Không được cấp phiên", permisions: ["9.1"] },
       }));
       await expect(authApi()).resolves.toBeNull();
+      await expect(authApi()).resolves.toBeNull();
+    });
+
+    test("chấp nhận response chỉ trả { status: true } từ BE mới", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+        body: { status: true },
+        status: 200,
+      }));
+      await expect(authApi()).resolves.toEqual({ status: true });
     });
 
     test("verify 204 không có dữ liệu trả null, không trả phiên thành công giả", async () => {

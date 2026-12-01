@@ -9,6 +9,7 @@ export interface LoginApiResponse {
 
 export interface VerifyAuthResponse {
   valid?: boolean;
+  status?: boolean;
   username?: string;
   fullName?: string;
   phone?: string;

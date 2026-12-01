@@ -16,28 +16,29 @@ import authApi, { logoutApi } from "../services/apiAuth";
 import { isAbortError } from "../services/apiHelper";
 import { clearCategoryCache } from "../services/categoryCache";
 
-// Chọn storage chứa thông tin phiên đang dùng (lưu ở localStorage nếu chọn ghi nhớ).
-const getActiveStorage = (): Storage =>
-  localStorage.getItem("currentUser") ? localStorage : sessionStorage;
-
 // Chỉ chấp nhận danh sách mã quyền dạng chuỗi.
 const isPermissionList = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((permission) => typeof permission === "string");
+  Array.isArray(value) &&
+  value.every((permission) => typeof permission === "string");
 
 // Kiểm tra dữ liệu user trước khi đưa vào Context hoặc cache.
 const isCurrentUser = (value: unknown): value is CurrentUser => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
-  return typeof record.fullName === "string" && isPermissionList(record.permisions) &&
+  return (
+    typeof record.fullName === "string" &&
+    isPermissionList(record.permisions) &&
     (record.username === undefined || typeof record.username === "string") &&
     (record.roleName === undefined || typeof record.roleName === "string") &&
-    (record.avatar === undefined || record.avatar === null || typeof record.avatar === "string");
+    (record.avatar === undefined ||
+      record.avatar === null ||
+      typeof record.avatar === "string")
+  );
 };
 
-// Chỉ đọc user cache hợp lệ từ storage đang sử dụng.
+// Đọc user cache hợp lệ từ localStorage để dùng chung khi F5/mở tab mới.
 const getSavedUser = (): CurrentUser | null => {
-  const storage = getActiveStorage();
-  const savedUser = storage.getItem("currentUser");
+  const savedUser = localStorage.getItem("currentUser");
   if (!savedUser) {
     return null;
   }
@@ -45,9 +46,9 @@ const getSavedUser = (): CurrentUser | null => {
     const parsed: unknown = JSON.parse(savedUser);
     if (isCurrentUser(parsed)) return parsed;
   } catch {
-    // JSON hỏng được xóa cùng dữ liệu không đúng cấu trúc bên dưới.
+    // JSON hỏng được xóa bên dưới.
   }
-  storage.removeItem("currentUser");
+  localStorage.removeItem("currentUser");
   return null;
 };
 
@@ -55,18 +56,15 @@ const getSavedUser = (): CurrentUser | null => {
 const clearAuthSession = () => {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("currentUser");
-  sessionStorage.removeItem("accessToken");
-  sessionStorage.removeItem("currentUser");
   clearCategoryCache();
 };
 
-// Cache user không được làm mất phiên đang hoạt động khi storage hết quota.
-const saveUser = (user: CurrentUser, targetStorage?: Storage) => {
-  const storage = targetStorage ?? getActiveStorage();
+// Cache user vào localStorage để đồng bộ giữa các tab (token bảo mật nằm ở HttpOnly Cookie).
+const saveUser = (user: CurrentUser) => {
   try {
-    storage.setItem("currentUser", JSON.stringify(user));
+    localStorage.setItem("currentUser", JSON.stringify(user));
   } catch (error) {
-    storage.removeItem("currentUser");
+    localStorage.removeItem("currentUser");
     console.error("Không thể lưu thông tin phiên đăng nhập:", error);
   }
 };
@@ -104,7 +102,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           }
           return;
         }
-        if (authData.permisions != null && !isPermissionList(authData.permisions)) {
+        if (
+          authData.permisions != null &&
+          !isPermissionList(authData.permisions)
+        ) {
           clearAuthSession();
           if (isMounted) setUser(null);
           return;
@@ -112,8 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (isPermissionList(authData.permisions)) {
           const savedUser = getSavedUser();
           const updatedUser: CurrentUser = {
-            fullName:
-              authData.fullName || savedUser?.fullName || "Người dùng",
+            fullName: authData.fullName || savedUser?.fullName || "Người dùng",
             username: authData.username || savedUser?.username,
             roleName: authData.roleName || savedUser?.roleName,
             avatar:
@@ -165,12 +165,43 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       isMounted = false;
       controller.abort();
-      if (verifyController.current === controller) verifyController.current = null;
+      if (verifyController.current === controller)
+        verifyController.current = null;
     };
   }, []);
 
-  // Lưu thông tin phiên đăng nhập theo lựa chọn "Ghi nhớ mật khẩu".
-  const login = (authData: LoginApiResponse, remember = true) => {
+  // Đồng bộ đăng xuất hoặc cập nhật thông tin người dùng giữa các tab cùng trình duyệt.
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.storageArea && event.storageArea !== localStorage) return;
+      if (event.key !== null && event.key !== "currentUser") return;
+
+      if (event.key === null || event.newValue === null) {
+        verifyController.current?.abort();
+        sessionEpochRef.current += 1;
+        setSessionEpoch(sessionEpochRef.current);
+        clearCategoryCache();
+        setUser(null);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const parsed: unknown = JSON.parse(event.newValue);
+        if (isCurrentUser(parsed)) {
+          setUser(parsed);
+        }
+      } catch {
+        // Bỏ qua giá trị storage không hợp lệ từ bên ngoài.
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  // Lưu thông tin hiển thị phiên đăng nhập vào localStorage để dùng chung khi F5/mở tab mới (token nằm ở HttpOnly Cookie).
+  const login = (authData: LoginApiResponse, _remember = true) => {
     const { fullName, username, roleName, avatar, permisions } = authData;
     const newUser: CurrentUser = {
       fullName: fullName || "Người dùng",
@@ -188,8 +219,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     setIsLoading(false);
     clearAuthSession();
-    const targetStorage = remember ? localStorage : sessionStorage;
-    saveUser(newUser, targetStorage);
+    saveUser(newUser);
     setUser(newUser);
   };
 
@@ -206,7 +236,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return next;
       });
     },
-    [sessionEpoch],
+    [sessionEpoch]
   );
 
   // Xóa dữ liệu phiên đăng nhập, cache danh mục và gọi logout xóa HttpOnly Cookie phía máy chủ.

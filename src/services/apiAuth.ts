@@ -43,15 +43,18 @@ const authApi = async (
 ): Promise<VerifyAuthResponse | null> => {
   // Xác thực phiên hiện tại qua HttpOnly Cookie với máy chủ (/api/Authenticate/verify).
   try {
-    const promise = __request<VerifyAuthResponse>(OpenAPI, {
-      method: "GET",
-      url: "/api/Authenticate/verify",
-    });
+    const promise = AuthenticateService.getApiAuthenticateVerify();
     const data = await withSignal(promise, signal);
-    if (!data || typeof data !== "object" || Array.isArray(data) || data.valid === false) {
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      data.valid === false ||
+      data.status === false
+    ) {
       return null;
     }
-    return data;
+    return data as VerifyAuthResponse;
   } catch (error) {
     if (isAbortError(error)) {
       throw error;
@@ -69,10 +72,7 @@ const authApi = async (
 export const logoutApi = async (): Promise<void> => {
   // Đăng xuất khỏi máy chủ để xóa HttpOnly Cookie (/api/Authenticate/logout).
   try {
-    await __request(OpenAPI, {
-      method: "POST",
-      url: "/api/Authenticate/logout",
-    });
+    await AuthenticateService.postApiAuthenticateLogout();
   } catch (error) {
     if (
       error instanceof ApiError &&

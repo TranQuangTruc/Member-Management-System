@@ -90,15 +90,12 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(result.current.permissions.hasPermission("9.3")).toBe(false);
   });
 
-  test.each(["local", "session"])("verify cập nhật quyền thật vào đúng %s storage, không giữ quyền đã bị thu hồi", async (kind) => {
-    const storage = kind === "local" ? localStorage : sessionStorage;
-    const otherStorage = kind === "local" ? sessionStorage : localStorage;
-    seedSession(storage);
+  test("verify cập nhật quyền thật vào localStorage, không giữ quyền đã bị thu hồi", async () => {
+    seedSession(localStorage);
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toEqual({ ...savedUser, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
-    expect(JSON.parse(storage.getItem("currentUser")!)).toEqual({ ...savedUser, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
-    expect(otherStorage.getItem("currentUser")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ ...savedUser, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
     expect(verify).toHaveBeenCalledWith(expect.any(AbortSignal));
   });
 
@@ -129,21 +126,19 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(result.current.user?.username).toBeUndefined();
   });
 
-  test("verify không hợp lệ xóa cả hai storage và không xác thực", async () => {
+  test("verify không hợp lệ xóa localStorage và không xác thực", async () => {
     seedSession(localStorage);
-    seedSession(sessionStorage);
     verify.mockResolvedValueOnce(null);
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
     expect(localStorage.getItem("currentUser")).toBeNull();
-    expect(sessionStorage.getItem("currentUser")).toBeNull();
   });
 
-  test("verify chỉ trả valid giữ fallback cache hợp lệ của đúng phiên", async () => {
-    seedSession(sessionStorage);
-    verify.mockResolvedValueOnce({ valid: true });
+  test.each([{ valid: true }, { status: true }])("verify chỉ trả %p giữ fallback cache hợp lệ trong storage (hỗ trợ F5 và mở tab mới)", async (verifyBody) => {
+    seedSession(localStorage);
+    verify.mockResolvedValueOnce(verifyBody);
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toEqual(savedUser);
@@ -204,17 +199,12 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(result.current.user).toBeNull();
   });
 
-  test.each([true, false])("login lưu đúng storage theo remember=%p (không lưu accessToken) và xóa phiên ở storage còn lại", async (remember) => {
+  test.each([true, false])("login với remember=%p lưu cache UI vào localStorage (không lưu accessToken)", async (remember) => {
     const { result } = renderAuth();
     localStorage.setItem("currentUser", "stale");
-    sessionStorage.setItem("currentUser", "stale");
     act(() => result.current.login(loginData, remember));
-    const storage = remember ? localStorage : sessionStorage;
-    const otherStorage = remember ? sessionStorage : localStorage;
     expect(localStorage.getItem("accessToken")).toBeNull();
-    expect(sessionStorage.getItem("accessToken")).toBeNull();
-    expect(JSON.parse(storage.getItem("currentUser")!)).toEqual({ fullName: "Trần Bình", username: "binh@example.test", roleName: "Chỉ xem", avatar: null, permisions: ["2.1"] });
-    expect(otherStorage.getItem("currentUser")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ fullName: "Trần Bình", username: "binh@example.test", roleName: "Chỉ xem", avatar: null, permisions: ["2.1"] });
     expect(result.current.isAuthenticated).toBe(true);
     expect(result.current.isLoading).toBe(false);
   });
@@ -224,7 +214,6 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     act(() => result.current.login({ token: "", fullName: "", permisions: [] }));
     expect(result.current.user).toEqual({ fullName: "Người dùng", permisions: [] });
     expect(localStorage.getItem("currentUser")).not.toBeNull();
-    expect(sessionStorage.getItem("currentUser")).toBeNull();
     expect(localStorage.getItem("accessToken")).toBeNull();
   });
 
@@ -235,10 +224,9 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(JSON.parse(localStorage.getItem("currentUser")!).permisions).toEqual([]);
   });
 
-  test("updateUser gộp patch và lưu đúng storage remember=%p", () => {
+  test("updateUser gộp patch và lưu vào localStorage dù remember=%p", () => {
     for (const remember of [true, false]) {
       localStorage.clear();
-      sessionStorage.clear();
       const { result, unmount } = renderAuth();
       act(() => result.current.login(loginData, remember));
       act(() => {
@@ -246,17 +234,30 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
         result.current.updateUser({ avatar: "/avatars/new.png" });
       });
       expect(result.current.user).toEqual({ fullName: "Tên mới", username: "binh@example.test", roleName: "Chỉ xem", avatar: "/avatars/new.png", permisions: ["2.1"] });
-      const storage = remember ? localStorage : sessionStorage;
-      expect(JSON.parse(storage.getItem("currentUser")!)).toEqual(result.current.user);
+      expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual(result.current.user);
       unmount();
     }
+  });
+
+  test("đồng bộ đăng xuất giữa các tab khi localStorage xóa currentUser", async () => {
+    const { result } = renderAuth();
+    act(() => result.current.login(loginData, false));
+    await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
+    act(() => {
+      localStorage.removeItem("currentUser");
+      window.dispatchEvent(new StorageEvent("storage", { key: "currentUser", newValue: null, storageArea: localStorage }));
+    });
+    expect(result.current.user).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(getCachedCategoryData("clubs")).toBeNull();
+    expect(logoutMock).not.toHaveBeenCalled();
   });
 
   test("updateUser khi chưa đăng nhập hoặc sau logout không tạo lại phiên", () => {
     const { result } = renderAuth();
     act(() => result.current.updateUser({ fullName: "Không được lưu" }));
     expect(result.current.user).toBeNull();
-    expect(sessionStorage.getItem("currentUser")).toBeNull();
+    expect(localStorage.getItem("currentUser")).toBeNull();
     act(() => result.current.login(loginData));
     act(() => result.current.logout());
     act(() => result.current.updateUser({ fullName: "Không được lưu" }));
@@ -282,17 +283,15 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(profileEffect).toHaveBeenCalledTimes(2);
   });
 
-  test("logout xóa user ở hai storage, xóa cache danh mục và gọi logoutApi", async () => {
+  test("logout xóa user ở localStorage, xóa cache danh mục và gọi logoutApi", async () => {
     const { result } = renderAuth();
     act(() => result.current.login(loginData));
-    seedSession(sessionStorage);
     await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
     act(() => result.current.logout());
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.isLoading).toBe(false);
     expect(localStorage.getItem("currentUser")).toBeNull();
-    expect(sessionStorage.getItem("currentUser")).toBeNull();
     expect(getCachedCategoryData("clubs")).toBeNull();
     expect(logoutMock).toHaveBeenCalledTimes(1);
   });
