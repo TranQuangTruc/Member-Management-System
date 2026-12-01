@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router-dom";
-import Profile from "../Profile";
+import Profile from "../../../pages/Profile/Profile";
 
 const mockLogout = jest.fn();
 const mockSetActions = jest.fn();
