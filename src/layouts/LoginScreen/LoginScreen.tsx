@@ -170,11 +170,11 @@ const LoginScreen = () => {
           <div className={styles.submitWrapper}>
             <Button
               type="submit"
-              text={loading ? "Đang đăng nhập..." : "Đăng nhập"}
+              text="Đăng nhập"
               primary={true}
               hover={true}
               className={styles.submit}
-              disabled={loading}
+              loading={loading}
             />
           </div>
         </form>
