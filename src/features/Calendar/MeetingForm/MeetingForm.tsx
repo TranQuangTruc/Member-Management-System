@@ -22,11 +22,7 @@ import {
   validateMeetingTimePart,
   validateMeetingForm,
 } from "../../../utils/meeting";
-import { buildFilterMeta } from "../../../utils/optionsCustomer";
-import {
-  recipientFilterCode,
-  splitRecipientValues,
-} from "../../../utils/notificationRecipients";
+import { mapRecipientLabels } from "../../../utils/notificationRecipients";
 import type {
   EventType,
   ExtraEmail,
@@ -105,22 +101,23 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
 
   // option dùng chung cho Filter và để tra tên cho các cột mã trong bảng
   const { options: filterOptions } = useAttendeeFilterOptions();
-  const tableItems = useMemo(() => {
-    const meta = filterFields.map(({ key }) => ({
-      key,
-      getLabel: buildFilterMeta(filterOptions[key]).getLabel,
-    }));
-    return pageItems.map((attendee) => {
-      const row = { ...attendee };
-      for (const { key, getLabel } of meta) {
-        const codes = splitRecipientValues(attendee[key]);
-        row[key] = getLabel(
-          codes.map((code) => recipientFilterCode(code, key)),
-        );
-      }
-      return row;
-    });
-  }, [pageItems, filterOptions]);
+  const tableItems = useMemo(
+    () =>
+      pageItems.map((attendee) => {
+        const row = { ...attendee };
+        for (const { key } of filterFields) {
+          // danh mục API chưa tải xong thì dùng danh mục mặc định
+          const catalog = filterOptions[key].filter((o) => o.value !== "");
+          row[key] = mapRecipientLabels(
+            attendee[key],
+            key,
+            catalog.length > 0 ? catalog : undefined,
+          );
+        }
+        return row;
+      }),
+    [pageItems, filterOptions],
+  );
 
   // Enter trên Input: kiểm tra trường, hiện lỗi tại trường; trả về false nếu không hợp lệ
   const validateField = (name: string) => {
