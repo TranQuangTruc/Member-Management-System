@@ -9,6 +9,7 @@ type ConfirmModalProps = {
   type?: "warning" | "danger";
   onConfirm: () => void;
   onCancel: () => void;
+  loading?: boolean;
   className?: string;
 };
 
@@ -18,6 +19,7 @@ const ConfirmModal = ({
   type = "warning",
   onConfirm,
   onCancel,
+  loading = false,
   className = "",
 }: ConfirmModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
@@ -34,12 +36,12 @@ const ConfirmModal = ({
     };
   }, [open]);
 
-  // Giữ focus trong popup; Escape chỉ thực hiện thao tác hủy.
+  // Giữ focus trong popup; Escape chỉ thực hiện thao tác hủy (khóa khi đang xử lý).
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      onCancel();
+      if (!loading) onCancel();
     } else if (event.key === "Tab") {
       const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
       const first = buttons[0];
@@ -55,7 +57,12 @@ const ConfirmModal = ({
   if (!open) return null;
 
   return (
-    <div className={styles["modal-overlay"]} onClick={onCancel}>
+    <div
+      className={styles["modal-overlay"]}
+      onClick={() => {
+        if (!loading) onCancel();
+      }}
+    >
       <div
         ref={modalRef}
         role="dialog"
@@ -83,6 +90,7 @@ const ConfirmModal = ({
               text="Hủy"
               primary={false}
               onClick={onCancel}
+              disabled={loading}
               className={styles["modal-cancel-button"]}
             />
 
@@ -90,6 +98,7 @@ const ConfirmModal = ({
               text="Đồng ý"
               primary
               onClick={onConfirm}
+              loading={loading}
               className={type === "danger" ? styles["modal-danger-button"] : ""}
             />
           </div>

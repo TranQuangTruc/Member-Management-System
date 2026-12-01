@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../AuthContext";
 import authApi, { logoutApi } from "../../services/apiAuth";
+import { notifyUnauthorized } from "../../services/apiHelper";
 import { usePermission } from "../../hooks/usePermission";
 import { clearCategoryCache, fetchCategoryWithCache, getCachedCategoryData } from "../../services/categoryCache";
+import { toast } from "../../utils/toast";
 import type { CurrentUser, LoginApiResponse, VerifyAuthResponse } from "../../types/auth";
 
 jest.mock("../../services/apiAuth", () => ({
@@ -51,7 +53,7 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     clearCategoryCache();
     verify.mockResolvedValue({ valid: true, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
     logoutMock.mockResolvedValue(undefined);
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    jest.spyOn(console, "error").mockImplementation(() => { });
   });
   afterEach(() => {
     cleanup();
@@ -65,7 +67,8 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(() => renderHook(() => useAuth())).toThrow(/AuthProvider/);
   });
 
-  test("chưa đăng nhập: verify trả null sẽ xóa user cache còn sót và không xác thực", async () => {
+  test("chưa đăng nhập: verify trả null sẽ xóa user cache còn sót, báo hết phiên và không xác thực", async () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
     localStorage.setItem("currentUser", JSON.stringify(savedUser));
     verify.mockResolvedValueOnce(null);
     const { result } = renderAuth();
@@ -74,6 +77,18 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
     expect(localStorage.getItem("currentUser")).toBeNull();
+    expect(toastSpy).toHaveBeenCalledWith(
+      "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    );
+  });
+
+  test("khách mở /login chưa có cache và verify trả null không hiển thị toast hết phiên", async () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
+    verify.mockResolvedValueOnce(null);
+    const { result } = renderAuth();
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.user).toBeNull();
+    expect(toastSpy).not.toHaveBeenCalled();
   });
 
   test("lúc khởi tạo phải chờ verify cookie, chưa cấp quyền từ cache trong lúc chờ", async () => {
@@ -253,13 +268,15 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(logoutMock).not.toHaveBeenCalled();
   });
 
-  test("updateUser khi chưa đăng nhập hoặc sau logout không tạo lại phiên", () => {
+  test("updateUser khi chưa đăng nhập hoặc sau logout không tạo lại phiên", async () => {
     const { result } = renderAuth();
     act(() => result.current.updateUser({ fullName: "Không được lưu" }));
     expect(result.current.user).toBeNull();
     expect(localStorage.getItem("currentUser")).toBeNull();
     act(() => result.current.login(loginData));
-    act(() => result.current.logout());
+    await act(async () => {
+      await result.current.logout();
+    });
     act(() => result.current.updateUser({ fullName: "Không được lưu" }));
     expect(result.current.user).toBeNull();
     expect(localStorage.getItem("currentUser")).toBeNull();
@@ -283,17 +300,67 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     expect(profileEffect).toHaveBeenCalledTimes(2);
   });
 
-  test("logout xóa user ở localStorage, xóa cache danh mục và gọi logoutApi", async () => {
+  test("logout chờ logoutApi xóa cookie rồi mới xóa user ở localStorage và cache danh mục", async () => {
+    const logoutDeferred = deferred<void>();
+    logoutMock.mockReturnValueOnce(logoutDeferred.promise);
     const { result } = renderAuth();
     act(() => result.current.login(loginData));
     await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
-    act(() => result.current.logout());
+
+    let pendingLogout!: Promise<void>;
+    act(() => {
+      pendingLogout = result.current.logout();
+    });
+    expect(logoutMock).toHaveBeenCalledTimes(1);
+    expect(result.current.isAuthenticated).toBe(true);
+
+    await act(async () => {
+      logoutDeferred.resolve();
+      await pendingLogout;
+    });
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.isLoading).toBe(false);
     expect(localStorage.getItem("currentUser")).toBeNull();
     expect(getCachedCategoryData("clubs")).toBeNull();
-    expect(logoutMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("logout vẫn xóa sạch phiên cục bộ ngay cả khi logoutApi lỗi", async () => {
+    logoutMock.mockRejectedValueOnce(new Error("Network error"));
+    const { result } = renderAuth();
+    act(() => result.current.login(loginData));
+    await act(async () => {
+      await expect(result.current.logout()).rejects.toThrow("Network error");
+    });
+    expect(result.current.user).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(localStorage.getItem("currentUser")).toBeNull();
+  });
+
+  test("notifyUnauthorized tự đăng xuất và chỉ báo lỗi hết phiên 1 lần khi nhiều API trả 401", async () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
+    const { result } = renderAuth();
+    act(() => result.current.login(loginData));
+    await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
+
+    act(() => {
+      notifyUnauthorized();
+      notifyUnauthorized();
+    });
+    expect(result.current.user).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(localStorage.getItem("currentUser")).toBeNull();
+    expect(getCachedCategoryData("clubs")).toBeNull();
+    expect(toastSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("notifyUnauthorized khi chưa đăng nhập không hiển thị toast hết phiên", () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
+    renderAuth();
+    act(() => {
+      notifyUnauthorized();
+    });
+    expect(toastSpy).not.toHaveBeenCalled();
   });
 
   test("login không được giữ cache Club của tài khoản trước", async () => {
@@ -354,7 +421,9 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
     verify.mockReturnValueOnce(response.promise);
     const { result } = renderAuth();
     const signal = verify.mock.calls[0][0];
-    act(() => result.current.logout());
+    await act(async () => {
+      await result.current.logout();
+    });
     await act(async () => response.resolve({ valid: true, permisions: ["9.1"] }));
     expect(signal?.aborted).toBe(true);
     expect(result.current.user).toBeNull();

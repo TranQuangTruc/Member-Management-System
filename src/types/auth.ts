@@ -33,5 +33,5 @@ export interface AuthContextType {
   isLoading: boolean;
   login: (authData: LoginApiResponse, remember?: boolean) => void;
   updateUser: (partial: Partial<CurrentUser>) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }

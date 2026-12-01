@@ -13,8 +13,9 @@ import type {
   LoginApiResponse,
 } from "../types/auth";
 import authApi, { logoutApi } from "../services/apiAuth";
-import { isAbortError } from "../services/apiHelper";
+import { isAbortError, setUnauthorizedHandler } from "../services/apiHelper";
 import { clearCategoryCache } from "../services/categoryCache";
+import { toast } from "../utils/toast";
 
 // Chỉ chấp nhận danh sách mã quyền dạng chuỗi.
 const isPermissionList = (value: unknown): value is string[] =>
@@ -77,7 +78,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [sessionEpoch, setSessionEpoch] = useState<number>(0);
   const sessionEpochRef = useRef<number>(0);
+  const hasActiveSessionRef = useRef<boolean>(false);
   const verifyController = useRef<AbortController | null>(null);
+
+  const invalidatePendingSession = useCallback(() => {
+    verifyController.current?.abort();
+    sessionEpochRef.current += 1;
+    setSessionEpoch(sessionEpochRef.current);
+    hasActiveSessionRef.current = false;
+    setIsLoading(false);
+    return sessionEpochRef.current;
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -96,9 +107,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
         if (!authData) {
+          const hadCachedSession = Boolean(localStorage.getItem("currentUser"));
           clearAuthSession();
+          hasActiveSessionRef.current = false;
           if (isMounted) {
             setUser(null);
+            if (hadCachedSession) {
+              toast.error(
+                "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+              );
+            }
           }
           return;
         }
@@ -107,6 +125,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           !isPermissionList(authData.permisions)
         ) {
           clearAuthSession();
+          hasActiveSessionRef.current = false;
           if (isMounted) setUser(null);
           return;
         }
@@ -124,10 +143,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           };
           if (!isCurrentUser(updatedUser)) {
             clearAuthSession();
+            hasActiveSessionRef.current = false;
             if (isMounted) setUser(null);
             return;
           }
           saveUser(updatedUser);
+          hasActiveSessionRef.current = true;
           if (isMounted) {
             setUser(updatedUser);
           }
@@ -137,6 +158,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (!savedUser) {
           clearAuthSession();
         }
+        hasActiveSessionRef.current = Boolean(savedUser);
         if (isMounted) {
           setUser(savedUser);
         }
@@ -152,6 +174,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.error("Không thể xác thực phiên đăng nhập:", error);
         const savedUser = getSavedUser();
         if (!savedUser) clearAuthSession();
+        hasActiveSessionRef.current = Boolean(savedUser);
         if (isMounted) {
           setUser(savedUser);
         }
@@ -170,6 +193,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
+  // Tự động đăng xuất khi bất kỳ API nào trả 401 trong lúc đang có phiên hoạt động.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      if (!hasActiveSessionRef.current) return;
+      invalidatePendingSession();
+      clearAuthSession();
+      setUser(null);
+      toast.error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [invalidatePendingSession]);
+
   // Đồng bộ đăng xuất hoặc cập nhật thông tin người dùng giữa các tab cùng trình duyệt.
   useEffect(() => {
     const handleStorageChange = (event: StorageEvent) => {
@@ -177,18 +212,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (event.key !== null && event.key !== "currentUser") return;
 
       if (event.key === null || event.newValue === null) {
-        verifyController.current?.abort();
-        sessionEpochRef.current += 1;
-        setSessionEpoch(sessionEpochRef.current);
+        invalidatePendingSession();
         clearCategoryCache();
         setUser(null);
-        setIsLoading(false);
         return;
       }
 
       try {
         const parsed: unknown = JSON.parse(event.newValue);
         if (isCurrentUser(parsed)) {
+          hasActiveSessionRef.current = true;
           setUser(parsed);
         }
       } catch {
@@ -198,7 +231,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     window.addEventListener("storage", handleStorageChange);
     return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
+  }, [invalidatePendingSession]);
 
   // Lưu thông tin hiển thị phiên đăng nhập vào localStorage để dùng chung khi F5/mở tab mới (token nằm ở HttpOnly Cookie).
   const login = (authData: LoginApiResponse, _remember = true) => {
@@ -213,13 +246,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!isCurrentUser(newUser)) {
       throw new Error("Thông tin đăng nhập không hợp lệ.");
     }
-    verifyController.current?.abort();
-    sessionEpochRef.current += 1;
-    setSessionEpoch(sessionEpochRef.current);
+    invalidatePendingSession();
     setUser(null);
-    setIsLoading(false);
     clearAuthSession();
     saveUser(newUser);
+    hasActiveSessionRef.current = true;
     setUser(newUser);
   };
 
@@ -239,15 +270,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [sessionEpoch]
   );
 
-  // Xóa dữ liệu phiên đăng nhập, cache danh mục và gọi logout xóa HttpOnly Cookie phía máy chủ.
-  const logout = () => {
-    verifyController.current?.abort();
-    sessionEpochRef.current += 1;
-    setSessionEpoch(sessionEpochRef.current);
-    setUser(null);
-    setIsLoading(false);
-    clearAuthSession();
-    void logoutApi();
+  // Chờ BE xóa HttpOnly Cookie rồi dọn sạch phiên ở client; lỗi mạng vẫn đảm bảo thoát phiên cục bộ.
+  const logout = async () => {
+    const logoutEpoch = invalidatePendingSession();
+    try {
+      await logoutApi();
+    } finally {
+      if (sessionEpochRef.current === logoutEpoch) {
+        clearAuthSession();
+        setUser(null);
+      }
+    }
   };
 
   return (

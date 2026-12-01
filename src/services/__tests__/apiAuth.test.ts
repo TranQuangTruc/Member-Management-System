@@ -8,8 +8,8 @@ import authApi, {
   verifyResetCode,
 } from "../apiAuth";
 import loginApi from "../apiLogin";
-import { ApiStatusError } from "../apiHelper";
-import { OpenAPI } from "../generated";
+import { ApiStatusError, handleApiError, setUnauthorizedHandler } from "../apiHelper";
+import { ApiError, OpenAPI } from "../generated";
 import { createMockResponse } from "../../utils/testHelpers";
 import { toast } from "../../utils/toast";
 
@@ -335,6 +335,38 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       expect(fetchMock.mock.calls[0][0]).toBe("/api/Authenticate/logout");
       expect(fetchMock.mock.calls[0][1].method).toBe("POST");
       expect(fetchMock.mock.calls[0][1].credentials).toBe("include");
+    });
+
+    test("handleApiError kích hoạt unauthorizedHandler khi gặp HTTP 401 và bỏ qua với 403/500", () => {
+      const handler = jest.fn();
+      setUnauthorizedHandler(handler);
+      try {
+        expect(() =>
+          handleApiError(
+            new ApiError(
+              { method: "GET", url: "/api/Individual" },
+              { url: "/api/Individual", ok: false, status: 403, statusText: "Forbidden", body: null },
+              "Forbidden",
+            ),
+            "Lỗi",
+          ),
+        ).toThrow("Lỗi");
+        expect(handler).not.toHaveBeenCalled();
+
+        expect(() =>
+          handleApiError(
+            new ApiError(
+              { method: "GET", url: "/api/Individual" },
+              { url: "/api/Individual", ok: false, status: 401, statusText: "Unauthorized", body: null },
+              "Unauthorized",
+            ),
+            "Lỗi",
+          ),
+        ).toThrow("Lỗi");
+        expect(handler).toHaveBeenCalledTimes(1);
+      } finally {
+        setUnauthorizedHandler(null);
+      }
     });
   });
 
