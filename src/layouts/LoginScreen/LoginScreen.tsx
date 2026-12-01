@@ -137,14 +137,13 @@ const LoginScreen = () => {
             </div>
           </div>
 
-          {error && (
-            <p className={styles.error} role="alert">
-              <img src={alertCircle} alt="" className={styles.errorIcon} />
-              <span>{error}</span>
-            </p>
-          )}
-
           <div className={styles.options}>
+            {error && (
+              <p className={styles.error} role="alert">
+                <img src={alertCircle} alt="" className={styles.errorIcon} />
+                <span>{error}</span>
+              </p>
+            )}
             <Link className={styles.forgot} to="/forgot-password">
               Quên mật khẩu?
             </Link>
