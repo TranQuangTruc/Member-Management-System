@@ -39,6 +39,16 @@ export class AuthenticateService {
         });
     }
     /**
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static postApiAuthenticateLogout(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/Authenticate/logout',
+        });
+    }
+    /**
      * @param loginCode
      * @returns any OK
      * @throws ApiError
@@ -67,6 +77,16 @@ export class AuthenticateService {
             url: '/api/Authenticate/changepass/mobile',
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static getApiAuthenticateVerify(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Authenticate/verify',
         });
     }
 }
