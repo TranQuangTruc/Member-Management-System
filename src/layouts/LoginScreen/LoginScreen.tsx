@@ -15,6 +15,7 @@ import loginApi from "../../services/apiLogin";
 import { ApiStatusError } from "../../services/apiHelper";
 import { handleFormEnter } from "../../utils/handleFormEnter";
 import Checkbox from "../../components/Checkbox/Checkbox";
+import { AuthLoading } from "../../components/Guard/ProtectedRoute";
 import { useAuth } from "../../context/AuthContext";
 
 const emailRegex =
@@ -32,7 +33,11 @@ const LoginScreen = () => {
 
   const navigate = useNavigate();
 
-  if (!authLoading && isAuthenticated) {
+  if (authLoading) {
+    return <AuthLoading />;
+  }
+
+  if (isAuthenticated) {
     return <Navigate to="/" replace />;
   }
 

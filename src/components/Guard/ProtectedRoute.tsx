@@ -11,6 +11,19 @@ interface ProtectedRouteProps {
   children: React.ReactElement;
 }
 
+// Màn hình chờ dùng chung trong lúc kiểm tra HttpOnly Cookie phiên đăng nhập.
+export const AuthLoading: React.FC = () => (
+  <div
+    className={styles.loadingWrapper}
+    aria-label="Đang xác thực phiên đăng nhập"
+  >
+    <div className={styles.spinner} />
+    <span className={styles.loadingText}>
+      Đang xác thực phiên đăng nhập...
+    </span>
+  </div>
+);
+
 // Chặn truy cập route cho đến khi xác thực xong và kiểm tra quyền tương ứng.
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   permision,
@@ -21,17 +34,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { isAuthenticated, isLoading } = useAuth();
   const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermission();
   if (isLoading) {
-    return (
-      <div
-        className={styles.loadingWrapper}
-        aria-label="Đang xác thực phiên đăng nhập"
-      >
-        <div className={styles.spinner} />
-        <span className={styles.loadingText}>
-          Đang xác thực phiên đăng nhập...
-        </span>
-      </div>
-    );
+    return <AuthLoading />;
   }
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
