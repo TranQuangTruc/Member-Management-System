@@ -94,7 +94,7 @@ function AdminAccount() {
           phone: acc.phone,
           roleId: acc.role,
           isActive: acc.isActive,
-          lastAccess: formatVietnamDateTime(acc.lastAccess),
+          lastAccess: acc.lastAccess ?? "",
           avatar: acc.avatar ?? undefined,
         })),
       );
