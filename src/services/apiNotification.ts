@@ -90,6 +90,42 @@ export const createNotification = async (
   }
 };
 
+export const updateNotification = async (
+  id: string,
+  values: NotificationFormValues,
+  creator: string,
+): Promise<NotificationItem> => {
+  // Cập nhật thông báo theo ID qua NotificationService (PUT /api/Notification/{id})
+  const numericId = Number(id);
+  if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+    throw new Error("Mã thông báo không hợp lệ.");
+  }
+  const errors = validateNotificationForm(values, "edit");
+  const message = Object.values(errors)[0];
+  if (message) throw new Error(message);
+  if (!creator.trim()) {
+    throw new Error("Vui lòng đăng nhập lại trước khi cập nhật thông báo.");
+  }
+  try {
+    const payload = buildNotificationPayload(values, creator, numericId);
+    const data = (await NotificationService.putApiNotification(
+      numericId,
+      payload as any,
+    )) as NotificationDto | boolean | null | undefined;
+    if (
+      data &&
+      typeof data === "object" &&
+      Number.isSafeInteger(data.id) &&
+      data.id > 0
+    ) {
+      return fromDto(data);
+    }
+    return fromDto(payload);
+  } catch (error) {
+    return handleApiError(error, "Cập nhật thông báo thất bại.");
+  }
+};
+
 export const deleteNotification = async (id: string): Promise<boolean> => {
   // Xóa thông báo theo ID qua NotificationService
   const numericId = Number(id);

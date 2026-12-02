@@ -90,6 +90,29 @@ export const createEmptyNotificationForm = (): NotificationFormValues => ({
   extraEmails: [{ value: "", checked: false }],
 });
 
+/** Chuyển thông báo hiện có sang giá trị khởi tạo cho form Chỉnh sửa */
+export const toNotificationFormValues = (
+  item: NotificationItem,
+): NotificationFormValues => {
+  const { date, hour, minute } = splitDateTime(item.sendAt);
+  const nowParts = getNowParts();
+  return {
+    title: item.title,
+    programCode: item.programCode ?? "",
+    channel: item.channel,
+    sendMode: "custom",
+    sendDate: date || nowParts.sendDate,
+    sendHour: hour || nowParts.sendHour,
+    sendMinute: minute || nowParts.sendMinute,
+    content: item.content,
+    recipientIds: [...(item.recipientIds ?? [])],
+    extraEmails:
+      item.extraEmails && item.extraEmails.length > 0
+        ? item.extraEmails.map((email) => ({ value: email, checked: true }))
+        : [{ value: "", checked: false }],
+  };
+};
+
 /** Đổi sendMode: "now" lấy giờ hiện tại, "custom" để trống giờ/phút cho người dùng nhập */
 export const applySendMode = (
   v: NotificationFormValues,
@@ -159,6 +182,7 @@ export const validateNotificationForm = (
 export const buildNotificationPayload = (
   v: NotificationFormValues,
   creator: string,
+  id = 0,
 ): NotificationDto => {
   const now = new Date();
   const immediate = v.sendMode === "now";
@@ -167,7 +191,7 @@ export const buildNotificationPayload = (
     : buildDateTime(v.sendDate, v.sendHour, v.sendMinute);
 
   return {
-    id: 0,
+    id,
     title: v.title.trim(),
     programCode: v.programCode.trim() || null,
     channel: v.channel,
