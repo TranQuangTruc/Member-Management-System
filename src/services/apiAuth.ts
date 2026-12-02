@@ -43,15 +43,18 @@ const authApi = async (
 ): Promise<VerifyAuthResponse | null> => {
   // Xác thực phiên hiện tại qua HttpOnly Cookie với máy chủ (/api/Authenticate/verify).
   try {
-    const promise = __request<VerifyAuthResponse>(OpenAPI, {
-      method: "GET",
-      url: "/api/Authenticate/verify",
-    });
+    const promise = AuthenticateService.getApiAuthenticateVerify();
     const data = await withSignal(promise, signal);
-    if (!data || typeof data !== "object" || Array.isArray(data) || data.valid === false) {
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      data.valid === false ||
+      data.status === false
+    ) {
       return null;
     }
-    return data;
+    return data as VerifyAuthResponse;
   } catch (error) {
     if (isAbortError(error)) {
       throw error;
@@ -69,10 +72,7 @@ const authApi = async (
 export const logoutApi = async (): Promise<void> => {
   // Đăng xuất khỏi máy chủ để xóa HttpOnly Cookie (/api/Authenticate/logout).
   try {
-    await __request(OpenAPI, {
-      method: "POST",
-      url: "/api/Authenticate/logout",
-    });
+    await AuthenticateService.postApiAuthenticateLogout();
   } catch (error) {
     if (
       error instanceof ApiError &&
@@ -133,7 +133,7 @@ export const getMyProfile = async (
       roleName:
         data?.roleName ?? (typeof data?.role === "string" ? data.role : ""),
       ...(data?.isActive !== undefined ? { isActive: Boolean(data.isActive) } : {}),
-      avatar: data?.avatar ?? null,
+      avatar: data?.avatarUrl ?? data?.avatar ?? null,
     };
   } catch (error) {
     return handleApiError(error, "Không thể tải hồ sơ cá nhân");
@@ -195,7 +195,7 @@ export const updateMyProfile = async (
         : payload.isActive !== undefined
           ? { isActive: payload.isActive }
           : {}),
-      avatar: data?.avatar ?? payload.avatar ?? null,
+      avatar: data?.avatarUrl ?? data?.avatar ?? payload.avatar ?? null,
     };
   } catch (error) {
     showApiErrorToast(toast.error, error, "Cập nhật hồ sơ cá nhân thất bại");
@@ -213,9 +213,6 @@ export const requestPasswordReset = async (email: string): Promise<void> => {
       mediaType: "application/json",
     });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      throw new ApiStatusError("Email không tồn tại trong hệ thống.", 404);
-    }
     return handleApiError(error, "Không thể gửi mã xác nhận.");
   }
 };

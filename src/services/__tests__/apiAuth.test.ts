@@ -8,8 +8,8 @@ import authApi, {
   verifyResetCode,
 } from "../apiAuth";
 import loginApi from "../apiLogin";
-import { ApiStatusError } from "../apiHelper";
-import { OpenAPI } from "../generated";
+import { ApiStatusError, handleApiError, setUnauthorizedHandler } from "../apiHelper";
+import { ApiError, OpenAPI } from "../generated";
 import { createMockResponse } from "../../utils/testHelpers";
 import { toast } from "../../utils/toast";
 
@@ -138,6 +138,30 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       const result = await loginApi("qa@example.test", "TestPass123!");
       expect(result).toEqual(body);
       expect(result?.permisions).toEqual(["1.1"]);
+    });
+
+    test("đọc đúng avatarUrl và roleName từ response đăng nhập mới của backend", async () => {
+      const avatarDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+      global.fetch = jest.fn().mockResolvedValue(
+        createMockResponse({
+          body: {
+            token: "",
+            fullName: "QA User",
+            roleName: "Read only Account",
+            permisions: ["1.1", "2.1"],
+            avatarUrl: avatarDataUrl,
+          },
+        }),
+      );
+      const result = await loginApi("qa@example.test", "TestPass123!");
+      expect(result).toEqual({
+        token: "",
+        fullName: "QA User",
+        username: "qa@example.test",
+        roleName: "Read only Account",
+        avatar: avatarDataUrl,
+        permisions: ["1.1", "2.1"],
+      });
     });
 
     test.each([[], null, undefined].map((permisions) => ({ permisions })))(
@@ -336,6 +360,38 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       expect(fetchMock.mock.calls[0][1].method).toBe("POST");
       expect(fetchMock.mock.calls[0][1].credentials).toBe("include");
     });
+
+    test("handleApiError kích hoạt unauthorizedHandler khi gặp HTTP 401 và bỏ qua với 403/500", () => {
+      const handler = jest.fn();
+      setUnauthorizedHandler(handler);
+      try {
+        expect(() =>
+          handleApiError(
+            new ApiError(
+              { method: "GET", url: "/api/Individual" },
+              { url: "/api/Individual", ok: false, status: 403, statusText: "Forbidden", body: null },
+              "Forbidden",
+            ),
+            "Lỗi",
+          ),
+        ).toThrow("Lỗi");
+        expect(handler).not.toHaveBeenCalled();
+
+        expect(() =>
+          handleApiError(
+            new ApiError(
+              { method: "GET", url: "/api/Individual" },
+              { url: "/api/Individual", ok: false, status: 401, statusText: "Unauthorized", body: null },
+              "Unauthorized",
+            ),
+            "Lỗi",
+          ),
+        ).toThrow("Lỗi");
+        expect(handler).toHaveBeenCalledTimes(1);
+      } finally {
+        setUnauthorizedHandler(null);
+      }
+    });
   });
 
   describe("getProfile, getMyProfile & updateMyProfile", () => {
@@ -425,18 +481,18 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       ]);
     });
 
-    test("báo lỗi rõ khi email không tồn tại (404) hoặc OTP sai (400)", async () => {
+    test("báo Không thể gửi mã xác nhận khi 404 và giữ lỗi OTP sai (400)", async () => {
       global.fetch = jest
         .fn()
         .mockResolvedValueOnce(
-          createMockResponse({ body: { message: "Not found" }, status: 404 }),
+          createMockResponse({ status: 404 }),
         )
         .mockResolvedValueOnce(
           createMockResponse({ body: { message: "Bad code" }, status: 400 }),
         );
 
       await expect(requestPasswordReset("missing@hca.org.vn")).rejects.toThrow(
-        "Email không tồn tại trong hệ thống.",
+        "Không thể gửi mã xác nhận.",
       );
       await expect(verifyResetCode("admin@hca.org.vn", "000000")).rejects.toThrow(
         "Mã xác nhận không đúng.",
@@ -460,11 +516,22 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ fullName: "Người dùng đã lưu" });
     });
 
-    test("valid=false không được coi là phiên hợp lệ dù HTTP 200 và có quyền", async () => {
-      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+    test("valid=false hoặc status=false không được coi là phiên hợp lệ dù HTTP 200 và có quyền", async () => {
+      global.fetch = jest.fn().mockResolvedValueOnce(createMockResponse({
         body: { valid: false, fullName: "Không được cấp phiên", permisions: ["9.1"] },
+      })).mockResolvedValueOnce(createMockResponse({
+        body: { status: false, fullName: "Không được cấp phiên", permisions: ["9.1"] },
       }));
       await expect(authApi()).resolves.toBeNull();
+      await expect(authApi()).resolves.toBeNull();
+    });
+
+    test("chấp nhận response chỉ trả { status: true } từ BE mới", async () => {
+      global.fetch = jest.fn().mockResolvedValue(createMockResponse({
+        body: { status: true },
+        status: 200,
+      }));
+      await expect(authApi()).resolves.toEqual({ status: true });
     });
 
     test("verify 204 không có dữ liệu trả null, không trả phiên thành công giả", async () => {

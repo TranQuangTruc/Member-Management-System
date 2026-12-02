@@ -88,9 +88,9 @@ const ForgotPassword = () => {
   };
 
   const buttonText = {
-    email: loading ? "Đang gửi mã..." : "Tiếp theo",
-    code: loading ? "Đang kiểm tra..." : "Tiếp theo",
-    reset: loading ? "Đang lưu..." : "Lưu",
+    email: "Tiếp theo",
+    code: "Tiếp theo",
+    reset: "Lưu",
     done: "",
   }[step];
 
@@ -240,18 +240,22 @@ const ForgotPassword = () => {
               </>
             )}
 
-            {error && (
-              <p className={styles.error} role="alert">
-                <img src={alertCircle} alt="" className={styles.errorIcon} />
-                <span>{error}</span>
-              </p>
-            )}
+            <div className={extra.errorSlot}>
+              {error && (
+                <p className={extra.error} role="alert">
+                  <img src={alertCircle} alt="" className={styles.errorIcon} />
+                  <span>{error}</span>
+                </p>
+              )}
+            </div>
 
             <div className={extra.actions}>
               <Button
+                type="submit"
                 text={buttonText}
                 primary={true}
                 hover={true}
+                loading={loading}
                 className={extra.actionBtn}
               />
             </div>

@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import ProtectedRoute from "../Guard/ProtectedRoute";
+import ProtectedRoute from "../../../components/Guard/ProtectedRoute";
 
 jest.mock("react-router-dom", () => jest.requireActual("react-router"));
 const mockUseAuth = jest.fn();
-jest.mock("../../context/AuthContext", () => ({ useAuth: () => mockUseAuth() }));
+jest.mock("../../../context/AuthContext", () => ({ useAuth: () => mockUseAuth() }));
 
 function grant(permisions: string[], isAuthenticated = true, isLoading = false) {
   mockUseAuth.mockReturnValue({ user: isAuthenticated ? { fullName: "Tester", permisions } : null, isAuthenticated, isLoading });
@@ -79,3 +79,4 @@ describe("ProtectedRoute with real router and permission checks", () => {
     expect(screen.getByText("Nội dung bảo vệ")).toBeVisible();
   });
 });
+

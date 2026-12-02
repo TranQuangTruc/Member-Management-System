@@ -367,6 +367,18 @@
         }
       }
     },
+    "/api/Authenticate/logout": {
+      "post": {
+        "tags": [
+          "Authenticate"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Authenticate/profile/{loginCode}": {
       "get": {
         "tags": [
@@ -413,6 +425,18 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Authenticate/verify": {
+      "get": {
+        "tags": [
+          "Authenticate"
+        ],
         "responses": {
           "200": {
             "description": "OK"

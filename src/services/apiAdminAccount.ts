@@ -47,7 +47,7 @@ const mapAdminAccountDto = (account: any): AdminAccountResponse => ({
   role: account?.role ?? account?.roleId ?? null,
   isActive: Boolean(account?.isActive),
   lastAccess: account?.lastAccess ?? null,
-  avatar: account?.avatar ?? null,
+  avatar: account?.avatarUrl ?? account?.avatar ?? null,
 });
 
 export const getListAdminAccount = async ({

@@ -6,7 +6,7 @@ import type {
   SponsorResult,
   SponsorYearParams,
 } from "../types/typesDonation";
-import { handleApiError, withSignal } from "./apiHelper";
+import { handleApiError, notifyUnauthorized, withSignal } from "./apiHelper";
 import { OpenAPI, SponsorService } from "./generated";
 import { getHeaders, request } from "./generated/core/request";
 
@@ -157,6 +157,9 @@ export const downloadSponsor = async (
     ...(OpenAPI.WITH_CREDENTIALS ? { credentials: OpenAPI.CREDENTIALS } : {}),
   });
   if (!response.ok) {
+    if (response.status === 401) {
+      notifyUnauthorized();
+    }
     throw new Error(`Tải tệp tài trợ thất bại (HTTP ${response.status}).`);
   }
   return response.blob();

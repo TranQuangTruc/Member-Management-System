@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Input from "../../components/Input/Input";
 import Button from "../../components/Button/Button";
-import avatar from "../../assets/images/avatar.png";
+import noAvatar from "../../assets/images/noAvatar.jpg";
 import cameraIcon from "../../assets/icons/profile-camera.svg";
 import styles from "../../pages/Profile/Profile.module.css";
 import inputStyles from "../../components/Input/Input.module.css";
@@ -59,8 +59,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     username: user?.username ?? "",
     email: user?.username ?? "",
   }));
-  const [avatarUrl, setAvatarUrl] = useState(avatar);
-  const [savedAvatar, setSavedAvatar] = useState(avatar);
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar || noAvatar);
+  const [savedAvatar, setSavedAvatar] = useState(user?.avatar || noAvatar);
   const [avatarFile, setAvatarFile] = useState<File | undefined>();
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -88,10 +88,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         };
         setSavedData(loaded);
         setFormData(loaded);
-        if (profile.avatar) {
-          setAvatarUrl(profile.avatar);
-          setSavedAvatar(profile.avatar);
-        }
+        const resolvedAvatar = profile.avatar || noAvatar;
+        setAvatarUrl(resolvedAvatar);
+        setSavedAvatar(resolvedAvatar);
         updateUser({
           fullName: loaded.name,
           ...(loaded.username ? { username: loaded.username } : {}),
