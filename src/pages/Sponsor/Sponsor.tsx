@@ -455,7 +455,6 @@ const Sponsor = () => {
         <DateRangePicker
           label="Ngày tài trợ"
           value={dateRange}
-          allowClear
           onChange={(value) => {
             setDateRange(value);
             setPage(1);

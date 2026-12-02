@@ -7,9 +7,11 @@ import { calendarRoutes, eventKindText } from "../../constants/meeting";
 import { cancelMeeting, updateMeeting } from "../../services/apiMeeting";
 import { getErrorMessage } from "../../utils/errorMessage";
 import {
+  cacheMeeting,
   formFromMeeting,
   getMeetingById,
   getMeetingStatus,
+  meetingFromForm,
 } from "../../utils/meeting";
 import { toast } from "../../utils/toast";
 import type { Meeting, MeetingFormValues } from "../../types/typesMeeting";
@@ -22,6 +24,7 @@ const CalendarEdit: React.FC = () => {
   const [item, setItem] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Tải lịch (danh sách người tham dự do MeetingForm tự tải qua hook)
   useEffect(() => {
@@ -54,6 +57,7 @@ const CalendarEdit: React.FC = () => {
   const handleSubmit = async (values: MeetingFormValues) => {
     try {
       await updateMeeting(id, values, item);
+      cacheMeeting(meetingFromForm(values, id, item.type, item));
     } catch {
       return; // apiMeeting đã hiện toast lỗi
     }
@@ -62,11 +66,15 @@ const CalendarEdit: React.FC = () => {
 
   // Hủy lịch: xác nhận rồi xóa
   const handleCancelMeeting = async () => {
+    if (deleting) return;
+    setDeleting(true);
     try {
       await cancelMeeting(id, item.title);
     } catch {
       setConfirmOpen(false); // apiMeeting đã hiện toast lỗi
       return;
+    } finally {
+      setDeleting(false);
     }
     setConfirmOpen(false);
     navigate(listRoute);
@@ -87,6 +95,7 @@ const CalendarEdit: React.FC = () => {
 
       <ConfirmModal
         open={confirmOpen}
+        loading={deleting}
         type="danger"
         message={eventKindText[item.type].cancelConfirm}
         onConfirm={handleCancelMeeting}

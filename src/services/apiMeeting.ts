@@ -67,7 +67,11 @@ export const getListMeeting = async ({
       type,
     );
     const data = await withSignal(promise, signal);
-    return Array.isArray(data) ? data : [];
+    if (data == null) return [];
+    if (!Array.isArray(data)) {
+      throw new Error("Dữ liệu danh sách lịch không hợp lệ.");
+    }
+    return data;
   } catch (error) {
     return handleApiError(error, "Lấy danh sách lịch thất bại");
   }

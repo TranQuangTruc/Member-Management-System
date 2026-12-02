@@ -1,4 +1,4 @@
-import { createNotification, deleteNotification, getNotificationById, getNotifications } from "../apiNotification";
+import { createNotification, deleteNotification, getNotificationById, getNotifications, updateNotification } from "../apiNotification";
 import type { NotificationFormValues } from "../../types/typesNotification";
 import { createMockResponse } from "../../utils/testHelpers";
 
@@ -107,6 +107,13 @@ test.each([
 test("POST không có người tạo bị chặn", async () => {
   await expect(createNotification(values, " ")).rejects.toThrow(/đăng nhập/);
   expect(global.fetch).not.toHaveBeenCalled();
+});
+
+test("PUT trả false phải báo thất bại thay vì trả dữ liệu form như đã lưu", async () => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: false }));
+  await expect(updateNotification("1", values, "admin")).rejects.toThrow(/thất bại|không thể/i);
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+  expect(global.fetch).toHaveBeenCalledWith("/api/Notification/1", expect.objectContaining({ method: "PUT" }));
 });
 
 test.each([null, { ...dto, id: 0 }])("POST không xác nhận lưu khi response %j", async (body) => {
