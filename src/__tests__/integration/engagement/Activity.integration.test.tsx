@@ -194,13 +194,36 @@ describe("IT-ACT-01 – list, request contracts and access", () => {
     expect(screen.getByRole("textbox", { name: "Đến ngày" })).toHaveValue("");
   });
   test("PAGE-999: ignores unsupported URL pagination and uses bounded local pagination", async () => {
-    api = setupActivityApi(Array.from({ length: 7 }, (_, index) => makeEvent(index + 1)));
-    mountActivity("/activities?page=999"); await findRow();
-    expect(api.reads[0].pathname).toMatch(/\/1\/6$/);
-    await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
-    const row = await findRow("Hoạt động tích hợp 7");
-    expect(within(row).getByRole("cell", { name: "7" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Trang sau" })).toBeDisabled();
+    const originalSetTimeout = window.setTimeout;
+    const nativeSetTimeout = originalSetTimeout.bind(window);
+    const searchTimers: Array<() => void> = [];
+    // Giữ riêng debounce tìm kiếm để tái hiện người dùng đổi trang trước khi timer chạy.
+    const controlledSetTimeout = (handler: TimerHandler, timeout?: number, ...args: unknown[]) => {
+      if (timeout === 300 && typeof handler === "function") {
+        searchTimers.push(() => handler(...args));
+        return nativeSetTimeout(() => {}, 0);
+      }
+      return nativeSetTimeout(handler, timeout, ...args);
+    };
+    Object.defineProperty(window, "setTimeout", { configurable: true, writable: true, value: controlledSetTimeout });
+    try {
+      api = setupActivityApi(Array.from({ length: 7 }, (_, index) => makeEvent(index + 1)));
+      mountActivity("/activities?page=999"); await findRow();
+      expect(api.reads[0].pathname).toMatch(/\/1\/6$/);
+      await userEvent.click(screen.getByRole("button", { name: "Trang sau" }));
+      await findRow("Hoạt động tích hợp 7");
+      await act(async () => { searchTimers.forEach(runTimer => runTimer()); });
+      expect(screen.getByRole("button", { name: "2" })).toHaveAttribute("aria-current", "page");
+      const row = await findRow("Hoạt động tích hợp 7");
+      expect(within(row).getByRole("cell", { name: "7" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Trang sau" })).toBeDisabled();
+      expect(api.reads.map(url => url.pathname)).toEqual([
+        "/api/Event/events/1900-01-01/2999-12-31/1/6",
+        "/api/Event/events/1900-01-01/2999-12-31/2/6",
+      ]);
+    } finally {
+      Object.defineProperty(window, "setTimeout", { configurable: true, writable: true, value: originalSetTimeout });
+    }
   });
   test("STALE: a delayed old search cannot overwrite the latest keyword result", async () => {
     const release = deferred(), finished = deferred(); let oldRequestStarted = false;
