@@ -10,6 +10,7 @@ export type Contact = {
     gender?: Gender;
     email: string;
     loginCode?: string | null;
+    customerPartnerLoginCode?: string | null;
     code?: string | null;
     birthday?: string | null;
 };
