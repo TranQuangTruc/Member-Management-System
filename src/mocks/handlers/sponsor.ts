@@ -271,7 +271,10 @@ export const sponsorHandlers = [
         );
       }
 
-      return HttpResponse.json({ count: filtered.length });
+      return HttpResponse.json({
+        count: filtered.length,
+        sum: filtered.reduce((total, sponsor) => total + sponsor.quantity * sponsor.unitPrice, 0),
+      });
     },
   ),
 
