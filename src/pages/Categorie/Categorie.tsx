@@ -181,14 +181,10 @@ const getResourceByKind = (
     targetCustomer: context.targetCustomerResource,
   })[kind];
 
-// Cho phép thao tác toàn bộ nút CRUD trong môi trường development giống CategoryGuard
+// Kiểm tra quyền thao tác danh mục theo hook phân quyền chung.
 const useCategoryPermission = () => {
   const { hasPermission } = usePermission();
-  return useCallback(
-    (code: string) =>
-      process.env.NODE_ENV === "development" ? true : hasPermission(code),
-    [hasPermission],
-  );
+  return useCallback((code: string) => hasPermission(code), [hasPermission]);
 };
 
 // Chặn focus khi click vào ô input/textarea ở chế độ Xem chi tiết
@@ -713,9 +709,15 @@ const FieldForm = ({
         setErrors(nextErrors);
 
         if (nextErrors.name || nextErrors.code || nextErrors.industryCode) {
-          document
-            .getElementById(`${id}-${nextErrors.name ? "name" : "code"}`)
-            ?.focus();
+          if (nextErrors.name || nextErrors.code) {
+            document
+              .getElementById(`${id}-${nextErrors.name ? "name" : "code"}`)
+              ?.focus();
+          } else {
+            document
+              .querySelector<HTMLButtonElement>('button[aria-label="Ngành"]')
+              ?.focus();
+          }
           return;
         }
 
@@ -1292,9 +1294,11 @@ const Categorie = () => {
     [],
   );
 
+  const can = useCategoryPermission();
+
   const industryResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "ngành",
-    enabled: isIndustryRoute,
+    enabled: isIndustryRoute && can("15.1"),
     list: listIndustries,
     mapItem: mapSimpleItem,
     create: createIndustry,
@@ -1304,7 +1308,7 @@ const Categorie = () => {
 
   const marketResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "thị trường",
-    enabled: isMarketRoute,
+    enabled: isMarketRoute && can("17.1"),
     list: listMarkets,
     mapItem: mapSimpleItem,
     create: createMarket,
@@ -1314,7 +1318,7 @@ const Categorie = () => {
 
   const targetCustomerResource = useCategoryResource<Industry, SimplePayload>({
     resourceLabel: "nhóm khách hàng mục tiêu",
-    enabled: isTargetCustomerRoute,
+    enabled: isTargetCustomerRoute && can("18.1"),
     list: listTargetCustomers,
     mapItem: mapSimpleItem,
     create: createTargetCustomer,
@@ -1324,7 +1328,7 @@ const Categorie = () => {
 
   const fieldResource = useCategoryResource<FieldRecord, FieldPayload>({
     resourceLabel: "lĩnh vực",
-    enabled: isFieldRoute,
+    enabled: isFieldRoute && can("16.1"),
     list: listFields,
     mapItem: mapFieldItem,
     create: createField,
@@ -1343,10 +1347,10 @@ const Categorie = () => {
   const activeTab = categorieTabs.find((tab) => tab.path === pathname);
 
   const title = activeTab
-    ? `Danh sách ${activeTab.label.toLocaleLowerCase("vi-VN")}`
+    ? (activeTab.title ??
+      `Danh sách ${activeTab.label.toLocaleLowerCase("vi-VN")}`)
     : "";
 
-  const can = useCategoryPermission();
   const visibleTabs = categorieTabs.filter((tab) => can(tab.permision));
 
   return (
