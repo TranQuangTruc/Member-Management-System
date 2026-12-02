@@ -120,9 +120,6 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     e?.preventDefault();
     if (submitting) return;
     const errs = validateNotificationForm(values, mode);
-    if (mode === "edit") {
-      errs.submit = "Chức năng chỉnh sửa thông báo chưa được hỗ trợ.";
-    }
     if (
       values.channel === "email" &&
       values.recipientIds.some((id) => {
@@ -140,7 +137,9 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     } catch (reason) {
       const message = getErrorMessage(
         reason,
-        "Không thể tạo thông báo. Vui lòng thử lại!",
+        isEdit
+          ? "Không thể cập nhật thông báo. Vui lòng thử lại!"
+          : "Không thể tạo thông báo. Vui lòng thử lại!",
       );
       setErrors((previous) => ({
         ...previous,
