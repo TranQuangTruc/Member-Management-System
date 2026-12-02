@@ -27,12 +27,14 @@ const loginApi = async (
     ) {
       return null;
     }
+    const resolvedAvatar =
+      data.avatarUrl !== undefined ? data.avatarUrl : data.avatar;
     return {
       token: typeof data.token === "string" ? data.token : "",
       fullName: data.fullName,
       username: data.username || trimmedEmail,
       ...(data.roleName !== undefined ? { roleName: data.roleName } : {}),
-      ...(data.avatar !== undefined ? { avatar: data.avatar } : {}),
+      ...(resolvedAvatar !== undefined ? { avatar: resolvedAvatar } : {}),
       permisions: Array.isArray(data.permisions) ? data.permisions : [],
     };
   } catch (error) {

@@ -16,6 +16,7 @@ export interface VerifyAuthResponse {
   roleId?: number;
   roleName?: string;
   avatar?: string | null;
+  avatarUrl?: string | null;
   permisions?: string[];
 }
 

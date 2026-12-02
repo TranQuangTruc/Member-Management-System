@@ -131,13 +131,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
         if (isPermissionList(authData.permisions)) {
           const savedUser = getSavedUser();
+          const verifiedAvatar =
+            authData.avatarUrl !== undefined ? authData.avatarUrl : authData.avatar;
           const updatedUser: CurrentUser = {
             fullName: authData.fullName || savedUser?.fullName || "Người dùng",
             username: authData.username || savedUser?.username,
             roleName: authData.roleName || savedUser?.roleName,
             avatar:
-              authData.avatar !== undefined
-                ? authData.avatar
+              verifiedAvatar !== undefined
+                ? verifiedAvatar
                 : savedUser?.avatar,
             permisions: authData.permisions,
           };

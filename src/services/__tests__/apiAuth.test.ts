@@ -140,6 +140,30 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       expect(result?.permisions).toEqual(["1.1"]);
     });
 
+    test("đọc đúng avatarUrl và roleName từ response đăng nhập mới của backend", async () => {
+      const avatarDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+      global.fetch = jest.fn().mockResolvedValue(
+        createMockResponse({
+          body: {
+            token: "",
+            fullName: "QA User",
+            roleName: "Read only Account",
+            permisions: ["1.1", "2.1"],
+            avatarUrl: avatarDataUrl,
+          },
+        }),
+      );
+      const result = await loginApi("qa@example.test", "TestPass123!");
+      expect(result).toEqual({
+        token: "",
+        fullName: "QA User",
+        username: "qa@example.test",
+        roleName: "Read only Account",
+        avatar: avatarDataUrl,
+        permisions: ["1.1", "2.1"],
+      });
+    });
+
     test.each([[], null, undefined].map((permisions) => ({ permisions })))(
       "không từ chối đăng nhập hợp lệ chỉ vì tài khoản chưa có quyền: $permisions",
       async ({ permisions }) => {

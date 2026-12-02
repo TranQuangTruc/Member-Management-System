@@ -17,9 +17,6 @@ import { handleFormEnter } from "../../utils/handleFormEnter";
 import { AuthLoading } from "../../components/Guard/ProtectedRoute";
 import { useAuth } from "../../context/AuthContext";
 
-const emailRegex =
-  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
-
 const LoginScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,11 +39,7 @@ const LoginScreen = () => {
   const handleLogin = async (e: any) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      setError("Vui lòng nhập email và mật khẩu");
-      return;
-    }
-    if (!emailRegex.test(email.trim())) {
-      setError("Địa chỉ email không đúng định dạng.");
+      setError("Vui lòng nhập tên đăng nhập và mật khẩu.");
       return;
     }
     setError("");
@@ -54,7 +47,7 @@ const LoginScreen = () => {
     try {
       const authData = await loginApi(email.trim(), password);
       if (!authData) {
-        setError("Email hoặc mật khẩu không chính xác.");
+        setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
         return;
       }
       login(authData);
@@ -64,7 +57,7 @@ const LoginScreen = () => {
         err instanceof ApiStatusError &&
         (err.status === 401 || err.status === 400)
       ) {
-        setError("Email hoặc mật khẩu không chính xác.");
+        setError("Tên đăng nhập hoặc mật khẩu không chính xác.");
         return;
       }
       setError("Không thể kết nối máy chủ. Vui lòng thử lại sau.");
@@ -105,8 +98,8 @@ const LoginScreen = () => {
                 className={styles.authInput}
                 value={email}
                 onChange={setEmail}
-                placeholder="Email"
-                type="email"
+                placeholder="Tên đăng nhập"
+                type="text"
               />
             </div>
 
