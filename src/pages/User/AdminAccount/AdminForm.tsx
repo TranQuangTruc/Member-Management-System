@@ -135,6 +135,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           id: data.username,
           username: data.username,
           fullName: data.fullName,
+          email: data.email,
           phone: data.phone,
           roleId: data.role,
           isActive: data.isActive,
@@ -308,6 +309,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           username: values.username.trim(),
           password: values.password.trim(),
           fullName: values.fullName.trim(),
+          email: values.email.trim(),
           phone: values.phone.trim(),
           roleId: Number(values.roleId),
           isActive: values.status === "active",
@@ -329,6 +331,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       const trimmedPassword = values.password.trim();
       const updated = await updateAdminAccount(account.username, {
         fullName: values.fullName.trim(),
+        email: values.email.trim(),
         phone: values.phone.trim(),
         roleId: Number(values.roleId),
         isActive: values.status === "active",
@@ -344,6 +347,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         id: updated.username || account.username,
         username: updated.username || account.username,
         fullName: updated.fullName || values.fullName.trim(),
+        email: updated.email ?? values.email.trim(),
         phone: updated.phone ?? values.phone.trim(),
         roleId: updated.role ?? Number(values.roleId),
         isActive: updated.isActive ?? values.status === "active",

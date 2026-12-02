@@ -76,6 +76,7 @@ const Sponsor = () => {
   const [customersLoaded, setCustomersLoaded] = useState(false);
   const [customersLoading, setCustomersLoading] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
+  const [totalAmount, setTotalAmount] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -178,10 +179,11 @@ const Sponsor = () => {
     [memberCode, from, to, search, page, canRead],
   );
 
-  // Tải tổng số bản ghi theo bộ lọc, không gọi lại khi chỉ đổi trang.
+  // Tải số bản ghi và tổng tiền theo bộ lọc, không gọi lại khi chỉ đổi trang.
   const fetchCount = useCallback(
     async (signal: AbortSignal) => {
       setTotal(null);
+      setTotalAmount(null);
       if (!canRead) return;
       try {
         const response = await getCountSponsor({
@@ -191,7 +193,10 @@ const Sponsor = () => {
           searchText: search,
           signal,
         });
-        if (!signal.aborted) setTotal(response.count);
+        if (!signal.aborted) {
+          setTotal(response.count);
+          setTotalAmount(response.sum ?? null);
+        }
       } catch (requestError) {
         if (!signal.aborted) {
           toast.error(
@@ -342,10 +347,6 @@ const Sponsor = () => {
     }
   };
 
-  const totalAmount = sponsors.reduce(
-    (sum, record) => sum + (record.quantity ?? 0) * (record.unitPrice ?? 0),
-    0,
-  );
   const rows: SponsorRow[] = sponsors.length
     ? [...sponsors, { id: -1, total: true }]
     : [];
@@ -391,7 +392,7 @@ const Sponsor = () => {
       align: "right",
       render: (_value, record) =>
         record.total
-          ? totalAmount.toLocaleString("vi-VN")
+          ? totalAmount?.toLocaleString("vi-VN")
           : record.unitPrice !== undefined && record.quantity !== undefined
             ? (record.unitPrice * record.quantity).toLocaleString("vi-VN")
             : undefined,

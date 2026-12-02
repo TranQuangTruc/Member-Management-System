@@ -108,10 +108,17 @@ test.each([null, {}, { count: "25" }])("count sai dạng %j phải báo lỗi", 
   await expect(getCountSponsor(params)).rejects.toThrow();
 });
 
-test("POST giữ nguyên multipart, mọi file và tên field, dùng token/base/credentials chung", async () => {
+test.each([
+  { count: 25, sum: 9250000 },
+  { count: 0, sum: 0 },
+])("giữ tổng tiền toàn bộ kết quả từ API count: %j", async (body) => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+  await expect(getCountSponsor(params)).resolves.toEqual(body);
+});
+
+test("POST giữ nguyên multipart, mọi file và tên field, dùng base và cookie credentials chung", async () => {
   OpenAPI.BASE = "https://api.example.test";
   OpenAPI.WITH_CREDENTIALS = true;
-  localStorage.setItem("accessToken", "test-token");
   const input = new FormData();
   input.append("MemberCode", "DV001");
   input.append("SponsorDate", "2026-11-28");
@@ -128,7 +135,7 @@ test("POST giữ nguyên multipart, mọi file và tên field, dùng token/base/
   expect(options.method).toBe("POST");
   expect(options.body).toBe(input);
   expect((options.body as FormData).getAll("Files")).toHaveLength(2);
-  expect(new Headers(options.headers).get("Authorization")).toBe("Bearer test-token");
+  expect(new Headers(options.headers).get("Authorization")).toBeNull();
   expect(new Headers(options.headers).has("Content-Type")).toBe(false);
   expect(options.credentials).toBe("include");
   expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -172,9 +179,8 @@ test("DELETE 404 không được xem là đã xóa thành công", async () => {
   await expect(deleteSponsor(999)).rejects.toMatchObject({ status: 404 });
 });
 
-test("download trả nguyên Blob và encode tên file, dùng token/base chung", async () => {
+test("download trả nguyên Blob và encode tên file, dùng base và cookie credentials chung", async () => {
   OpenAPI.BASE = "https://api.example.test";
-  sessionStorage.setItem("accessToken", "test-token");
   const file = new Blob(["pdf-content"], { type: "application/pdf" });
   const response = createMockResponse({ body: "" });
   response.blob = jest.fn().mockResolvedValue(file);
@@ -184,7 +190,8 @@ test("download trả nguyên Blob và encode tên file, dùng token/base chung",
   await expect(downloadSponsor(12, "Thư / A#.pdf")).resolves.toBe(file);
   const [url, options] = fetchMock.mock.calls[0];
   expect(url).toBe(`https://api.example.test/api/Sponsor/download/12/${encodeURIComponent("Thư / A#.pdf")}`);
-  expect(new Headers(options.headers).get("Authorization")).toBe("Bearer test-token");
+  expect(new Headers(options.headers).get("Authorization")).toBeNull();
+  expect(options.credentials).toBe("include");
   expect(options.method).toBe("GET");
 });
 

@@ -50,7 +50,7 @@ describe("Sidebar", () => {
   });
 
   test("opens and closes the settings menu with its button", () => {
-    grant(["12.1"]);
+    grant(["14.1"]);
     showSidebar();
     const settings = screen.getByRole("button", { name: "Cài đặt" });
     expect(settings).toHaveAttribute("aria-expanded", "false");
@@ -58,14 +58,21 @@ describe("Sidebar", () => {
     expect(settings).toHaveAttribute("aria-expanded", "true");
     userEvent.click(settings);
     expect(settings).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("link", { name: "Hạng thành viên" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Quản lý người dùng" })).not.toBeInTheDocument();
   });
 
-  test.each(["Quản lý người dùng", "Danh mục", "Liên hệ"])("does not leak an unauthorized settings link: %s", (label) => {
+  test("never shows removed Membership Levels link even when granted legacy permission 12.1", () => {
     grant(["12.1"]);
     showSidebar();
+    expect(screen.queryByRole("link", { name: "Hạng thành viên" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cài đặt" })).not.toBeInTheDocument();
+  });
+
+  test.each(["Danh mục", "Liên hệ"])("does not leak an unauthorized settings link: %s", (label) => {
+    grant(["14.1"]);
+    showSidebar();
     userEvent.click(screen.getByRole("button", { name: "Cài đặt" }));
-    expect(screen.getByRole("link", { name: "Hạng thành viên" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Quản lý người dùng" })).toBeVisible();
     expect(screen.queryByRole("link", { name: label })).not.toBeInTheDocument();
   });
 
@@ -82,10 +89,10 @@ describe("Sidebar", () => {
   });
 
   test("opens settings for a direct settings route and marks its current link", () => {
-    grant(["12.1"]);
-    showSidebar("/settings/membership-levels");
+    grant(["22.1"]);
+    showSidebar("/settings/contact");
     expect(screen.getByRole("button", { name: "Cài đặt" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: "Hạng thành viên" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Liên hệ" })).toHaveAttribute("aria-current", "page");
   });
 
   test("close button delegates to its owner without navigating", () => {

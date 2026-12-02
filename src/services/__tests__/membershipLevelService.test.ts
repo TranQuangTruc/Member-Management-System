@@ -24,17 +24,16 @@ const operations = [
 ];
 
 describe.each(operations)("MembershipLevel $name", ({ call, path, method, response }) => {
-  test("dùng token/base/credentials chung, giữ dữ liệu không âm thầm đổi số 0", async () => {
+  test("dùng base và cookie credentials chung, giữ dữ liệu không âm thầm đổi số 0", async () => {
     OpenAPI.BASE = "https://api.example.test";
     OpenAPI.WITH_CREDENTIALS = true;
-    sessionStorage.setItem("accessToken", "test-token");
     const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: response }));
     global.fetch = fetchMock;
     await expect(call()).resolves.toEqual(response);
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toBe(`https://api.example.test${path}`);
     expect(options.method ?? "GET").toBe(method);
-    expect(new Headers(options.headers).get("Authorization")).toBe("Bearer test-token");
+    expect(new Headers(options.headers).get("Authorization")).toBeNull();
     expect(options.credentials).toBe("include");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

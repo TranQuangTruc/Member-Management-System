@@ -1,5 +1,20 @@
 import { ApiError, CancelablePromise } from "./generated";
 
+type UnauthorizedHandler = () => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+// Đăng ký callback dùng chung để tự đăng xuất khi gặp 401 (hết hạn cookie giữa phiên).
+export const setUnauthorizedHandler = (
+  handler: UnauthorizedHandler | null,
+): void => {
+  unauthorizedHandler = handler;
+};
+
+// Kích hoạt callback 401 toàn cục (bỏ qua nếu chưa đăng ký).
+export const notifyUnauthorized = (): void => {
+  unauthorizedHandler?.();
+};
+
 // Lỗi HTTP kèm mã trạng thái để phân biệt 404 (không tìm thấy) và lỗi hệ thống khác
 export class ApiStatusError extends Error {
   status: number;
@@ -230,6 +245,9 @@ export const handleApiError = (
     throw error;
   }
   if (error instanceof ApiError) {
+    if (error.status === 401) {
+      notifyUnauthorized();
+    }
     const reason = extractReasonFromBody(error.body);
     throw new ApiStatusError(
       reason ? `${fallbackMessage}: ${reason}` : fallbackMessage,

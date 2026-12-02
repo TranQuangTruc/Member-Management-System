@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
@@ -15,6 +15,15 @@ const Profile: React.FC = () => {
 
   const [isEditing, setIsEditing] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleCancelEdit = () => {
     setIsEditing(false);
@@ -26,14 +35,25 @@ const Profile: React.FC = () => {
 
   // HỦY ĐĂNG XUẤT
   const handleCancelLogout = () => {
+    if (isLoggingOut) return;
     setShowLogoutConfirm(false);
   };
 
-  // XÁC NHẬN ĐĂNG XUẤT
-  const handleConfirmLogout = () => {
-    setShowLogoutConfirm(false);
-    logout();
-    navigate("/login", { replace: true });
+  // XÁC NHẬN ĐĂNG XUẤT (chờ API xóa HttpOnly Cookie xong rồi mới về /login)
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } catch {
+      // Lỗi mạng khi gọi logout API vẫn tiếp tục thoát phiên cục bộ về /login.
+    } finally {
+      if (isMountedRef.current) {
+        setShowLogoutConfirm(false);
+        setIsLoggingOut(false);
+        navigate("/login", { replace: true });
+      }
+    }
   };
 
   useEffect(() => {
@@ -63,6 +83,7 @@ const Profile: React.FC = () => {
         open={showLogoutConfirm}
         message="Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?"
         type="warning"
+        loading={isLoggingOut}
         onConfirm={handleConfirmLogout}
         onCancel={handleCancelLogout}
       />

@@ -6,24 +6,37 @@ const loginApi = async (
   userEmail: string,
   password: string,
 ): Promise<LoginApiResponse | null> => {
-  // Đăng nhập hệ thống qua AuthenticateService; phân biệt sai thông tin (401/400) và lỗi kết nối/5xx.
+  // Đăng nhập hệ thống qua AuthenticateService (BE cấp JWT qua HttpOnly Cookie); phân biệt sai thông tin (401/400) và lỗi kết nối/5xx.
   try {
-    const data: LoginApiResponse =
-      await AuthenticateService.postApiAuthenticate({
-        userEmail,
-        password,
-      });
+    const trimmedEmail = userEmail.trim();
+    const data = await AuthenticateService.postApiAuthenticate({
+      userEmail: trimmedEmail,
+      password,
+    });
     if (
       !data ||
-      typeof data.token !== "string" ||
-      !data.token.trim() ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      typeof data.fullName !== "string" ||
+      !data.fullName.trim() ||
       (data.permisions != null &&
         (!Array.isArray(data.permisions) ||
-          data.permisions.some((permission) => typeof permission !== "string")))
+          data.permisions.some(
+            (permission: unknown) => typeof permission !== "string",
+          )))
     ) {
       return null;
     }
-    return data;
+    const resolvedAvatar =
+      data.avatarUrl !== undefined ? data.avatarUrl : data.avatar;
+    return {
+      token: typeof data.token === "string" ? data.token : "",
+      fullName: data.fullName,
+      username: data.username || trimmedEmail,
+      ...(data.roleName !== undefined ? { roleName: data.roleName } : {}),
+      ...(resolvedAvatar !== undefined ? { avatar: resolvedAvatar } : {}),
+      permisions: Array.isArray(data.permisions) ? data.permisions : [],
+    };
   } catch (error) {
     if (
       error instanceof ApiError &&

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Input from "../../components/Input/Input";
 import Button from "../../components/Button/Button";
-import avatar from "../../assets/images/avatar.png";
+import noAvatar from "../../assets/images/noAvatar.jpg";
 import cameraIcon from "../../assets/icons/profile-camera.svg";
 import styles from "../../pages/Profile/Profile.module.css";
 import inputStyles from "../../components/Input/Input.module.css";
@@ -18,7 +18,9 @@ type ProfileData = {
   username: string;
   phone: string;
   email: string;
+  roleId?: number | null;
   role: string;
+  isActive?: boolean;
 };
 
 type ProfileFormProps = {
@@ -34,7 +36,9 @@ const EMPTY_PROFILE: ProfileData = {
   username: "",
   phone: "",
   email: "",
+  roleId: null,
   role: "",
+  isActive: undefined,
 };
 
 const ProfileForm: React.FC<ProfileFormProps> = ({
@@ -55,8 +59,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     username: user?.username ?? "",
     email: user?.username ?? "",
   }));
-  const [avatarUrl, setAvatarUrl] = useState(avatar);
-  const [savedAvatar, setSavedAvatar] = useState(avatar);
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatar || noAvatar);
+  const [savedAvatar, setSavedAvatar] = useState(user?.avatar || noAvatar);
   const [avatarFile, setAvatarFile] = useState<File | undefined>();
   const [newPassword, setNewPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -66,24 +70,27 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   const avatarDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    // Tải thông tin hồ sơ người dùng đang đăng nhập từ API (/api/Authenticate/me).
+    // Tải thông tin hồ sơ người dùng đang đăng nhập qua AdminAccountService (/api/AdminAccount/byusername/{username}).
+    const targetUsername = user?.username?.trim();
+    if (!targetUsername) return;
     const controller = new AbortController();
-    getMyProfile(controller.signal)
+    getMyProfile(targetUsername, controller.signal)
       .then((profile) => {
         if (controller.signal.aborted) return;
         const loaded: ProfileData = {
           name: profile.fullName || user?.fullName || "",
-          username: profile.username || user?.username || "",
+          username: profile.username || targetUsername,
           phone: profile.phone || "",
-          email: profile.email || profile.username || user?.username || "",
-          role: profile.roleName || "",
+          email: profile.email || profile.username || targetUsername,
+          roleId: profile.roleId ?? null,
+          role: profile.roleName || user?.roleName || "",
+          isActive: profile.isActive,
         };
         setSavedData(loaded);
         setFormData(loaded);
-        if (profile.avatar) {
-          setAvatarUrl(profile.avatar);
-          setSavedAvatar(profile.avatar);
-        }
+        const resolvedAvatar = profile.avatar || noAvatar;
+        setAvatarUrl(resolvedAvatar);
+        setSavedAvatar(resolvedAvatar);
         updateUser({
           fullName: loaded.name,
           ...(loaded.username ? { username: loaded.username } : {}),
@@ -97,7 +104,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       });
 
     return () => controller.abort();
-  }, [user?.fullName, user?.username, updateUser]);
+  }, [user?.fullName, user?.username, user?.roleName, updateUser]);
 
   // Cập nhật giá trị từng thông tin
   const handleChange = (field: keyof ProfileData, value: string) => {
@@ -116,7 +123,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     setShowPassword(false);
     onCancel();
   };
-  // Lưu thông tin và ảnh đại diện qua API (/api/Authenticate/me).
+  // Lưu thông tin và ảnh đại diện qua AdminAccountService (/api/AdminAccount/{username}).
   const handleSave = async () => {
     if (submitting) return;
     const nextErrors: ProfileErrors = {};
@@ -143,8 +150,12 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
     setSubmitting(true);
     try {
       const updated = await updateMyProfile({
+        username: formData.username || user?.username || "",
         fullName: formData.name.trim(),
+        email: formData.email.trim(),
         phone: formData.phone.trim(),
+        roleId: savedData.roleId,
+        isActive: savedData.isActive,
         ...(newPassword.trim() ? { newPassword: newPassword.trim() } : {}),
         ...(avatarFile ? { avatarImage: avatarFile } : {}),
       });
@@ -159,7 +170,10 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       setAvatarFile(undefined);
       setNewPassword("");
       setShowPassword(false);
-      updateUser({ fullName: nextData.name });
+      updateUser({
+        fullName: nextData.name,
+        ...(updated.avatar ? { avatar: updated.avatar } : {}),
+      });
       onSave();
     } catch (err) {
       console.error("Cập nhật hồ sơ thất bại:", err);

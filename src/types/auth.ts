@@ -1,5 +1,5 @@
 export interface LoginApiResponse {
-  token: string;
+  token?: string;
   fullName: string;
   username?: string;
   roleName?: string;
@@ -9,12 +9,14 @@ export interface LoginApiResponse {
 
 export interface VerifyAuthResponse {
   valid?: boolean;
+  status?: boolean;
   username?: string;
   fullName?: string;
   phone?: string;
   roleId?: number;
   roleName?: string;
   avatar?: string | null;
+  avatarUrl?: string | null;
   permisions?: string[];
 }
 
@@ -32,5 +34,5 @@ export interface AuthContextType {
   isLoading: boolean;
   login: (authData: LoginApiResponse, remember?: boolean) => void;
   updateUser: (partial: Partial<CurrentUser>) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }

@@ -6,8 +6,7 @@ import {
   showApiErrorToast,
   withSignal,
 } from "./apiHelper";
-import { OpenAPI, RoleService } from "./generated";
-import { getStoredToken } from "./apiAuth";
+import { RoleService } from "./generated";
 
 export const getRole = async (signal?: AbortSignal): Promise<Role[]> => {
   // Lấy danh sách tất cả các vai trò từ hệ thống qua RoleService
@@ -32,10 +31,23 @@ export const getRoleById = async (
   signal?: AbortSignal,
 ): Promise<Role> => {
   // Lấy thông tin chi tiết một vai trò theo ID qua RoleService
-  const list = await getRole(signal);
-  const found = list.find((r) => String(r.id) === String(id));
-  if (found) return found;
-  throw new Error("Không tìm thấy vai trò");
+  try {
+    const data = await withSignal(
+      RoleService.getApiRoleByid(Number(id)),
+      signal,
+    );
+    if (!data || typeof data !== "object" || data.id == null) {
+      throw new Error("Không tìm thấy vai trò");
+    }
+    return {
+      id: data.id,
+      code: data.code ?? "",
+      name: data.name ?? "",
+      permissionIds: data.permissionIds ?? data.permisions ?? [],
+    };
+  } catch (error) {
+    return handleApiError(error, "Lấy thông tin vai trò thất bại");
+  }
 };
 
 export const postRole = async (
@@ -72,33 +84,18 @@ export const putRole = async (
   name: string,
   permisions: string[] | null,
 ): Promise<Role> => {
-  // Cập nhật thông tin và phân quyền của vai trò (vẫn giữ fetch('/api/Role/${id}') cho MSW khi BE chưa có)
+  // Cập nhật thông tin và phân quyền của vai trò qua RoleService
   try {
-    const token =
-      typeof window !== "undefined" ? getStoredToken() : "";
-    const res = await fetch(`${OpenAPI.BASE}/api/Role/${id}`, {
-      method: "PUT",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: JSON.stringify({
-        id,
-        code,
-        name,
-        permisions,
-      }),
+    const raw = await RoleService.putApiRole(id, {
+      id,
+      code,
+      name,
+      permisions: permisions as any,
     });
-    if (!res.ok) {
-      const errorText = (await res.text().catch(() => "")).trim();
-      throw new ApiStatusError(
-        errorText || "Cập nhật vai trò thất bại",
-        res.status,
-      );
+    if (raw === false || raw === null) {
+      throw new Error("Không thể xác nhận vai trò đã được cập nhật.");
     }
-    const data = res.status === 204 ? { id, code, name, permisions } : await res.json();
-    if (!data) throw new Error("Không thể xác nhận vai trò đã được cập nhật.");
+    const data = raw ?? { id, code, name, permisions };
     toast.success("Cập nhật vai trò thành công");
     return {
       id: data.id ?? id,

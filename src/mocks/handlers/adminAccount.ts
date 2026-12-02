@@ -13,7 +13,23 @@ export const adminAccountHandlers = [
     return HttpResponse.json(adminAccounts);
   }),
 
-  // 2. Lấy chi tiết tài khoản theo username: GET /api/AdminAccount/:username
+  // 2. Lấy chi tiết tài khoản theo username: GET /api/AdminAccount/byusername/:username
+  http.get("/api/AdminAccount/byusername/:username", async ({ params }) => {
+    await delay(100);
+    const username = String(params.username).toLowerCase();
+    const found = adminAccounts.find(
+      (a) =>
+        a.userName.toLowerCase() === username ||
+        a.username.toLowerCase() === username,
+    );
+    if (!found) {
+      return new HttpResponse("Không tìm thấy tài khoản quản trị", {
+        status: 404,
+      });
+    }
+    return HttpResponse.json(found);
+  }),
+
   http.get("/api/AdminAccount/:username", async ({ params }) => {
     await delay(100);
     const username = String(params.username).toLowerCase();
@@ -35,6 +51,7 @@ export const adminAccountHandlers = [
     await delay(100);
     let username = "";
     let fullName = "";
+    let email = "";
     let phone = "";
     let roleId = 1;
     let isActive = true;
@@ -49,6 +66,7 @@ export const adminAccountHandlers = [
       fullName = String(
         formData.get("FullName") || formData.get("fullName") || "",
       );
+      email = String(formData.get("Email") || formData.get("email") || "");
       phone = String(formData.get("Phone") || formData.get("phone") || "");
       roleId = Number(formData.get("RoleId") || formData.get("roleId") || 1);
       isActive = formData.get("IsActive") !== "false";
@@ -59,6 +77,7 @@ export const adminAccountHandlers = [
       const body = (await request.json()) as any;
       username = body.userName || body.username || "";
       fullName = body.fullName || body.FullName || "";
+      email = body.email || body.Email || "";
       phone = body.phone || body.Phone || "";
       roleId = Number(body.roleId || body.role || 1);
       isActive = body.isActive !== false;
@@ -84,6 +103,7 @@ export const adminAccountHandlers = [
       userName: username,
       username,
       fullName: fullName.trim() || username,
+      email: email.trim(),
       phone: phone.trim(),
       roleId,
       role: roleId,
@@ -121,6 +141,7 @@ export const adminAccountHandlers = [
       const avatarImage = formData.get("AvatarImage");
       updates = {
         fullName: formData.get("FullName") || formData.get("fullName"),
+        email: formData.get("Email") ?? formData.get("email"),
         phone: formData.get("Phone") || formData.get("phone"),
         roleId: formData.get("RoleId") || formData.get("roleId"),
         password: formData.get("Password") || formData.get("password"),
@@ -145,6 +166,10 @@ export const adminAccountHandlers = [
     adminAccounts[index] = {
       ...current,
       fullName: updates.fullName?.trim() || current.fullName,
+      email:
+        updates.email !== null && updates.email !== undefined
+          ? String(updates.email).trim()
+          : current.email,
       phone:
         updates.phone !== undefined ? String(updates.phone) : current.phone,
       roleId,

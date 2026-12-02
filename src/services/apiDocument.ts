@@ -1,4 +1,4 @@
-import { handleApiError, withSignal } from "./apiHelper";
+import { handleApiError, notifyUnauthorized, withSignal } from "./apiHelper";
 import { DocumentService, OpenAPI } from "./generated";
 import { getHeaders } from "./generated/core/request";
 
@@ -68,6 +68,9 @@ export const downloadDocument = async (fileName: string): Promise<Blob> => {
     ...(OpenAPI.WITH_CREDENTIALS ? { credentials: OpenAPI.CREDENTIALS } : {}),
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      notifyUnauthorized();
+    }
     throw new Error(`Tải tài liệu thất bại (${res.status}).`);
   }
   return res.blob();

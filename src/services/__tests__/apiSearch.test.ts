@@ -71,10 +71,9 @@ describe.each(operations)("$name: request và xử lý lỗi", ({ call, prefix, 
     expect(requestUrl.searchParams.get("searchText")).toBe("___@_@___");
   });
 
-  test("giữ đúng bộ lọc, Unicode, trang, pageSize và token từ API client chung", async () => {
+  test("giữ đúng bộ lọc, Unicode, trang, pageSize và cookie credentials từ API client chung", async () => {
     const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body }));
     global.fetch = fetchMock;
-    sessionStorage.setItem("accessToken", "unit-test-token");
 
     await call({
       memberType: 2, field: " Công nghệ ", market: " Việt Nam ",
@@ -88,7 +87,7 @@ describe.each(operations)("$name: request và xử lý lỗi", ({ call, prefix, 
       `${prefix}/2/Công nghệ/Việt Nam/Doanh nghiệp/50-100/4/12`,
     );
     expect(requestUrl.searchParams.get("searchText")).toBe("Nguyễn  An");
-    expect(options.headers.get("Authorization")).toBe("Bearer unit-test-token");
+    expect(options.credentials).toBe("include");
   });
 
   test("encode ký tự đặc biệt, không biến bộ lọc thành đường dẫn hoặc query mới", async () => {

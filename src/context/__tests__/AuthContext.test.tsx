@@ -1,24 +1,27 @@
 import { useEffect } from "react";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { AuthProvider, useAuth } from "../AuthContext";
-import authApi from "../../services/apiAuth";
+import authApi, { logoutApi } from "../../services/apiAuth";
+import { notifyUnauthorized } from "../../services/apiHelper";
 import { usePermission } from "../../hooks/usePermission";
 import { clearCategoryCache, fetchCategoryWithCache, getCachedCategoryData } from "../../services/categoryCache";
+import { toast } from "../../utils/toast";
 import type { CurrentUser, LoginApiResponse, VerifyAuthResponse } from "../../types/auth";
 
 jest.mock("../../services/apiAuth", () => ({
   ...jest.requireActual("../../services/apiAuth"),
   __esModule: true,
   default: jest.fn(),
+  logoutApi: jest.fn(() => Promise.resolve()),
 }));
 const verify = authApi as jest.MockedFunction<typeof authApi>;
+const logoutMock = logoutApi as jest.MockedFunction<typeof logoutApi>;
 const savedUser: CurrentUser = { fullName: "Nguyễn An", username: "an@example.test", roleName: "Quản trị", avatar: "/avatars/an.png", permisions: ["9.1", "9.3"] };
-const loginData: LoginApiResponse = { token: "unit-new-session", fullName: "Trần Bình", username: "binh@example.test", roleName: "Chỉ xem", avatar: null, permisions: ["2.1"] };
+const loginData: LoginApiResponse = { token: "", fullName: "Trần Bình", username: "binh@example.test", roleName: "Chỉ xem", avatar: null, permisions: ["2.1"] };
 const originalSetItem = Storage.prototype.setItem;
 
-// Lưu fixture vào storage thật của JSDOM, không giả lập cách chọn storage của source.
-function seedSession(storage: Storage = localStorage, token = "unit-old-session", user: unknown = savedUser) {
-  storage.setItem("accessToken", token);
+// Lưu fixture user cache vào storage thật của JSDOM.
+function seedSession(storage: Storage = localStorage, user: unknown = savedUser) {
   storage.setItem("currentUser", JSON.stringify(user));
 }
 
@@ -34,7 +37,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-// Mô phỏng quota chỉ ở cache user; token vẫn có thể lưu bình thường.
+// Mô phỏng lỗi hết quota khi ghi cache currentUser.
 function failUserWrites() {
   return jest.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
     if (key === "currentUser") throw new DOMException("Storage quota", "QuotaExceededError");
@@ -42,14 +45,15 @@ function failUserWrites() {
   });
 }
 
-describe("AuthContext — xác thực, storage và phân quyền", () => {
+describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     localStorage.clear();
     sessionStorage.clear();
     clearCategoryCache();
     verify.mockResolvedValue({ valid: true, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
-    jest.spyOn(console, "error").mockImplementation(() => {});
+    logoutMock.mockResolvedValue(undefined);
+    jest.spyOn(console, "error").mockImplementation(() => { });
   });
   afterEach(() => {
     cleanup();
@@ -63,17 +67,31 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(() => renderHook(() => useAuth())).toThrow(/AuthProvider/);
   });
 
-  test("không có token không xác thực bằng user cache còn sót lại", () => {
+  test("chưa đăng nhập: verify trả null sẽ xóa user cache còn sót, báo hết phiên và không xác thực", async () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
     localStorage.setItem("currentUser", JSON.stringify(savedUser));
+    verify.mockResolvedValueOnce(null);
     const { result } = renderAuth();
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(verify).toHaveBeenCalledWith(expect.any(AbortSignal));
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
-    expect(result.current.isLoading).toBe(false);
     expect(localStorage.getItem("currentUser")).toBeNull();
-    expect(verify).not.toHaveBeenCalled();
+    expect(toastSpy).toHaveBeenCalledWith(
+      "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    );
   });
 
-  test("có token phải chờ verify, chưa cấp quyền từ cache trong lúc chờ", async () => {
+  test("khách mở /login chưa có cache và verify trả null không hiển thị toast hết phiên", async () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
+    verify.mockResolvedValueOnce(null);
+    const { result } = renderAuth();
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.user).toBeNull();
+    expect(toastSpy).not.toHaveBeenCalled();
+  });
+
+  test("lúc khởi tạo phải chờ verify cookie, chưa cấp quyền từ cache trong lúc chờ", async () => {
     seedSession();
     const response = deferred<VerifyAuthResponse | null>();
     verify.mockReturnValueOnce(response.promise);
@@ -87,15 +105,12 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(result.current.permissions.hasPermission("9.3")).toBe(false);
   });
 
-  test.each(["local", "session"])("verify cập nhật quyền thật vào đúng %s storage, không giữ quyền đã bị thu hồi", async (kind) => {
-    const storage = kind === "local" ? localStorage : sessionStorage;
-    const otherStorage = kind === "local" ? sessionStorage : localStorage;
-    seedSession(storage);
+  test("verify cập nhật quyền thật vào localStorage, không giữ quyền đã bị thu hồi", async () => {
+    seedSession(localStorage);
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toEqual({ ...savedUser, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
-    expect(JSON.parse(storage.getItem("currentUser")!)).toEqual({ ...savedUser, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
-    expect(otherStorage.getItem("currentUser")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ ...savedUser, fullName: "Tên từ máy chủ", permisions: ["9.1"] });
     expect(verify).toHaveBeenCalledWith(expect.any(AbortSignal));
   });
 
@@ -119,7 +134,6 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
   });
 
   test("verify có quyền nhưng không có cache dùng tên mặc định, không bịa thông tin cá nhân", async () => {
-    localStorage.setItem("accessToken", "unit-token");
     verify.mockResolvedValueOnce({ valid: true, permisions: ["9.1"] });
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -127,23 +141,19 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(result.current.user?.username).toBeUndefined();
   });
 
-  test("verify không hợp lệ xóa cả hai phiên và không xác thực", async () => {
-    seedSession();
-    seedSession(sessionStorage, "unit-other-session");
+  test("verify không hợp lệ xóa localStorage và không xác thực", async () => {
+    seedSession(localStorage);
     verify.mockResolvedValueOnce(null);
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
-    expect(sessionStorage.getItem("accessToken")).toBeNull();
     expect(localStorage.getItem("currentUser")).toBeNull();
-    expect(sessionStorage.getItem("currentUser")).toBeNull();
   });
 
-  test("verify chỉ trả valid giữ fallback cache hợp lệ của đúng phiên", async () => {
-    seedSession(sessionStorage);
-    verify.mockResolvedValueOnce({ valid: true });
+  test.each([{ valid: true }, { status: true }])("verify chỉ trả %p giữ fallback cache hợp lệ trong storage (hỗ trợ F5 và mở tab mới)", async (verifyBody) => {
+    seedSession(localStorage);
+    verify.mockResolvedValueOnce(verifyBody);
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toEqual(savedUser);
@@ -156,31 +166,10 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toEqual(savedUser);
-    expect(localStorage.getItem("accessToken")).toBe("unit-old-session");
+    expect(result.current.isAuthenticated).toBe(true);
   });
 
   test("không có user cache khi verify không trả profile thì không tự tạo phiên", async () => {
-    localStorage.setItem("accessToken", "unit-token");
-    verify.mockResolvedValueOnce({ valid: true });
-    const { result } = renderAuth();
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.isAuthenticated).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
-  });
-
-  test("token ở sessionStorage không được dùng user cũ ở localStorage", async () => {
-    seedSession(sessionStorage, "unit-session-token", { ...savedUser, username: "session@example.test", permisions: ["2.1"] });
-    localStorage.setItem("currentUser", JSON.stringify(savedUser));
-    verify.mockResolvedValueOnce({ valid: true });
-    const { result } = renderAuth();
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.user?.username).toBe("session@example.test");
-    expect(result.current.user?.permisions).toEqual(["2.1"]);
-  });
-
-  test("token ở localStorage nhưng thiếu user tương ứng không lấy nhầm user của sessionStorage", async () => {
-    localStorage.setItem("accessToken", "unit-local-token");
-    seedSession(sessionStorage, "unit-session-token");
     verify.mockResolvedValueOnce({ valid: true });
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -188,18 +177,7 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(result.current.user).toBeNull();
   });
 
-  test("metadata thiếu trong verify chỉ fallback từ storage chứa token đang dùng", async () => {
-    seedSession(sessionStorage, "unit-session-token", { ...savedUser, fullName: "Đúng người", username: "session@example.test" });
-    localStorage.setItem("currentUser", JSON.stringify(savedUser));
-    verify.mockResolvedValueOnce({ valid: true, permisions: ["2.1"] });
-    const { result } = renderAuth();
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.user?.fullName).toBe("Đúng người");
-    expect(result.current.user?.username).toBe("session@example.test");
-  });
-
   test("JSON cache hỏng không làm crash và không được xác thực", async () => {
-    localStorage.setItem("accessToken", "unit-token");
     localStorage.setItem("currentUser", "{broken");
     verify.mockResolvedValueOnce({ valid: true });
     const { result } = renderAuth();
@@ -218,13 +196,13 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     { label: "roleName sai kiểu", value: { ...savedUser, roleName: {} } },
     { label: "avatar sai kiểu", value: { ...savedUser, avatar: 123 } },
   ])("cache là JSON hợp lệ nhưng $label không được trở thành user đã xác thực", async ({ value }) => {
-    seedSession(localStorage, "unit-token", value);
+    seedSession(localStorage, value);
     verify.mockResolvedValueOnce({ valid: true });
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
+    expect(localStorage.getItem("currentUser")).toBeNull();
   });
 
   test.each(["9.1", {}, ["9.1", 123]])("verify trả quyền sai dạng %p không được giữ quyền admin cũ", async (permisions) => {
@@ -236,28 +214,22 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(result.current.user).toBeNull();
   });
 
-  test.each([true, false])("login lưu đúng storage theo remember=%p và xóa phiên ở storage còn lại", async (remember) => {
+  test.each([true, false])("login với remember=%p lưu cache UI vào localStorage (không lưu accessToken)", async (remember) => {
     const { result } = renderAuth();
     localStorage.setItem("currentUser", "stale");
-    sessionStorage.setItem("currentUser", "stale");
     act(() => result.current.login(loginData, remember));
-    const storage = remember ? localStorage : sessionStorage;
-    const otherStorage = remember ? sessionStorage : localStorage;
-    expect(storage.getItem("accessToken")).toBe("unit-new-session");
-    expect(JSON.parse(storage.getItem("currentUser")!)).toEqual({ fullName: "Trần Bình", username: "binh@example.test", roleName: "Chỉ xem", avatar: null, permisions: ["2.1"] });
-    expect(otherStorage.getItem("accessToken")).toBeNull();
-    expect(otherStorage.getItem("currentUser")).toBeNull();
+    expect(localStorage.getItem("accessToken")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual({ fullName: "Trần Bình", username: "binh@example.test", roleName: "Chỉ xem", avatar: null, permisions: ["2.1"] });
     expect(result.current.isAuthenticated).toBe(true);
     expect(result.current.isLoading).toBe(false);
-    expect(verify).not.toHaveBeenCalled();
   });
 
-  test("login mặc định remember=true; thông tin thiếu dùng mặc định, không tự gán quyền", () => {
+  test("login mặc định remember=true và chấp nhận token rỗng khi dùng Cookie", () => {
     const { result } = renderAuth();
-    act(() => result.current.login({ token: "unit-token", fullName: "", permisions: [] }));
+    act(() => result.current.login({ token: "", fullName: "", permisions: [] }));
     expect(result.current.user).toEqual({ fullName: "Người dùng", permisions: [] });
-    expect(localStorage.getItem("accessToken")).toBe("unit-token");
-    expect(sessionStorage.getItem("accessToken")).toBeNull();
+    expect(localStorage.getItem("currentUser")).not.toBeNull();
+    expect(localStorage.getItem("accessToken")).toBeNull();
   });
 
   test.each([undefined, null, "9.1", { "9.1": true }, ["9.1", 123]])("login không đưa quyền sai dạng %p vào Context/cache", (permisions) => {
@@ -267,36 +239,44 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(JSON.parse(localStorage.getItem("currentUser")!).permisions).toEqual([]);
   });
 
-  test.each(["", "   ", undefined, null, 123])("login không được tạo phiên khi token=%p", (token) => {
+  test("updateUser gộp patch và lưu vào localStorage dù remember=%p", () => {
+    for (const remember of [true, false]) {
+      localStorage.clear();
+      const { result, unmount } = renderAuth();
+      act(() => result.current.login(loginData, remember));
+      act(() => {
+        result.current.updateUser({ fullName: "Tên mới" });
+        result.current.updateUser({ avatar: "/avatars/new.png" });
+      });
+      expect(result.current.user).toEqual({ fullName: "Tên mới", username: "binh@example.test", roleName: "Chỉ xem", avatar: "/avatars/new.png", permisions: ["2.1"] });
+      expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual(result.current.user);
+      unmount();
+    }
+  });
+
+  test("đồng bộ đăng xuất giữa các tab khi localStorage xóa currentUser", async () => {
     const { result } = renderAuth();
+    act(() => result.current.login(loginData, false));
+    await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
     act(() => {
-      expect(() => result.current.login({ ...loginData, token } as unknown as LoginApiResponse)).toThrow();
+      localStorage.removeItem("currentUser");
+      window.dispatchEvent(new StorageEvent("storage", { key: "currentUser", newValue: null, storageArea: localStorage }));
     });
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
+    expect(getCachedCategoryData("clubs")).toBeNull();
+    expect(logoutMock).not.toHaveBeenCalled();
   });
 
-  test.each([true, false])("updateUser gộp patch và lưu đúng storage remember=%p", (remember) => {
-    const { result } = renderAuth();
-    act(() => result.current.login(loginData, remember));
-    act(() => {
-      result.current.updateUser({ fullName: "Tên mới" });
-      result.current.updateUser({ avatar: "/avatars/new.png" });
-    });
-    expect(result.current.user).toEqual({ fullName: "Tên mới", username: "binh@example.test", roleName: "Chỉ xem", avatar: "/avatars/new.png", permisions: ["2.1"] });
-    const storage = remember ? localStorage : sessionStorage;
-    expect(JSON.parse(storage.getItem("currentUser")!)).toEqual(result.current.user);
-    expect(storage.getItem("accessToken")).toBe("unit-new-session");
-  });
-
-  test("updateUser khi chưa đăng nhập hoặc sau logout không tạo lại phiên", () => {
+  test("updateUser khi chưa đăng nhập hoặc sau logout không tạo lại phiên", async () => {
     const { result } = renderAuth();
     act(() => result.current.updateUser({ fullName: "Không được lưu" }));
     expect(result.current.user).toBeNull();
-    expect(sessionStorage.getItem("currentUser")).toBeNull();
+    expect(localStorage.getItem("currentUser")).toBeNull();
     act(() => result.current.login(loginData));
-    act(() => result.current.logout());
+    await act(async () => {
+      await result.current.logout();
+    });
     act(() => result.current.updateUser({ fullName: "Không được lưu" }));
     expect(result.current.user).toBeNull();
     expect(localStorage.getItem("currentUser")).toBeNull();
@@ -320,18 +300,67 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(profileEffect).toHaveBeenCalledTimes(2);
   });
 
-  test("logout xóa user, token của hai storage và cache danh mục thật", async () => {
+  test("logout chờ logoutApi xóa cookie rồi mới xóa user ở localStorage và cache danh mục", async () => {
+    const logoutDeferred = deferred<void>();
+    logoutMock.mockReturnValueOnce(logoutDeferred.promise);
     const { result } = renderAuth();
     act(() => result.current.login(loginData));
-    seedSession(sessionStorage, "unit-other-session");
     await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
-    act(() => result.current.logout());
+
+    let pendingLogout!: Promise<void>;
+    act(() => {
+      pendingLogout = result.current.logout();
+    });
+    expect(logoutMock).toHaveBeenCalledTimes(1);
+    expect(result.current.isAuthenticated).toBe(true);
+
+    await act(async () => {
+      logoutDeferred.resolve();
+      await pendingLogout;
+    });
     expect(result.current.user).toBeNull();
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.isLoading).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
-    expect(sessionStorage.getItem("accessToken")).toBeNull();
+    expect(localStorage.getItem("currentUser")).toBeNull();
     expect(getCachedCategoryData("clubs")).toBeNull();
+  });
+
+  test("logout vẫn xóa sạch phiên cục bộ ngay cả khi logoutApi lỗi", async () => {
+    logoutMock.mockRejectedValueOnce(new Error("Network error"));
+    const { result } = renderAuth();
+    act(() => result.current.login(loginData));
+    await act(async () => {
+      await expect(result.current.logout()).rejects.toThrow("Network error");
+    });
+    expect(result.current.user).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(localStorage.getItem("currentUser")).toBeNull();
+  });
+
+  test("notifyUnauthorized tự đăng xuất và chỉ báo lỗi hết phiên 1 lần khi nhiều API trả 401", async () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
+    const { result } = renderAuth();
+    act(() => result.current.login(loginData));
+    await fetchCategoryWithCache("clubs", () => Promise.resolve([{ code: "PRIVATE" }]));
+
+    act(() => {
+      notifyUnauthorized();
+      notifyUnauthorized();
+    });
+    expect(result.current.user).toBeNull();
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(localStorage.getItem("currentUser")).toBeNull();
+    expect(getCachedCategoryData("clubs")).toBeNull();
+    expect(toastSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("notifyUnauthorized khi chưa đăng nhập không hiển thị toast hết phiên", () => {
+    const toastSpy = jest.spyOn(toast, "error").mockImplementation(() => "");
+    renderAuth();
+    act(() => {
+      notifyUnauthorized();
+    });
+    expect(toastSpy).not.toHaveBeenCalled();
   });
 
   test("login không được giữ cache Club của tài khoản trước", async () => {
@@ -363,18 +392,17 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
       else response.reject(new TypeError("Lỗi muộn"));
     });
     expect(signal?.aborted).toBe(true);
-    expect(localStorage.getItem("accessToken")).toBe("unit-old-session");
     expect(JSON.parse(localStorage.getItem("currentUser")!)).toEqual(savedUser);
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  test.each(["success", "invalid", "error"])("login lại cùng token chặn verify %s của lần trước", async (outcome) => {
+  test.each(["success", "invalid", "error"])("login mới chặn verify %s của lần trước", async (outcome) => {
     seedSession();
     const response = deferred<VerifyAuthResponse | null>();
     verify.mockReturnValueOnce(response.promise);
     const { result } = renderAuth();
     const signal = verify.mock.calls[0][0];
-    act(() => result.current.login({ ...loginData, token: "unit-old-session" }));
+    act(() => result.current.login(loginData));
     await act(async () => {
       if (outcome === "success") response.resolve({ valid: true, fullName: "Người cũ", permisions: ["9.1"] });
       else if (outcome === "invalid") response.resolve(null);
@@ -384,7 +412,6 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(result.current.user?.username).toBe("binh@example.test");
     expect(result.current.user?.permisions).toEqual(["2.1"]);
     expect(result.current.isAuthenticated).toBe(true);
-    expect(localStorage.getItem("accessToken")).toBe("unit-old-session");
     expect(console.error).not.toHaveBeenCalled();
   });
 
@@ -394,15 +421,17 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     verify.mockReturnValueOnce(response.promise);
     const { result } = renderAuth();
     const signal = verify.mock.calls[0][0];
-    act(() => result.current.logout());
+    await act(async () => {
+      await result.current.logout();
+    });
     await act(async () => response.resolve({ valid: true, permisions: ["9.1"] }));
     expect(signal?.aborted).toBe(true);
     expect(result.current.user).toBeNull();
     expect(result.current.isLoading).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
+    expect(localStorage.getItem("currentUser")).toBeNull();
   });
 
-  test("StrictMode: verify null từ lượt đã cleanup không xóa token của lượt đang hoạt động", async () => {
+  test("StrictMode: verify null từ lượt đã cleanup không xóa phiên của lượt đang hoạt động", async () => {
     seedSession();
     const oldResponse = deferred<VerifyAuthResponse | null>();
     const currentResponse = deferred<VerifyAuthResponse | null>();
@@ -410,21 +439,8 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider, reactStrictMode: true });
     await act(async () => currentResponse.resolve({ valid: true, fullName: "Phiên hiện tại", permisions: ["2.1"] }));
     await act(async () => oldResponse.resolve(null));
-    expect(localStorage.getItem("accessToken")).toBe("unit-old-session");
     expect(result.current.isAuthenticated).toBe(true);
     expect(result.current.user?.fullName).toBe("Phiên hiện tại");
-  });
-
-  test("token thay đổi ngoài Context trong lúc verify không được lưu response của token cũ", async () => {
-    seedSession();
-    const response = deferred<VerifyAuthResponse | null>();
-    verify.mockReturnValueOnce(response.promise);
-    const { result } = renderAuth();
-    seedSession(localStorage, "unit-replaced-session", { ...savedUser, fullName: "Phiên thay thế" });
-    await act(async () => response.resolve({ valid: true, fullName: "Dữ liệu cũ", permisions: ["9.1"] }));
-    expect(JSON.parse(localStorage.getItem("currentUser")!).fullName).toBe("Phiên thay thế");
-    expect(result.current.isAuthenticated).toBe(false);
-    expect(result.current.isLoading).toBe(false);
   });
 
   test("verify quyền đã bị thu hồi không phục hồi quyền cũ nếu cache user hết quota", async () => {
@@ -438,49 +454,6 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(localStorage.getItem("currentUser")).toBeNull();
   });
 
-  test("cache user hết quota sau login không được để token mới đi cùng user cũ", () => {
-    const { result } = renderAuth();
-    act(() => result.current.login({ ...loginData, username: "old@example.test" }));
-    failUserWrites();
-    act(() => { expect(() => result.current.login({ ...loginData, token: "unit-next-session" })).not.toThrow(); });
-    expect(result.current.user?.username).toBe("binh@example.test");
-    expect(localStorage.getItem("accessToken")).toBe("unit-next-session");
-    expect(localStorage.getItem("currentUser")).toBeNull();
-  });
-
-  test.each([
-    { fullName: {} }, { username: {} }, { roleName: [] }, { avatar: 123 },
-  ])("verify metadata sai dạng %p không được đưa vào UI/cache", async (metadata) => {
-    seedSession();
-    verify.mockResolvedValueOnce({ valid: true, permisions: [], ...metadata } as unknown as VerifyAuthResponse);
-    const { result } = renderAuth();
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.isAuthenticated).toBe(false);
-    expect(localStorage.getItem("currentUser")).toBeNull();
-  });
-
-  test("lỗi mạng cùng cache sai dạng không được giữ token mồ côi", async () => {
-    seedSession(localStorage, "unit-token", {});
-    verify.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    const { result } = renderAuth();
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.isAuthenticated).toBe(false);
-    expect(localStorage.getItem("accessToken")).toBeNull();
-  });
-
-  test("token mới không lưu được thì không giữ user cũ với token đã bị xóa", () => {
-    const { result } = renderAuth();
-    act(() => result.current.login(loginData));
-    jest.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
-      if (key === "accessToken") throw new DOMException("Storage quota", "QuotaExceededError");
-      originalSetItem.call(this, key, value);
-    });
-    act(() => { expect(() => result.current.login({ ...loginData, token: "unit-next-token" })).toThrow("Storage quota"); });
-    expect(result.current.isAuthenticated).toBe(false);
-    expect(result.current.user).toBeNull();
-    expect(localStorage.getItem("accessToken")).toBeNull();
-  });
-
   test("updateUser khi cache hết quota vẫn cập nhật RAM, không làm Provider crash", () => {
     const { result } = renderAuth();
     act(() => result.current.login(loginData));
@@ -491,16 +464,8 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     expect(localStorage.getItem("currentUser")).toBeNull();
   });
 
-  test("login sai token không được phá phiên hợp lệ đang có", () => {
-    const { result } = renderAuth();
-    act(() => result.current.login(loginData));
-    act(() => { expect(() => result.current.login({ ...loginData, token: "" })).toThrow(); });
-    expect(result.current.user?.username).toBe("binh@example.test");
-    expect(localStorage.getItem("accessToken")).toBe("unit-new-session");
-  });
-
   test("verify đầy đủ vẫn khôi phục được user đúng khi cache trước đó sai dạng", async () => {
-    seedSession(localStorage, "unit-token", { fullName: {}, permisions: "invalid" });
+    seedSession(localStorage, { fullName: {}, permisions: "invalid" });
     verify.mockResolvedValueOnce({ valid: true, fullName: "Đúng người", username: "right@example.test", permisions: ["2.1"] });
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -515,7 +480,6 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.user).toBeNull();
-    expect(localStorage.getItem("accessToken")).toBe("unit-old-session");
     expect(console.error).not.toHaveBeenCalled();
   });
 
@@ -529,30 +493,30 @@ describe("AuthContext — xác thực, storage và phân quyền", () => {
       useEffect(() => { if (name) profileEffect(name, username, updateUser); }, [name, username, updateUser]);
       return auth;
     }, { wrapper: AuthProvider });
-    act(() => result.current.login({ token: "unit-account-one", fullName: "Tên trùng", permisions: [] }));
+    act(() => result.current.login({ token: "", fullName: "Tên trùng", permisions: [] }));
     expect(profileEffect).toHaveBeenCalledTimes(1);
-    act(() => result.current.login({ token: "unit-account-two", fullName: "Tên trùng", permisions: [] }));
+    act(() => result.current.login({ token: "", fullName: "Tên trùng", permisions: [] }));
     expect(profileEffect).toHaveBeenCalledTimes(2);
   });
 
-  test("callback updateUser giữ từ token cũ không sửa user của tài khoản mới", () => {
+  test("callback updateUser giữ từ phiên cũ không sửa user của tài khoản mới", () => {
     const { result } = renderAuth();
     act(() => result.current.login(loginData));
     const oldUpdate = result.current.updateUser;
-    act(() => result.current.login({ ...loginData, token: "unit-other-account", fullName: "Người mới", username: "new@example.test" }));
+    act(() => result.current.login({ ...loginData, fullName: "Người mới", username: "new@example.test" }));
     act(() => oldUpdate({ fullName: "Response profile của người cũ" }));
     expect(result.current.user?.fullName).toBe("Người mới");
     expect(result.current.user?.username).toBe("new@example.test");
     expect(JSON.parse(localStorage.getItem("currentUser")!).fullName).toBe("Người mới");
   });
 
-  test("patch profile được queue trước login không ghi đè cache của phiên mới", () => {
+  test("patch profile được queue trước login mới không ghi đè cache của phiên mới", () => {
     const { result } = renderAuth();
     act(() => result.current.login(loginData));
     act(() => {
       result.current.updateUser({ avatar: "/avatars/old.png" });
       result.current.updateUser({ fullName: "Patch của người cũ" });
-      result.current.login({ ...loginData, token: "unit-other-account", fullName: "Người mới" });
+      result.current.login({ ...loginData, fullName: "Người mới", username: "new@example.test" });
     });
     expect(result.current.user?.fullName).toBe("Người mới");
     expect(JSON.parse(localStorage.getItem("currentUser")!).fullName).toBe("Người mới");

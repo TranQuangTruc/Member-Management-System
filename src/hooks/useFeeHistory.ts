@@ -46,7 +46,7 @@ export type MemberRequest = {
   member?: MemberSummary;
 };
 
-const DEFAULT_RECIPIENT = "Ban Thư ký HCA";
+const DEFAULT_RECIPIENT = "Hội tin học Tp.HCM";
 
 /* Định dạng chuỗi ngày ISO (YYYY-MM-DD...) sang DD/MM/YYYY. */
 const formatPaidDate = (value?: string | null): string | null => {

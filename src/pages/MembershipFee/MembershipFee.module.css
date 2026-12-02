@@ -20,7 +20,7 @@
 
 .filters {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--sp-16);
   min-width: 0;
 }
