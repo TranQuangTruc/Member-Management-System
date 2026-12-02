@@ -54,6 +54,26 @@ export class NotificationService {
     }
     /**
      * @param id
+     * @param requestBody
+     * @returns any OK
+     * @throws ApiError
+     */
+    public static putApiNotification(
+        id: number,
+        requestBody?: Notification,
+    ): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/Notification/{id}',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param id
      * @returns any OK
      * @throws ApiError
      */
