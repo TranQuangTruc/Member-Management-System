@@ -23,6 +23,7 @@ export const setupMswServer = () => {
     clearCategoryCache();
   });
   afterAll(() => server.close());
+  return server;
 };
 
 // Chỉ ghi cache UI vào localStorage (dùng khi test tự mock API /api/Authenticate/verify riêng).

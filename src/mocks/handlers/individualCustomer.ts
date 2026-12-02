@@ -9,7 +9,22 @@ export const getMockIndividuals = (): IndividualCustomer[] => [...individuals];
 const isWildcard = (val?: string | null) => val === "___@_@___";
 
 export const individualCustomerHandlers = [
-  // 1. Danh sách có phân trang và lọc: GET /api/Individual/:pageNumber/:pageSize
+  // 1. Xem chi tiết theo mã: GET /api/Individual/bylogincode/:loginCode
+  // Phải khai báo trước route danh sách vì MSW khớp handler theo thứ tự đăng ký:
+  // "/api/Individual/:pageNumber/:pageSize" cũng khớp "bylogincode/CN001".
+  http.get("/api/Individual/bylogincode/:loginCode", async ({ params }) => {
+    const found = individuals.find(
+      (item) => item.loginCode === params.loginCode,
+    );
+    if (!found) {
+      return new HttpResponse("Không tìm thấy khách hàng cá nhân", {
+        status: 404,
+      });
+    }
+    return HttpResponse.json(found);
+  }),
+
+  // 2. Danh sách có phân trang và lọc: GET /api/Individual/:pageNumber/:pageSize
   http.get(
     "/api/Individual/:pageNumber/:pageSize",
     async ({ params, request }) => {
@@ -52,7 +67,7 @@ export const individualCustomerHandlers = [
     },
   ),
 
-  // 2. Đếm số lượng khách hàng cá nhân: GET /api/Individual/count
+  // 3. Đếm số lượng khách hàng cá nhân: GET /api/Individual/count
   http.get("/api/Individual/count", async ({ request }) => {
     const url = new URL(request.url);
     const searchText = url.searchParams.get("searchText")?.trim().toLowerCase();
@@ -66,7 +81,8 @@ export const individualCustomerHandlers = [
       filtered = filtered.filter(
         (item) =>
           item.fullName?.toLowerCase().includes(searchText!) ||
-          item.loginCode?.toLowerCase().includes(searchText!),
+          item.loginCode?.toLowerCase().includes(searchText!) ||
+          item.phone?.toLowerCase().includes(searchText!),
       );
     }
     if (!isWildcard(industry)) {
@@ -80,19 +96,6 @@ export const individualCustomerHandlers = [
     }
 
     return HttpResponse.json({ count: filtered.length });
-  }),
-
-  // 3. Xem chi tiết theo mã: GET /api/Individual/bylogincode/:loginCode
-  http.get("/api/Individual/bylogincode/:loginCode", async ({ params }) => {
-    const found = individuals.find(
-      (item) => item.loginCode === params.loginCode,
-    );
-    if (!found) {
-      return new HttpResponse("Không tìm thấy khách hàng cá nhân", {
-        status: 404,
-      });
-    }
-    return HttpResponse.json(found);
   }),
 
   // 4. Thêm mới: POST /api/Individual

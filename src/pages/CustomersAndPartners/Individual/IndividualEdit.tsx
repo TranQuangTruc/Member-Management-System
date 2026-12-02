@@ -70,12 +70,7 @@ const IndividualEdit = () => {
       if (data.msg !== "Updated") {
         return;
       }
-      // navigate(`/customers/individual/${id}`, {
-      //   replace: true,
-      //   state: {
-      //     customer: value,
-      //   },
-      // });
+      toast.success("Cập nhật khách hàng cá nhân thành công!");
       navigate(`/customers/individual`, { replace: true });
     } catch (err) {
       console.log(err);

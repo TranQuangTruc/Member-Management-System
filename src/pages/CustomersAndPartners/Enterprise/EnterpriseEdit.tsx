@@ -70,12 +70,7 @@ const EnterpriseEdit = () => {
       if (!data) {
         return;
       }
-      // navigate(`/customers/enterprise/${id}`, {
-      //   replace: true,
-      //   state: {
-      //     customer: value,
-      //   },
-      // });
+      toast.success("Cập nhật khách hàng doanh nghiệp thành công!");
       navigate(-1);
     } catch (err) {
       console.log(err);
