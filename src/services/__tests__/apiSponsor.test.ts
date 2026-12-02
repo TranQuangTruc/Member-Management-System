@@ -108,6 +108,14 @@ test.each([null, {}, { count: "25" }])("count sai dạng %j phải báo lỗi", 
   await expect(getCountSponsor(params)).rejects.toThrow();
 });
 
+test.each([
+  { count: 25, sum: 9250000 },
+  { count: 0, sum: 0 },
+])("giữ tổng tiền toàn bộ kết quả từ API count: %j", async (body) => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+  await expect(getCountSponsor(params)).resolves.toEqual(body);
+});
+
 test("POST giữ nguyên multipart, mọi file và tên field, dùng base và cookie credentials chung", async () => {
   OpenAPI.BASE = "https://api.example.test";
   OpenAPI.WITH_CREDENTIALS = true;

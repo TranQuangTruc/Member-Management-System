@@ -111,8 +111,9 @@ export const getCountSponsor = async ({
   signal,
 }: Omit<GetSponsorsParams, "pageNumber" | "pageSize">): Promise<{
   count: number;
+  sum?: number;
 }> => {
-  // Lấy tổng số lượng bản ghi tài trợ qua SponsorService
+  // Lấy số bản ghi và tổng tiền theo cùng bộ lọc, không phụ thuộc phân trang.
   try {
     const promise = SponsorService.getApiSponsorAdminCount(
       from,
@@ -123,7 +124,7 @@ export const getCountSponsor = async ({
     const result = await withSignal(promise, signal);
     const count = typeof result === "number" ? result : result?.count;
     if (typeof count !== "number") throw new Error("Phản hồi số lượng tài trợ không hợp lệ.");
-    return { count };
+    return { count, sum: typeof result?.sum === "number" ? result.sum : undefined };
   } catch (error) {
     return handleApiError(error, "Lấy số lượng tài trợ thất bại.");
   }
