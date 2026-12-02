@@ -66,9 +66,15 @@ const ContactEdit = () => {
     Partial<Record<keyof SystemContactInfo, string>>
   >({});
 
-  // Tai thong tin lien he tu API neu mo truc tiep URL chinh sua.
+  // Tai thong tin lien he tu API neu mo truc tiep URL chinh sua hoac du lieu state con rong.
   useEffect(() => {
-    if (savedInfo) return;
+    const hasSavedInfo = Boolean(
+      savedInfo &&
+        Object.values(savedInfo).some(
+          (value) => typeof value === "string" && value.trim(),
+        ),
+    );
+    if (hasSavedInfo) return;
     const controller = new AbortController();
     getContactInfo(controller.signal)
       .then((data) => {
