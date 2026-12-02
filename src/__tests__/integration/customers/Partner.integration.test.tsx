@@ -38,8 +38,9 @@ describe("Khách hàng Đối tác Integration (IT-PAR-01, IT-PAR-02)", () => {
   // =========================================================================
   test("IT-PAR-01: Hiển thị danh sách đối tác, phân trang và tìm kiếm theo mã đối tác", async () => {
     const initialList = getMockPartners();
-    expect(initialList.length).toBeGreaterThan(0);
+    expect(initialList.length).toBeGreaterThan(6);
     const firstCode = initialList[0].loginCode;
+    const seventhCode = initialList[6].loginCode;
 
     mountMainLayoutRoutes(
       customerPartnerRoutes,
@@ -52,28 +53,23 @@ describe("Khách hàng Đối tác Integration (IT-PAR-01, IT-PAR-02)", () => {
     ).toBeVisible();
     expect(await screen.findByRole("cell", { name: firstCode })).toBeVisible();
 
-    // Nếu danh sách có > 6 bản ghi thì kiểm tra chuyển trang 2 -> trang 1
-    if (initialList.length > 6) {
-      const seventhCode = initialList[6].loginCode;
-      await userEvent.click(screen.getByRole("button", { name: "2" }));
-      expect(
-        await screen.findByRole("cell", { name: seventhCode }),
-      ).toBeVisible();
+    // Kiểm tra chuyển trang 2 -> trang 1
+    await userEvent.click(screen.getByRole("button", { name: "2" }));
+    expect(
+      await screen.findByRole("cell", { name: seventhCode }),
+    ).toBeVisible();
 
-      await userEvent.click(screen.getByRole("button", { name: "1" }));
-      expect(await screen.findByRole("cell", { name: firstCode })).toBeVisible();
-    }
+    await userEvent.click(screen.getByRole("button", { name: "1" }));
+    expect(await screen.findByRole("cell", { name: firstCode })).toBeVisible();
 
     // Tìm kiếm từ khóa theo mã đối tác đầu tiên
     const searchInput = screen.getByPlaceholderText("Từ khóa");
     await userEvent.type(searchInput, `${firstCode}{enter}`);
 
     expect(await screen.findByRole("cell", { name: firstCode })).toBeVisible();
-    if (initialList.length > 1) {
-      expect(
-        screen.queryByRole("cell", { name: initialList[1].loginCode }),
-      ).not.toBeInTheDocument();
-    }
+    expect(
+      screen.queryByRole("cell", { name: initialList[1].loginCode }),
+    ).not.toBeInTheDocument();
   });
 
   test("IT-PAR-01: Lọc danh sách đối tác theo Loại đối tác và Phân loại", async () => {
@@ -226,9 +222,9 @@ describe("Khách hàng Đối tác Integration (IT-PAR-01, IT-PAR-02)", () => {
     ).toBeVisible();
 
     // 1. Mở ActionMenu -> bấm "Chi tiết"
-    const targetRow = screen
-      .getByRole("cell", { name: targetPartner.loginCode })
-      .closest("tr")!;
+    const targetRow = screen.getByRole("row", {
+      name: new RegExp(targetPartner.loginCode, "i"),
+    });
     await userEvent.click(
       within(targetRow).getByRole("button", { name: "Mở menu hành động" }),
     );
@@ -378,8 +374,10 @@ describe("Khách hàng Đối tác Integration (IT-PAR-01, IT-PAR-02)", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    const newCell = await screen.findByRole("cell", { name: uniqueCode });
-    const newRow = newCell.closest("tr")!;
+    expect(await screen.findByRole("cell", { name: uniqueCode })).toBeVisible();
+    const newRow = screen.getByRole("row", {
+      name: new RegExp(uniqueCode, "i"),
+    });
     expect(within(newRow).getByText("Đối tác doanh nghiệp")).toBeVisible();
     expect(within(newRow).getByText("Quốc tế")).toBeVisible();
     expect(within(newRow).getByText("Đang hoạt động")).toBeVisible();
@@ -404,10 +402,12 @@ describe("Khách hàng Đối tác Integration (IT-PAR-01, IT-PAR-02)", () => {
       await screen.findByRole("option", { name: "Đối tác cá nhân" }),
     );
 
-    const targetCell = await screen.findByRole("cell", {
-      name: individualPartner.loginCode,
+    expect(
+      await screen.findByRole("cell", { name: individualPartner.loginCode }),
+    ).toBeVisible();
+    const targetRow = screen.getByRole("row", {
+      name: new RegExp(individualPartner.loginCode, "i"),
     });
-    const targetRow = targetCell.closest("tr")!;
 
     await userEvent.click(
       within(targetRow).getByRole("button", { name: "Mở menu hành động" }),

@@ -40,8 +40,9 @@ describe("Phân quyền Khách hàng & Đối tác Integration (IT-CUST-PERM)", 
     expect(
       await screen.findByRole("heading", { name: "Danh sách đối tác" }),
     ).toBeVisible();
-    // Chờ API tải xong dữ liệu thật (thay thế dòng "Đang tải dữ liệu...")
-    const firstCell = await screen.findByRole("cell", { name: firstCode });
+    expect(
+      await screen.findByRole("cell", { name: firstCode }),
+    ).toBeVisible();
 
     // 1. GlobalActionBar: ẩn "Thêm mới" & "Tải file lên", chỉ giữ "Xuất file (.csv)"
     expect(
@@ -55,7 +56,9 @@ describe("Phân quyền Khách hàng & Đối tác Integration (IT-CUST-PERM)", 
     ).toBeVisible();
 
     // 2. ActionMenu: chỉ có "Chi tiết", "Lịch sử tài trợ", "Lịch sử đóng hội phí" — ẩn "Chỉnh sửa" & "Xóa"
-    const firstRow = firstCell.closest("tr")!;
+    const firstRow = screen.getByRole("row", {
+      name: new RegExp(firstCode, "i"),
+    });
     await userEvent.click(
       within(firstRow).getByRole("button", { name: "Mở menu hành động" }),
     );

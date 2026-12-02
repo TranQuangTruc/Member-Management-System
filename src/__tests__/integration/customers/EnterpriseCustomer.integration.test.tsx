@@ -1,4 +1,3 @@
-jest.setTimeout(15000);
 import {
   screen,
   waitForElementToBeRemoved,
@@ -11,6 +10,7 @@ import {
   setupMswServer,
 } from "../../../utils/testIntegration";
 import { http, HttpResponse } from "msw";
+jest.setTimeout(15000);
 
 const server = setupMswServer();
 

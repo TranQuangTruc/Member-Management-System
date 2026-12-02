@@ -93,7 +93,6 @@ describe("Xuất & Nhập CSV Khách hàng Đối tác Integration (IT-CSV-01)",
       await screen.findByRole("cell", { name: initialList[0].loginCode }),
     ).toBeVisible();
 
-    // Tìm từ khóa không tồn tại để bảng trống
     const searchInput = screen.getByPlaceholderText("Từ khóa");
     await userEvent.type(searchInput, "KHONG_TON_TAI_999{enter}");
     const emptyCells = await screen.findAllByText("Không có dữ liệu phù hợp");
@@ -120,6 +119,7 @@ describe("Xuất & Nhập CSV Khách hàng Đối tác Integration (IT-CSV-01)",
     ).toBeVisible();
     await screen.findByRole("button", { name: "Tải file lên" });
 
+    // eslint-disable-next-line testing-library/no-node-access
     const fileInput = document.querySelector(
       'input[type="file"]',
     ) as HTMLInputElement;
@@ -150,6 +150,7 @@ describe("Xuất & Nhập CSV Khách hàng Đối tác Integration (IT-CSV-01)",
     ).toBeVisible();
     await screen.findByRole("button", { name: "Tải file lên" });
 
+    // eslint-disable-next-line testing-library/no-node-access
     const fileInput = document.querySelector(
       'input[type="file"]',
     ) as HTMLInputElement;

@@ -1,4 +1,3 @@
-jest.setTimeout(15000);
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { customerPartnerRoutes } from "../../../routers/customerPartnerRoutes";
@@ -7,6 +6,7 @@ import {
   setupMswServer,
 } from "../../../utils/testIntegration";
 import { http, HttpResponse } from "msw";
+jest.setTimeout(15000);
 
 const server = setupMswServer();
 

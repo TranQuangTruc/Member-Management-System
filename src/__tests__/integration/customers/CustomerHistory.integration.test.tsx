@@ -39,8 +39,8 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
       fullCustomerHistoryUser,
     );
 
-    const dn001Cell = await screen.findByRole("cell", { name: "DN001" });
-    const dn001Row = dn001Cell.closest("tr")!;
+    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    const dn001Row = screen.getByRole("row", { name: /DN001/i });
 
     // Mở ActionMenu -> bấm "Lịch sử tài trợ"
     await userEvent.click(
@@ -58,6 +58,8 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
     const dn001Sponsors = initialSponsors.filter(
       (s) => s.memberCode.toLowerCase() === "dn001",
     );
+    expect(dn001Sponsors.length).toBeGreaterThan(0);
+
     const expectedTotal = dn001Sponsors.reduce(
       (sum, item) => sum + item.quantity * item.unitPrice,
       0,
@@ -69,23 +71,20 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
       within(summarySection).getByText(`${formatVnd(expectedTotal)} VNĐ`),
     ).toBeVisible();
 
-    // Nếu có dữ liệu tài trợ trong mock -> kiểm tra nội dung dòng đầu tiên & tìm kiếm
-    if (dn001Sponsors.length > 0) {
-      const firstSponsor = dn001Sponsors[0];
-      expect(
-        screen.getByRole("cell", { name: firstSponsor.sponsorContent }),
-      ).toBeVisible();
+    const firstSponsor = dn001Sponsors[0];
+    expect(
+      screen.getByRole("cell", { name: firstSponsor.sponsorContent }),
+    ).toBeVisible();
 
-      const searchInput = screen.getByPlaceholderText("Từ khóa");
-      await userEvent.type(
-        searchInput,
-        `${firstSponsor.sponsorContent}{enter}`,
-      );
+    const searchInput = screen.getByPlaceholderText("Từ khóa");
+    await userEvent.type(
+      searchInput,
+      `${firstSponsor.sponsorContent}{enter}`,
+    );
 
-      expect(
-        await screen.findByRole("cell", { name: firstSponsor.sponsorContent }),
-      ).toBeVisible();
-    }
+    expect(
+      await screen.findByRole("cell", { name: firstSponsor.sponsorContent }),
+    ).toBeVisible();
   });
 
   test("IT-HIST-01: Hiển thị đúng Lịch sử tài trợ của Đối tác (Partner)", async () => {
@@ -138,12 +137,10 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
       fullCustomerHistoryUser,
     );
 
-    // Lần đầu trả 500 -> hiện thông báo lỗi & nút "Thử lại"
     expect(await screen.findByRole("alert")).toBeVisible();
     const retryBtn = screen.getByRole("button", { name: "Thử lại" });
     await userEvent.click(retryBtn);
 
-    // Lần thứ 2 gọi lại API bình thường -> load được summaryCard
     expect(await screen.findByLabelText("Tổng đóng góp")).toBeVisible();
   });
 
@@ -161,7 +158,6 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
       await screen.findByRole("heading", { name: "Lịch sử đóng hội phí" }),
     ).toBeVisible();
 
-    // Kiểm tra khối thông tin hội viên render đúng tên và tổng tiền đã đóng
     const memberSection = await screen.findByLabelText("Thông tin hội viên");
     expect(
       within(memberSection).getByText("TS. Nguyễn Anh Tuấn"),
@@ -182,18 +178,16 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
       ),
     ).toBeVisible();
 
-    // Lọc theo năm đầu tiên trong danh sách định mức hội phí
-    if (initialMemberFees.length > 0) {
-      const targetYear = String(initialMemberFees[0].year);
-      await userEvent.click(screen.getByLabelText("Năm"));
-      await userEvent.click(
-        await screen.findByRole("option", { name: targetYear }),
-      );
+    expect(initialMemberFees.length).toBeGreaterThan(0);
+    const targetYear = String(initialMemberFees[0].year);
+    await userEvent.click(screen.getByLabelText("Năm"));
+    await userEvent.click(
+      await screen.findByRole("option", { name: targetYear }),
+    );
 
-      expect(
-        await screen.findByRole("cell", { name: targetYear }),
-      ).toBeVisible();
-    }
+    expect(
+      await screen.findByRole("cell", { name: targetYear }),
+    ).toBeVisible();
   });
 
   test("IT-HIST-01: Chuyển từ ActionMenu sang Lịch sử đóng hội phí của DN001", async () => {
@@ -203,8 +197,8 @@ describe("Lịch sử Tài trợ & Đóng hội phí Integration (IT-HIST-01)", 
       fullCustomerHistoryUser,
     );
 
-    const dn001Cell = await screen.findByRole("cell", { name: "DN001" });
-    const dn001Row = dn001Cell.closest("tr")!;
+    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    const dn001Row = screen.getByRole("row", { name: /DN001/i });
 
     await userEvent.click(
       within(dn001Row).getByRole("button", { name: "Mở menu hành động" }),

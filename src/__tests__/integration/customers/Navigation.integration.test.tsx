@@ -1,10 +1,10 @@
-jest.setTimeout(15000);
 import { screen } from "@testing-library/react";
 import { customerPartnerRoutes } from "../../../routers/customerPartnerRoutes";
 import {
   mountMainLayoutRoutes,
   setupMswServer,
 } from "../../../utils/testIntegration";
+jest.setTimeout(15000);
 
 setupMswServer();
 
