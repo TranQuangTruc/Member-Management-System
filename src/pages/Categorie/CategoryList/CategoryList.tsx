@@ -72,9 +72,9 @@ function CategoryList({
   const [selectedItem, setSelectedItem] = useState<CategoryItem | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  const allowCreate = process.env.NODE_ENV === "development" ? true : canCreate;
-  const allowView = process.env.NODE_ENV === "development" ? true : canView;
-  const allowDelete = process.env.NODE_ENV === "development" ? true : canDelete;
+  const allowCreate = canCreate;
+  const allowView = canView;
+  const allowDelete = canDelete;
 
   useEffect(() => {
     const actions: PageAction[] = [];

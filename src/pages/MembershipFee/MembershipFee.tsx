@@ -172,9 +172,39 @@ const MembershipFee = () => {
 
   // Gửi nhiều khoản thanh toán và tải lại danh sách.
   const handleAddMembershipFee = async (payments: PaymentRequest[]) => {
-    await Promise.all(payments.map((payment) => createPayment(payment)));
+    const results = await Promise.allSettled(
+      payments.map((payment) => createPayment(payment)),
+    );
 
-    await fetchPayments();
+    const succeededYears: number[] = [];
+    let firstFailure: unknown = null;
+
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        succeededYears.push(payments[index].year);
+      } else if (firstFailure === null) {
+        firstFailure = result.reason;
+      }
+    });
+
+    if (succeededYears.length > 0) {
+      await fetchPayments();
+    }
+
+    if (firstFailure !== null) {
+      const error =
+        firstFailure instanceof Error
+          ? firstFailure
+          : new Error(
+              getErrorMessage(
+                firstFailure,
+                "Không thể thêm hội phí. Vui lòng thử lại!",
+              ),
+            );
+      (error as Error & { succeededYears?: number[] }).succeededYears =
+        succeededYears;
+      throw error;
+    }
 
     setIsAddOpen(false);
     toast.success("Đã thêm hội phí thành công.");

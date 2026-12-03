@@ -229,8 +229,7 @@ const Notification: React.FC = () => {
                 type="button"
                 className={styles.iconButton}
                 aria-label={`Chỉnh sửa thông báo ${n.title}`}
-                disabled
-                title="Chức năng chỉnh sửa thông báo chưa được hỗ trợ."
+                onClick={() => navigate(notificationRoutes.edit(n.id))}
               >
                 <img src={editIcon} alt="" />
               </button>
@@ -316,6 +315,7 @@ const Notification: React.FC = () => {
       {createPortal(
         <ConfirmModal
           open={deleteId !== null}
+          loading={deleting}
           message="Bạn chắc chắn muốn xóa thông báo này?"
           onCancel={() => setDeleteId(null)}
           onConfirm={handleDelete}

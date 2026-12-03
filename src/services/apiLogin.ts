@@ -27,8 +27,7 @@ const loginApi = async (
     ) {
       return null;
     }
-    const resolvedAvatar =
-      data.avatarUrl !== undefined ? data.avatarUrl : data.avatar;
+    const resolvedAvatar = data.avatarUrl;
     return {
       token: typeof data.token === "string" ? data.token : "",
       fullName: data.fullName,

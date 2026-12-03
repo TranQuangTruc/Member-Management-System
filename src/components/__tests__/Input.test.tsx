@@ -64,6 +64,34 @@ function keyboardForm() {
 afterEach(() => { jest.restoreAllMocks(); });
 
 describe("Input — props, dữ liệu và validation", () => {
+  test.each([
+    { type: "text", readOnly: false },
+    { type: "text", readOnly: true },
+    { type: "password", readOnly: true },
+    { type: "datetime-local", readOnly: false },
+    { type: "date", readOnly: false },
+    { type: "date", readOnly: true },
+  ])("nhãn ngoài đặt tên truy cập cho type=$type readOnly=$readOnly", ({ type, readOnly }) => {
+    render(<>
+      <label id="external-label">Nhãn bên ngoài</label>
+      <Input type={type} readOnly={readOnly} aria-labelledby="external-label" value="" onChange={jest.fn()} />
+    </>);
+    const fields = screen.getAllByLabelText("Nhãn bên ngoài");
+    expect(fields).toHaveLength(type === "date" ? 2 : 1);
+    fields.forEach((field) => expect(field).toHaveAccessibleName("Nhãn bên ngoài"));
+  });
+
+  test("ưu tiên nhãn ngoài và dùng lại nhãn nội bộ khi bỏ aria-labelledby", () => {
+    const props: InputProps = { label: "Nhãn nội bộ", value: "An", onChange: jest.fn(), readOnly: true };
+    const { rerender } = render(<>
+      <label id="external-label">Nhãn bên ngoài</label>
+      <Input {...props} aria-labelledby="external-label" />
+    </>);
+    expect(screen.getByRole("textbox", { name: "Nhãn bên ngoài" })).toHaveTextContent("An");
+    rerender(<Input {...props} />);
+    expect(screen.getByRole("textbox", { name: "Nhãn nội bộ" })).toHaveTextContent("An");
+  });
+
   test("mặc định text, label liên kết id và bấm nhãn focus đúng ô", () => {
     renderInput({ label: "Họ và tên", value: "Nguyễn An", name: "fullName" });
     const input = screen.getByRole("textbox", { name: "Họ và tên" });

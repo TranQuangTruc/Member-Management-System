@@ -51,12 +51,44 @@
 .search-control {
   max-width: 100%;
 }
-.club-table {
-  min-width: calc(1050px * var(--s));
+.club-table,
+.member-table {
+  width: 100%;
 }
 
-.member-table {
-  min-width: calc(1000px * var(--s));
+@media (min-width: 768px) and (max-width: 1599px) {
+  .table-scroll {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .club-table table,
+  .member-table table {
+    table-layout: auto;
+    width: 100%;
+  }
+  .table-scroll {
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+  }
+  .club-table th,
+  .member-table th {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .club-table td,
+  .member-table td {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
 }
 .pagination {
   display: flex;
@@ -185,17 +217,6 @@
   width: var(--sp-20);
   height: var(--sp-20);
   display: block;
-}
-
-/* Giữ tiêu đề đọc được ở desktop nhỏ, kể cả đúng mốc 1200px. */
-@media (max-width: 1599px) {
-  .club-table {
-    min-width: 1050px;
-  }
-
-  .member-table {
-    min-width: 900px;
-  }
 }
 
 /* Tablet dùng một cột; độ rộng tối thiểu chỉ đặt bên trong vùng cuộn bảng. */

@@ -70,9 +70,27 @@
   padding-top: var(--sp-40);
 }
 
-@media (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199px) {
   .table table {
-    min-width: 1300px;
+    table-layout: auto;
+    width: 100%;
+  }
+
+  .table th {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .table td {
+    width: auto !important;
+    padding-inline: var(--sp-06);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
   }
 }
 

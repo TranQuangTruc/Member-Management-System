@@ -17,7 +17,9 @@ function CertificateManagement() {
       items={items}
       itemName="chứng chỉ"
       addPath="/settings/categories/certificates/create"
-      detailPath={(id) => `/settings/categories/certificates/${id}`}
+      detailPath={(id) =>
+        `/settings/categories/certificates/${encodeURIComponent(id)}`
+      }
       searchPlaceholder="Tìm bằng mã/tên chứng chỉ"
       codeTitle="Mã chứng chỉ"
       nameTitle="Tên chứng chỉ"

@@ -30,7 +30,8 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
-    "codegen": "node scripts/generate-api.js"
+    "codegen": "node scripts/generate-api.js",
+    "serve:build": "node scripts/serve-build.js"
   },
   "jest": {
     "moduleNameMapper": {
@@ -63,9 +64,25 @@
     "undici": "^5.29.0",
     "yaml": "2.9.1"
   },
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!(msw|@mswjs|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
+    ],
+    "moduleNameMapper": {
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
+    }
+  },
   "msw": {
     "workerDirectory": [
       "public"
     ]
+  },
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!(msw|@mswjs|@bundled-es-modules|until-async|outvariant|strict-event-emitter|headers-polyfill)/)"
+    ],
+    "moduleNameMapper": {
+      "^react-router-dom$": "<rootDir>/node_modules/react-router"
+    }
   }
 }

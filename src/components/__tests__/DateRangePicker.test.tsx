@@ -203,7 +203,7 @@ describe("DateRangePicker", () => {
   });
 
   test("Clear removes an invalid draft even when its controlled ISO value is already empty", () => {
-    const { onChange } = renderRange(emptyRange, { allowClear: true });
+    const { onChange } = renderRange(emptyRange);
     userEvent.type(startInput(), "31042024");
     expect(screen.getByRole("alert")).toBeInTheDocument();
     openStart();
@@ -216,18 +216,29 @@ describe("DateRangePicker", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  test("Clear empties both selected endpoints; it is absent unless enabled", () => {
+  test("Clear is available by default and empties both selected endpoints", () => {
     const onChange = jest.fn();
     const value = { startDate: "2024-03-10", endDate: "2024-03-20" };
     const { rerender } = render(<DateRangePicker value={value} onChange={onChange} />);
     openStart();
-    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: "Xóa khoảng ngày" })).not.toBeInTheDocument();
-    rerender(<DateRangePicker value={value} onChange={onChange} allowClear />);
-    userEvent.click(screen.getByRole("button", { name: "Xóa khoảng ngày" }));
+    const clear = within(screen.getByRole("dialog")).getByRole("button", { name: "Xóa khoảng ngày" });
+    expect(clear).toHaveTextContent("Clear");
+    userEvent.click(clear);
     expect(onChange.mock.calls).toEqual([[emptyRange]]);
-    rerender(<DateRangePicker value={emptyRange} onChange={onChange} allowClear />);
+    rerender(<DateRangePicker value={emptyRange} onChange={onChange} />);
     expect(startInput()).toHaveValue("");
     expect(endInput()).toHaveValue("");
+  });
+
+  test("Clear from the end-date calendar resets the controlled range and restores focus", () => {
+    const { onChange } = renderRange({ startDate: "2024-03-10", endDate: "2024-03-20" });
+    userEvent.click(screen.getByRole("button", { name: "Mở lịch đến ngày" }));
+    userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Xóa khoảng ngày" }));
+    expect(onChange.mock.calls).toEqual([[emptyRange]]);
+    expect(startInput()).toHaveValue("");
+    expect(endInput()).toHaveValue("");
+    expect(endInput()).toHaveFocus();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   test("disabled blocks editing and opening, and closes an already open calendar", () => {

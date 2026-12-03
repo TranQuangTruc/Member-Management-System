@@ -10,7 +10,7 @@
   font-family: var(--font);
   font-size: var(--fs-16);
   font-weight: var(--fw-500);
-  line-height: normal;
+  line-height: 1.25;
   cursor: pointer;
 }
 

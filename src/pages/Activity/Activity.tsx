@@ -57,12 +57,13 @@ const Activity = () => {
 
   // Chờ người dùng ngừng gõ rồi mới gọi API tìm kiếm
   useEffect(() => {
+    if (keyword === searchText) return;
     const timer = setTimeout(() => {
       setSearchText(keyword);
       setPage(1);
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [keyword]);
+  }, [keyword, searchText]);
 
   // Tải danh sách + tổng số từ API mỗi khi đổi trang, từ khóa, khoảng ngày hoặc sau khi xóa
   useEffect(() => {

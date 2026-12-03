@@ -236,7 +236,6 @@ const IndividualForm = ({
         <Button
           type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}
-          onClick={handleSubmit}
           loading={loading}
         />
       </>

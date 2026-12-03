@@ -9,6 +9,7 @@ export type InputProps = {
   name?: string;
   id?: string;
   label?: string;
+  "aria-labelledby"?: string;
   placeholder?: string;
   required?: boolean;
   readOnly?: boolean;
@@ -39,6 +40,7 @@ const Input = ({
   name,
   id,
   label,
+  "aria-labelledby": ariaLabelledBy,
   placeholder,
   required = false,
   readOnly = false,
@@ -52,6 +54,7 @@ const Input = ({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const labelId = `${inputId}-label`;
+  const labelledBy = ariaLabelledBy ?? (label ? labelId : undefined);
   const errorId = error ? `${inputId}-error` : undefined;
 
   const isDate = type === "date";
@@ -116,8 +119,8 @@ const Input = ({
               value={strValue}
               max={max}
               disabled={readOnly}
-              aria-labelledby={label ? labelId : undefined}
-              aria-label={label ? undefined : placeholder || "Chọn ngày"}
+              aria-labelledby={labelledBy}
+              aria-label={labelledBy ? undefined : placeholder || "Chọn ngày"}
               aria-describedby={errorId}
               aria-invalid={Boolean(error)}
               className={styles["input-native-date"]}
@@ -133,6 +136,7 @@ const Input = ({
               placeholder={readOnly ? "-" : placeholder || "dd/mm/yyyy"}
               required={required}
               readOnly={readOnly}
+              aria-labelledby={labelledBy}
               aria-invalid={Boolean(error)}
               aria-describedby={errorId}
               inputMode="none"
@@ -165,7 +169,7 @@ const Input = ({
             role="textbox"
             tabIndex={0}
             aria-readonly="true"
-            aria-labelledby={label ? labelId : undefined}
+            aria-labelledby={labelledBy}
             className={`${styles["input-element"]} ${styles["input-readonly"]} ${
               error ? styles["input-error"] : ""
             } ${strValue ? styles["input-filled"] : ""}`}
@@ -184,6 +188,7 @@ const Input = ({
             placeholder={readOnly ? "-" : placeholder}
             required={required}
             readOnly={readOnly}
+            aria-labelledby={labelledBy}
             aria-invalid={Boolean(error)}
             aria-describedby={errorId}
             onChange={(event) => onChange(event.target.value)}

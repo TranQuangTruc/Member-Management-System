@@ -1,6 +1,7 @@
 
 import { useCallback } from "react";
 import { Outlet, useOutletContext } from "react-router-dom";
+import { usePermission } from "../../../hooks/usePermission";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { Category } from "../../../types/typesCategory";
@@ -63,6 +64,8 @@ function CertificateLayout() {
     [],
   );
 
+  const { hasPermission } = usePermission();
+
   const {
     items,
     loading,
@@ -79,6 +82,7 @@ function CertificateLayout() {
     UpdateCertificatePayload
   >({
     resourceLabel: "chứng chỉ",
+    enabled: hasPermission("19.1"),
     list: listCertificates,
     mapItem: mapCertificate,
     create: createCertificate,

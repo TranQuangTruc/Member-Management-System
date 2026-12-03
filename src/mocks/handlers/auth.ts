@@ -101,7 +101,7 @@ export const authHandlers = [
         permisions,
         roleId: foundAccount.roleId,
         roleName: role?.name ?? "Admin",
-        avatar: foundAccount.avatar,
+        avatarUrl: foundAccount.avatarUrl,
         username: foundAccount.userName,
       },
       {
@@ -143,7 +143,7 @@ export const authHandlers = [
       phone: account.phone,
       roleId: account.roleId,
       roleName: role?.name ?? "Admin",
-      avatar: account.avatar,
+      avatarUrl: account.avatarUrl,
       permisions: role ? role.permisions : initialRoles[2].permisions,
     });
   }),
@@ -163,7 +163,7 @@ export const authHandlers = [
       phone: account.phone,
       roleId: account.roleId,
       roleName: role?.name ?? "Admin",
-      avatar: account.avatar,
+      avatarUrl: account.avatarUrl,
     });
   }),
 
@@ -206,7 +206,7 @@ export const authHandlers = [
       phone: account.phone,
       roleId: account.roleId,
       roleName: role?.name ?? "Admin",
-      avatar: account.avatar,
+      avatarUrl: account.avatarUrl,
     });
   }),
 
