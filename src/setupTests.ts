@@ -60,3 +60,8 @@ class MultipartAwareRequest extends BaseRequest {
   }
 }
 global.Request = MultipartAwareRequest as unknown as typeof Request;
+
+// JSDOM không hỗ trợ điều hướng khi tải file qua thẻ <a>, tránh log nhiễu trên CI.
+if (typeof HTMLAnchorElement !== "undefined") {
+  HTMLAnchorElement.prototype.click = function click() {};
+}

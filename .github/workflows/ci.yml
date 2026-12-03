@@ -38,8 +38,8 @@ jobs:
       # 5. Kiểm tra quy chuẩn mã nguồn (ESLint)
       - name: Linting
         run: npm run lint
-      # 6. Chạy Unit Test
-      - name: Run unit tests
+      # 6. Chạy kiểm thử (Unit & Integration Test)
+      - name: Run tests
         run: npm run test:ci
       # 7. Kiểm tra đóng gói Production
       - name: Build project

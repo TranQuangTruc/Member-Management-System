@@ -548,7 +548,9 @@ describe("MainScreen: thanh hành động chung", () => {
       },
     ]);
     await waitForLayout();
-    router.navigate("/with-actions");
+    await act(async () => {
+      await router.navigate("/with-actions");
+    });
     await screen.findByText("Trang có hành động");
 
     userEvent.click(await screen.findByRole("button", { name: "Thêm mới" }));
@@ -569,7 +571,9 @@ describe("MainScreen: thanh hành động chung", () => {
       },
     ]);
     await waitForLayout();
-    router.navigate("/with-actions");
+    await act(async () => {
+      await router.navigate("/with-actions");
+    });
     await screen.findByText("Trang có hành động");
 
     expect(
@@ -590,7 +594,9 @@ describe("MainScreen: thanh hành động chung", () => {
       },
     ]);
     await waitForLayout();
-    router.navigate("/with-actions");
+    await act(async () => {
+      await router.navigate("/with-actions");
+    });
     await screen.findByRole("button", { name: "Thêm mới" });
 
     userEvent.click(menuLink("Câu lạc bộ"));

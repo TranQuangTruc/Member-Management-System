@@ -273,77 +273,87 @@ describe("Khách hàng Cá nhân Integration (IT-IND-01, IT-IND-02)", () => {
   // BỔ SUNG: Edge Case & Error Handling (API 400 / 500)
   // =========================================================================
   test("IT-IND-02 (Edge Case): Báo lỗi rõ khi tạo khách hàng cá nhân trùng Mã đăng nhập (API 400)", async () => {
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers/individual", "/customers/individual/new"],
-      fullIndividualUser,
-    );
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers/individual", "/customers/individual/new"],
+        fullIndividualUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
+      ).toBeVisible();
 
-    await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "CN002");
-    await userEvent.type(
-      screen.getByLabelText(/Họ và tên/i),
-      "Nguyễn Trùng Mã CN002",
-    );
-    const dateInputs = screen.getAllByLabelText(/Ngày sinh/i);
-    await userEvent.type(dateInputs[0], "1995-03-10");
-    await userEvent.click(screen.getByRole("radio", { name: "Nam" }));
-    await userEvent.type(screen.getByLabelText(/Số điện thoại/i), "0911222333");
-    await userEvent.type(
-      screen.getByLabelText(/Email/i),
-      "dup.cn002@hca.org.vn",
-    );
-    await userEvent.type(screen.getByLabelText(/Đơn vị/i), "Công ty Alta");
-    await userEvent.click(screen.getByRole("radio", { name: "Không" }));
+      await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "CN002");
+      await userEvent.type(
+        screen.getByLabelText(/Họ và tên/i),
+        "Nguyễn Trùng Mã CN002",
+      );
+      const dateInputs = screen.getAllByLabelText(/Ngày sinh/i);
+      await userEvent.type(dateInputs[0], "1995-03-10");
+      await userEvent.click(screen.getByRole("radio", { name: "Nam" }));
+      await userEvent.type(screen.getByLabelText(/Số điện thoại/i), "0911222333");
+      await userEvent.type(
+        screen.getByLabelText(/Email/i),
+        "dup.cn002@hca.org.vn",
+      );
+      await userEvent.type(screen.getByLabelText(/Đơn vị/i), "Công ty Alta");
+      await userEvent.click(screen.getByRole("radio", { name: "Không" }));
 
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    expect(await screen.findByRole("status")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/customers/individual/new");
+      expect(await screen.findByRole("status")).toBeVisible();
+      expect(router.state.location.pathname).toBe("/customers/individual/new");
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
   test("IT-IND-02 (Error Handling): Báo lỗi rõ khi API tạo khách hàng cá nhân gặp sự cố Server 500", async () => {
-    server.use(
-      http.post("/api/Individual", () => {
-        return HttpResponse.json(
-          { message: "Internal Server Error" },
-          { status: 500 },
-        );
-      }),
-    );
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.post("/api/Individual", () => {
+          return HttpResponse.json(
+            { message: "Internal Server Error" },
+            { status: 500 },
+          );
+        }),
+      );
 
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers/individual", "/customers/individual/new"],
-      fullIndividualUser,
-    );
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers/individual", "/customers/individual/new"],
+        fullIndividualUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
+      ).toBeVisible();
 
-    await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "CN500ERR");
-    await userEvent.type(
-      screen.getByLabelText(/Họ và tên/i),
-      "Lê Lỗi Server 500",
-    );
-    const dateInputs = screen.getAllByLabelText(/Ngày sinh/i);
-    await userEvent.type(dateInputs[0], "1994-11-22");
-    await userEvent.click(screen.getByRole("radio", { name: "Nữ" }));
-    await userEvent.type(screen.getByLabelText(/Số điện thoại/i), "0944555666");
-    await userEvent.type(
-      screen.getByLabelText(/Email/i),
-      "err500.cn@hca.org.vn",
-    );
-    await userEvent.type(screen.getByLabelText(/Đơn vị/i), "Công ty Alta");
-    await userEvent.click(screen.getByRole("radio", { name: "Không" }));
+      await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "CN500ERR");
+      await userEvent.type(
+        screen.getByLabelText(/Họ và tên/i),
+        "Lê Lỗi Server 500",
+      );
+      const dateInputs = screen.getAllByLabelText(/Ngày sinh/i);
+      await userEvent.type(dateInputs[0], "1994-11-22");
+      await userEvent.click(screen.getByRole("radio", { name: "Nữ" }));
+      await userEvent.type(screen.getByLabelText(/Số điện thoại/i), "0944555666");
+      await userEvent.type(
+        screen.getByLabelText(/Email/i),
+        "err500.cn@hca.org.vn",
+      );
+      await userEvent.type(screen.getByLabelText(/Đơn vị/i), "Công ty Alta");
+      await userEvent.click(screen.getByRole("radio", { name: "Không" }));
 
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    await screen.findByRole("button", { name: "Thêm" });
-    expect(router.state.location.pathname).toBe("/customers/individual/new");
+      await screen.findByRole("button", { name: "Thêm" });
+      expect(router.state.location.pathname).toBe("/customers/individual/new");
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 });

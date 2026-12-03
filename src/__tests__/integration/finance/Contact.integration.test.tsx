@@ -112,18 +112,23 @@ describe("Contact Integration (IT-CONTACT-01)", () => {
   });
 
   test("IT-CONTACT-01 (negative): API PUT /api/Contact trả 500 giữ nguyên trang sửa và báo lỗi", async () => {
-    server.use(
-      http.put("/api/Contact", () => new HttpResponse(null, { status: 500 })),
-    );
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.put("/api/Contact", () => new HttpResponse(null, { status: 500 })),
+      );
 
-    const { router } = setupContactApp("/settings/contact/edit");
-    await screen.findByDisplayValue(/@/);
-    await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
+      const { router } = setupContactApp("/settings/contact/edit");
+      await screen.findByDisplayValue(/@/);
+      await userEvent.click(screen.getByRole("button", { name: "Cập nhật" }));
 
-    expect(
-      await screen.findByText(/Không thể cập nhật thông tin liên hệ|thất bại/i),
-    ).toBeVisible();
-    expect(router.state.location.pathname).toBe("/settings/contact/edit");
+      expect(
+        await screen.findByText(/Không thể cập nhật thông tin liên hệ|thất bại/i),
+      ).toBeVisible();
+      expect(router.state.location.pathname).toBe("/settings/contact/edit");
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   test("IT-CONTACT-01 (permission): user chỉ có quyền 22.1 không thấy nút Chỉnh sửa", async () => {
@@ -216,22 +221,27 @@ describe("Contact Integration (IT-CONTACT-01)", () => {
   });
 
   test("IT-CONTACT-01 (GET error & RBAC routes): GET /api/Contact trả 500 báo lỗi; thiếu quyền 22.2 vào /edit bị đẩy /403", async () => {
-    server.use(
-      http.get("/api/Contact", () => new HttpResponse(null, { status: 500 })),
-    );
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.get("/api/Contact", () => new HttpResponse(null, { status: 500 })),
+      );
 
-    const view1 = setupContactApp("/settings/contact/edit");
-    expect(
-      await screen.findByText("Không thể tải thông tin liên hệ."),
-    ).toBeVisible();
-    view1.unmount();
+      const view1 = setupContactApp("/settings/contact/edit");
+      expect(
+        await screen.findByText("Không thể tải thông tin liên hệ."),
+      ).toBeVisible();
+      view1.unmount();
 
-    const view2 = setupContactApp("/settings/contact/edit", ["22.1"]);
-    expect(await screen.findByText("Không có quyền truy cập")).toBeVisible();
-    view2.unmount();
+      const view2 = setupContactApp("/settings/contact/edit", ["22.1"]);
+      expect(await screen.findByText("Không có quyền truy cập")).toBeVisible();
+      view2.unmount();
 
-    setupContactApp("/settings/contact", []);
-    expect(await screen.findByText("Không có quyền truy cập")).toBeVisible();
+      setupContactApp("/settings/contact", []);
+      expect(await screen.findByText("Không có quyền truy cập")).toBeVisible();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   test("IT-CONTACT-01 (BUG-FE #9: nhãn Vĩ độ, kinh độ khớp validator): nhập tọa độ VN theo đúng nhãn (10.782095, 106.688961) phải hợp lệ", async () => {
@@ -325,69 +335,74 @@ describe("Contact Integration (IT-CONTACT-01)", () => {
   });
 
   test("IT-CONTACT-01 (BUG-FE-14): bấm Hủy khi vào từ state rỗng vẫn giữ dữ liệu initialLoaded trên trang xem", async () => {
-    let getCount = 0;
-    server.use(
-      http.get("/api/Contact", () => {
-        getCount += 1;
-        if (getCount === 1) {
-          return HttpResponse.json({
-            hotline: "19006363",
-            website: "https://hca.org.vn",
-            fanpage: "https://facebook.com/HCAVietNam",
-            email: "loaded@hca.org.vn",
-            address: "224 Điện Biên Phủ",
-            coordinates: "10.782095, 106.688961",
-          });
-        }
-        return new HttpResponse(null, { status: 500 });
-      }),
-    );
-
-    seedAuthenticatedUser({
-      fullName: "Hoàng Huy",
-      username: "hoanghuy",
-      permisions: ["22.1", "22.2"],
-    });
-    server.use(
-      http.get("/api/Authenticate/verify", () =>
-        HttpResponse.json({
-          valid: true,
-          fullName: "Hoàng Huy",
-          username: "hoanghuy",
-          permisions: ["22.1", "22.2"],
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      let getCount = 0;
+      server.use(
+        http.get("/api/Contact", () => {
+          getCount += 1;
+          if (getCount === 1) {
+            return HttpResponse.json({
+              hotline: "19006363",
+              website: "https://hca.org.vn",
+              fanpage: "https://facebook.com/HCAVietNam",
+              email: "loaded@hca.org.vn",
+              address: "224 Điện Biên Phủ",
+              coordinates: "10.782095, 106.688961",
+            });
+          }
+          return new HttpResponse(null, { status: 500 });
         }),
-      ),
-    );
+      );
 
-    mountIntegrationRoutes(
-      [
-        {
-          path: "/",
-          element: <TestLayout />,
-          children: [...contactRoutes],
-        },
-      ],
-      [
-        {
-          pathname: "/settings/contact/edit",
-          state: {
-            contactInfo: {
-              hotline: "",
-              website: "",
-              fanpage: "",
-              email: "",
-              address: "",
-              coordinates: "",
-            },
+      seedAuthenticatedUser({
+        fullName: "Hoàng Huy",
+        username: "hoanghuy",
+        permisions: ["22.1", "22.2"],
+      });
+      server.use(
+        http.get("/api/Authenticate/verify", () =>
+          HttpResponse.json({
+            valid: true,
+            fullName: "Hoàng Huy",
+            username: "hoanghuy",
+            permisions: ["22.1", "22.2"],
+          }),
+        ),
+      );
+
+      mountIntegrationRoutes(
+        [
+          {
+            path: "/",
+            element: <TestLayout />,
+            children: [...contactRoutes],
           },
-        } as unknown as string,
-      ],
-    );
+        ],
+        [
+          {
+            pathname: "/settings/contact/edit",
+            state: {
+              contactInfo: {
+                hotline: "",
+                website: "",
+                fanpage: "",
+                email: "",
+                address: "",
+                coordinates: "",
+              },
+            },
+          } as unknown as string,
+        ],
+      );
 
-    expect(await screen.findByDisplayValue("19006363")).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+      expect(await screen.findByDisplayValue("19006363")).toBeVisible();
+      await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
 
-    expect(await screen.findByText("19006363")).toBeVisible();
+      expect(await screen.findByText("19006363")).toBeVisible();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   test("IT-CONTACT-01 (BUG-FE-17): breadcrumb 'Cài đặt' trên contactRoutes trỏ tới route hợp lệ /settings/categories", () => {

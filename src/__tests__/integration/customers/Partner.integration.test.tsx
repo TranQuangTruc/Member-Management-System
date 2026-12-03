@@ -430,84 +430,94 @@ describe("Khách hàng Đối tác Integration (IT-PAR-01, IT-PAR-02)", () => {
   });
 
   test("IT-PART-02 (Edge Case): Báo lỗi rõ khi tạo đối tác trùng Mã đăng nhập (API 400)", async () => {
-    const existingCode = getMockPartners()[0].loginCode;
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const existingCode = getMockPartners()[0].loginCode;
 
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers/partners", "/customers/partners/create"],
-      fullPartnerUser,
-    );
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers/partners", "/customers/partners/create"],
+        fullPartnerUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Thêm đối tác" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Thêm đối tác" }),
+      ).toBeVisible();
 
-    await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), existingCode);
-    await userEvent.type(
-      screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
-      "Công ty Trùng Mã",
-    );
-    await userEvent.click(screen.getByRole("radio", { name: "Việt Nam" }));
-    await userEvent.type(
-      screen.getByLabelText(/Địa chỉ trụ sở chính/i),
-      "123 Trần Hưng Đạo, TP.HCM",
-    );
+      await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), existingCode);
+      await userEvent.type(
+        screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
+        "Công ty Trùng Mã",
+      );
+      await userEvent.click(screen.getByRole("radio", { name: "Việt Nam" }));
+      await userEvent.type(
+        screen.getByLabelText(/Địa chỉ trụ sở chính/i),
+        "123 Trần Hưng Đạo, TP.HCM",
+      );
 
-    const emailInputs = screen.getAllByLabelText(/Email liên hệ trực tiếp/i);
-    await userEvent.type(emailInputs[0], "dup.leader@hca.org.vn");
-    await userEvent.type(emailInputs[1], "dup.contact@hca.org.vn");
+      const emailInputs = screen.getAllByLabelText(/Email liên hệ trực tiếp/i);
+      await userEvent.type(emailInputs[0], "dup.leader@hca.org.vn");
+      await userEvent.type(emailInputs[1], "dup.contact@hca.org.vn");
 
-    const maleRadios = screen.getAllByRole("radio", { name: "Nam" });
-    await userEvent.click(maleRadios[1]);
+      const maleRadios = screen.getAllByRole("radio", { name: "Nam" });
+      await userEvent.click(maleRadios[1]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    expect(await screen.findByRole("status")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/customers/partners/create");
+      expect(await screen.findByRole("status")).toBeVisible();
+      expect(router.state.location.pathname).toBe("/customers/partners/create");
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
   test("IT-PART-02 (Error Handling): Báo lỗi rõ khi API tạo đối tác gặp sự cố Server 500", async () => {
-    server.use(
-      http.post("/api/Partner/customer/partner", () => {
-        return HttpResponse.json(
-          { message: "Internal Server Error" },
-          { status: 500 },
-        );
-      }),
-    );
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.post("/api/Partner/customer/partner", () => {
+          return HttpResponse.json(
+            { message: "Internal Server Error" },
+            { status: 500 },
+          );
+        }),
+      );
 
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers/partners", "/customers/partners/create"],
-      fullPartnerUser,
-    );
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers/partners", "/customers/partners/create"],
+        fullPartnerUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Thêm đối tác" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Thêm đối tác" }),
+      ).toBeVisible();
 
-    await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "DT500ERR");
-    await userEvent.type(
-      screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
-      "Công ty Test Lỗi 500",
-    );
-    await userEvent.click(screen.getByRole("radio", { name: "Việt Nam" }));
-    await userEvent.type(
-      screen.getByLabelText(/Địa chỉ trụ sở chính/i),
-      "789 Hai Bà Trưng, TP.HCM",
-    );
+      await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "DT500ERR");
+      await userEvent.type(
+        screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
+        "Công ty Test Lỗi 500",
+      );
+      await userEvent.click(screen.getByRole("radio", { name: "Việt Nam" }));
+      await userEvent.type(
+        screen.getByLabelText(/Địa chỉ trụ sở chính/i),
+        "789 Hai Bà Trưng, TP.HCM",
+      );
 
-    const emailInputs = screen.getAllByLabelText(/Email liên hệ trực tiếp/i);
-    await userEvent.type(emailInputs[0], "err500.leader@hca.org.vn");
-    await userEvent.type(emailInputs[1], "err500.contact@hca.org.vn");
+      const emailInputs = screen.getAllByLabelText(/Email liên hệ trực tiếp/i);
+      await userEvent.type(emailInputs[0], "err500.leader@hca.org.vn");
+      await userEvent.type(emailInputs[1], "err500.contact@hca.org.vn");
 
-    const maleRadios = screen.getAllByRole("radio", { name: "Nam" });
-    await userEvent.click(maleRadios[1]);
+      const maleRadios = screen.getAllByRole("radio", { name: "Nam" });
+      await userEvent.click(maleRadios[1]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    expect(await screen.findByRole("status")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/customers/partners/create");
+      expect(await screen.findByRole("status")).toBeVisible();
+      expect(router.state.location.pathname).toBe("/customers/partners/create");
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
   test("IT-PART-01 (Phân quyền): User chỉ có quyền xem (6.1) bị ẩn nút Thêm mới", async () => {

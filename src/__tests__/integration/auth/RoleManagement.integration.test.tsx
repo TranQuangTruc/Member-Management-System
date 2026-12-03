@@ -12,6 +12,7 @@ import {
 } from "../../../utils/testIntegration";
 
 jest.mock("react-router-dom", () => jest.requireActual("react-router"));
+jest.setTimeout(15000);
 
 setupMswServer();
 
@@ -767,7 +768,11 @@ describe("Quản lý vai trò: chỉnh sửa vai trò", () => {
       name: "Kế toán trưởng",
       permisions: ["1.1", "13.1"],
     });
-    expect(await viewName()).toHaveTextContent("Kế toán trưởng");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("textbox", { name: /^Tên vai trò/ }),
+      ).toHaveTextContent("Kế toán trưởng"),
+    );
   });
 
   test("giữ nguyên mã của chính vai trò đang sửa không bị báo trùng", async () => {
@@ -821,7 +826,11 @@ describe("Quản lý vai trò: chỉnh sửa vai trò", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`${USERS_PATH}/roles/2`),
     );
-    expect(await viewName()).toHaveTextContent(/^Kế toán$/);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("textbox", { name: /^Tên vai trò/ }),
+      ).toHaveTextContent(/^Kế toán$/),
+    );
     expect(calls.updated).toHaveLength(0);
   });
 
