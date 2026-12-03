@@ -31,7 +31,6 @@ export type UpdateAdminAccountPayload = {
   roleId: number;
   isActive: boolean;
   password?: string;
-  avatar?: string | null;
   avatarImage?: File;
 };
 
@@ -47,7 +46,7 @@ const mapAdminAccountDto = (account: any): AdminAccountResponse => ({
   role: account?.role ?? account?.roleId ?? null,
   isActive: Boolean(account?.isActive),
   lastAccess: account?.lastAccess ?? null,
-  avatar: account?.avatarUrl ?? account?.avatar ?? null,
+  avatar: account?.avatarUrl ?? null,
 });
 
 export const getListAdminAccount = async ({
@@ -137,8 +136,6 @@ export const updateAdminAccount = async (
   }
   if (account.avatarImage) {
     formData.AvatarImage = account.avatarImage;
-  } else if (account.avatar !== undefined) {
-    formData.Avatar = account.avatar ?? "";
   }
 
   try {

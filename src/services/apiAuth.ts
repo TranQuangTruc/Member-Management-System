@@ -33,7 +33,6 @@ export type UpdateMyProfilePayload = {
   phone: string;
   roleId?: number | null;
   isActive?: boolean;
-  avatar?: string | null;
   newPassword?: string;
   avatarImage?: File;
 };
@@ -133,7 +132,7 @@ export const getMyProfile = async (
       roleName:
         data?.roleName ?? (typeof data?.role === "string" ? data.role : ""),
       ...(data?.isActive !== undefined ? { isActive: Boolean(data.isActive) } : {}),
-      avatar: data?.avatarUrl ?? data?.avatar ?? null,
+      avatar: data?.avatarUrl ?? null,
     };
   } catch (error) {
     return handleApiError(error, "Không thể tải hồ sơ cá nhân");
@@ -167,8 +166,6 @@ export const updateMyProfile = async (
   }
   if (payload.avatarImage) {
     formData.AvatarImage = payload.avatarImage;
-  } else if (payload.avatar !== undefined) {
-    formData.Avatar = payload.avatar ?? "";
   }
 
   try {
@@ -195,7 +192,7 @@ export const updateMyProfile = async (
         : payload.isActive !== undefined
           ? { isActive: payload.isActive }
           : {}),
-      avatar: data?.avatarUrl ?? data?.avatar ?? payload.avatar ?? null,
+      avatar: data?.avatarUrl ?? null,
     };
   } catch (error) {
     showApiErrorToast(toast.error, error, "Cập nhật hồ sơ cá nhân thất bại");

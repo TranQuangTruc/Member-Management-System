@@ -133,15 +133,26 @@ describe("Quản lý người dùng - API & Validation", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    test("PUT bỏ password trống và gửi Avatar trống khi gỡ ảnh", async () => {
+    test("PUT bỏ password trống và không gửi Avatar hay AvatarUrl khi không đổi ảnh", async () => {
       const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: account }));
       global.fetch = fetchMock;
-      await updateAdminAccount("QA/001", { ...payload, password: "", avatar: null });
+      await updateAdminAccount("QA/001", { ...payload, password: "" });
       const body = fetchMock.mock.calls[0][1].body as FormData;
       expect(fetchMock.mock.calls[0][0]).toBe("/api/AdminAccount/QA%2F001");
       expect(body.has("Password")).toBe(false);
-      expect(body.get("Avatar")).toBe("");
+      expect(body.has("Avatar")).toBe(false);
+      expect(body.has("AvatarUrl")).toBe(false);
+      expect(body.has("AvatarImage")).toBe(false);
       expect(body.get("IsActive")).toBe("false");
+    });
+
+    test("PUT chỉ đọc avatarUrl khi response có trường avatarUrl, không fallback sang avatar thô", async () => {
+      const avatarDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+      global.fetch = jest.fn().mockResolvedValue(
+        createMockResponse({ body: { ...account, avatar: "iVBORw0KGgo=", avatarUrl: avatarDataUrl } }),
+      );
+      const updated = await updateAdminAccount("QA001", payload);
+      expect(updated.avatar).toBe(avatarDataUrl);
     });
 
     test("PUT false phải reject trước khi phát Toast thành công", async () => {

@@ -35,7 +35,7 @@ const profileData = {
   email: "qa@example.test",
   phone: "0903123456",
   roleName: "Quản trị",
-  avatar: "/avatars/qa.png",
+  avatarUrl: "/avatars/qa.png",
 };
 
 describe("Authenticate APIs (apiLogin & apiAuth)", () => {
@@ -131,12 +131,19 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
         fullName: profileData.fullName,
         username: profileData.username,
         roleName: profileData.roleName,
-        avatar: profileData.avatar,
+        avatarUrl: profileData.avatarUrl,
         permisions: ["1.1"],
       };
       global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
       const result = await loginApi("qa@example.test", "TestPass123!");
-      expect(result).toEqual(body);
+      expect(result).toEqual({
+        token: "",
+        fullName: profileData.fullName,
+        username: profileData.username,
+        roleName: profileData.roleName,
+        avatar: profileData.avatarUrl,
+        permisions: ["1.1"],
+      });
       expect(result?.permisions).toEqual(["1.1"]);
     });
 
@@ -631,7 +638,15 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
     test("mapping đầy đủ hồ sơ hiện tại, không tự thay đổi storage", async () => {
       localStorage.setItem("currentUser", "unchanged-test-value");
       global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body: profileData }));
-      await expect(getMyProfile("qa@example.test")).resolves.toEqual({ ...profileData, roleId: null });
+      await expect(getMyProfile("qa@example.test")).resolves.toEqual({
+        username: profileData.username,
+        fullName: profileData.fullName,
+        email: profileData.email,
+        phone: profileData.phone,
+        roleName: profileData.roleName,
+        avatar: profileData.avatarUrl,
+        roleId: null,
+      });
       expect(localStorage.getItem("currentUser")).toBe("unchanged-test-value");
     });
 
@@ -707,7 +722,16 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: profileData }));
       global.fetch = fetchMock;
       await expect(updateMyProfile({ username: "qa@example.test", fullName: "Nguyễn An", email: "qa@example.test", phone: "0903123456", roleId: 3, isActive: true }))
-        .resolves.toEqual({ ...profileData, roleId: 3, isActive: true });
+        .resolves.toEqual({
+          username: profileData.username,
+          fullName: profileData.fullName,
+          email: profileData.email,
+          phone: profileData.phone,
+          roleName: profileData.roleName,
+          avatar: profileData.avatarUrl,
+          roleId: 3,
+          isActive: true,
+        });
       const [url, init] = fetchMock.mock.calls[0];
       expect(url).toBe("/api/AdminAccount/qa%40example.test");
       expect(init.method).toBe("PUT");
@@ -755,6 +779,25 @@ describe("Authenticate APIs (apiLogin & apiAuth)", () => {
       const updated = await updateMyProfile({ username: "qa@example.test", fullName: "Nguyễn An", phone: "0903123456" });
       expect(updated.username).toBe("qa@example.test");
       expect(updated.email).toBe("qa@example.test");
+    });
+
+    test("PUT không gửi Avatar/AvatarUrl và chỉ lấy avatarUrl khi response có trường avatarUrl", async () => {
+      const avatarDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+      const fetchMock = jest.fn().mockResolvedValue(
+        createMockResponse({ body: { ...profileData, avatar: "iVBORw0KGgo=", avatarUrl: avatarDataUrl } }),
+      );
+      global.fetch = fetchMock;
+      const updated = await updateMyProfile({
+        username: "qa@example.test",
+        fullName: "Nguyễn An",
+        phone: "0903123456",
+      });
+      const body = fetchMock.mock.calls[0][1].body as FormData;
+      expect(body.has("Avatar")).toBe(false);
+      expect(body.has("AvatarUrl")).toBe(false);
+      expect(body.has("AvatarImage")).toBe(false);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(updated.avatar).toBe(avatarDataUrl);
     });
 
     test("validation 400 giữ nguyên lý do và chỉ hiện một Toast lỗi", async () => {

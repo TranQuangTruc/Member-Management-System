@@ -126,7 +126,7 @@ describe("AuthContext — xác thực HttpOnly Cookie, storage và phân quyền
 
   test("avatar null từ API xóa avatar cũ, không tự fallback lại ảnh cache", async () => {
     seedSession();
-    verify.mockResolvedValueOnce({ valid: true, avatar: null, permisions: [] });
+    verify.mockResolvedValueOnce({ valid: true, avatarUrl: null, permisions: [] });
     const { result } = renderAuth();
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.user?.avatar).toBeNull();
