@@ -131,8 +131,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
         if (isPermissionList(authData.permisions)) {
           const savedUser = getSavedUser();
-          const verifiedAvatar =
-            authData.avatarUrl !== undefined ? authData.avatarUrl : authData.avatar;
+          const verifiedAvatar = authData.avatarUrl;
           const updatedUser: CurrentUser = {
             fullName: authData.fullName || savedUser?.fullName || "Người dùng",
             username: authData.username || savedUser?.username,

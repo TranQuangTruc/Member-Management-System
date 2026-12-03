@@ -30,7 +30,8 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
-    "codegen": "node scripts/generate-api.js"
+    "codegen": "node scripts/generate-api.js",
+    "serve:build": "node scripts/serve-build.js"
   },
   "eslintConfig": {
     "extends": [

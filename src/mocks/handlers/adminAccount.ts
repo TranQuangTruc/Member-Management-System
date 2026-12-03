@@ -109,7 +109,7 @@ export const adminAccountHandlers = [
       role: roleId,
       isActive,
       lastAccess: null,
-      avatar: null,
+      avatarUrl: null,
       password,
     };
 
@@ -137,8 +137,6 @@ export const adminAccountHandlers = [
     const contentType = request.headers.get("content-type") || "";
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
-      const avatarField = formData.get("Avatar");
-      const avatarImage = formData.get("AvatarImage");
       updates = {
         fullName: formData.get("FullName") || formData.get("fullName"),
         email: formData.get("Email") ?? formData.get("email"),
@@ -149,12 +147,6 @@ export const adminAccountHandlers = [
           formData.get("IsActive") !== null
             ? formData.get("IsActive") !== "false"
             : undefined,
-        avatar:
-          avatarImage instanceof File
-            ? undefined
-            : avatarField !== null
-              ? String(avatarField) || null
-              : undefined,
       };
     } else {
       updates = await request.json();
@@ -178,7 +170,8 @@ export const adminAccountHandlers = [
         updates.isActive !== undefined
           ? Boolean(updates.isActive)
           : current.isActive,
-      avatar: updates.avatar !== undefined ? updates.avatar : current.avatar,
+      avatarUrl:
+        updates.avatarUrl !== undefined ? updates.avatarUrl : current.avatarUrl,
       password: updates.password ? String(updates.password) : current.password,
     };
 

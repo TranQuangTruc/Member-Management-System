@@ -8,7 +8,7 @@ export type AdminAccountBackendDto = {
   role: number;
   isActive: boolean;
   lastAccess: string | null;
-  avatar: string | null;
+  avatarUrl: string | null;
   password?: string;
 };
 
@@ -23,7 +23,7 @@ export const initialAdminAccounts: AdminAccountBackendDto[] = [
     role: 3,
     isActive: true,
     lastAccess: "2026-11-22T08:00:00Z",
-    avatar: null,
+    avatarUrl: null,
     password: "abc123!",
   },
   {
@@ -36,7 +36,7 @@ export const initialAdminAccounts: AdminAccountBackendDto[] = [
     role: 3,
     isActive: true,
     lastAccess: "2026-11-21T14:30:00Z",
-    avatar: null,
+    avatarUrl: null,
     password: "abc123!",
   },
   {
@@ -49,7 +49,7 @@ export const initialAdminAccounts: AdminAccountBackendDto[] = [
     role: 3,
     isActive: true,
     lastAccess: "2026-11-22T02:15:00Z",
-    avatar: null,
+    avatarUrl: null,
     password: "Password123!",
   },
   {
@@ -62,7 +62,7 @@ export const initialAdminAccounts: AdminAccountBackendDto[] = [
     role: 5,
     isActive: true,
     lastAccess: "2026-11-20T11:20:00Z",
-    avatar: null,
+    avatarUrl: null,
     password: "Password123!",
   },
   {
@@ -75,7 +75,7 @@ export const initialAdminAccounts: AdminAccountBackendDto[] = [
     role: 4,
     isActive: false,
     lastAccess: "2026-11-15T09:10:00Z",
-    avatar: null,
+    avatarUrl: null,
     password: "Password123!",
   },
 ];

@@ -336,13 +336,10 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         roleId: Number(values.roleId),
         isActive: values.status === "active",
         ...(trimmedPassword ? { password: trimmedPassword } : {}),
-        ...(avatarFile ? { avatarImage: avatarFile } : { avatar }),
+        ...(avatarFile ? { avatarImage: avatarFile } : {}),
       });
 
-      const updatedAvatar =
-        updated.avatar !== undefined && updated.avatar !== null
-          ? updated.avatar
-          : avatar;
+      const updatedAvatar = updated.avatar ?? "";
       const updatedAccount: AdminAccountModel = {
         id: updated.username || account.username,
         username: updated.username || account.username,
