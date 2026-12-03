@@ -33,11 +33,6 @@
     "codegen": "node scripts/generate-api.js",
     "serve:build": "node scripts/serve-build.js"
   },
-  "jest": {
-    "moduleNameMapper": {
-      "^@bundled-es-modules/(.*)$": "<rootDir>/node_modules/@bundled-es-modules/$1/index-cjs.cjs"
-    }
-  },
   "eslintConfig": {
     "extends": [
       "react-app",
@@ -64,14 +59,6 @@
     "undici": "^5.29.0",
     "yaml": "2.9.1"
   },
-  "jest": {
-    "transformIgnorePatterns": [
-      "node_modules/(?!(msw|@mswjs|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
-    ],
-    "moduleNameMapper": {
-      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
-    }
-  },
   "msw": {
     "workerDirectory": [
       "public"
@@ -79,9 +66,11 @@
   },
   "jest": {
     "transformIgnorePatterns": [
-      "node_modules/(?!(msw|@mswjs|@bundled-es-modules|until-async|outvariant|strict-event-emitter|headers-polyfill)/)"
+      "node_modules/(?!(msw|@mswjs|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
     ],
     "moduleNameMapper": {
+      "^@bundled-es-modules/(.*)$": "<rootDir>/node_modules/@bundled-es-modules/$1/index-cjs.cjs",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
       "^react-router-dom$": "<rootDir>/node_modules/react-router"
     }
   }
