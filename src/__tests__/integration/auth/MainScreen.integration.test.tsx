@@ -445,11 +445,10 @@ describe("MainScreen: Breadcrumb trong Header", () => {
     setupLayout(["14.1"], "/settings/users/accounts");
     await screen.findByRole("table");
 
-    // Một nhãn ở Sidebar, một nhãn ở breadcrumb.
-    expect(screen.getAllByText("Cài đặt")).toHaveLength(2);
-    expect(
-      screen.queryByRole("link", { name: "Cài đặt" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cài đặt" })).toHaveAttribute(
+      "href",
+      "/settings/categories",
+    );
     expect(
       screen.getAllByText("Tài khoản quản trị").length,
     ).toBeGreaterThanOrEqual(2);

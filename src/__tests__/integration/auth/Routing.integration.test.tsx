@@ -146,14 +146,18 @@ describe("Routing: đường dẫn không tồn tại", () => {
     ).toBeVisible();
   });
 
-  test("chữ Cài đặt trên breadcrumb chỉ là nhãn, không phải liên kết để tránh dẫn tới trang 404", async () => {
-    await openApp("/settings/users/accounts", ["14.1"]);
+  test("bấm Cài đặt trên breadcrumb chuyển sang /settings/categories và không ra trang 404", async () => {
+    await openApp("/settings/users/accounts", ["14.1", "15.1"]);
     await screen.findByRole("table");
 
-    // Một nhãn ở Sidebar, một nhãn ở breadcrumb.
-    expect(screen.getAllByText("Cài đặt")).toHaveLength(2);
+    userEvent.click(screen.getByRole("link", { name: "Cài đặt" }));
+
+    await waitFor(() => expect(currentPath()).toBe("/settings/categories"));
     expect(
-      screen.queryByRole("link", { name: "Cài đặt" }),
+      screen.queryByRole("heading", { name: NOT_FOUND_TITLE }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: FORBIDDEN_TITLE }),
     ).not.toBeInTheDocument();
   });
 });
