@@ -46,6 +46,7 @@ const AddMembershipFeeForm = ({
 
   const [unpaidYears, setUnpaidYears] = useState<UnpaidFeeYear[]>([]);
   const [isLoadingYears, setIsLoadingYears] = useState(false);
+  const [yearsError, setYearsError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [errors, setErrors] = useState<FormErrors>({});
@@ -113,12 +114,14 @@ const AddMembershipFeeForm = ({
       if (!loginCode) {
         setUnpaidYears([]);
         setSelectedYears([]);
+        setYearsError(false);
         setIsLoadingYears(false);
         return;
       }
 
       try {
         setIsLoadingYears(true);
+        setYearsError(false);
         setUnpaidYears([]);
         setSelectedYears([]);
 
@@ -135,6 +138,7 @@ const AddMembershipFeeForm = ({
           return;
         }
 
+        setYearsError(true);
         toast.error(
           getErrorMessage(
             error,
@@ -193,7 +197,7 @@ const AddMembershipFeeForm = ({
       nextErrors.customer = "Vui lòng chọn thành viên.";
     }
 
-    if (!paidDate || Number.isNaN(new Date(`${paidDate}T00:00:00`).getTime())) {
+    if (!paidDate || Number.isNaN(new Date(`${paidDate}T00:00:00Z`).getTime())) {
       nextErrors.date = "Vui lòng chọn ngày đóng hợp lệ.";
     }
 
@@ -216,7 +220,7 @@ const AddMembershipFeeForm = ({
       year: fee.year,
       loginCode: customer.loginCode,
       paymentAmount: fee.amountMoney,
-      paymentDate: new Date(`${paidDate}T00:00:00`).toISOString(),
+      paymentDate: new Date(`${paidDate}T00:00:00Z`).toISOString(),
       paymentNote: content.trim(),
     }));
 
@@ -224,6 +228,21 @@ const AddMembershipFeeForm = ({
       setIsSubmitting(true);
       await onSubmit(payments);
     } catch (error) {
+      const succeededYears =
+        error &&
+        typeof error === "object" &&
+        "succeededYears" in error &&
+        Array.isArray((error as { succeededYears?: unknown }).succeededYears)
+          ? ((error as { succeededYears: number[] }).succeededYears)
+          : [];
+      if (succeededYears.length > 0) {
+        setUnpaidYears((previous) =>
+          previous.filter((item) => !succeededYears.includes(item.year)),
+        );
+        setSelectedYears((previous) =>
+          previous.filter((year) => !succeededYears.includes(year)),
+        );
+      }
       toast.error(
         getErrorMessage(error, "Không thể thêm hội phí. Vui lòng thử lại!"),
       );
@@ -232,15 +251,26 @@ const AddMembershipFeeForm = ({
     }
   };
 
+  const handleClose = () => {
+    if (!isSubmitting) {
+      onClose();
+    }
+  };
+
   return (
     <MembershipFeeDialog
       open
       title="Thêm hội phí"
       variant="add"
-      onClose={onClose}
+      onClose={handleClose}
       footer={
         <>
-          <Button text="Hủy" primary={false} onClick={onClose} />
+          <Button
+            text="Hủy"
+            primary={false}
+            disabled={isSubmitting}
+            onClick={handleClose}
+          />
           <Button
             text={isSubmitting ? "Đang thêm..." : "Thêm"}
             onClick={handleSubmit}
@@ -318,7 +348,10 @@ const AddMembershipFeeForm = ({
                 />
               ))}
 
-            {customer && !isLoadingYears && unpaidYears.length === 0 && (
+            {customer &&
+              !isLoadingYears &&
+              !yearsError &&
+              unpaidYears.length === 0 && (
               <p className={styles.muted}>
                 Thành viên không có hội phí chưa đóng.
               </p>

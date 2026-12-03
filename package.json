@@ -57,6 +57,14 @@
     "openapi-typescript-codegen": "^0.31.0",
     "yaml": "2.9.1"
   },
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!(msw|@mswjs|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
+    ],
+    "moduleNameMapper": {
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
+    }
+  },
   "msw": {
     "workerDirectory": [
       "public"

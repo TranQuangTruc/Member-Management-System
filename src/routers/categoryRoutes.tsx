@@ -27,16 +27,12 @@ interface CategoryGuardProps {
   anyPermisions?: string[];
 }
 
-// Bỏ qua kiểm tra quyền truy cập danh mục trong môi trường development.
+// Kiểm tra quyền truy cập danh mục theo cấu hình chung của ProtectedRoute.
 const CategoryGuard = ({
   children,
   permision,
   anyPermisions,
 }: CategoryGuardProps) => {
-  if (process.env.NODE_ENV === "development") {
-    return <>{children}</>;
-  }
-
   return (
     <ProtectedRoute permision={permision} anyPermisions={anyPermisions}>
       {children}
@@ -50,11 +46,6 @@ const CategoryIndex = () => {
 
   if (isLoading) {
     return null;
-  }
-
-  // Mặc định hiển thị danh mục Ngành trong development.
-  if (process.env.NODE_ENV === "development") {
-    return <CategoryList kind="industry" />;
   }
 
   if (hasPermission("15.1")) {

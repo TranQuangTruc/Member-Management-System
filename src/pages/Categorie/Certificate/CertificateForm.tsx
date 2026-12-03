@@ -133,8 +133,15 @@ function CertificateForm({ mode }: CertificateFormProps) {
 
       const codeInput = event.currentTarget.elements.namedItem("code");
 
-      if (codeInput instanceof HTMLInputElement) {
+      if (codeInput instanceof HTMLInputElement && !codeInput.readOnly) {
         codeInput.focus();
+      } else {
+        const descriptionInput = event.currentTarget.querySelector(
+          'textarea[name="description"]',
+        );
+        if (descriptionInput instanceof HTMLTextAreaElement) {
+          descriptionInput.focus();
+        }
       }
 
       return;
@@ -244,10 +251,15 @@ function CertificateForm({ mode }: CertificateFormProps) {
       itemName="chứng chỉ"
       values={values}
       errors={errors}
+      submitting={submitting}
       onChange={handleChange}
       onSubmit={handleSave}
       onCancel={handleCancel}
-      onEdit={() => navigate(`${CERTIFICATE_PATH}/${certificateId}/edit`)}
+      onEdit={() =>
+        navigate(
+          `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId ?? "")}/edit`,
+        )
+      }
       canEdit={hasPermission("19.3")}
       onKeyDown={handleKeyDown}
     />

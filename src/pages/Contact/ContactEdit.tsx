@@ -37,7 +37,7 @@ const contactFields = [
   { name: "fanpage", label: "Fanpage" },
   { name: "email", label: "Email" },
   { name: "address", label: "Địa chỉ" },
-  { name: "coordinates", label: "Kinh độ x vĩ độ" },
+  { name: "coordinates", label: "Vĩ độ, kinh độ" },
 ] as const;
 
 /** Cho phep chinh sua va cap nhat thong tin lien he. */
@@ -50,6 +50,13 @@ const ContactEdit = () => {
     | Partial<SystemContactInfo>
     | undefined;
 
+  const hasSavedInfo = Boolean(
+    savedInfo &&
+      Object.values(savedInfo).some(
+        (value) => typeof value === "string" && value.trim(),
+      ),
+  );
+
   const [initialLoaded, setInitialLoaded] = useState<SystemContactInfo>(() => ({
     ...EMPTY_CONTACT_INFO,
     ...savedInfo,
@@ -60,16 +67,21 @@ const ContactEdit = () => {
     ...savedInfo,
   }));
 
+  const [loading, setLoading] = useState(!hasSavedInfo);
   const [submitting, setSubmitting] = useState(false);
 
   const [errors, setErrors] = useState<
     Partial<Record<keyof SystemContactInfo, string>>
   >({});
 
-  // Tai thong tin lien he tu API neu mo truc tiep URL chinh sua.
+  // Tai thong tin lien he tu API neu mo truc tiep URL chinh sua hoac du lieu state con rong.
   useEffect(() => {
-    if (savedInfo) return;
+    if (hasSavedInfo) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
+    setLoading(true);
     getContactInfo(controller.signal)
       .then((data) => {
         if (controller.signal.aborted) return;
@@ -80,10 +92,15 @@ const ContactEdit = () => {
         if (isAbortError(error) || controller.signal.aborted) return;
         console.error("Không thể tải thông tin liên hệ:", error);
         toast.error("Không thể tải thông tin liên hệ.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
 
     return () => controller.abort();
-  }, [savedInfo]);
+  }, [hasSavedInfo]);
 
   // An action ben phai khi dang chinh sua.
   useEffect(() => {
@@ -138,7 +155,15 @@ const ContactEdit = () => {
 
     setSubmitting(true);
     try {
-      const updated = await updateContactInfo(formData);
+      const trimmedPayload: SystemContactInfo = {
+        hotline: formData.hotline.trim(),
+        website: formData.website.trim(),
+        fanpage: formData.fanpage.trim(),
+        email: formData.email.trim(),
+        address: formData.address.trim(),
+        coordinates: formData.coordinates.trim(),
+      };
+      const updated = await updateContactInfo(trimmedPayload);
       navigate("/settings/contact", {
         state: { contactInfo: updated },
       });
@@ -208,7 +233,7 @@ const ContactEdit = () => {
    */
   const handleCancel = () => {
     navigate("/settings/contact", {
-      state: { contactInfo: savedInfo ?? initialLoaded },
+      state: { contactInfo: initialLoaded },
     });
   };
 
@@ -231,6 +256,7 @@ const ContactEdit = () => {
                 name={field.name}
                 label={field.label}
                 value={formData[field.name]}
+                readOnly={loading || submitting}
                 onChange={(value) => handleChange(field.name, value)}
                 error={errors[field.name]}
                 position="left"
@@ -252,7 +278,7 @@ const ContactEdit = () => {
               text={submitting ? "Đang lưu..." : "Cập nhật"}
               primary
               type="submit"
-              disabled={submitting}
+              disabled={loading || submitting}
               className={styles["contact-edit-button"]}
             />
           </div>

@@ -87,7 +87,7 @@ const FileArchive: React.FC = () => {
       setFiles(
         data.map((item) => ({
           name: item.fileName,
-          fullName: `${item.fileName}${item.fileExtension}`,
+          fullName: `${item.fileName}${item.fileExtension ?? ""}`,
           format: item.fileExtension
             ? `.${item.fileExtension.replace(/^\.+/, "").toLowerCase()}`
             : "",
