@@ -78,7 +78,9 @@ const matchesValue = (value: string, filter: string): boolean =>
   isWildcard(filter) ||
   value
     .split(/[;,]/)
-    .some((entry) => entry.trim().toLowerCase() === filter.trim().toLowerCase());
+    .some(
+      (entry) => entry.trim().toLowerCase() === filter.trim().toLowerCase(),
+    );
 
 type SearchFilters = {
   memberType: string;
@@ -97,7 +99,11 @@ const memberTypeCodes: Record<string, string> = {
 };
 
 // Mã loại của endpoint count khác endpoint danh sách với hai nhóm cá nhân.
-const countTypeCodes = { ...memberTypeCodes, Individual: "3", IndividualPartner: "5" };
+const countTypeCodes = {
+  ...memberTypeCodes,
+  Individual: "3",
+  IndividualPartner: "5",
+};
 
 // Danh sách và count dùng cùng điều kiện; chỉ phân trang sau khi lọc.
 const filterSearchMembers = (
@@ -123,7 +129,7 @@ const filterSearchMembers = (
 };
 
 const getFilteredMembers = (
-  params: Record<string, string | readonly string[]>,
+  params: Record<string, string | readonly string[] | undefined>,
   request: Request,
   typeCodes = memberTypeCodes,
 ): SearchMemberDto[] =>
@@ -156,14 +162,18 @@ export const searchHandlers = [
     "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size/:pageNumber/:pageSize",
     async ({ params, request }) => {
       await delay(50);
-      return HttpResponse.json({ count: getFilteredMembers(params, request, countTypeCodes).length });
+      return HttpResponse.json({
+        count: getFilteredMembers(params, request, countTypeCodes).length,
+      });
     },
   ),
   http.get(
     "/api/Search/count/:memberType/:field/:market/:targetCustomer/:size",
     async ({ params, request }) => {
       await delay(50);
-      return HttpResponse.json({ count: getFilteredMembers(params, request, countTypeCodes).length });
+      return HttpResponse.json({
+        count: getFilteredMembers(params, request, countTypeCodes).length,
+      });
     },
   ),
 ];
