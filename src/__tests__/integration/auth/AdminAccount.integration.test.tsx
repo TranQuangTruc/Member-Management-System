@@ -50,7 +50,7 @@ const makeAccount = (
     role: 3,
     isActive: true,
     lastAccess: null,
-    avatar: null,
+    avatarUrl: null,
     ...overrides,
   };
 };
