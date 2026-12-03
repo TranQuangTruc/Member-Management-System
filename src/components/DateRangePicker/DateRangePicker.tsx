@@ -18,7 +18,6 @@ export type DateRangePickerProps = {
   label?: string;
   disabled?: boolean;
   className?: string;
-  allowClear?: boolean;
 };
 
 const formatDate = (value: string) => {
@@ -241,7 +240,6 @@ const DateRangePicker = ({
   label = "Thời gian",
   disabled = false,
   className = "",
-  allowClear = false,
 }: DateRangePickerProps) => {
   const id = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -505,21 +503,19 @@ const DateRangePicker = ({
               );
             })}
           </div>
-          {allowClear && (
-            <button
-              type="button"
-              className={styles.clearButton}
-              aria-label="Xóa khoảng ngày"
-              onClick={() => {
-                onChange({ startDate: "", endDate: "" });
-                // Xóa cả nội dung ngày đang nhập dở hoặc chưa hợp lệ.
-                setResetKey((previous) => previous + 1);
-                closeCalendar();
-              }}
-            >
-              Clear
-            </button>
-          )}
+          <button
+            type="button"
+            className={styles.clearButton}
+            aria-label="Xóa khoảng ngày"
+            onClick={() => {
+              onChange({ startDate: "", endDate: "" });
+              // Xóa cả nội dung ngày đang nhập dở hoặc chưa hợp lệ.
+              setResetKey((previous) => previous + 1);
+              closeCalendar();
+            }}
+          >
+            Clear
+          </button>
         </div>
       )}
     </div>

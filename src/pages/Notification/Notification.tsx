@@ -315,6 +315,7 @@ const Notification: React.FC = () => {
       {createPortal(
         <ConfirmModal
           open={deleteId !== null}
+          loading={deleting}
           message="Bạn chắc chắn muốn xóa thông báo này?"
           onCancel={() => setDeleteId(null)}
           onConfirm={handleDelete}

@@ -112,6 +112,7 @@ export const updateNotification = async (
       numericId,
       payload as any,
     )) as NotificationDto | boolean | null | undefined;
+    if (data === false) throw new Error("Không thể cập nhật thông báo.");
     if (
       data &&
       typeof data === "object" &&

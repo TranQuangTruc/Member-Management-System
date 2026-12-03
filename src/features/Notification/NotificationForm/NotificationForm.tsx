@@ -107,7 +107,9 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
     const key =
       name === "sendHour" || name === "sendMinute" || name === "sendDate"
         ? "sendTime"
-        : name;
+        : name === "recipientIds"
+          ? "recipients"
+          : name;
     setErrors((prev) => {
       if (!(key in prev)) return prev;
       const next = { ...prev };

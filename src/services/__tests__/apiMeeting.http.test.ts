@@ -36,6 +36,16 @@ test("lọc một loại chỉ gọi đúng loại đó", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
+test.each([{ items: [] }, "invalid-list", false])("month list rejects a non-array response %j", async body => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse({ body }));
+  await expect(getListMeeting({ month: 11, year: 2026, type: "meeting" })).rejects.toThrow(/không hợp lệ/);
+});
+
+test.each([{ body: null }, { status: 204 }])("month list preserves the empty response convention %j", async response => {
+  global.fetch = jest.fn().mockResolvedValue(createMockResponse(response));
+  await expect(getListMeeting({ month: 11, year: 2026, type: "meeting" })).resolves.toEqual([]);
+});
+
 test("lịch theo mã thành viên encode mã đúng trong route", async () => {
   const fetchMock = jest.fn().mockResolvedValue(createMockResponse({ body: [] }));
   global.fetch = fetchMock;

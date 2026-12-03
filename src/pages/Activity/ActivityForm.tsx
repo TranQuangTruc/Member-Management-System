@@ -222,6 +222,8 @@ const ActivityForm = ({
   const readOnly = mode === "view";
   const fieldId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const savePending = useRef(false);
+  const [saving, setSaving] = useState(false);
   const [values, setValues] = useState<ActivityValues>(() => ({
     ...initialValues,
     guests: initialValues.guests.map((guest) => ({ ...guest })),
@@ -282,20 +284,27 @@ const ActivityForm = ({
 
   // Kiểm tra dữ liệu trước khi chuyển cho page thêm hoặc cập nhật cùng nguồn mock.
   const handleSave = async () => {
-    if (readOnly) return;
+    if (readOnly || savePending.current) return;
     const nextErrors = validateActivity(values, mode === "create");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    const error = await onSave({
-      ...values,
-      name: values.name.trim(),
-      guests: values.guests.map((guest) => ({
-        ...guest,
-        name: guest.name.trim(),
-        email: guest.email.trim(),
-      })),
-    });
-    if (error) setErrors({ submit: error });
+    savePending.current = true;
+    setSaving(true);
+    try {
+      const error = await onSave({
+        ...values,
+        name: values.name.trim(),
+        guests: values.guests.map((guest) => ({
+          ...guest,
+          name: guest.name.trim(),
+          email: guest.email.trim(),
+        })),
+      });
+      if (error) setErrors({ submit: error });
+    } finally {
+      savePending.current = false;
+      setSaving(false);
+    }
   };
 
   // Chưa báo required khi Enter chuyển ô trống; giữ focus khi có lỗi định dạng.
@@ -321,7 +330,11 @@ const ActivityForm = ({
     const dateField = key === "startsAt" || key === "endsAt";
     return (
       <div className={styles.field} key={key}>
-        <label htmlFor={`${fieldId}-${key}`} className={styles["field-label"]}>
+        <label
+          id={`${fieldId}-${key}-label`}
+          htmlFor={`${fieldId}-${key}`}
+          className={styles["field-label"]}
+        >
           {label}
           {key === "name" && (
             <span className={inputStyles["input-required"]}> *</span>
@@ -336,6 +349,7 @@ const ActivityForm = ({
         >
           <Input
             id={`${fieldId}-${key}`}
+            aria-labelledby={`${fieldId}-${key}-label`}
             name={key}
             value={
               readOnly && dateField ? formatDateTime(values[key]) : values[key]
@@ -469,6 +483,7 @@ const ActivityForm = ({
               {readOnly ? (
                 <Input
                   id={`${fieldId}-audience`}
+                  aria-labelledby={`${fieldId}-audience-label`}
                   name="audience"
                   value={
                     allSelected
@@ -554,6 +569,7 @@ const ActivityForm = ({
           <Button
             text={mode === "create" ? "Thêm" : "Cập nhật"}
             type="submit"
+            loading={saving}
             className={mode === "edit" ? styles["update-button"] : undefined}
           />
         )}
