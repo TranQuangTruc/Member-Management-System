@@ -44,7 +44,6 @@ jobs:
       # 7. Kiểm tra đóng gói Production
       - name: Build project
         env:
-          # Tùy chọn: nếu dự án còn warning ESLint nhưng muốn cho build qua, đặt CI=false
-          # Nếu muốn kỷ luật code nghiêm ngặt 100% không warning, hãy bỏ dòng env này
-          CI: false
+          # Coi mọi warning ESLint/webpack là lỗi khi build để đảm bảo code sạch warning
+          CI: true
         run: npm run build
