@@ -68,7 +68,7 @@ const CommitteeEdit = () => {
   ) => {
     const updateData = await updateCommittee(values, avatarFile);
     if (!updateData) return;
-    //
+    toast.success("Cập nhật ban chấp hành thành công!");
     navigate(-1);
   };
   if (loading) {
