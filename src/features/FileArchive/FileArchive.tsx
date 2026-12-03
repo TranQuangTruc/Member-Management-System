@@ -8,6 +8,7 @@ import React, {
 import { useOutletContext } from "react-router-dom";
 
 import Table, { TableColumn } from "../../components/Table/Table";
+import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
@@ -38,6 +39,7 @@ type ArchiveFile = {
 };
 
 const DEFAULT_FILTERS = { format: "" };
+const FILE_ARCHIVE_PAGE_SIZE = 6;
 
 const formatOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
@@ -56,6 +58,8 @@ const FileArchive: React.FC = () => {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const {
+    page,
+    setPage,
     search,
     searchInput,
     setSearchInput,
@@ -119,6 +123,24 @@ const FileArchive: React.FC = () => {
       (file) => !filters.format || file.format === filters.format,
     );
   }, [files, search, filters.format]);
+
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filteredFiles.length / FILE_ARCHIVE_PAGE_SIZE)),
+  );
+
+  useEffect(() => {
+    if (!loading && page !== currentPage) setPage(currentPage);
+  }, [loading, page, currentPage, setPage]);
+
+  const pagedFiles = useMemo(
+    () =>
+      filteredFiles.slice(
+        (currentPage - 1) * FILE_ARCHIVE_PAGE_SIZE,
+        currentPage * FILE_ARCHIVE_PAGE_SIZE,
+      ),
+    [filteredFiles, currentPage],
+  );
   const handleAddFile = useCallback(
     async (file: File) => {
       if (!isMounted.current || pendingMutation.current) return;
@@ -220,7 +242,8 @@ const FileArchive: React.FC = () => {
       title: "STT",
       width: "8%",
       align: "center",
-      render: (_, __, index) => index + 1,
+      render: (_, __, index) =>
+        (currentPage - 1) * FILE_ARCHIVE_PAGE_SIZE + index + 1,
     },
     {
       key: "name",
@@ -293,11 +316,22 @@ const FileArchive: React.FC = () => {
 
       <Table<ArchiveFile>
         columns={columns}
-        data={loading ? [] : filteredFiles}
+        data={loading ? [] : pagedFiles}
         rowKey="fullName"
         loading={loading || busy}
         error={Boolean(error)}
       />
+
+      {!loading && (
+        <div className={styles["file-archive-pagination"]}>
+          <Pagination
+            total={filteredFiles.length}
+            currentPage={currentPage}
+            pageSize={FILE_ARCHIVE_PAGE_SIZE}
+            onChange={setPage}
+          />
+        </div>
+      )}
 
       <ConfirmModal
         open={deleteFile !== null}
