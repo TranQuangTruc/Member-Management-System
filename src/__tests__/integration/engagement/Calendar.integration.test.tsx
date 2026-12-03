@@ -340,11 +340,13 @@ async function openDetail(kind: EventType = "meeting", title = titleFor(kind)) {
 }
 async function openEdit(kind: EventType = "meeting") {
   const dialog = await openDetail(kind);
-  await userEvent.click(
+  // Bọc microtask đọc cache của CalendarEdit trong act ngay sau click điều hướng.
+  userEvent.click(
     within(dialog).getByRole("button", { hidden: true, name: "Chỉnh sửa" }),
   );
-  // Đợi effect đọc cache sau khi router chuyển sang trang sửa.
-  await act(() => Promise.resolve());
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
   await screen.findByRole(
     "heading",
     {
@@ -877,6 +879,8 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     expect(
       await screen.findByRole("status", {}, { timeout: 5000 }),
     ).toHaveTextContent("Đã thêm");
+    await waitFor(() => expect(api.posts).toHaveLength(1), { timeout: 5000 });
+    await screen.findByLabelText("Tháng", {}, { timeout: 5000 });
     expect(api.posts[0].meetingOptions).toEqual(["valid@example.test"]);
   });
 
@@ -940,6 +944,11 @@ describe("IT-CAL-02 – tạo lịch qua form, service và MSW", () => {
     expect(
       await screen.findByRole("status", {}, { timeout: 5000 }),
     ).toHaveTextContent("Đã thêm");
+    await waitFor(
+      () => expect(router.state.location.pathname).toBe("/calendar/meetings"),
+      { timeout: 5000 },
+    );
+    await screen.findByLabelText("Tháng", {}, { timeout: 5000 });
     expect(api.posts[0].meetingOptions).toEqual(
       Array.from({ length: 6 }, (_, index) => makeMember(index + 1).loginCode),
     );
@@ -1065,6 +1074,13 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
       expect(
         await screen.findByRole("status", {}, { timeout: 5000 }),
       ).toHaveTextContent("Cập nhật thất bại");
+      await waitFor(
+        () =>
+          expect(
+            screen.getByRole("button", { hidden: true, name: "Cập nhật" }),
+          ).toBeEnabled(),
+        { timeout: 5000 },
+      );
       expect(router.state.location.pathname).toBe(
         "/calendar/meetings/901/edit",
       );
@@ -1158,7 +1174,10 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
       expect(
         await screen.findByRole("status", {}, { timeout: 5000 }),
       ).toHaveTextContent("Hủy lịch thất bại");
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      await waitFor(
+        () => expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+        { timeout: 5000 },
+      );
       expect(router.state.location.pathname).toBe(
         "/calendar/meetings/901/edit",
       );
@@ -1229,6 +1248,7 @@ describe("IT-CAL-02 – chỉnh sửa, hủy lịch và cache", () => {
     expect(api.store.get(901)?.meetingTitle).toBe("Dữ liệu mới phải được giữ");
     await act(async () => {
       await router.navigate("/calendar/meetings/901/edit");
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     // Regression: cacheMeeting chỉ được gọi từ modal, PUT không cập nhật/xóa cache.
     expect(

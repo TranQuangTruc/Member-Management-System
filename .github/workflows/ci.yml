@@ -38,13 +38,12 @@ jobs:
       # 5. Kiểm tra quy chuẩn mã nguồn (ESLint)
       - name: Linting
         run: npm run lint
-      # 6. Chạy Unit Test
-      - name: Run unit tests
+      # 6. Chạy kiểm thử (Unit & Integration Test)
+      - name: Run tests
         run: npm run test:ci
       # 7. Kiểm tra đóng gói Production
       - name: Build project
         env:
-          # Tùy chọn: nếu dự án còn warning ESLint nhưng muốn cho build qua, đặt CI=false
-          # Nếu muốn kỷ luật code nghiêm ngặt 100% không warning, hãy bỏ dòng env này
-          CI: false
+          # Coi mọi warning ESLint/webpack là lỗi khi build để đảm bảo code sạch warning
+          CI: true
         run: npm run build

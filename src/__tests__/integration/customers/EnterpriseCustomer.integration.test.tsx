@@ -248,109 +248,119 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
   // BỔ SUNG: Edge Case & Error Handling (API 400 / 500)
   // =========================================================================
   test("IT-ENT-02 (Edge Case): Báo lỗi rõ khi tạo doanh nghiệp trùng Mã đăng nhập (API 400)", async () => {
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers/enterprise", "/customers/enterprise/new"],
-      fullEnterpriseUser,
-    );
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers/enterprise", "/customers/enterprise/new"],
+        fullEnterpriseUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
+      ).toBeVisible();
 
-    await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "DN001");
-    await userEvent.type(
-      screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
-      "Công ty Trùng Mã DN001",
-    );
-    await userEvent.type(
-      screen.getByLabelText(/Địa chỉ trụ sở chính/i),
-      "123 Nguyễn Văn Cừ, Quận 5, TP.HCM",
-    );
+      await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "DN001");
+      await userEvent.type(
+        screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
+        "Công ty Trùng Mã DN001",
+      );
+      await userEvent.type(
+        screen.getByLabelText(/Địa chỉ trụ sở chính/i),
+        "123 Nguyễn Văn Cừ, Quận 5, TP.HCM",
+      );
 
-    const phoneInputs = screen.getAllByLabelText(/Số điện thoại/i);
-    const emailInputs = screen.getAllByLabelText(/Email/i);
-    const fullNameInputs = screen.getAllByLabelText(/Họ và tên/i);
-    const positionInputs = screen.getAllByLabelText(/Chức vụ/i);
+      const phoneInputs = screen.getAllByLabelText(/Số điện thoại/i);
+      const emailInputs = screen.getAllByLabelText(/Email/i);
+      const fullNameInputs = screen.getAllByLabelText(/Họ và tên/i);
+      const positionInputs = screen.getAllByLabelText(/Chức vụ/i);
 
-    await userEvent.type(phoneInputs[0], "02838123456");
-    await userEvent.type(emailInputs[0], "dup@dn001.vn");
-    await userEvent.type(emailInputs[1], "ceo.dup@dn001.vn");
-    await userEvent.type(
-      fullNameInputs[fullNameInputs.length - 1],
-      "Nguyễn Trùng Mã",
-    );
-    await userEvent.type(
-      positionInputs[positionInputs.length - 1],
-      "Giám đốc",
-    );
-    await userEvent.type(phoneInputs[phoneInputs.length - 1], "0909111222");
-    await userEvent.type(emailInputs[emailInputs.length - 1], "contact@dn001.vn");
+      await userEvent.type(phoneInputs[0], "02838123456");
+      await userEvent.type(emailInputs[0], "dup@dn001.vn");
+      await userEvent.type(emailInputs[1], "ceo.dup@dn001.vn");
+      await userEvent.type(
+        fullNameInputs[fullNameInputs.length - 1],
+        "Nguyễn Trùng Mã",
+      );
+      await userEvent.type(
+        positionInputs[positionInputs.length - 1],
+        "Giám đốc",
+      );
+      await userEvent.type(phoneInputs[phoneInputs.length - 1], "0909111222");
+      await userEvent.type(emailInputs[emailInputs.length - 1], "contact@dn001.vn");
 
-    const maleRadios = screen.getAllByRole("radio", { name: "Nam" });
-    await userEvent.click(maleRadios[maleRadios.length - 1]);
+      const maleRadios = screen.getAllByRole("radio", { name: "Nam" });
+      await userEvent.click(maleRadios[maleRadios.length - 1]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    expect(await screen.findByRole("status")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/customers/enterprise/new");
+      expect(await screen.findByRole("status")).toBeVisible();
+      expect(router.state.location.pathname).toBe("/customers/enterprise/new");
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 
   test("IT-ENT-02 (Error Handling): Báo lỗi rõ khi API tạo doanh nghiệp gặp sự cố Server 500", async () => {
-    server.use(
-      http.post("/api/EnterpriseCustomer", () => {
-        return HttpResponse.json(
-          { message: "Internal Server Error" },
-          { status: 500 },
-        );
-      }),
-    );
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.post("/api/EnterpriseCustomer", () => {
+          return HttpResponse.json(
+            { message: "Internal Server Error" },
+            { status: 500 },
+          );
+        }),
+      );
 
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers/enterprise", "/customers/enterprise/new"],
-      fullEnterpriseUser,
-    );
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers/enterprise", "/customers/enterprise/new"],
+        fullEnterpriseUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Thêm Khách hàng" }),
+      ).toBeVisible();
 
-    await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "DN500ERR");
-    await userEvent.type(
-      screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
-      "Công ty Lỗi Server 500",
-    );
-    await userEvent.type(
-      screen.getByLabelText(/Địa chỉ trụ sở chính/i),
-      "456 Lê Lợi, Quận 1, TP.HCM",
-    );
+      await userEvent.type(screen.getByLabelText(/Mã đăng nhập/i), "DN500ERR");
+      await userEvent.type(
+        screen.getByLabelText(/Tên doanh nghiệp \(Tiếng Việt\)/i),
+        "Công ty Lỗi Server 500",
+      );
+      await userEvent.type(
+        screen.getByLabelText(/Địa chỉ trụ sở chính/i),
+        "456 Lê Lợi, Quận 1, TP.HCM",
+      );
 
-    const phoneInputs = screen.getAllByLabelText(/Số điện thoại/i);
-    const emailInputs = screen.getAllByLabelText(/Email/i);
-    const fullNameInputs = screen.getAllByLabelText(/Họ và tên/i);
-    const positionInputs = screen.getAllByLabelText(/Chức vụ/i);
+      const phoneInputs = screen.getAllByLabelText(/Số điện thoại/i);
+      const emailInputs = screen.getAllByLabelText(/Email/i);
+      const fullNameInputs = screen.getAllByLabelText(/Họ và tên/i);
+      const positionInputs = screen.getAllByLabelText(/Chức vụ/i);
 
-    await userEvent.type(phoneInputs[0], "02838654321");
-    await userEvent.type(emailInputs[0], "err500@dn.vn");
-    await userEvent.type(emailInputs[1], "ceo.err500@dn.vn");
-    await userEvent.type(
-      fullNameInputs[fullNameInputs.length - 1],
-      "Trần Lỗi Mạng",
-    );
-    await userEvent.type(
-      positionInputs[positionInputs.length - 1],
-      "Trưởng phòng",
-    );
-    await userEvent.type(phoneInputs[phoneInputs.length - 1], "0909333444");
-    await userEvent.type(emailInputs[emailInputs.length - 1], "c500@dn.vn");
+      await userEvent.type(phoneInputs[0], "02838654321");
+      await userEvent.type(emailInputs[0], "err500@dn.vn");
+      await userEvent.type(emailInputs[1], "ceo.err500@dn.vn");
+      await userEvent.type(
+        fullNameInputs[fullNameInputs.length - 1],
+        "Trần Lỗi Mạng",
+      );
+      await userEvent.type(
+        positionInputs[positionInputs.length - 1],
+        "Trưởng phòng",
+      );
+      await userEvent.type(phoneInputs[phoneInputs.length - 1], "0909333444");
+      await userEvent.type(emailInputs[emailInputs.length - 1], "c500@dn.vn");
 
-    const femaleRadios = screen.getAllByRole("radio", { name: "Nữ" });
-    await userEvent.click(femaleRadios[femaleRadios.length - 1]);
+      const femaleRadios = screen.getAllByRole("radio", { name: "Nữ" });
+      await userEvent.click(femaleRadios[femaleRadios.length - 1]);
 
-    await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
+      await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    expect(await screen.findByRole("status")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/customers/enterprise/new");
+      expect(await screen.findByRole("status")).toBeVisible();
+      expect(router.state.location.pathname).toBe("/customers/enterprise/new");
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 });

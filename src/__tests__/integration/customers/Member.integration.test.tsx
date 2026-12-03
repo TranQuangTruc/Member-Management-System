@@ -206,57 +206,67 @@ describe("Ban chấp hành Integration (IT-BCH-01, IT-BCH-02)", () => {
   // BỔ SUNG: Error Handling (API 500)
   // =========================================================================
   test("IT-BCH-01 (Error Handling): Hiển thị trạng thái lỗi khi API danh sách BCH trả về 500", async () => {
-    server.use(
-      http.get("/api/Member/members/:memberType/:statusParam", () => {
-        return HttpResponse.json(
-          { message: "Internal Server Error" },
-          { status: 500 },
-        );
-      }),
-    );
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.get("/api/Member/members/:memberType/:statusParam", () => {
+          return HttpResponse.json(
+            { message: "Internal Server Error" },
+            { status: 500 },
+          );
+        }),
+      );
 
-    mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers"],
-      fullCommitteeUser,
-    );
+      mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers"],
+        fullCommitteeUser,
+      );
 
-    expect(
-      await screen.findByText(
-        "Không thể tải danh sách ban chấp hành. Vui lòng thử lại!",
-      ),
-    ).toBeVisible();
+      expect(
+        await screen.findByText(
+          "Không thể tải danh sách ban chấp hành. Vui lòng thử lại!",
+        ),
+      ).toBeVisible();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 
   test("IT-BCH-02 (Error Handling): Báo lỗi rõ khi API cập nhật BCH gặp sự cố Server 500", async () => {
-    server.use(
-      http.put("/api/Member/:loginCode", () => {
-        return HttpResponse.json(
-          { message: "Internal Server Error" },
-          { status: 500 },
-        );
-      }),
-    );
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      server.use(
+        http.put("/api/Member/:loginCode", () => {
+          return HttpResponse.json(
+            { message: "Internal Server Error" },
+            { status: 500 },
+          );
+        }),
+      );
 
-    const { router } = mountMainLayoutRoutes(
-      customerPartnerRoutes,
-      ["/customers", "/customers/committee-members/BCH01/edit"],
-      fullCommitteeUser,
-    );
+      const { router } = mountMainLayoutRoutes(
+        customerPartnerRoutes,
+        ["/customers", "/customers/committee-members/BCH01/edit"],
+        fullCommitteeUser,
+      );
 
-    expect(
-      await screen.findByRole("heading", { name: "Chỉnh sửa ban chấp hành" }),
-    ).toBeVisible();
+      expect(
+        await screen.findByRole("heading", { name: "Chỉnh sửa ban chấp hành" }),
+      ).toBeVisible();
 
-    const nameInput = screen.getByLabelText(/Họ và tên/i);
-    await userEvent.clear(nameInput);
-    await userEvent.type(nameInput, "BCH Lỗi Server");
+      const nameInput = screen.getByLabelText(/Họ và tên/i);
+      await userEvent.clear(nameInput);
+      await userEvent.type(nameInput, "BCH Lỗi Server");
 
-    await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
+      await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
-    expect(await screen.findByRole("status")).toBeVisible();
-    expect(router.state.location.pathname).toBe(
-      "/customers/committee-members/BCH01/edit",
-    );
+      expect(await screen.findByRole("status")).toBeVisible();
+      expect(router.state.location.pathname).toBe(
+        "/customers/committee-members/BCH01/edit",
+      );
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 });

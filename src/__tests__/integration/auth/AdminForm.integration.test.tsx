@@ -13,6 +13,7 @@ import {
 } from "../../../utils/testIntegration";
 
 jest.mock("react-router-dom", () => jest.requireActual("react-router"));
+jest.setTimeout(15000);
 
 setupMswServer();
 
@@ -285,6 +286,7 @@ describe("Form tài khoản: thêm mới - hiển thị và kiểm tra dữ li�
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(ACCOUNTS_PATH),
     );
+    await screen.findByRole("cell", { name: ADMIN.userName });
   });
 });
 
@@ -313,7 +315,7 @@ describe("Form tài khoản: thêm mới - lưu", () => {
 
   test("chọn Ngưng hoạt động thì tài khoản mới được lưu ở trạng thái ngưng", async () => {
     const username = uniqueUsername();
-    setupForm(CREATE_PERMS, `${ACCOUNTS_PATH}/create`);
+    const { router } = setupForm(CREATE_PERMS, `${ACCOUNTS_PATH}/create`);
     await screen.findByRole("button", { name: "Thêm" });
 
     await fillCreateForm(username);
@@ -321,6 +323,10 @@ describe("Form tài khoản: thêm mới - lưu", () => {
     clickSave();
 
     await screen.findByText("Thêm tài khoản thành công");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(ACCOUNTS_PATH),
+    );
+    await screen.findByRole("cell", { name: ADMIN.userName });
     expect(await fetchAccount(username)).toMatchObject({ isActive: false });
   });
 
@@ -370,16 +376,21 @@ describe("Form tài khoản: thêm mới - lưu", () => {
   });
 
   test("bấm Thêm nhiều lần liên tiếp chỉ tạo một tài khoản", async () => {
+    const username = uniqueUsername();
     const posts = countPosts();
-    setupForm(CREATE_PERMS, `${ACCOUNTS_PATH}/create`);
+    const { router } = setupForm(CREATE_PERMS, `${ACCOUNTS_PATH}/create`);
     await screen.findByRole("button", { name: "Thêm" });
-    await fillCreateForm(uniqueUsername());
+    await fillCreateForm(username);
 
     clickSave();
     clickSave("Đang thêm...");
     clickSave("Đang thêm...");
 
     await screen.findByText("Thêm tài khoản thành công");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(ACCOUNTS_PATH),
+    );
+    await screen.findByRole("cell", { name: ADMIN.userName });
     expect(posts).toHaveLength(1);
   });
 });
@@ -477,6 +488,7 @@ describe("Form tài khoản: xem chi tiết", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(ACCOUNTS_PATH),
     );
+    await screen.findByRole("cell", { name: ADMIN.userName });
   });
 
   test("tài khoản không tồn tại hiện thông báo không tìm thấy và nút Quay lại", async () => {
@@ -496,6 +508,7 @@ describe("Form tài khoản: xem chi tiết", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(ACCOUNTS_PATH),
     );
+    await screen.findByRole("cell", { name: ADMIN.userName });
   });
 
   test("có quyền 14.3 bấm Chỉnh sửa chuyển sang trang sửa", async () => {
@@ -567,13 +580,22 @@ describe("Form tài khoản: chỉnh sửa", () => {
 
   test("chuyển tài khoản sang Ngưng hoạt động và lưu thì trạng thái được cập nhật", async () => {
     const account = await seedAccount({ isActive: true });
-    setupForm(EDIT_PERMS, accountPath(account.userName, "/edit"));
+    const { router } = setupForm(
+      EDIT_PERMS,
+      accountPath(account.userName, "/edit"),
+    );
     await waitForEditForm();
 
     userEvent.click(screen.getByRole("radio", { name: "Ngưng hoạt động" }));
     clickSave("Lưu");
 
     await screen.findByText("Cập nhật thông tin tài khoản thành công!");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        accountPath(account.userName),
+      ),
+    );
+    expect(await screen.findByText("Tài Khoản Kiểm Thử")).toBeVisible();
     expect(await fetchAccount(account.userName)).toMatchObject({
       isActive: false,
     });
@@ -581,12 +603,21 @@ describe("Form tài khoản: chỉnh sửa", () => {
 
   test("để trống mật khẩu khi lưu thì không gửi mật khẩu và giữ nguyên mật khẩu cũ", async () => {
     const account = await seedAccount({ password: "MatKhauCu@2026" });
-    setupForm(EDIT_PERMS, accountPath(account.userName, "/edit"));
+    const { router } = setupForm(
+      EDIT_PERMS,
+      accountPath(account.userName, "/edit"),
+    );
     await waitForEditForm();
 
     clickSave("Lưu");
 
     await screen.findByText("Cập nhật thông tin tài khoản thành công!");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        accountPath(account.userName),
+      ),
+    );
+    expect(await screen.findByText("Tài Khoản Kiểm Thử")).toBeVisible();
     expect(await fetchAccount(account.userName)).toMatchObject({
       password: "MatKhauCu@2026",
     });
@@ -594,7 +625,10 @@ describe("Form tài khoản: chỉnh sửa", () => {
 
   test("nhập mật khẩu mới hợp lệ thì mật khẩu được đổi", async () => {
     const account = await seedAccount({ password: "MatKhauCu@2026" });
-    setupForm(EDIT_PERMS, accountPath(account.userName, "/edit"));
+    const { router } = setupForm(
+      EDIT_PERMS,
+      accountPath(account.userName, "/edit"),
+    );
     await waitForEditForm();
 
     userEvent.type(
@@ -608,6 +642,12 @@ describe("Form tài khoản: chỉnh sửa", () => {
     clickSave("Lưu");
 
     await screen.findByText("Cập nhật thông tin tài khoản thành công!");
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        accountPath(account.userName),
+      ),
+    );
+    expect(await screen.findByText("Tài Khoản Kiểm Thử")).toBeVisible();
     expect(await fetchAccount(account.userName)).toMatchObject({
       password: NEW_PASSWORD,
     });
