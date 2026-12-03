@@ -8,6 +8,7 @@ import inputStyles from "../../components/Input/Input.module.css";
 import { useAuth } from "../../context/AuthContext";
 import { getMyProfile, updateMyProfile } from "../../services/apiAuth";
 import { isAbortError } from "../../services/apiHelper";
+import { toast } from "../../utils/toast";
 import {
   validatePhone,
   validatePassword,
@@ -101,6 +102,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       .catch((err) => {
         if (isAbortError(err) || controller.signal.aborted) return;
         console.error("Không thể tải hồ sơ cá nhân:", err);
+        toast.error("Không thể tải hồ sơ cá nhân. Vui lòng thử lại!");
       });
 
     return () => controller.abort();
@@ -156,7 +158,7 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
         phone: formData.phone.trim(),
         roleId: savedData.roleId,
         isActive: savedData.isActive,
-        ...(newPassword.trim() ? { newPassword: newPassword.trim() } : {}),
+        ...(newPassword.trim() ? { newPassword } : {}),
         ...(avatarFile ? { avatarImage: avatarFile } : {}),
       });
       const nextData: ProfileData = {
