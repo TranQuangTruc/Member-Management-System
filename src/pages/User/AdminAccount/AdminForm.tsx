@@ -366,7 +366,9 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       setSavedAvatar(updatedAvatar);
       setAvatarFile(undefined);
       setErrors({});
-      navigate(`${ACCOUNT_PATH}/${encodeURIComponent(updatedAccount.username)}`);
+      navigate(
+        `${ACCOUNT_PATH}/${encodeURIComponent(updatedAccount.username)}`,
+      );
     } catch (err) {
       console.error("Lỗi cập nhật tài khoản:", err);
     } finally {
@@ -561,6 +563,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                     <input
                       ref={fileInputRef}
                       id="admin-avatar"
+                      aria-label="Chọn ảnh đại diện"
                       className={styles.uploaderInput}
                       type="file"
                       accept="image/*"

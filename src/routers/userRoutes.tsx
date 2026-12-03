@@ -45,7 +45,7 @@ export const userRoutes: RouteObject[] = [
     ),
     handle: {
       breadcrumbs: [
-        { label: "Cài đặt", to: "/settings" },
+        { label: "Cài đặt", to: "/settings/categories" },
         { label: "Quản lý người dùng", to: "/settings/users" },
       ],
     },
@@ -58,7 +58,7 @@ export const userRoutes: RouteObject[] = [
           title: "Quản lý vai trò",
           actionType: "role",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             { label: "Quản lý vai trò", to: "/settings/users" },
           ],
@@ -76,7 +76,7 @@ export const userRoutes: RouteObject[] = [
           hideTabs: true,
           mode: "create",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             { label: "Quản lý vai trò", to: "/settings/users" },
             { label: "Thêm mới" },
@@ -95,7 +95,7 @@ export const userRoutes: RouteObject[] = [
           hideTabs: true,
           mode: "view",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             { label: "Quản lý vai trò", to: "/settings/users" },
             { label: "Chi tiết" },
@@ -114,7 +114,7 @@ export const userRoutes: RouteObject[] = [
           hideTabs: true,
           mode: "edit",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             { label: "Quản lý vai trò", to: "/settings/users" },
             { label: "Chỉnh sửa" },
@@ -134,7 +134,7 @@ export const userRoutes: RouteObject[] = [
           title: "Danh sách người dùng",
           actionType: "account",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             {
               label: "Tài khoản quản trị",
@@ -155,7 +155,7 @@ export const userRoutes: RouteObject[] = [
           hideTabs: true,
           mode: "create",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             {
               label: "Tài khoản quản trị",
@@ -177,7 +177,7 @@ export const userRoutes: RouteObject[] = [
           hideTabs: true,
           mode: "view",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             {
               label: "Tài khoản quản trị",
@@ -199,7 +199,7 @@ export const userRoutes: RouteObject[] = [
           hideTabs: true,
           mode: "edit",
           breadcrumbs: [
-            { label: "Cài đặt", to: "/settings" },
+            { label: "Cài đặt", to: "/settings/categories" },
             { label: "Quản lý người dùng", to: "/settings/users" },
             {
               label: "Tài khoản quản trị",

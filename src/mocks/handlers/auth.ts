@@ -25,7 +25,9 @@ const getCookieValue = (request: Request, name: string): string => {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : "";
 };
 
-const getAccountFromRequest = (request: Request): AdminAccountBackendDto | null => {
+const getAccountFromRequest = (
+  request: Request,
+): AdminAccountBackendDto | null => {
   const cookieToken = getCookieValue(request, COOKIE_NAME);
   const authHeader = request.headers.get("authorization") || "";
   const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
@@ -69,6 +71,18 @@ export const authHandlers = [
           fullName: null,
           permisions: null,
           message: "Sai tên đăng nhập hoặc mật khẩu",
+        },
+        { status: 401 },
+      );
+    }
+
+    if (foundAccount.isActive === false) {
+      return HttpResponse.json(
+        {
+          token: "",
+          fullName: null,
+          permisions: null,
+          message: "Tài khoản đã bị vô hiệu hóa",
         },
         { status: 401 },
       );
@@ -201,9 +215,7 @@ export const authHandlers = [
     await delay(100);
     const body = (await request.json()) as { email?: string };
     const email = (body.email || "").trim().toLowerCase();
-    const exists = authAccounts.some(
-      (a) => a.userName.toLowerCase() === email,
-    );
+    const exists = authAccounts.some((a) => a.userName.toLowerCase() === email);
     if (!exists) {
       return HttpResponse.json(
         { message: "Email không tồn tại trong hệ thống." },

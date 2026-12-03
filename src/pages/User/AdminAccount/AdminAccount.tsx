@@ -54,6 +54,7 @@ function AdminAccount() {
   const [selectedAccount, setSelectedAccount] =
     useState<AdminAccountModel | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const {
     page,
@@ -194,7 +195,8 @@ function AdminAccount() {
 
   // Xóa tài khoản qua API (dùng MSW khi BE chưa mở endpoint) và cập nhật trang hiện tại.
   const handleDeleteConfirm = async () => {
-    if (!selectedAccount) return;
+    if (!selectedAccount || deleting) return;
+    setDeleting(true);
     const deletedUsername = selectedAccount.username;
     try {
       await deleteAdminAccount(deletedUsername);
@@ -210,6 +212,7 @@ function AdminAccount() {
     } catch (err) {
       console.error("Lỗi xóa tài khoản:", err);
     } finally {
+      setDeleting(false);
       setShowDeleteModal(false);
       setSelectedAccount(null);
     }
@@ -365,6 +368,7 @@ function AdminAccount() {
         }" không?`}
         onCancel={handleDeleteCancel}
         onConfirm={handleDeleteConfirm}
+        loading={deleting}
       />
     </>
   );

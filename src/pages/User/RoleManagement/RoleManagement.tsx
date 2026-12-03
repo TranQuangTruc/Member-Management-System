@@ -32,6 +32,7 @@ function RoleManagement() {
   const [error, setError] = useState(false);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const { page, setPage, search, searchInput, setSearchInput } =
     useTableParams();
@@ -88,7 +89,8 @@ function RoleManagement() {
 
   // Xác nhận xóa vai trò qua API và cập nhật lại danh sách, phân trang.
   const handleDeleteConfirm = async () => {
-    if (!selectedRole) return;
+    if (!selectedRole || deleting) return;
+    setDeleting(true);
 
     try {
       await deleteRole(selectedRole.id);
@@ -104,6 +106,7 @@ function RoleManagement() {
     } catch (err) {
       console.error("Lỗi xóa vai trò:", err);
     } finally {
+      setDeleting(false);
       setShowDeleteModal(false);
       setSelectedRole(null);
     }
@@ -213,6 +216,7 @@ function RoleManagement() {
           setSelectedRole(null);
         }}
         onConfirm={handleDeleteConfirm}
+        loading={deleting}
       />
     </>
   );
