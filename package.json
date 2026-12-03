@@ -54,7 +54,7 @@
   "devDependencies": {
     "@types/lodash": "^4.17.27",
     "@types/qrcode": "^1.5.6",
-    "msw": "^2.8.7",
+    "msw": "2.8.7",
     "openapi-typescript-codegen": "^0.31.0",
     "undici": "^5.29.0",
     "yaml": "2.9.1"
@@ -66,7 +66,7 @@
   },
   "jest": {
     "transformIgnorePatterns": [
-      "node_modules/(?!(msw|@mswjs|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
+      "node_modules/(?!(msw|@mswjs|rettime|until-async|@bundled-es-modules|strict-event-emitter|outvariant|headers-polyfill|statuses|@open-draft)/)"
     ],
     "moduleNameMapper": {
       "^@bundled-es-modules/(.*)$": "<rootDir>/node_modules/@bundled-es-modules/$1/index-cjs.cjs",

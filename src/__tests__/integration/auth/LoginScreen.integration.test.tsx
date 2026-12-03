@@ -58,7 +58,8 @@ const trackAuthRequests = () => {
 };
 
 const typeCredentials = (email: string, password: string) => {
-  if (email) userEvent.type(screen.getByPlaceholderText("Tên đăng nhập"), email);
+  if (email)
+    userEvent.type(screen.getByPlaceholderText("Tên đăng nhập"), email);
   if (password)
     userEvent.type(screen.getByPlaceholderText("Mật khẩu"), password);
 };
@@ -76,9 +77,12 @@ const readStoredUser = (storage: Storage) => {
   return raw ? JSON.parse(raw) : null;
 };
 
-// Cookie do msw giữ trong bộ nhớ Node, localStorage.clear() của helper không xóa được.
-afterEach(() => {
-  cookieStore.removeAllCookiesSync();
+// Cookie phiên do msw giữ riêng, localStorage.clear() của helper không xóa được nên cho hết hạn bằng Max-Age=0.
+afterEach(async () => {
+  await cookieStore.setCookie(
+    "alta_access_token=; Path=/; Max-Age=0",
+    window.location.origin,
+  );
   server.events.removeAllListeners();
   jest.restoreAllMocks();
 });
@@ -407,7 +411,10 @@ describe("Đăng nhập: trạng thái gửi và bàn phím", () => {
   test("Enter ở ô mật khẩu gửi form đăng nhập", async () => {
     await setupLoginForm();
 
-    userEvent.type(screen.getByPlaceholderText("Tên đăng nhập"), ADMIN.userName);
+    userEvent.type(
+      screen.getByPlaceholderText("Tên đăng nhập"),
+      ADMIN.userName,
+    );
     userEvent.type(
       screen.getByPlaceholderText("Mật khẩu"),
       `${ADMIN.password}{enter}`,
