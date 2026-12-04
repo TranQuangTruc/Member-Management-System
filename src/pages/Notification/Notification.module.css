@@ -143,9 +143,9 @@
     align-self: flex-start;
     order: 1;
     box-sizing: border-box;
-    height: calc(44px * var(--s));
-    min-height: calc(44px * var(--s));
-    max-height: calc(44px * var(--s));
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
   }
 
   .page :global(.frame) {

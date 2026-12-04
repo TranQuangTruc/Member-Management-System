@@ -156,3 +156,27 @@
     transition: none;
   }
 }
+
+@media screen and (max-width: 767px) {
+  .filter-wrapper {
+    gap: var(--sp-04);
+  }
+
+  .filter-label {
+    font-size: var(--fs-14);
+  }
+
+  .filter-select-wrapper {
+    height: 36px;
+  }
+
+  .filter-select {
+    padding: 0 var(--sp-10);
+    font-size: var(--fs-14);
+  }
+
+  .filter-icon {
+    width: calc(20px * var(--s));
+    height: calc(20px * var(--s));
+  }
+}

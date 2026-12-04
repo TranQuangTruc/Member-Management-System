@@ -130,18 +130,36 @@
   .toolbarArea {
     flex-direction: column;
     align-items: stretch;
+    margin: var(--sp-12) 0;
+    gap: var(--sp-10);
   }
 
   .searchWrapper {
     order: -1;
     flex: none;
     width: 100%;
+    gap: var(--sp-04);
+  }
+
+  .searchField {
+    height: 36px;
+    padding: var(--sp-06) var(--sp-12) var(--sp-06) var(--sp-10);
+  }
+
+  .searchInput,
+  .searchInput::placeholder {
+    font-size: var(--fs-14);
+  }
+
+  .searchIcon {
+    width: calc(18px * var(--s));
   }
 
   .filters {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
+    gap: var(--sp-08);
   }
 
   .filterItem {
