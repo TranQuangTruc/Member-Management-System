@@ -42,7 +42,17 @@ Chỉnh trong `.env.local`:
 
 Có thể bật/tắt riêng từng phân hệ trong `.env.local` (xem `.env.example`).
 
-### Tài khoản đăng nhập mẫu (khi bật Mock)
+### Tài khoản đăng nhập mẫu
+
+**Khi gọi Backend (DB thật):**
+
+| Email | Mật khẩu | Vai trò |
+| :--- | :--- | :--- |
+| `admin@hca.com.vn` | `admin123!` | Toàn quyền |
+| `quantri@hca.com.vn` | `admin123!` | Toàn quyền |
+| `vophuongnghi@gmail.com` | `abc123!` | Chỉ xem |
+
+**Khi bật Mock (MSW):**
 
 | Email | Mật khẩu | Vai trò |
 | :--- | :--- | :--- |
@@ -58,7 +68,7 @@ Có thể bật/tắt riêng từng phân hệ trong `.env.local` (xem `.env.exa
 | :--- | :--- |
 | `npm start` | Chạy môi trường dev tại `:3000` |
 | `npm test` | Chạy test ở chế độ watch |
-| `npm run test:ci` | Chạy toàn bộ unit test & integration test một lần (120 suites / 4,722 tests) |
+| `npm run test:ci` | Chạy toàn bộ unit test & integration test một lần (123 suites / 4,743 tests) |
 | `npm run type-check` | Kiểm tra lỗi TypeScript |
 | `npm run lint` | Kiểm tra ESLint |
 | `npm run build` | Đóng gói bản production ra thư mục `build/` |

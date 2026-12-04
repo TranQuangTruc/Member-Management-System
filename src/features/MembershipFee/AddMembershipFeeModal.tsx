@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Button from "../../components/Button/Button";
 import Checkbox from "../../components/Checkbox/Checkbox";
 import Input from "../../components/Input/Input";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import MemberSelect, { type MemberOption } from "../Sponsor/MemberSelect";
 import calendarIcon from "../../assets/icons/Calendar.svg";
 import type {
@@ -224,9 +225,10 @@ const AddMembershipFeeForm = ({
             onClick={handleClose}
           />
           <Button
-            text={isSubmitting ? "Đang thêm..." : "Thêm"}
+            text="Thêm"
             onClick={handleSubmit}
-            disabled={isSubmitting || isLoadingYears}
+            loading={isSubmitting}
+            disabled={isLoadingYears}
           />
         </>
       }
@@ -278,9 +280,11 @@ const AddMembershipFeeForm = ({
             <legend className={styles.label}>Hội phí</legend>
 
             {isLoadingYears && (
-              <p className={styles.muted}>
-                Đang tải danh sách năm chưa đóng...
-              </p>
+              <LoadingState
+                variant="inline"
+                size="sm"
+                text="Đang tải danh sách năm chưa đóng..."
+              />
             )}
 
             {!isLoadingYears &&

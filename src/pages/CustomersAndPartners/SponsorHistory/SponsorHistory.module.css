@@ -228,10 +228,20 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .container {
-    padding: var(--sp-12);
-    border-radius: var(--r-08);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
+  }
+
+  .tableContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .title {
@@ -241,6 +251,18 @@
   .summaryCard {
     width: 100%;
     padding: var(--sp-12);
+  }
+
+  .statusActions {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
+  }
+
+  .statusActions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }
 

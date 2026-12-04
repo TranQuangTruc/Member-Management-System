@@ -21,6 +21,7 @@ import {
   getCountSponsor,
   getListSponsor,
 } from "../../services/apiSponsor";
+import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type {
   SponsorCustomer,
@@ -84,6 +85,8 @@ const Sponsor = () => {
   const [selectedDeleteId, setSelectedDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
+  const [exporting, setExporting] = useState(false);
+  const exportingRef = useRef(false);
   const pageActive = useRef(false);
   const sponsors = mapSponsorList(records, customers);
   const selectedRecord = sponsors.find(
@@ -125,7 +128,14 @@ const Sponsor = () => {
           cacheCustomer({ code: lookupCode, name: profile.fullName ?? "", email: profile.email ?? "" });
         }
       } catch (requestError) {
-        if (!controller.signal.aborted && !(requestError instanceof Error && requestError.message === "Không thể lấy thông tin profile")) {
+        if (
+          !controller.signal.aborted &&
+          !isAbortError(requestError) &&
+          !(
+            requestError instanceof Error &&
+            requestError.message === "Không thể lấy thông tin profile"
+          )
+        ) {
           toast.error(
             getErrorMessage(
               requestError,
@@ -160,7 +170,7 @@ const Sponsor = () => {
           setRecords(response);
         }
       } catch (requestError) {
-        if (!signal.aborted) {
+        if (!signal.aborted && !isAbortError(requestError)) {
           const message = getErrorMessage(
             requestError,
             "Không thể tải danh sách tài trợ. Vui lòng thử lại!",
@@ -194,13 +204,9 @@ const Sponsor = () => {
           setTotalAmount(response.sum ?? null);
         }
       } catch (requestError) {
-        if (!signal.aborted) {
-          toast.error(
-            getErrorMessage(
-              requestError,
-              "Không thể tải số lượng tài trợ. Vui lòng thử lại!",
-            ),
-          );
+        if (!signal.aborted && !isAbortError(requestError)) {
+          setTotal(null);
+          setTotalAmount(null);
         }
       }
     },
@@ -228,8 +234,11 @@ const Sponsor = () => {
 
   // Xuất toàn bộ tài trợ theo bộ lọc hiện tại, không phụ thuộc trang đang xem.
   const handleExport = useCallback(async () => {
-    if (!canRead) return;
-    await exportTableCsv<SponsorRecord>({
+    if (!canRead || exportingRef.current) return;
+    exportingRef.current = true;
+    if (pageActive.current) setExporting(true);
+    try {
+      await exportTableCsv<SponsorRecord>({
       filename: `danh-sach-tai-tro-${date}.csv`,
       headers: [
         "STT",
@@ -264,7 +273,11 @@ const Sponsor = () => {
           record.date ?? "",
         ];
       },
-    });
+      });
+    } finally {
+      exportingRef.current = false;
+      if (pageActive.current) setExporting(false);
+    }
   }, [canRead, memberCode, from, to, search, customers]);
 
   useEffect(() => {
@@ -279,11 +292,12 @@ const Sponsor = () => {
       actions.push({
         type: "export",
         text: "Xuất file (.csv)",
+        loading: exporting,
         onClick: handleExport,
       });
     setActions(actions);
     return () => setActions([]);
-  }, [setActions, handleExport, canAdd, canRead]);
+  }, [setActions, handleExport, canAdd, canRead, exporting]);
 
   // Chỉ đóng form và tải lại danh sách sau khi POST thành công.
   const handleAdd = async (input: FormData) => {
@@ -424,6 +438,7 @@ const Sponsor = () => {
               <button
                 type="button"
                 className={styles.iconButton}
+                disabled={deleting}
                 aria-label={"Xóa tài trợ " + record.id}
                 onClick={() => setSelectedDeleteId(record.id)}
               >
@@ -500,11 +515,8 @@ const Sponsor = () => {
       {createPortal(
         <ConfirmModal
           open={canDelete && selectedDeleteId !== null}
-          message={
-            deleting
-              ? "Đang xóa tài trợ..."
-              : "Bạn chắc chắn muốn xóa tài trợ này?"
-          }
+          loading={deleting}
+          message="Bạn chắc chắn muốn xóa tài trợ này?"
           onCancel={() => {
             if (!deletingRef.current) setSelectedDeleteId(null);
           }}

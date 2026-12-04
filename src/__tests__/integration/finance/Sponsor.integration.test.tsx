@@ -564,18 +564,17 @@ describe("Sponsor Integration (IT-SPON-01, IT-SPON-02)", () => {
         "/api/Sponsor/admin/:from/:to/:memberCode/:page/:size",
         () => new HttpResponse(null, { status: 500 }),
       ),
-      http.get("/api/Sponsor/admin/count/:from/:to/:memberCode", () =>
-        HttpResponse.json(0),
+      http.get(
+        "/api/Sponsor/admin/count/:from/:to/:memberCode",
+        () => new HttpResponse(null, { status: 500 }),
       ),
     );
     setupSponsorApp(["9.1", "9.2", "9.3"], false);
-    expect(
-      (
-        await screen.findAllByText(
-          /tải danh sách tài trợ|Lấy danh sách tài trợ/i,
-        )
-      ).length,
-    ).toBeGreaterThan(0);
+    const toasts = await screen.findAllByRole("status");
+    expect(toasts).toHaveLength(1);
+    expect(toasts[0]).toHaveTextContent(
+      /tải danh sách tài trợ|Lấy danh sách tài trợ/i,
+    );
   });
 
   test("IT-SPON-01 (RBAC granular): không có 9.1 báo không có quyền; tách lẻ 9.1+9.2 và 9.1+9.3", async () => {

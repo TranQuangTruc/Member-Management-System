@@ -375,6 +375,7 @@ const SponsorForm = ({
             label="Đơn giá"
             required
             type="number"
+            inputMode="decimal"
             placeholder="Nhập đơn giá"
             value={values.unitPrice}
             readOnly={pending}
@@ -386,6 +387,7 @@ const SponsorForm = ({
             label="Số lượng"
             required
             type="number"
+            inputMode="numeric"
             placeholder="Nhập số lượng"
             value={values.quantity}
             readOnly={pending}

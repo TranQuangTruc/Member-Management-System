@@ -4,6 +4,7 @@ import type { SponsorSearchRecord as MemberOption } from "../../types/typesDonat
 import { getErrorMessage } from "../../utils/errorMessage";
 import { toast } from "../../utils/toast";
 import selectStyles from "../../components/Select/Select.module.css";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import styles from "./MemberSelect.module.css";
 
 export type { SponsorSearchRecord as MemberOption } from "../../types/typesDonation";
@@ -207,7 +208,13 @@ const MemberSelect = ({ memberType, value, selected, onChange, label, placeholde
                 {labelOf(member)}
               </button>
             ))}
-            {loading && <div className={selectStyles["select-empty"]} role="status">Đang tải thành viên...</div>}
+            {loading && (
+              <LoadingState
+                variant="inline"
+                size="sm"
+                text="Đang tải thành viên..."
+              />
+            )}
             {!loading && error && (
               <div className={selectStyles["select-empty"]}>
                 Không thể tải danh sách.
