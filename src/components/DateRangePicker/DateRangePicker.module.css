@@ -261,29 +261,6 @@
   cursor: default;
 }
 
-@media (max-width: 767px) {
-  .dateFilter {
-    gap: var(--sp-04);
-  }
-
-  .dateFilterLabel {
-    font-size: var(--fs-14);
-  }
-
-  .datePicker {
-    height: 36px;
-    padding: var(--sp-06) var(--sp-10);
-  }
-
-  .dateText {
-    font-size: var(--fs-14);
-  }
-
-  .dateArrow {
-    margin-top: 10px;
-  }
-}
-
 @media (max-width: 600px) {
   .dateFilter {
     width: 100%;
@@ -293,6 +270,6 @@
     width: auto;
   }
   .datePicker {
-    padding: var(--sp-06) var(--sp-08);
+    padding: var(--sp-08);
   }
 }

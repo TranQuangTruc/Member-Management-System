@@ -39,19 +39,3 @@
   aspect-ratio: 1;
   flex-shrink: 0;
 }
-
-@media screen and (max-width: 767px) {
-  .search {
-    height: 36px;
-    padding: var(--sp-06) var(--sp-12) var(--sp-06) var(--sp-10);
-  }
-
-  .search-input,
-  .search-input::placeholder {
-    font-size: var(--fs-14);
-  }
-
-  .search-icon {
-    width: calc(18px * var(--s));
-  }
-}

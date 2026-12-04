@@ -29,9 +29,9 @@
     flex: 0 0 auto;
     align-self: stretch;
     box-sizing: border-box;
-    height: 36px;
-    min-height: 36px;
-    max-height: 36px;
+    height: calc(44px * var(--s));
+    min-height: calc(44px * var(--s));
+    max-height: calc(44px * var(--s));
   }
 }
 
