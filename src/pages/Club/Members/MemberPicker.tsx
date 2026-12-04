@@ -7,6 +7,7 @@ import Checkbox, {
 import Search from "../../../components/Search/Search";
 import Pagination from "../../../components/Pagination/Pagination";
 import Button from "../../../components/Button/Button";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import { useTableParams } from "../../../hooks/useTableParams";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
@@ -202,10 +203,9 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
 
   if (clubLoading)
     return (
-      <ClubNotice
-        title="Đang tải dữ liệu"
-        message="Đang tải thông tin câu lạc bộ."
-      />
+      <section className={`content ${styles["list-card"]}`}>
+        <LoadingState text="Đang tải thông tin câu lạc bộ..." />
+      </section>
     );
   if (clubError)
     return (

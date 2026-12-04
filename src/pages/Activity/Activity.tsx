@@ -89,6 +89,7 @@ const Activity = () => {
   const [pendingDelete, setPendingDelete] = useState<ActivityRecord | null>(
     null,
   );
+  const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
 
   // Lưu trạng thái trang & bộ lọc gắn với history entry hiện tại.
@@ -178,22 +179,26 @@ const Activity = () => {
   // Chỉ xóa hoạt động chưa diễn ra; gọi API rồi tải lại danh sách
   const confirmDelete = async () => {
     const target = pendingDelete;
-    setPendingDelete(null);
-    if (!target) return;
+    if (!target || deleting) return;
     if (getStatus(target) !== "upcoming") {
+      setPendingDelete(null);
       toast.error("Không thể xóa hoạt động đã bắt đầu.");
       return;
     }
+    setDeleting(true);
     try {
       await removeActivity(target);
+      setPendingDelete(null);
+      // Xóa dòng cuối của trang thì lùi về trang trước
+      setPage((current) =>
+        records.length === 1 && current > 1 ? current - 1 : current,
+      );
+      setReload((n) => n + 1);
     } catch {
-      return;
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
     }
-    // Xóa dòng cuối của trang thì lùi về trang trước
-    setPage((current) =>
-      records.length === 1 && current > 1 ? current - 1 : current,
-    );
-    setReload((n) => n + 1);
   };
 
   const columns: TableColumn<ActivityRow>[] = [
@@ -263,6 +268,7 @@ const Activity = () => {
                 <button
                   type="button"
                   className={styles["info-link"]}
+                  disabled={deleting}
                   onClick={() => setPendingDelete(activity)}
                   aria-label={`Xóa ${activity.name}`}
                   title="Xóa"
@@ -324,10 +330,13 @@ const Activity = () => {
       )}
       <ConfirmModal
         open={Boolean(pendingDelete)}
+        loading={deleting}
         message={`Bạn có muốn xóa ${pendingDelete?.name ?? "hoạt động này"}?`}
         type="danger"
         onConfirm={confirmDelete}
-        onCancel={() => setPendingDelete(null)}
+        onCancel={() => {
+          if (!deleting) setPendingDelete(null);
+        }}
       />
     </section>
   );

@@ -74,9 +74,11 @@ const CommitteeEdit = () => {
   };
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
-        <p role="status">Đang tải thông tin ban chấp hành...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa Khách hàng"
+        loading
+        loadingText="Đang tải thông tin ban chấp hành..."
+      />
     );
   }
   if (!committee) return <CustomerNotFound />;

@@ -6,6 +6,7 @@
 
   width: 100%;
   min-width: 0;
+  min-height: calc(460px * var(--s));
   box-sizing: border-box;
   margin-top: var(--sp-24);
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import Filter from "../../components/Filter/Filter";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import Pagination from "../../components/Pagination/Pagination";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -224,12 +225,9 @@ const Participants = () => {
 
   if (loading) {
     return (
-      <section
-        className={`content ${styles.card} ${styles["notice-card"]}`}
-        aria-busy="true"
-      >
+      <section className={`content ${styles.card}`} aria-busy="true">
         <h1 className="h1">Danh sách khách hàng tham gia</h1>
-        <p role="status">Đang tải danh sách khách hàng tham gia...</p>
+        <LoadingState text="Đang tải danh sách khách hàng tham gia..." />
       </section>
     );
   }

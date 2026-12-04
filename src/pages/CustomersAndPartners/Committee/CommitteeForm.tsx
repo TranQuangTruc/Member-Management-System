@@ -222,6 +222,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         text={readOnly ? "Đóng" : "Huỷ"}
         primary={false}
         hover
+        disabled={!readOnly && loading}
         onClick={() => goBack()}
       />
       {!readOnly && (
@@ -356,6 +357,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                     <button
                       type="button"
                       className={styles["uploader-remove"]}
+                      disabled={loading}
                       onClick={handleAvatarRemove}
                       aria-label="Xóa ảnh đại diện"
                     >

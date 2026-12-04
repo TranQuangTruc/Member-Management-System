@@ -304,6 +304,7 @@ const EnterpriseForm = ({
         <Button
           text="Hủy"
           primary={false}
+          disabled={loading}
           onClick={() => {
             goBack(
               mode === "edit" && values.loginCode
@@ -498,6 +499,7 @@ const EnterpriseForm = ({
                     <button
                       type="button"
                       className={styles.removeContactBtn}
+                      disabled={loading}
                       onClick={() => removeContact(index)}
                       title="Xóa người phụ trách"
                       aria-label="Xóa người phụ trách"
@@ -530,6 +532,7 @@ const EnterpriseForm = ({
                   <button
                     type="button"
                     className={styles.addButton}
+                    disabled={loading}
                     onClick={addContact}
                   >
                     <span className={styles.addIcon} aria-hidden="true">

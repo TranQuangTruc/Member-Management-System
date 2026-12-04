@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import Pagination from "../../../components/Pagination/Pagination";
 import Search from "../../../components/Search/Search";
 import Table, { type TableColumn } from "../../../components/Table/Table";
@@ -421,27 +422,28 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     return (
       <main className={`${styles.container} common content`}>
         <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
-        <p
-          className={styles.statusMessage}
-          role={isError ? "alert" : "status"}
-          aria-busy={isLoading}
-        >
-          {isLoading
-            ? "Đang tải lịch sử tài trợ…"
-            : isError
-              ? requestState.errorMessage ||
-                "Không thể tải lịch sử tài trợ. Vui lòng thử lại."
-              : "Không tìm thấy thông tin đối tượng."}
-        </p>
-        {!isLoading && (
-          <div className={styles.statusActions}>
-            <Button
-              text={isError ? "Thử lại" : "Quay lại danh sách"}
-              onClick={() =>
-                isError ? retry() : goBack(listPathByType[type])
-              }
-            />
-          </div>
+        {isLoading ? (
+          <LoadingState text="Đang tải lịch sử tài trợ..." />
+        ) : (
+          <>
+            <p
+              className={styles.statusMessage}
+              role={isError ? "alert" : "status"}
+            >
+              {isError
+                ? requestState.errorMessage ||
+                  "Không thể tải lịch sử tài trợ. Vui lòng thử lại."
+                : "Không tìm thấy thông tin đối tượng."}
+            </p>
+            <div className={styles.statusActions}>
+              <Button
+                text={isError ? "Thử lại" : "Quay lại danh sách"}
+                onClick={() =>
+                  isError ? retry() : goBack(listPathByType[type])
+                }
+              />
+            </div>
+          </>
         )}
       </main>
     );

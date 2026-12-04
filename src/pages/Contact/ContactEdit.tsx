@@ -275,10 +275,11 @@ const ContactEdit = () => {
             />
 
             <Button
-              text={submitting ? "Đang lưu..." : "Cập nhật"}
+              text="Cập nhật"
               primary
               type="submit"
-              disabled={loading || submitting}
+              loading={submitting}
+              disabled={loading}
               className={styles["contact-edit-button"]}
             />
           </div>

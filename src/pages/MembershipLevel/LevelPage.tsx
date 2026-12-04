@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import {
   isAbortError,
   isNotFoundError,
@@ -107,15 +108,18 @@ const LevelPage = ({ mode }: { mode: "view" | "edit" }) => {
   if (isLoading || isError || !level) {
     return (
       <section className={`content ${styles.card}`} aria-busy={isLoading}>
-        <h1 className="h1">
-          {isLoading
-            ? "Đang tải hạng thành viên…"
-            : isError
-              ? "Không thể tải hạng thành viên"
-              : "Không tìm thấy hạng thành viên"}
-        </h1>
-        {!isLoading && (
+        {isLoading ? (
+          <LoadingState
+            variant="section"
+            text="Đang tải hạng thành viên..."
+          />
+        ) : (
           <>
+            <h1 className="h1">
+              {isError
+                ? "Không thể tải hạng thành viên"
+                : "Không tìm thấy hạng thành viên"}
+            </h1>
             <p role={isError ? "alert" : "status"}>
               {isError
                 ? requestState.errorMessage ||

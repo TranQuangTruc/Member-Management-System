@@ -80,9 +80,11 @@ const IndividualEdit = () => {
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
-        <p role="status">Đang tải thông tin khách hàng cá nhân...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa Khách hàng"
+        loading
+        loadingText="Đang tải thông tin khách hàng cá nhân..."
+      />
     );
   }
   if (!customer) return <CustomerNotFound />;

@@ -16,6 +16,7 @@ import { useSafeBack } from "../../hooks/useSafeBack";
 import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import { useClubs } from "../../hooks/useClubs";
 import styles from "./Club.module.css";
 
@@ -198,7 +199,13 @@ const ClubForm = ({ mode }: { mode: ClubMode }) => {
   const canAccess = mode === "create" ? hasAllPermissions(["2.1", "2.5"]) : hasPermission("2.1");
   const { clubs, loading, error } = useClubs(canAccess, mode === "create" ? undefined : clubId);
   const club = clubs.find((item) => item.code === clubId);
-  if (mode !== "create" && loading) return <ClubNotice title="Đang tải dữ liệu" message="Đang tải thông tin câu lạc bộ." />;
+  if (mode !== "create" && loading) {
+    return (
+      <section className={`content ${styles["list-card"]}`}>
+        <LoadingState text="Đang tải thông tin câu lạc bộ..." />
+      </section>
+    );
+  }
   if (mode !== "create" && error) return <ClubNotice title="Không thể tải dữ liệu" message="Vui lòng mở lại trang để thử lại." />;
   if (mode !== "create" && !club) return <ClubNotice />;
   return (

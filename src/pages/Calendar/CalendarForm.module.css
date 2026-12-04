@@ -9,6 +9,7 @@
   padding: var(--sp-24);
   background: var(--color-white);
   border-radius: var(--r-16);
+  min-height: calc(542px * var(--s));
 }
 
 @media (max-width: 767px) {

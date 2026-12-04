@@ -238,7 +238,12 @@ const IndividualForm = ({
       </>
     ) : (
       <>
-        <Button text="Hủy" primary={false} onClick={handleCancel} />
+        <Button
+          text="Hủy"
+          primary={false}
+          disabled={loading}
+          onClick={handleCancel}
+        />
         <Button
           type="submit"
           text={mode === "create" ? "Thêm" : "Lưu"}

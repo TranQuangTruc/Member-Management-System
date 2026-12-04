@@ -84,9 +84,11 @@ const EnterpriseEdit = () => {
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa Khách hàng" footer={null}>
-        <p role="status">Đang tải thông tin khách hàng doanh nghiệp...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa Khách hàng"
+        loading
+        loadingText="Đang tải thông tin khách hàng doanh nghiệp..."
+      />
     );
   }
   if (!customer) return <CustomerNotFound />;

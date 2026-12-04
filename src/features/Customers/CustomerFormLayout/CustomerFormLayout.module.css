@@ -5,6 +5,7 @@
   flex-direction: column;
   gap: var(--sp-24);
   width: calc(100% - var(--sp-32) - var(--sp-24));
+  min-height: calc(542px * var(--s));
   padding: var(--sp-24) var(--sp-32) var(--sp-40);
   border-radius: var(--r-16);
   background-color: var(--color-white);

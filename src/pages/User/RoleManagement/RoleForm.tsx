@@ -5,6 +5,7 @@ import type { KeyboardEvent } from "react";
 import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
 import { usePermission } from "../../../hooks/usePermission";
@@ -277,7 +278,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   if (loading) {
     return (
       <div className={styles.page}>
-        <p>Đang tải thông tin vai trò...</p>
+        <LoadingState text="Đang tải thông tin vai trò..." />
       </div>
     );
   }
@@ -422,10 +423,10 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               onClick={handleCancel}
             />
             <Button
-              text={submitting ? "Đang lưu..." : "Lưu"}
+              text="Lưu"
               primary
               hover
-              disabled={submitting}
+              loading={submitting}
               onClick={handleSubmit}
             />
           </>
@@ -440,10 +441,10 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               onClick={handleCancel}
             />
             <Button
-              text={submitting ? "Đang thêm..." : "Thêm"}
+              text="Thêm"
               primary
               hover
-              disabled={submitting}
+              loading={submitting}
               onClick={handleSubmit}
             />
           </>

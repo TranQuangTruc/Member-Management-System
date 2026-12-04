@@ -383,8 +383,9 @@ describe("Form tài khoản: thêm mới - lưu", () => {
     await fillCreateForm(username);
 
     clickSave();
-    clickSave("Đang thêm...");
-    clickSave("Đang thêm...");
+    expect(screen.getByRole("button", { name: "Thêm" })).toBeDisabled();
+    clickSave();
+    clickSave();
 
     await screen.findByText("Thêm tài khoản thành công");
     await waitFor(() =>

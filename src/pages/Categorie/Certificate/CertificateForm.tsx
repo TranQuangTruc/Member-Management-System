@@ -5,6 +5,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import type { MainContext } from "../../../layouts/MainScreen/MainScreen";
 import type { CertificateContextType } from "./CertificateLayout";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import CategoryForm from "../CategoryForm/CategoryForm";
 import type {
   CategoryErrors,
@@ -231,7 +232,7 @@ function CertificateForm({ mode }: CertificateFormProps) {
         <h1 className="h1">
           {mode === "detail" ? "Chi tiết chứng chỉ" : "Chỉnh sửa chứng chỉ"}
         </h1>
-        <p role="status">Đang tải thông tin chứng chỉ...</p>
+        <LoadingState text="Đang tải thông tin chứng chỉ..." />
       </section>
     );
   }

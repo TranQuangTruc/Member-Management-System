@@ -8,6 +8,7 @@
   container-type: inline-size;
   width: 100%;
   min-width: 0;
+  min-height: calc(542px * var(--s));
 
   padding: var(--sp-24);
   overflow: hidden;

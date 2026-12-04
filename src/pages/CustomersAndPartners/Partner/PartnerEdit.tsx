@@ -86,9 +86,11 @@ const PartnerEdit = () => {
 
   if (loading) {
     return (
-      <CustomerFormLayout title="Chỉnh sửa đối tác" footer={null}>
-        <p role="status">Đang tải thông tin đối tác...</p>
-      </CustomerFormLayout>
+      <CustomerFormLayout
+        title="Chỉnh sửa đối tác"
+        loading
+        loadingText="Đang tải thông tin đối tác..."
+      />
     );
   }
 

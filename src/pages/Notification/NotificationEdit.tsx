@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
 import { notificationRoutes } from "../../constants/notification";
 import { useSafeBack } from "../../hooks/useSafeBack";
@@ -76,7 +77,7 @@ const NotificationEdit: React.FC = () => {
     return (
       <div className={styles.page}>
         <h1 className="h1">Chỉnh sửa thông báo</h1>
-        <p role="status">Đang tải thông báo...</p>
+        <LoadingState text="Đang tải thông báo..." />
       </div>
     );
   }

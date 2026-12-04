@@ -531,7 +531,7 @@ describe("Categories Integration (IT-CAT-01, IT-CAT-02, IT-CAT-03)", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("IT-CAT-03 (BUG-FE #4: CertificateForm thiếu submitting): khi đang lưu POST, nút phải đổi 'Đang lưu...' và bị disable", async () => {
+  test("IT-CAT-03 (BUG-FE #4: CertificateForm thiếu submitting): khi đang lưu POST, nút Lưu hiện spinner và bị disable", async () => {
     let resolvePost!: () => void;
     server.use(
       http.get("/api/Certificate", () => HttpResponse.json([])),
@@ -559,10 +559,9 @@ describe("Categories Integration (IT-CAT-01, IT-CAT-02, IT-CAT-03)", () => {
     await userEvent.type(screen.getByPlaceholderText(/Nhập mã/i), "CERT_SLOW");
     await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
-    const savingBtn = await screen.findByRole("button", {
-      name: "Đang lưu...",
-    });
-    expect(savingBtn).toBeDisabled();
+    const savingBtn = screen.getByRole("button", { name: "Lưu" });
+    await waitFor(() => expect(savingBtn).toBeDisabled());
+    expect(savingBtn).not.toHaveTextContent(/Đang lưu/i);
     expect(screen.getByLabelText(/Tên chứng chỉ/i)).toHaveAttribute(
       "aria-readonly",
       "true",

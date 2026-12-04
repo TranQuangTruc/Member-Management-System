@@ -33,6 +33,7 @@ import Select from "../../../components/Select/Select";
 import Radio from "../../../components/Radio/Radio";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import AdminPassword from "./AdminPassword";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
@@ -380,9 +381,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
   };
 
   if (loading) {
-    return (
-      <div className={styles.notFound}>Đang tải thông tin tài khoản...</div>
-    );
+    return <LoadingState text="Đang tải thông tin tài khoản..." />;
   }
 
   if (!isCreate && !account) {
@@ -604,6 +603,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                       <button
                         type="button"
                         className={styles.uploaderRemove}
+                        disabled={submitting}
                         onClick={handleAvatarRemove}
                         aria-label="Xóa ảnh đại diện"
                       >
@@ -647,9 +647,9 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               onClick={() => goBack(ACCOUNT_PATH)}
             />
             <Button
-              text={submitting ? "Đang thêm..." : "Thêm"}
+              text="Thêm"
               hover
-              disabled={submitting}
+              loading={submitting}
               onClick={handleSave}
             />
           </>
@@ -663,9 +663,9 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               onClick={handleCancelEdit}
             />
             <Button
-              text={submitting ? "Đang lưu..." : "Lưu"}
+              text="Lưu"
               hover
-              disabled={submitting}
+              loading={submitting}
               onClick={handleSave}
             />
           </>

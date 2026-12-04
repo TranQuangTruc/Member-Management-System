@@ -156,6 +156,7 @@ function RoleManagement() {
             <button
               type="button"
               className={styles["icon-button"]}
+              disabled={deleting}
               aria-label={`Xóa vai trò ${role.name}`}
               title="Xóa"
               onClick={() => handleDeleteClick(role)}

@@ -91,6 +91,7 @@ export const FormFields = ({
                   value={text}
                   options={field.options ?? []}
                   readOnly={readOnly}
+                  loading={field.loading}
                   required={field.required}
                   placeholder={
                     field.loading ? "Đang tải lựa chọn..." : (field.placeholder ?? `Chọn ${field.label.toLowerCase()}`)

@@ -5,6 +5,7 @@ import Filter from "../../../components/Filter/Filter";
 import Search from "../../../components/Search/Search";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import Table, { type TableColumn } from "../../../components/Table/Table";
 import { normalizeText } from "../../../utils/search";
 import { useTableParams } from "../../../hooks/useTableParams";
@@ -225,20 +226,25 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
       <div className={styles.page}>
         <section className={styles.card} aria-busy={memberLoading}>
           <h1 className="h1">Lịch sử đóng hội phí</h1>
-          <p className={styles.empty} role={memberFailed ? "alert" : "status"}>
-            {memberLoading
-              ? "Đang tải thông tin hội viên…"
-              : memberFailed
-                ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
-                : notFoundText}
-          </p>
-          {!memberLoading && (
-            <div className={styles.actions}>
-              <Button
-                text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
-                onClick={() => (memberFailed ? retry() : goBack(listPath))}
-              />
-            </div>
+          {memberLoading ? (
+            <LoadingState text="Đang tải thông tin hội viên..." />
+          ) : (
+            <>
+              <p
+                className={styles.empty}
+                role={memberFailed ? "alert" : "status"}
+              >
+                {memberFailed
+                  ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
+                  : notFoundText}
+              </p>
+              <div className={styles.actions}>
+                <Button
+                  text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
+                  onClick={() => (memberFailed ? retry() : goBack(listPath))}
+                />
+              </div>
+            </>
           )}
         </section>
       </div>

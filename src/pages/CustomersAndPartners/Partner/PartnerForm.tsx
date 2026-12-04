@@ -817,6 +817,7 @@ const PartnerForm = ({
                             <button
                               type="button"
                               className={styles.removeContactBtn}
+                              disabled={loading}
                               onClick={() =>
                                 handleRemoveAdditionalContact(index)
                               }
@@ -933,6 +934,7 @@ const PartnerForm = ({
                         <button
                           type="button"
                           className={styles.addMoreBtn}
+                          disabled={loading}
                           onClick={handleAddContact}
                         >
                           <img src={Component1} alt="" />
@@ -1005,6 +1007,7 @@ const PartnerForm = ({
                 <Button
                   text="Hủy"
                   primary={false}
+                  disabled={loading}
                   onClick={() => goBack("/customers/partners")}
                 />
                 <Button text="Thêm" loading={loading} onClick={handleSubmit} />
@@ -1014,6 +1017,7 @@ const PartnerForm = ({
                 <Button
                   text="Hủy"
                   primary={false}
+                  disabled={loading}
                   onClick={() =>
                     goBack(
                       loginCodeForEdit

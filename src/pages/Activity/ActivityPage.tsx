@@ -14,6 +14,7 @@ import type {
 } from "../../types/typesActivity";
 import ActivityForm from "./ActivityForm";
 import ActivityNotice from "./ActivityNotice";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import { emptyActivity, getStatus } from "./helpers";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import styles from "./Activity.module.css";
@@ -85,14 +86,11 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
 
   if (loading) {
     return (
-      <section
-        className={`content ${styles.card} ${styles["notice-card"]}`}
-        aria-busy="true"
-      >
+      <section className={`content ${styles.card}`} aria-busy="true">
         <h1 className="h1">
           {mode === "edit" ? "Cập nhật hoạt động" : "Chi tiết hoạt động"}
         </h1>
-        <p role="status">Đang tải thông tin hoạt động...</p>
+        <LoadingState text="Đang tải thông tin hoạt động..." />
       </section>
     );
   }

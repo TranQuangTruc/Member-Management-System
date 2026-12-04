@@ -4,6 +4,7 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  min-height: calc(542px * var(--s));
   margin-bottom: var(--sp-15);
   padding: var(--sp-24);
   padding-bottom: calc(var(--sp-24) + var(--sp-40));

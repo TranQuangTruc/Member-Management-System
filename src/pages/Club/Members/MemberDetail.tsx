@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Button from "../../../components/Button/Button";
+import LoadingState from "../../../components/LoadingState/LoadingState";
 import EnterpriseForm from "../../CustomersAndPartners/Enterprise/EnterpriseForm";
 import IndividualForm from "../../CustomersAndPartners/Individual/IndividualForm";
 import PartnerForm from "../../CustomersAndPartners/Partner/PartnerForm";
@@ -89,7 +90,13 @@ const MemberDetail = ({ kind }: { kind: MemberKind }) => {
     <p>Không thể tải thông tin thành viên.</p>
     <Button text="Đóng" primary={false} onClick={close} />
   </section>;
-  if (clubLoading || loading || !profile || profile.values.loginCode !== id || profile.kind !== kind) return <section className={`content ${styles["form-card"]}`} aria-busy="true">Đang tải thông tin thành viên...</section>;
+  if (clubLoading || loading || !profile || profile.values.loginCode !== id || profile.kind !== kind) {
+    return (
+      <section className={`content ${styles["form-card"]}`} aria-busy="true">
+        <LoadingState text="Đang tải thông tin thành viên..." />
+      </section>
+    );
+  }
 
   const formProps = { mode: "view" as const, title: "Chi tiết thành viên", onClose: close, canEdit: false };
   if (profile.kind === "enterprise") return <EnterpriseForm key={id} {...formProps} initialValues={profile.values} />;

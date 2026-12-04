@@ -191,6 +191,7 @@ function CategoryList({
             <button
               type="button"
               className={styles["icon-button"]}
+              disabled={submitting}
               aria-label={`Xem ${itemName} ${item.name}`}
               title="Chi tiết"
               onClick={() => navigate(detailPath(item.code))}
@@ -249,6 +250,7 @@ function CategoryList({
 
       <ConfirmModal
         open={showDeleteModal}
+        loading={submitting}
         type="warning"
         message={`Bạn có chắc chắn muốn xóa ${itemName} "${
           selectedItem?.name ?? ""

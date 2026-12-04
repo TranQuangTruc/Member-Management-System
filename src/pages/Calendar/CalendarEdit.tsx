@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import styles from "./CalendarForm.module.css";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import MeetingForm from "../../features/Calendar/MeetingForm/MeetingForm";
 import { calendarRoutes, eventKindText } from "../../constants/meeting";
 import { useSafeBack } from "../../hooks/useSafeBack";
@@ -46,7 +47,15 @@ const CalendarEdit: React.FC = () => {
     return () => controller.abort();
   }, [id]);
 
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className={styles.page}>
+        <div className={styles["page__card"]}>
+          <LoadingState text="Đang tải thông tin lịch..." />
+        </div>
+      </div>
+    );
+  }
   if (!item) return <p>Không tìm thấy lịch</p>;
 
   const listRoute = calendarRoutes[item.type].list;
