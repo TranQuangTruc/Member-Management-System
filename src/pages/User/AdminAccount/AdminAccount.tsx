@@ -338,6 +338,7 @@ function AdminAccount() {
           </div>
 
           <Search
+            className={styles.searchBox}
             value={searchInput}
             onChange={setSearchInput}
             placeholder="Từ khóa"

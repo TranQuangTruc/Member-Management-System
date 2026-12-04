@@ -106,6 +106,9 @@
   ========================================================================== */
 @media screen and (max-width: 767px) {
   .hasCardMode {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     background: transparent;
     border-radius: 0;
     overflow-x: visible;
@@ -123,6 +126,7 @@
   .mobileCardList {
     display: flex;
     flex-direction: column;
+    flex: 1;
     gap: var(--sp-10);
     width: 100% !important;
     min-width: 0 !important;
@@ -327,6 +331,11 @@
   }
 
   .emptyCard {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     background: var(--color-white, #fff);
     border-radius: var(--r-12);
     padding: var(--sp-32);

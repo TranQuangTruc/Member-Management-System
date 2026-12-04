@@ -161,14 +161,28 @@
     box-shadow: 0 var(--sp-02) var(--sp-10) rgba(0, 0, 0, 0.05);
   }
 
+  .main-right {
+    min-height: 100dvh;
+  }
+
   .main-body {
+    align-items: stretch;
     gap: 0;
   }
 
   .main-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     margin-left: var(--sp-08);
     margin-right: var(--sp-08);
-    padding-bottom: calc(96px * var(--s) + env(safe-area-inset-bottom, 0px));
+    --mobile-content-min-h: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--sp-16) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .main-body:has(.global-action-bar) .main-content {
+    --mobile-content-min-h: calc(100dvh - 150px - env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(78px * var(--s) + env(safe-area-inset-bottom, 0px));
   }
 
   /* Bottom Action Bar cố định ở đáy màn hình */

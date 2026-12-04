@@ -175,7 +175,13 @@
 }
 
 @media (max-width: 767px) {
+  .page {
+    flex: 1;
+    min-height: 0;
+  }
+
   .formGrid {
+    flex: 1;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -208,7 +214,8 @@
   .footer {
     flex-wrap: nowrap;
     gap: var(--sp-12);
-    margin-top: var(--sp-24);
+    margin-top: auto;
+    padding-top: var(--sp-24);
   }
 
   .footer > button {

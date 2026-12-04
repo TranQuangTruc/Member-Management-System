@@ -230,8 +230,18 @@
 
 @media (max-width: 767px) {
   .container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
     padding: var(--sp-16) var(--sp-12) var(--sp-24);
     border-radius: var(--r-12);
+  }
+
+  .tableContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .title {
@@ -246,6 +256,8 @@
   .statusActions {
     flex-wrap: nowrap;
     gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
   }
 
   .statusActions > button {

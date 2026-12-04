@@ -198,7 +198,7 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
               aria-label="Đang tải dữ liệu"
             >
               <LoadingState
-                variant="inline"
+                variant="section"
                 size="md"
                 text="Đang tải dữ liệu..."
               />

@@ -401,7 +401,7 @@ function Table<T>({
 
       {loading && data.length > 0 && (
         <div className={styles.loadingOverlay} aria-label="Đang tải dữ liệu">
-          <LoadingState variant="inline" size="md" text="Đang tải dữ liệu..." />
+          <LoadingState variant="section" size="md" text="Đang tải dữ liệu..." />
         </div>
       )}
     </div>

@@ -173,10 +173,26 @@
 /* ---- RESPONSIVE ---- */
 
 @media screen and (max-width: 767px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-bottom: 0;
+  }
+
   .card {
-    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
     padding: var(--sp-16) var(--sp-12) var(--sp-24);
     border-radius: var(--r-12);
+  }
+
+  .table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
   }
 
   .member {
@@ -188,6 +204,8 @@
   .actions {
     flex-wrap: nowrap;
     gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
   }
 
   .actions > button {

@@ -177,6 +177,7 @@ function RoleManagement() {
             <label className={styles.searchLabel}>Tìm kiếm</label>
 
             <Search
+              className={styles.searchBox}
               value={searchInput}
               onChange={setSearchInput}
               placeholder="Từ khóa"
@@ -185,7 +186,7 @@ function RoleManagement() {
         </div>
 
         {/* Bảng danh sách vai trò */}
-        <div>
+        <div className={styles.tableBox}>
           <Table<Role>
             columns={columns}
             data={loading ? [] : paginatedRoles}

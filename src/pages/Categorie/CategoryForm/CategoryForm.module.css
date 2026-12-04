@@ -151,10 +151,13 @@
 
 @media (max-width: 767px) {
   .form-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     box-sizing: border-box;
     width: 100%;
-    min-height: 0;
-    margin-bottom: var(--sp-24);
+    min-height: var(--mobile-content-min-h, auto);
+    margin-bottom: 0;
     padding: var(--sp-16) var(--sp-12) var(--sp-24);
     border-radius: var(--r-12);
     overflow-wrap: anywhere;
@@ -200,6 +203,7 @@
   .form-actions {
     flex-wrap: nowrap;
     gap: var(--sp-12);
+    margin-top: auto;
     padding-top: var(--sp-24);
   }
 

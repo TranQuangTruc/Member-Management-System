@@ -328,14 +328,23 @@
 
 @media (max-width: 767px) {
   .profile-content {
-    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
     padding: var(--sp-16) var(--sp-12) var(--sp-24);
     border-radius: var(--r-12);
+  }
+
+  .profile-form {
+    flex: 1;
   }
 
   .profile-form-actions {
     flex-wrap: nowrap;
     gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
   }
 
   .profile-form-actions > button {

@@ -385,13 +385,21 @@
 }
 
 @media (max-width: 767px) {
+  .list {
+    flex: 1;
+    min-height: 0;
+  }
+
   .page,
   .industryForm {
-    margin-bottom: var(--sp-24);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
+    margin-bottom: 0;
     overflow-wrap: anywhere;
   }
 
-  .industryForm,
   .subgroupsPanel {
     min-height: 0;
   }
@@ -408,6 +416,7 @@
   .formActions {
     flex-wrap: nowrap;
     gap: var(--sp-12);
+    margin-top: auto;
     padding-top: var(--sp-24);
   }
 

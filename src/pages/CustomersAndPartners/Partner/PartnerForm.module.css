@@ -299,8 +299,23 @@
 
 @media (max-width: 767px) {
   .container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
     padding: var(--sp-16) var(--sp-12) var(--sp-24);
     border-radius: var(--r-12);
+  }
+
+  .content,
+  .content > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .formGrid {
+    flex: 1;
   }
 
   .title {
@@ -355,7 +370,8 @@
     flex-wrap: nowrap;
     justify-content: center;
     gap: var(--sp-12);
-    margin-top: var(--sp-24);
+    margin-top: auto;
+    padding-top: var(--sp-24);
   }
 
   .actions > button {

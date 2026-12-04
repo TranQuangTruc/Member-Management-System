@@ -248,6 +248,9 @@
     align-items: center;
   }
   .table-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     overflow-x: visible;
   }
 
@@ -255,12 +258,13 @@
   .list-card,
   .list-card:not(.notice-card),
   .form-card {
+    flex: 1;
     width: 100%;
   }
 
   .list-card,
   .form-card {
-    margin-bottom: var(--sp-24);
+    margin-bottom: 0;
     overflow-wrap: anywhere;
   }
 

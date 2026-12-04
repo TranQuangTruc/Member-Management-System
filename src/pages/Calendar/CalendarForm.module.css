@@ -14,16 +14,25 @@
 
 @media (max-width: 767px) {
   .page {
-    padding-bottom: var(--sp-40);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-bottom: 0;
   }
 
   .page__card {
-    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--mobile-content-min-h, auto);
     padding: var(--sp-16) var(--sp-12) var(--sp-24);
     border-radius: var(--r-12);
   }
 
   .page__card :global(form) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     width: 100%;
   }
 
@@ -91,6 +100,8 @@
   .page__card :global(form) [class*="form__actions"] {
     flex-wrap: nowrap;
     gap: var(--sp-12);
+    margin-top: auto;
+    padding-top: var(--sp-24);
   }
 
   .page__card :global(form) [class*="form__actions"] > button {
