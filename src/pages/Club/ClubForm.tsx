@@ -26,7 +26,7 @@ const basicFields: Field[] = [
   { name: "nameEn", label: "Tên Tiếng Anh" },
   { name: "shortName", label: "Tên viết tắt" },
   { name: "address", label: "Địa chỉ" },
-  { name: "taxCode", label: "Mã số thuế" },
+  { name: "taxCode", label: "Mã số thuế", inputMode: "numeric" },
   { name: "phone", label: "Số điện thoại", type: "tel" },
   { name: "email", label: "Email", type: "email" },
   { name: "website", label: "Website" },

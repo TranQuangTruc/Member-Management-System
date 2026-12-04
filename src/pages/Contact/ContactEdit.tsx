@@ -32,7 +32,7 @@ const EMPTY_CONTACT_INFO: SystemContactInfo = {
 };
 
 const contactFields = [
-  { name: "hotline", label: "Tổng đài" },
+  { name: "hotline", label: "Tổng đài", type: "tel" as const },
   { name: "website", label: "Website" },
   { name: "fanpage", label: "Fanpage" },
   { name: "email", label: "Email" },
@@ -254,6 +254,7 @@ const ContactEdit = () => {
                 key={field.name}
                 id={`contact-edit-${field.name}`}
                 name={field.name}
+                type={"type" in field ? field.type : "text"}
                 label={field.label}
                 value={formData[field.name]}
                 readOnly={loading || submitting}

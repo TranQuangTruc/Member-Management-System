@@ -26,6 +26,7 @@ export type Field = {
   name: string;
   label: string;
   type?: "text" | "date" | "email" | "tel" | "select";
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   required?: boolean;
   options?: Option[];
   placeholder?: string;
@@ -119,6 +120,7 @@ export const FormFields = ({
             label={field.label}
             value={text}
             type={field.type ?? "text"}
+            inputMode={field.inputMode}
             max={field.max}
             readOnly={readOnly}
             required={field.required}

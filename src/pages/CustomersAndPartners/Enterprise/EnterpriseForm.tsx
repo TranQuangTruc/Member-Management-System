@@ -257,6 +257,7 @@ const EnterpriseForm = ({
     required = false,
     type?: string,
     max?: string,
+    inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"],
   ) => {
     const raw = values[key];
     const display =
@@ -266,6 +267,7 @@ const EnterpriseForm = ({
       <Input
         name={key}
         type={type}
+        inputMode={inputMode}
         label={label}
         placeholder={ph(placeholder)}
         required={required}
@@ -374,7 +376,15 @@ const EnterpriseForm = ({
                 "Địa chỉ văn phòng giao dịch",
                 "Nhập địa chỉ văn phòng giao dịch",
               )}
-              {text("taxCode", "Mã số thuế", "Nhập mã số thuế")}
+              {text(
+                "taxCode",
+                "Mã số thuế",
+                "Nhập mã số thuế",
+                false,
+                "text",
+                undefined,
+                "numeric",
+              )}
               {text(
                 "phone",
                 "Số điện thoại",
@@ -392,13 +402,25 @@ const EnterpriseForm = ({
                 "date",
                 `${TODAY}`,
               )}
-              {text("charterCapital", "Vốn điều lệ", "Nhập số vốn điều lệ")}
+              {text(
+                "charterCapital",
+                "Vốn điều lệ",
+                "Nhập số vốn điều lệ",
+                false,
+                "text",
+                undefined,
+                "numeric",
+              )}
               {text(
                 "revenue2021",
                 mode === "create"
                   ? "Doanh thu trước gia nhập"
                   : "Doanh thu năm 2021",
                 "Nhập doanh thu năm 2021",
+                false,
+                "text",
+                undefined,
+                "numeric",
               )}
               {text("email", "Email", "Nhập email", true)}
             </FormSection>

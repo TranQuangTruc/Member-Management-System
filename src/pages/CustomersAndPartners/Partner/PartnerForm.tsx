@@ -611,6 +611,7 @@ const PartnerForm = ({
                     <Input
                       name="taxCode"
                       label="Mã số thuế"
+                      inputMode="numeric"
                       value={displayValue(values.taxCode)}
                       onChange={(value) => updateValue("taxCode", value)}
                       placeholder={displayPlaceholder("Nhập mã số thuế")}
