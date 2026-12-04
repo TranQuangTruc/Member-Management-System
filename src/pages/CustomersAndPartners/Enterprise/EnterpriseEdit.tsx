@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import CustomerNotFound from "../../../features/Customers/CustomerNotFound/CustomerNotFound";
 import EnterpriseForm from "./EnterpriseForm";
@@ -11,11 +11,12 @@ import {
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import { toast } from "../../../utils/toast";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 
 // Trang chỉnh sửa khách hàng theo loginCode trên URL; không có dữ liệu thì hiện màn hình không tìm thấy.
 const EnterpriseEdit = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/enterprise");
   const location = useLocation();
   const [customer, setCustomer] = useState<EnterpriseFormValues | null>(
     location.state?.customer ?? null,
@@ -71,7 +72,11 @@ const EnterpriseEdit = () => {
         return;
       }
       toast.success("Cập nhật khách hàng doanh nghiệp thành công!");
-      navigate(-1);
+      goBack(
+        id
+          ? `/customers/enterprise/${encodeURIComponent(id)}`
+          : "/customers/enterprise",
+      );
     } catch (err) {
       console.log(err);
     }

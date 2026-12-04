@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Table, { type TableColumn } from "../../../components/Table/Table";
 import Checkbox, {
   type CheckboxProps,
@@ -9,6 +9,7 @@ import Pagination from "../../../components/Pagination/Pagination";
 import Button from "../../../components/Button/Button";
 import { useTableParams } from "../../../hooks/useTableParams";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import type { SearchMemberDto } from "../../../services/apiMeeting";
 import type { MemberKind } from "../../../types/typesClub";
 import {
@@ -41,7 +42,8 @@ const SelectionCheckbox = ({ label, ...props }: CheckboxProps) => {
 // Chọn thành viên từ đúng nhóm của tab; Club chỉ lưu liên kết loginCode.
 const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   const { clubId = "" } = useParams();
-  const navigate = useNavigate();
+  const listPath = `/clubs/${encodeURIComponent(clubId)}/members/${kind}`;
+  const goBack = useSafeBack(listPath);
   const { hasAllPermissions } = usePermission();
   const canManageMembers = hasAllPermissions(["2.1", "2.4"]);
   const {
@@ -60,7 +62,6 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
   const [saving, setSaving] = useState(false);
   const submitting = useRef(false);
   const active = useRef(false);
-  const listPath = `/clubs/${encodeURIComponent(clubId)}/members/${kind}`;
   const existingCodes = club ? clubMemberCodes(club) : [];
   const existing = new Set(existingCodes);
   const available = records.filter((member) => !existing.has(member.loginCode));
@@ -181,7 +182,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
       await addClubMembers(clubId, Array.from(selectedCodes));
       if (active.current) {
         toast.success("Đã thêm thành viên vào câu lạc bộ.");
-        navigate(listPath);
+        goBack(listPath);
       }
     } catch (error) {
       if (active.current) {
@@ -325,7 +326,7 @@ const MemberPicker = ({ kind = "enterprise" }: { kind?: MemberKind }) => {
           text="Hủy"
           primary={false}
           disabled={saving}
-          onClick={() => navigate(listPath)}
+          onClick={() => goBack(listPath)}
         />
         {canManageMembers && (
           <Button

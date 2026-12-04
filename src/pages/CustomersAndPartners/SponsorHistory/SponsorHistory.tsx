@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
 import Pagination from "../../../components/Pagination/Pagination";
@@ -8,6 +8,7 @@ import Table, { type TableColumn } from "../../../components/Table/Table";
 import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 import { useTableParams } from "../../../hooks/useTableParams";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import {
@@ -133,7 +134,7 @@ const handleDownloadAttachment = async (sponsorId: string, fileName: string) => 
 // Hiển thị lịch sử tài trợ cho các loại đối tượng.
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
+  const goBack = useSafeBack(listPathByType[type]);
 
   const {
     page,
@@ -437,7 +438,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
             <Button
               text={isError ? "Thử lại" : "Quay lại danh sách"}
               onClick={() =>
-                isError ? retry() : navigate(listPathByType[type])
+                isError ? retry() : goBack(listPathByType[type])
               }
             />
           </div>

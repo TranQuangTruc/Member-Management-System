@@ -37,6 +37,7 @@ import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Categorie.module.css";
 import { usePermission } from "../../hooks/usePermission";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { useCategoryResource } from "../../hooks/useCategoryResource";
 import {
   createField,
@@ -612,6 +613,7 @@ const FieldForm = ({
 
   const can = useCategoryPermission();
   const navigate = useNavigate();
+  const goBack = useSafeBack(fieldPath);
   const id = useId();
 
   const readOnly = mode === "view";
@@ -745,7 +747,7 @@ const FieldForm = ({
             : await createItem(payload);
 
         if (ok) {
-          navigate(isEdit ? detailPath : fieldPath);
+          goBack(isEdit ? detailPath : fieldPath);
         }
       }}
     >
@@ -914,7 +916,7 @@ const FieldForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => navigate(isEdit ? detailPath : fieldPath)}
+          onClick={() => goBack(isEdit ? detailPath : fieldPath)}
         />
 
         {(!readOnly || can("16.3")) && (
@@ -1020,6 +1022,7 @@ const CategoryForm = ({
 
   const can = useCategoryPermission();
   const navigate = useNavigate();
+  const goBack = useSafeBack(path);
   const id = useId();
 
   const readOnly = mode === "view";
@@ -1086,7 +1089,7 @@ const CategoryForm = ({
             : await createItem(payload);
 
         if (ok) {
-          navigate(isEdit ? detailPath : path);
+          goBack(isEdit ? detailPath : path);
         }
       }}
     >
@@ -1152,7 +1155,7 @@ const CategoryForm = ({
           text={readOnly ? "Đóng" : "Hủy"}
           primary={false}
           disabled={submitting}
-          onClick={() => navigate(isEdit ? detailPath : path)}
+          onClick={() => goBack(isEdit ? detailPath : path)}
         />
 
         {(!readOnly || can(permissions.edit)) && (
@@ -1171,7 +1174,7 @@ const CategoryForm = ({
 };
 
 const MissingCategory = ({ label, path }: { label: string; path: string }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack(path);
 
   return (
     <section className={`content ${styles.industryForm}`}>
@@ -1181,7 +1184,7 @@ const MissingCategory = ({ label, path }: { label: string; path: string }) => {
       </p>
 
       <div className={styles.formActions}>
-        <Button text="Đóng" primary={false} onClick={() => navigate(path)} />
+        <Button text="Đóng" primary={false} onClick={() => goBack(path)} />
       </div>
     </section>
   );

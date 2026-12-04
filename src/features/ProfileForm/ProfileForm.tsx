@@ -168,7 +168,8 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       };
       setSavedData(nextData);
       setFormData(nextData);
-      const resolvedAvatar = updated.avatar || noAvatar;
+      const resolvedAvatar =
+        updated.avatar || (avatarFile ? avatarUrl : savedAvatar) || noAvatar;
       setAvatarUrl(resolvedAvatar);
       setSavedAvatar(resolvedAvatar);
       setAvatarFile(undefined);
@@ -176,7 +177,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       setShowPassword(false);
       updateUser({
         fullName: nextData.name,
-        avatar: updated.avatar ?? null,
+        avatar:
+          updated.avatar ??
+          (resolvedAvatar !== noAvatar ? resolvedAvatar : null),
       });
       onSave();
     } catch (err) {

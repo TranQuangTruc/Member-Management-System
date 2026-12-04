@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import EnterpriseForm from "../../CustomersAndPartners/Enterprise/EnterpriseForm";
 import IndividualForm from "../../CustomersAndPartners/Individual/IndividualForm";
 import PartnerForm from "../../CustomersAndPartners/Partner/PartnerForm";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { getEnterpriseCustomer } from "../../../services/apiEnterpriseCustomer";
 import { getIndividualCustomer } from "../../../services/apiIndividualCustomer";
 import { getPartnerByCode } from "../../../services/apiPartner";
@@ -28,7 +29,8 @@ type Profile =
 // Chỉ đọc hồ sơ sau khi xác nhận loginCode thuộc Club; không cung cấp thao tác sửa hồ sơ chung.
 const MemberDetail = ({ kind }: { kind: MemberKind }) => {
   const { clubId = "", id = "" } = useParams();
-  const navigate = useNavigate();
+  const listPath = `/clubs/${encodeURIComponent(clubId)}/members/${kind}`;
+  const goBack = useSafeBack(listPath);
   const { hasAllPermissions } = usePermission();
   const { clubs, loading: clubLoading, error: clubError, notFound } = useClubs(hasAllPermissions(["2.1", "2.4"]), clubId);
   const club = clubs[0];
@@ -80,7 +82,7 @@ const MemberDetail = ({ kind }: { kind: MemberKind }) => {
     return () => controller.abort();
   }, [club, clubLoading, id, kind]);
 
-  const close = () => navigate(`/clubs/${encodeURIComponent(clubId)}/members/${kind}`);
+  const close = () => goBack(listPath);
   if (notFound || missing || (!clubLoading && !clubError && !club)) return <ClubNotice />;
   if (clubError || error) return <section className={`content ${styles["form-card"]}`}>
     <h1 className="h1">Chi tiết thành viên</h1>

@@ -4,6 +4,7 @@ import styles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
 import NotificationForm from "../../features/Notification/NotificationForm/NotificationForm";
 import { notificationRoutes } from "../../constants/notification";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { useAuth } from "../../context/AuthContext";
 import {
   getNotificationById,
@@ -24,6 +25,7 @@ import type {
 
 const NotificationEdit: React.FC = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack(notificationRoutes.list);
   const { id = "" } = useParams();
   const { user } = useAuth();
 
@@ -67,7 +69,7 @@ const NotificationEdit: React.FC = () => {
     const creator = user?.fullName?.trim() || item?.creator || "";
     await updateNotification(id, values, creator);
     toast.success("Cập nhật thông báo thành công!");
-    navigate(notificationRoutes.list);
+    goBack(notificationRoutes.list);
   };
 
   if (loading) {
@@ -89,7 +91,7 @@ const NotificationEdit: React.FC = () => {
         <Button
           text="Quay lại"
           primary={false}
-          onClick={() => navigate(notificationRoutes.list)}
+          onClick={() => goBack(notificationRoutes.list)}
         />
       </div>
     );
@@ -117,7 +119,7 @@ const NotificationEdit: React.FC = () => {
         serverPagination
         initialValues={toNotificationFormValues(item)}
         onSubmit={handleSubmit}
-        onCancel={() => navigate(notificationRoutes.list)}
+        onCancel={() => goBack(notificationRoutes.list)}
       />
     </div>
   );

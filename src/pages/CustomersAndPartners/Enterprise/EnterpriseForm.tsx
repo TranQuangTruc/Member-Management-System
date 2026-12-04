@@ -33,6 +33,7 @@ import {
 import { TODAY } from "../../../utils/validate/validateCommon";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
 import styles from "./EnterpriseForm.module.css";
@@ -92,6 +93,7 @@ const EnterpriseForm = ({
   onSubmit,
 }: EnterpriseFormProps) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack("/customers/enterprise");
   const { hasPermission } = usePermission();
   const readOnly = mode === "view";
   const [values, setValues] = useState<EnterpriseFormValues>(
@@ -282,7 +284,7 @@ const EnterpriseForm = ({
         <Button
           text="Đóng"
           primary={false}
-          onClick={onClose ?? (() => navigate(-1))}
+          onClick={onClose ?? (() => goBack("/customers/enterprise"))}
         />
         {canEdit && hasPermission("4.3") && (
           <Button
@@ -303,7 +305,11 @@ const EnterpriseForm = ({
           text="Hủy"
           primary={false}
           onClick={() => {
-            navigate(-1);
+            goBack(
+              mode === "edit" && values.loginCode
+                ? `/customers/enterprise/${encodeURIComponent(values.loginCode)}`
+                : "/customers/enterprise",
+            );
           }}
         />
         <Button

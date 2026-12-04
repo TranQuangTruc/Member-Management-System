@@ -427,6 +427,8 @@ describe("Categories Integration (IT-CAT-01, IT-CAT-02, IT-CAT-03)", () => {
       expect(putCalled).toBe(true);
     });
 
+    // Mở từ Chi tiết -> Sửa nên Lưu quay về Chi tiết; bấm Đóng quay lại Danh sách.
+    await userEvent.click(await screen.findByRole("button", { name: "Đóng" }));
     const listTable = await screen.findByRole("table");
     const delButtons = within(listTable).getAllByRole("button", {
       name: /Xóa/i,

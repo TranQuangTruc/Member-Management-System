@@ -15,12 +15,14 @@ import type {
 import ActivityForm from "./ActivityForm";
 import ActivityNotice from "./ActivityNotice";
 import { emptyActivity, getStatus } from "./helpers";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import styles from "./Activity.module.css";
 
 // Cấp dữ liệu theo ID cho form chung của ba màn hình Activity (tải từ API).
 const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  const goBack = useSafeBack("/activities");
   const { user } = useAuth();
   const [activity, setActivity] = useState<ActivityRecord | null>(null);
   const [loading, setLoading] = useState(mode !== "create");
@@ -77,7 +79,7 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
     } catch (error) {
       return (error as Error).message; // apiActivity đã hiện toast lỗi
     }
-    navigate("/activities", { replace: true });
+    goBack("/activities");
     return undefined;
   };
 
@@ -111,7 +113,7 @@ const ActivityPage = ({ mode }: { mode: ActivityMode }) => {
       mode={mode}
       initialValues={activity ?? emptyActivity()}
       onSave={handleSave}
-      onClose={() => navigate("/activities")}
+      onClose={() => goBack("/activities")}
       onParticipants={
         activity
           ? () => navigate(`/activities/${activity.id}/participants`)

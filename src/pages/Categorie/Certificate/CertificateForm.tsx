@@ -16,6 +16,7 @@ import {
   validateCategoryField,
 } from "../../../utils/validate/validateCategory";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 
 type CertificateFormProps = {
   mode: "create" | "detail" | "edit";
@@ -31,6 +32,7 @@ const EMPTY_VALUES: CategoryValues = {
 
 function CertificateForm({ mode }: CertificateFormProps) {
   const navigate = useNavigate();
+  const goBack = useSafeBack(CERTIFICATE_PATH);
   const { certificateId } = useParams();
   const { hasPermission } = usePermission();
 
@@ -206,13 +208,21 @@ function CertificateForm({ mode }: CertificateFormProps) {
     }
 
     if (success) {
-      navigate(CERTIFICATE_PATH);
+      goBack(
+        mode === "edit" && certificateId
+          ? `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId)}`
+          : CERTIFICATE_PATH,
+      );
     }
   };
 
   // Huy thao tac va quay ve danh sach chung chi
   const handleCancel = () => {
-    navigate(CERTIFICATE_PATH);
+    goBack(
+      mode === "edit" && certificateId
+        ? `${CERTIFICATE_PATH}/${encodeURIComponent(certificateId)}`
+        : CERTIFICATE_PATH,
+    );
   };
 
   if (mode !== "create" && loading && !certificate) {

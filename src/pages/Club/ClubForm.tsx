@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import FormSection from "../../features/Customers/FormSection/FormSection";
 import { emptyClub, emptyContact } from "../../constants/initialValues";
 import { createClub, getClubs } from "../../services/apiClub";
@@ -12,6 +12,7 @@ import { TODAY } from "../../utils/validate/validateCommon";
 import { normalizeText } from "../../utils/search";
 import { mapFormToApiClub } from "../../utils/mapper/mapperClub";
 import { usePermission } from "../../hooks/usePermission";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
@@ -42,7 +43,7 @@ const ClubFields = ({
   initialValues: ClubValues;
   clubs: ClubRecord[];
 }) => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack("/clubs");
   const { hasAllPermissions } = usePermission();
   const saveController = useRef<AbortController | null>(null);
   const [values, setValues] = useState(initialValues);
@@ -110,7 +111,7 @@ const ClubFields = ({
       }
       if (!controller.signal.aborted) {
         toast.success("Đã thêm câu lạc bộ thành công.");
-        navigate("/clubs");
+        goBack("/clubs");
       }
     } catch (error) {
       if (!controller.signal.aborted) throw error;
@@ -137,7 +138,7 @@ const ClubFields = ({
       readOnly={readOnly}
       setErrors={setErrors}
       validate={validate}
-      onClose={() => navigate("/clubs")}
+      onClose={() => goBack("/clubs")}
       onSave={save}
       className={styles["club-form"]}
     >

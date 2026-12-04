@@ -8,6 +8,7 @@ import Button from "../../../components/Button/Button";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
 import { usePermission } from "../../../hooks/usePermission";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { toast } from "../../../utils/toast";
 import { isAbortError } from "../../../services/apiHelper";
 import {
@@ -54,6 +55,7 @@ const getEmptyValues = (): RoleValues => ({
 // Component bieu mau them moi, xem chi tiet va chinh sua vai tro.
 function RoleForm({ mode = "create" }: RoleFormProps) {
   const navigate = useNavigate();
+  const goBack = useSafeBack("/settings/users");
   const { id } = useParams();
   const { hasPermission } = usePermission();
 
@@ -186,10 +188,10 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   // Huy chinh sua va quay ve trang truoc do.
   const handleCancel = () => {
     if (isEdit && id) {
-      navigate(`/settings/users/roles/${id}`);
+      goBack(`/settings/users/roles/${id}`);
       return;
     }
-    navigate("/settings/users");
+    goBack("/settings/users");
   };
 
   // Kiem tra thong tin bat buoc truoc khi luu.
@@ -243,7 +245,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
           values.name.trim(),
           values.permissionIds,
         );
-        navigate(`/settings/users/roles/${id}`);
+        goBack(`/settings/users/roles/${id}`);
         return;
       }
       if (isCreate) {
@@ -252,7 +254,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
           values.name.trim(),
           values.permissionIds,
         );
-        navigate("/settings/users");
+        goBack("/settings/users");
       }
     } catch (err) {
       console.error("Lỗi lưu vai trò:", err);
@@ -290,7 +292,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
             text="Đóng"
             primary={false}
             hover
-            onClick={() => navigate("/settings/users")}
+            onClick={() => goBack("/settings/users")}
           />
         </div>
       </div>
@@ -403,7 +405,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               text="Đóng"
               primary={false}
               hover
-              onClick={() => navigate("/settings/users")}
+              onClick={() => goBack("/settings/users")}
             />
             {hasPermission("13.3") && (
               <Button text="Chỉnh sửa" primary hover onClick={handleEdit} />

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import styles from "./Calendar.module.css";
 import Filter from "../../components/Filter/Filter";
 import DotLabel from "../../features/DotLabel/DotLabel";
@@ -33,19 +33,44 @@ type CalendarProps = {
 const ALL_TYPES: EventType[] = ["meeting", "event"];
 const yearOptions = getYearOptions();
 
+const readCalendarSnapshot = (
+  storageKey: string,
+): { month?: string; year?: string } => {
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    if (!raw) return {};
+    return JSON.parse(raw) as { month?: string; year?: string };
+  } catch {
+    return {};
+  }
+};
+
 // Trang Lịch: lịch tháng + panel theo ngày + modal chi tiết (dùng chung cho 3 route).
 const Calendar: React.FC<CalendarProps> = ({ type }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const storageKey = `calendar:view:${location.key || "default"}`;
+  const [initialSnapshot] = useState(() => readCalendarSnapshot(storageKey));
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
   const today = new Date();
 
   const [month, setMonth] = useState(
-    String(today.getMonth() + 1).padStart(2, "0"),
+    initialSnapshot.month ?? String(today.getMonth() + 1).padStart(2, "0"),
   );
-  const [year, setYear] = useState(String(today.getFullYear()));
+  const [year, setYear] = useState(
+    initialSnapshot.year ?? String(today.getFullYear()),
+  );
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ month, year }));
+    } catch {
+      // Bỏ qua nếu sessionStorage bị khóa.
+    }
+  }, [storageKey, month, year]);
 
   const [items, setItems] = useState<Meeting[]>([]);
   const [attendees, setAttendees] = useState<Attendee[]>([]);

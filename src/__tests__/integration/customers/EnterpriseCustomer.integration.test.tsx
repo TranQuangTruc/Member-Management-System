@@ -36,7 +36,9 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
     );
 
     // Trang 1 hiển thị 6 doanh nghiệp đầu (DN001 -> DN006)
-    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    expect(
+      await screen.findByRole("cell", { name: "DN001" }, { timeout: 3000 }),
+    ).toBeVisible();
     expect(screen.getByRole("cell", { name: "DN006" })).toBeVisible();
     expect(
       screen.queryByRole("cell", { name: "DN007" }),
