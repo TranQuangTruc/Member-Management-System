@@ -44,13 +44,19 @@
 
 .rowClickable {
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.rowClickable:hover,
+@media (hover: hover) and (pointer: fine) {
+  .rowClickable:hover {
+    background: var(--color-gray-50);
+  }
+}
+
 .rowClickable:focus-visible {
   background: var(--color-gray-50);
   outline: none;
+  box-shadow: inset 3px 0 0 var(--color-orange-500, #ff7506);
 }
 
 .empty {
@@ -136,21 +142,35 @@
     width: 100%;
     box-sizing: border-box;
     transition:
-      transform 0.15s ease,
-      box-shadow 0.15s ease,
-      background-color 0.15s ease;
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
 
   .cardClickable {
     cursor: pointer;
   }
 
-  .cardClickable:hover,
+  @media (hover: hover) and (pointer: fine) {
+    .cardClickable:hover {
+      background: var(--color-orange-50, #fff2e7);
+      border-color: var(--color-orange-300, #ffac6a);
+      transform: translateY(calc(-2px * var(--s)));
+      box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+    }
+  }
+
   .cardClickable:active {
     background: var(--color-orange-50, #fff2e7);
     border-color: var(--color-orange-300, #ffac6a);
-    transform: translateY(calc(-2px * var(--s)));
-    box-shadow: 0 var(--sp-04) var(--sp-12) rgba(255, 117, 6, 0.12);
+    transform: scale(0.985);
+    box-shadow: 0 var(--sp-02) var(--sp-06) rgba(255, 117, 6, 0.1);
+  }
+
+  .cardClickable:focus-visible {
+    outline: 2px solid var(--color-orange-500, #ff7506);
+    outline-offset: 2px;
   }
 
   /* Header của Card */
@@ -314,5 +334,23 @@
     color: var(--color-gray-500, #666666);
     font-size: var(--fs-14);
     border: 1px dashed var(--color-gray-200, #c2c2c2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowClickable,
+  .card,
+  .cardClickable {
+    transition: background-color var(--duration-fast) linear;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cardClickable:hover {
+      transform: none;
+    }
+  }
+
+  .cardClickable:active {
+    transform: none;
   }
 }

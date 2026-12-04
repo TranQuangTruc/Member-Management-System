@@ -32,7 +32,7 @@
   backdrop-filter: blur(2px);
   z-index: 999;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity var(--duration-modal) var(--ease-drawer);
   pointer-events: none;
 }
 
@@ -197,5 +197,11 @@
 @media screen and (min-width: 1200px) {
   .profile-screen .sidebar {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-backdrop {
+    transition: opacity var(--duration-fast) linear;
   }
 }
