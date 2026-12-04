@@ -64,7 +64,16 @@
 
 @media screen and (max-width: 767px) {
   .header {
-    height: calc(64px * var(--s));
-    min-height: 52px;
+    height: calc(48px * var(--s));
+    min-height: 44px;
+  }
+
+  .hamburger-btn {
+    width: calc(36px * var(--s));
+    height: calc(36px * var(--s));
+    min-width: 34px;
+    min-height: 34px;
+    padding: var(--sp-04);
+    gap: var(--sp-03);
   }
 }

@@ -31,4 +31,14 @@
   .h1 {
     font-size: var(--fs-24);
   }
+
+  .content {
+    min-height: auto;
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
+  }
+
+  .frame {
+    min-height: auto;
+  }
 }

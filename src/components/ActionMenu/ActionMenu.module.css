@@ -18,13 +18,21 @@
   align-items: center;
   width: calc(36px * var(--s));
   height: calc(36px * var(--s));
+  min-width: 36px;
+  min-height: 36px;
   padding: calc(6px * var(--s));
+  border-radius: var(--r-08);
   box-sizing: border-box;
   flex-shrink: 0;
   color: var(--color-orange-500, #ff7506);
   font-size: var(--fs-24);
   line-height: 1;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.action-menu-trigger:active {
+  background: var(--color-orange-50, #fff2e7);
 }
 
 /* FRAME CON - TỪNG HÀNH ĐỘNG */

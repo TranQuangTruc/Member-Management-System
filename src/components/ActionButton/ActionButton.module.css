@@ -87,16 +87,25 @@
     width: auto;
     flex: 1;
     max-width: 120px;
+    min-height: 44px;
     padding: var(--sp-06) var(--sp-04);
     border-radius: var(--r-08);
     border: none;
-    gap: var(--sp-02);
+    gap: var(--sp-04);
+    transition:
+      background-color 0.15s ease,
+      transform 0.1s ease;
   }
 
   .action-button:hover {
     transform: none;
     box-shadow: none;
     border: none;
+  }
+
+  .action-button:active:not(:disabled) {
+    background: var(--color-orange-50, #fff2e7);
+    transform: scale(0.97);
   }
 
   .action-button-icon {
