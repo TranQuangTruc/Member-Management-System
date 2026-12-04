@@ -221,14 +221,11 @@
 
 /* Tablet dùng một cột; độ rộng tối thiểu chỉ đặt bên trong vùng cuộn bảng. */
 @media (max-width: 1199px) {
-  /* Bù phần lề phải còn thiếu của MainScreen trên tablet, không đổi layout chung. */
   .form-card,
-  .notice-card {
-    width: calc(100% - var(--sp-24));
-  }
-
+  .notice-card,
   .list-card:not(.notice-card) {
-    width: calc(100% - var(--sp-04));
+    box-sizing: border-box;
+    width: 100%;
   }
 
   .form-columns {
@@ -347,5 +344,17 @@
 
   .add-contact {
     white-space: normal;
+  }
+
+  .form-footer {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: var(--sp-24);
+    padding-top: 0;
+  }
+
+  .form-footer > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }

@@ -16,8 +16,9 @@
 
 @media (max-width: 767px) {
   .page {
-    padding: var(--sp-16);
-    padding-bottom: calc(var(--sp-16) + var(--sp-40));
+    min-height: auto;
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
   }
 
   .page :global(form) {
@@ -61,6 +62,12 @@
   }
 
   .page :global(form) [class*="actions"] {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+  }
+
+  .page :global(form) [class*="actions"] > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }

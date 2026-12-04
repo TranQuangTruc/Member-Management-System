@@ -27,3 +27,31 @@
 .fields :global(.input-element.input-filled:not(:read-only):not(:disabled)) {
   background-color: var(--color-white);
 }
+
+@media screen and (max-width: 1199px) {
+  .page {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: auto;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .page {
+    gap: var(--sp-16);
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
+  }
+
+  .footer {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+    margin-top: var(--sp-24);
+  }
+
+  .footer > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
+  }
+}

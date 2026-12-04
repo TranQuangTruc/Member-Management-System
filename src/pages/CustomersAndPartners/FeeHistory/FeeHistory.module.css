@@ -172,13 +172,27 @@
 
 /* ---- RESPONSIVE ---- */
 
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 767px) {
   .card {
-    padding: var(--sp-16);
+    min-height: auto;
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
   }
 
   .member {
-    padding: var(--sp-16);
+    margin-top: var(--sp-16);
+    padding: var(--sp-12);
+    border-radius: var(--r-12);
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+  }
+
+  .actions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 
   .memberRow {

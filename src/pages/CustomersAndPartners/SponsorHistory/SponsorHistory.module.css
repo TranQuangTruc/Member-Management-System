@@ -228,10 +228,10 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
   .container {
-    padding: var(--sp-12);
-    border-radius: var(--r-08);
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
   }
 
   .title {
@@ -241,6 +241,16 @@
   .summaryCard {
     width: 100%;
     padding: var(--sp-12);
+  }
+
+  .statusActions {
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+  }
+
+  .statusActions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }
 

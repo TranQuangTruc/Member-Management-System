@@ -358,4 +358,13 @@
   .statusValue {
     grid-column: 1;
   }
+
+  .formActions {
+    gap: var(--sp-12);
+  }
+
+  .formActions > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
+  }
 }

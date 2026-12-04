@@ -18,7 +18,9 @@
   }
 
   .page__card {
-    padding: var(--sp-16);
+    min-height: auto;
+    padding: var(--sp-16) var(--sp-12) var(--sp-24);
+    border-radius: var(--r-12);
   }
 
   .page__card :global(form) {
@@ -87,6 +89,12 @@
   }
 
   .page__card :global(form) [class*="form__actions"] {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: var(--sp-12);
+  }
+
+  .page__card :global(form) [class*="form__actions"] > button {
+    flex: 0 1 calc(140px * var(--s));
+    min-width: 0;
   }
 }
