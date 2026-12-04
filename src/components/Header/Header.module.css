@@ -64,7 +64,7 @@
 
 @media screen and (max-width: 767px) {
   .header {
-    height: calc(48px * var(--s));
+    height: calc(55px * var(--s));
     min-height: 44px;
   }
 
