@@ -317,17 +317,6 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
             onChange={(v) => handleChange("title", v)}
             onKeyDown={isEdit ? focusContentOnEnter : undefined}
           />
-          {!isEdit && (
-            <Input
-              label="Mã chương trình"
-              name="programCode"
-              placeholder="Chọn/nhập mã chương trình"
-              value={values.programCode}
-              onChange={(v) => handleChange("programCode", v)}
-              onKeyDown={focusContentOnEnter}
-            />
-          )}
-
           {/* Nội dung: textarea (chưa có component chung) */}
           <div className={styles.field}>
             <label className={styles["field__label"]} htmlFor="meeting-content">
