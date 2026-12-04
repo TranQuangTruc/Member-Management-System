@@ -1,3 +1,8 @@
+.compactContent {
+  min-height: auto;
+  padding-bottom: var(--sp-40);
+}
+
 @media screen and (max-width: 767px) {
   .tabs :global([class*="TabNavigation_tab-navigation-item"]) {
     flex: 1 1 0;

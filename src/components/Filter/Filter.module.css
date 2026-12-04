@@ -142,14 +142,12 @@
 .filter-option:hover {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
-  font-weight: var(--fw-500);
 }
 
 /* Option dang duoc chon */
 .filter-option.selected {
   background-color: var(--color-orange-50);
   color: var(--color-orange-600);
-  font-weight: var(--fw-500);
 }
 
 @media (prefers-reduced-motion: reduce) {

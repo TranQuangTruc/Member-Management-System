@@ -24,6 +24,7 @@ import {
 import type { Errors as FormErrors } from "../../../utils/validate/validateCommon";
 
 import cameraWhite from "../../../assets/icons/camera-white.svg";
+import cameraPlus from "../../../assets/icons/u_camera-plus.svg";
 import deleteIcon from "../../../assets/icons/material-symbols_delete-outline.svg";
 import noAvatar from "../../../assets/images/noAvatar.jpg";
 import { formatVietnamDateTime } from "../../../utils/date";
@@ -593,7 +594,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                       ) : (
                         <img
                           className={styles.uploaderIcon}
-                          src={cameraWhite}
+                          src={cameraPlus}
                           alt=""
                         />
                       )}
