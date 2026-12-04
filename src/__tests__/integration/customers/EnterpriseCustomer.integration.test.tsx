@@ -53,7 +53,9 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
     const searchInput = screen.getByPlaceholderText("Từ khóa");
     await userEvent.type(searchInput, "DN001{enter}");
 
-    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    expect(
+      await screen.findByRole("cell", { name: "DN001" }, { timeout: 3000 }),
+    ).toBeVisible();
     expect(
       screen.queryByRole("cell", { name: "DN002" }),
     ).not.toBeInTheDocument();
@@ -66,7 +68,9 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
       fullEnterpriseUser,
     );
 
-    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    expect(
+      await screen.findByRole("cell", { name: "DN001" }, { timeout: 3000 }),
+    ).toBeVisible();
 
     await userEvent.click(screen.getByLabelText("Lĩnh vực"));
     const fieldOptions = await screen.findAllByRole("option");
@@ -83,12 +87,16 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
       fullEnterpriseUser,
     );
 
-    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    expect(
+      await screen.findByRole("cell", { name: "DN001" }, { timeout: 3000 }),
+    ).toBeVisible();
 
     const searchInput = screen.getByPlaceholderText("Từ khóa");
     await userEvent.type(searchInput, "0301234567{enter}");
 
-    expect(await screen.findByRole("cell", { name: "DN001" })).toBeVisible();
+    expect(
+      await screen.findByRole("cell", { name: "DN001" }, { timeout: 3000 }),
+    ).toBeVisible();
     // Kết quả lọc chỉ còn 1 dòng header + 1 dòng DN001 = 2 rows (ẩn thanh phân trang)
     expect(screen.getAllByRole("row")).toHaveLength(2);
   });

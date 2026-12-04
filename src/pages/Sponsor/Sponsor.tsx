@@ -21,6 +21,7 @@ import {
   getCountSponsor,
   getListSponsor,
 } from "../../services/apiSponsor";
+import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
 import type {
   SponsorCustomer,
@@ -127,7 +128,14 @@ const Sponsor = () => {
           cacheCustomer({ code: lookupCode, name: profile.fullName ?? "", email: profile.email ?? "" });
         }
       } catch (requestError) {
-        if (!controller.signal.aborted && !(requestError instanceof Error && requestError.message === "Không thể lấy thông tin profile")) {
+        if (
+          !controller.signal.aborted &&
+          !isAbortError(requestError) &&
+          !(
+            requestError instanceof Error &&
+            requestError.message === "Không thể lấy thông tin profile"
+          )
+        ) {
           toast.error(
             getErrorMessage(
               requestError,
@@ -162,7 +170,7 @@ const Sponsor = () => {
           setRecords(response);
         }
       } catch (requestError) {
-        if (!signal.aborted) {
+        if (!signal.aborted && !isAbortError(requestError)) {
           const message = getErrorMessage(
             requestError,
             "Không thể tải danh sách tài trợ. Vui lòng thử lại!",
@@ -196,13 +204,9 @@ const Sponsor = () => {
           setTotalAmount(response.sum ?? null);
         }
       } catch (requestError) {
-        if (!signal.aborted) {
-          toast.error(
-            getErrorMessage(
-              requestError,
-              "Không thể tải số lượng tài trợ. Vui lòng thử lại!",
-            ),
-          );
+        if (!signal.aborted && !isAbortError(requestError)) {
+          setTotal(null);
+          setTotalAmount(null);
         }
       }
     },

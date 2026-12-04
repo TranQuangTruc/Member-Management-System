@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import styles from "./Calendar.module.css";
 import Filter from "../../components/Filter/Filter";
+import LoadingState from "../../components/LoadingState/LoadingState";
 import DotLabel from "../../features/DotLabel/DotLabel";
 import CalendarGrid from "../../features/Calendar/CalendarGrid/CalendarGrid";
 import DayEventPanel from "../../features/Calendar/DayEventPanel/DayEventPanel";
@@ -14,6 +15,7 @@ import {
   monthOptions,
 } from "../../constants/meeting";
 import { getAttendees, getMeetings } from "../../services/apiMeeting";
+import { isAbortError } from "../../services/apiHelper";
 import { getErrorMessage } from "../../utils/errorMessage";
 import { getYearOptions, isDayInRange } from "../../utils/date";
 import { getLunarLabel } from "../../utils/lunarDate";
@@ -74,6 +76,7 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
 
   const [items, setItems] = useState<Meeting[]>([]);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const visibleTypes = type ? [type] : ALL_TYPES;
 
@@ -89,13 +92,8 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
     getAttendees(controller.signal)
       .then(setAttendees)
       .catch((err) => {
-        if (err.name !== "AbortError")
-          toast.error(
-            getErrorMessage(
-              err,
-              "Không thể tải danh sách người tham dự. Vui lòng thử lại!",
-            ),
-          );
+        if (controller.signal.aborted || isAbortError(err)) return;
+        setAttendees([]);
       });
     return () => controller.abort();
   }, []);
@@ -103,14 +101,20 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
   // Tải lịch từ API mỗi khi đổi tab, tháng hoặc năm
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
     getMeetings(Number(month), Number(year), type, controller.signal)
-      .then(setItems)
+      .then((data) => {
+        if (!controller.signal.aborted) setItems(data);
+      })
       .catch((err) => {
-        if (err.name === "AbortError") return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         setItems([]);
         toast.error(
           getErrorMessage(err, "Không thể tải danh sách lịch. Vui lòng thử lại!"),
         );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
   }, [type, month, year]);
@@ -185,6 +189,19 @@ const Calendar: React.FC<CalendarProps> = ({ type }) => {
               <p className={styles["calendar__hint-text"]}>
                 Chạm vào một ngày trên lịch để xem chi tiết sự kiện
               </p>
+            </div>
+          )}
+
+          {loading && (
+            <div
+              className={styles["calendar__loadingOverlay"]}
+              aria-label="Đang tải dữ liệu"
+            >
+              <LoadingState
+                variant="inline"
+                size="md"
+                text="Đang tải dữ liệu..."
+              />
             </div>
           )}
         </div>
