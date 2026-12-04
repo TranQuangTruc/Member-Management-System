@@ -71,7 +71,6 @@ const EnterpriseEdit = () => {
       if (!data) {
         return;
       }
-      toast.success("Cập nhật khách hàng doanh nghiệp thành công!");
       goBack(
         id
           ? `/customers/enterprise/${encodeURIComponent(id)}`

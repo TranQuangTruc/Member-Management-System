@@ -174,10 +174,13 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
 
     await userEvent.click(screen.getByRole("button", { name: "Thêm" }));
 
-    const toasts = await screen.findAllByText(
-      "Thêm khách hàng doanh nghiệp thành công!",
+    const toastEl = await screen.findByText(
+      `Đã thêm khách hàng doanh nghiệp ${uniqueCode} Công ty Cổ phần Công nghệ Kiểm Thử`,
     );
-    expect(toasts[0]).toBeVisible();
+    expect(toastEl).toBeVisible();
+    expect(
+      screen.getAllByRole("button", { name: "Đóng thông báo" }),
+    ).toHaveLength(1);
     expect(router.state.location.pathname).toBe("/customers/enterprise");
   });
 
@@ -218,10 +221,11 @@ describe("Khách hàng Doanh nghiệp Integration (IT-ENT-01, IT-ENT-02)", () =>
       await userEvent.click(screen.getByRole("button", { name: "Lưu" }));
     }
 
-    const toasts = await screen.findAllByText(
-      "Cập nhật khách hàng doanh nghiệp thành công!",
-    );
-    expect(toasts[0]).toBeVisible();
+    const toastEl = await screen.findByText("DN001 - Công ty DN001 Đã Cập Nhật");
+    expect(toastEl).toBeVisible();
+    expect(
+      screen.getAllByRole("button", { name: "Đóng thông báo" }),
+    ).toHaveLength(1);
     // EnterpriseEdit gọi navigate(-1) nên quay lại đúng route Chi tiết trước đó
     expect(router.state.location.pathname).toBe("/customers/enterprise/DN001");
   });

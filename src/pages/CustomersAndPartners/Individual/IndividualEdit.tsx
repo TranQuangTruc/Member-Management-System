@@ -71,7 +71,6 @@ const IndividualEdit = () => {
       if (data.msg !== "Updated") {
         return;
       }
-      toast.success("Cập nhật khách hàng cá nhân thành công!");
       goBack();
     } catch (err) {
       console.log(err);
