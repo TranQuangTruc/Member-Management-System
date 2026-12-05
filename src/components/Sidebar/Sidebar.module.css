@@ -4,6 +4,7 @@
   flex-direction: column;
   width: calc(291px * var(--s));
   min-height: 100vh;
+  min-height: 100dvh;
   padding: var(--sp-24) var(--sp-23) var(--sp-40) var(--sp-16);
   background: var(--color-white, #fff);
   color: var(--color-text, #1e0d03);

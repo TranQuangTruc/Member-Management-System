@@ -169,8 +169,10 @@
   border-bottom: 0;
 }
 
-.donationTable :global(tbody tr:hover) {
-  background: var(--color-orange-50);
+@media (hover: hover) and (pointer: fine) {
+  .donationTable :global(tbody tr:hover) {
+    background: var(--color-orange-50);
+  }
 }
 
 /* Ghi chu va tep dinh kem */
@@ -200,8 +202,10 @@
   cursor: pointer;
 }
 
-.attachmentLink:hover {
-  color: var(--color-orange-500);
+@media (hover: hover) and (pointer: fine) {
+  .attachmentLink:hover {
+    color: var(--color-orange-500);
+  }
 }
 
 .attachmentLink:focus-visible {
