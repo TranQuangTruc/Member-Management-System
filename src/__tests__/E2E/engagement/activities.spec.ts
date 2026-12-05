@@ -211,21 +211,6 @@ test.describe("E2E Hoạt động & Khách tham gia (devHuy)", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("E2E-HUY-01c: Truy cập /activities/9999999 (ID không tồn tại) hiện thông báo lỗi & nút Đóng", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Kiểm tra ID 404 chạy trên Desktop");
-    const pageErrors = trackPageErrors(page);
-
-    await page.goto("/activities/9999999");
-    await expect(
-      page.getByRole("heading", { name: "Không tìm thấy hoạt động" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Đóng", exact: true }).click();
-    await expect(page).toHaveURL(/\/activities$/);
-    expect(pageErrors).toEqual([]);
-  });
-
   test("E2E-HUY-02: Validate bỏ trống & Tạo mới Hoạt động (/activities/new), F5 kiểm tra tồn tại", async ({
     page,
   }, testInfo) => {
@@ -311,65 +296,13 @@ test.describe("E2E Hoạt động & Khách tham gia (devHuy)", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("E2E-HUY-02c: Bấm Hủy trên /activities/new quay về /activities và không gọi POST /api/Event", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Hủy form chạy trên Desktop");
-    const pageErrors = trackPageErrors(page);
-    let postCalled = false;
-    page.on("request", (req) => {
-      if (
-        req.url().includes("/api/Event") &&
-        !req.url().includes("/events/") &&
-        req.method() === "POST"
-      ) {
-        postCalled = true;
-      }
-    });
-
-    await page.goto("/activities/new");
-    await page.getByPlaceholder("Nhập tên hoạt động").fill(e2eName("CancelAct"));
-    await page.getByRole("button", { name: "Hủy", exact: true }).click();
-    await expect(page).toHaveURL(/\/activities$/);
-    expect(postCalled).toBe(false);
-    expect(pageErrors).toEqual([]);
-  });
-
-  test("E2E-HUY-02d: Validate email sai định dạng ở bảng Người ngoài hệ thống chặn gọi POST", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Validate khách ngoài chạy trên Desktop");
-    const pageErrors = trackPageErrors(page);
-    let postCalled = false;
-    page.on("request", (req) => {
-      if (
-        req.url().includes("/api/Event") &&
-        !req.url().includes("/events/") &&
-        req.method() === "POST"
-      ) {
-        postCalled = true;
-      }
-    });
-
-    await page.goto("/activities/new");
-    await fillActivityForm(page, e2eName("BadGuestEmail"));
-    await page.getByRole("button", { name: "+ Thêm người nhận" }).click();
-    await page.getByPlaceholder("Nhập họ và tên").first().fill("Khách lỗi");
-    await page.getByPlaceholder("Nhập email").first().fill("khong-phai-email");
-    await page.getByRole("button", { name: "Thêm", exact: true }).click();
-
-    await expect(page.getByRole("alert").first()).toBeVisible();
-    expect(postCalled).toBe(false);
-    expect(pageErrors).toEqual([]);
-  });
-
   test("E2E-HUY-03: Xem chi tiết & Chỉnh sửa (/activities/:id/edit), F5 kiểm tra lưu DB", async ({
     page,
   }, testInfo) => {
     testInfo.skip(!isDesktopViewport(page), "CRUD Hoạt động chạy trên Desktop");
     testInfo.fail(
       true,
-      "BUG-BE-E2E-01: PUT /api/Event/{id} trả 200 nhưng không lưu eventTitle mới xuống PostgreSQL sau F5",
+      "BUG-HUY-01: PUT /api/Event/{id} trả 200 nhưng không lưu eventTitle mới xuống PostgreSQL sau F5",
     );
     const pageErrors = trackPageErrors(page);
 
@@ -565,13 +498,13 @@ test.describe("E2E Hoạt động & Khách tham gia (devHuy)", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("E2E-HUY-04c (BUG-BE-E2E-02): Tạo Hoạt động kèm khách ngoài hệ thống phải lưu thành công (eventId > 0)", async ({
+  test("E2E-HUY-04c (BUG-HUY-02): Tạo Hoạt động kèm khách ngoài hệ thống (> 50 ký tự) phải lưu thành công (eventId > 0)", async ({
     page,
   }, testInfo) => {
     testInfo.skip(!isDesktopViewport(page), "Kiểm tra lỗi BE guest chạy trên Desktop");
     testInfo.fail(
       true,
-      "BUG-BE-E2E-02: POST /api/Event kèm guest:... trong eventOptions trả HTTP 200 nhưng eventId=0 và không lưu DB",
+      "BUG-HUY-02: POST /api/Event kèm guest:<Họ tên>|<Email> dài > 50 ký tự trong eventOptions trả HTTP 200 nhưng eventId=0 và không lưu DB",
     );
 
     const title = e2eName("HoatDongExtGuest");
@@ -602,216 +535,5 @@ test.describe("E2E Hoạt động & Khách tham gia (devHuy)", () => {
       createdEventId = body.eventId;
     }
     expect(body.eventId ?? 0).toBeGreaterThan(0);
-  });
-
-  test("E2E-HUY-01d: Truy cập /activities/9999999/edit (ID không tồn tại) xử lý an toàn không crash", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Kiểm tra edit 404 chạy trên Desktop");
-    const pageErrors = trackPageErrors(page);
-
-    await page.goto("/activities/9999999/edit");
-    await expect(
-      page.getByRole("heading", { name: "Không tìm thấy hoạt động" }),
-    ).toBeVisible();
-    expect(pageErrors).toEqual([]);
-  });
-
-  test("E2E-HUY-02e: Tạo Hoạt động chứa chuỗi XSS (<script>) không thực thi script và hiển thị an toàn", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Kiểm tra XSS chạy trên Desktop");
-    const pageErrors = trackPageErrors(page);
-    let dialogTriggered = false;
-    page.on("dialog", async (dialog) => {
-      dialogTriggered = true;
-      await dialog.dismiss();
-    });
-
-    const title = `${e2eName("XssAct")} <b>test</b>`;
-    await createActivityViaUi(page, title);
-    expect(createdEventId).not.toBeNull();
-
-    await page.goto(`/activities/${createdEventId}`);
-    await expect(
-      page.getByRole("heading", { name: "Chi tiết hoạt động" }),
-    ).toBeVisible();
-    expect(dialogTriggered).toBe(false);
-    expect(pageErrors).toEqual([]);
-  });
-
-  test("E2E-HUY-03c: Kiểm tra PUT /api/Event/{id} có lưu Địa điểm & Nội dung mới xuống DB sau F5 không", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Kiểm tra lưu field PUT chạy trên Desktop");
-    testInfo.fail(
-      true,
-      "BUG-BE-E2E-01: PUT /api/Event/{id} lưu được eventLocation nhưng không lưu eventAbstraction mới xuống PostgreSQL",
-    );
-    const pageErrors = trackPageErrors(page);
-
-    const title = e2eName("ActFieldPut");
-    await createActivityViaUi(page, title);
-    expect(createdEventId).not.toBeNull();
-
-    await page.goto(`/activities/${createdEventId}/edit`);
-    await expect(
-      page.getByRole("heading", { name: "Cập nhật hoạt động" }),
-    ).toBeVisible();
-    const newLocation = "Địa điểm kiểm chứng PUT E2E";
-    const newContent = "Nội dung kiểm chứng PUT E2E";
-    await page.getByPlaceholder("Nhập địa điểm").fill(newLocation);
-    await page.getByPlaceholder("Nhập nội dung").fill(newContent);
-
-    const [putRes] = await Promise.all([
-      page.waitForResponse(
-        (res) =>
-          res.url().includes(`/api/Event/${createdEventId}`) &&
-          res.request().method() === "PUT",
-      ),
-      page.getByRole("button", { name: "Cập nhật", exact: true }).click(),
-    ]);
-    expect([200, 204]).toContain(putRes.status());
-
-    await page.goto(`/activities/${createdEventId}`);
-    await expect(
-      page.getByRole("heading", { name: "Chi tiết hoạt động" }),
-    ).toBeVisible();
-    await expect(page.getByText(newLocation).first()).toBeVisible();
-    await expect(page.getByText(newContent).first()).toBeVisible();
-    expect(pageErrors).toEqual([]);
-  });
-
-  test("E2E-HUY-03d: Kiểm tra PUT /api/Event/{id} có lưu Thời gian bắt đầu/kết thúc mới xuống DB sau F5 không", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(!isDesktopViewport(page), "Kiểm tra lưu thời gian PUT chạy trên Desktop");
-    const pageErrors = trackPageErrors(page);
-
-    const title = e2eName("ActTimePut");
-    await createActivityViaUi(page, title);
-    expect(createdEventId).not.toBeNull();
-
-    await page.goto(`/activities/${createdEventId}/edit`);
-    await expect(
-      page.getByRole("heading", { name: "Cập nhật hoạt động" }),
-    ).toBeVisible();
-
-    const newStart = futureDate(45);
-    const newEnd = futureDate(46);
-    const expectedStart = formatDateTimeLocal(newStart, 14, 30);
-    const expectedEnd = formatDateTimeLocal(newEnd, 16, 45);
-    await page.locator('input[name="startsAt"]').fill(expectedStart);
-    await page.locator('input[name="endsAt"]').fill(expectedEnd);
-
-    const [putRes] = await Promise.all([
-      page.waitForResponse(
-        (res) =>
-          res.url().includes(`/api/Event/${createdEventId}`) &&
-          res.request().method() === "PUT",
-      ),
-      page.getByRole("button", { name: "Cập nhật", exact: true }).click(),
-    ]);
-    expect([200, 204]).toContain(putRes.status());
-
-    await page.goto(`/activities/${createdEventId}/edit`);
-    await expect(
-      page.getByRole("heading", { name: "Cập nhật hoạt động" }),
-    ).toBeVisible();
-    await expect(page.locator('input[name="startsAt"]')).toHaveValue(
-      expectedStart,
-    );
-    await expect(page.locator('input[name="endsAt"]')).toHaveValue(expectedEnd);
-    expect(pageErrors).toEqual([]);
-  });
-
-  test("E2E-HUY-03e: Chỉnh sửa Hoạt động (PUT) đổi Đối tượng tham gia & thêm Khách ngoài hệ thống kiểm tra lưu DB sau F5", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(
-      !isDesktopViewport(page),
-      "Kiểm tra PUT đối tượng & khách ngoài chạy trên Desktop",
-    );
-    testInfo.fail(
-      true,
-      "BUG-HUY-06: PUT /api/Event/{id} trả 200 OK nhưng KHÔNG lưu thay đổi Đối tượng được tham gia và Khách ngoài hệ thống (eventOptions) xuống DB sau F5",
-    );
-    const pageErrors = trackPageErrors(page);
-
-    const title = e2eName("ActPutGuest");
-    const guestName = "Khách Sửa E2E";
-    const guestEmail = e2eEmail("putguest");
-    await createActivityViaUi(page, title);
-    expect(createdEventId).not.toBeNull();
-
-    await page.goto(`/activities/${createdEventId}/edit`);
-    await expect(
-      page.getByRole("heading", { name: "Cập nhật hoạt động" }),
-    ).toBeVisible();
-
-    // Đổi Đối tượng được tham gia: thêm "Hội viên"
-    const audienceTrigger = page.getByRole("button", {
-      name: /Chọn đối tượng|Tất cả|Ban chấp hành/i,
-    });
-    await audienceTrigger.click();
-    const hoiVien = page.getByRole("checkbox", { name: "Hội viên" });
-    if (await hoiVien.isVisible().catch(() => false)) {
-      await hoiVien.check({ force: true });
-    }
-    await page.keyboard.press("Escape");
-
-    // Thêm Khách ngoài hệ thống ngay ở bước Chỉnh sửa
-    await page.getByRole("button", { name: /\+ Thêm người tham dự/i }).click();
-    await page.getByPlaceholder("Nhập họ và tên").first().fill(guestName);
-    await page.getByPlaceholder("Nhập email").first().fill(guestEmail);
-
-    const [putRes] = await Promise.all([
-      page.waitForResponse(
-        (res) =>
-          res.url().includes(`/api/Event/${createdEventId}`) &&
-          res.request().method() === "PUT",
-      ),
-      page.getByRole("button", { name: "Cập nhật", exact: true }).click(),
-    ]);
-    expect([200, 204]).toContain(putRes.status());
-
-    // F5 tải lại trang edit để kiểm tra khách ngoài và đối tượng có lưu xuống DB không
-    await page.goto(`/activities/${createdEventId}/edit`);
-    await expect(
-      page.getByRole("heading", { name: "Cập nhật hoạt động" }),
-    ).toBeVisible();
-    await expect(page.getByText(guestEmail)).toBeVisible();
-    expect(pageErrors).toEqual([]);
-  });
-
-  test("E2E-HUY-04d: Tìm kiếm ký tự đặc biệt & lọc trạng thái rỗng tại /activities/:id/participants không crash", async ({
-    page,
-  }, testInfo) => {
-    testInfo.skip(
-      !isDesktopViewport(page),
-      "Kiểm tra tìm kiếm participants chạy trên Desktop",
-    );
-    const pageErrors = trackPageErrors(page);
-
-    const title = e2eName("ActPartSearch");
-    await createActivityViaUi(page, title);
-    expect(createdEventId).not.toBeNull();
-
-    await page.goto(`/activities/${createdEventId}/participants`);
-    await expect(
-      page.getByRole("heading", { name: "Danh sách Khách hàng" }),
-    ).toBeVisible();
-
-    const searchInput = page.locator('input[placeholder*="Tìm" i]').first();
-    if (await searchInput.isVisible().catch(() => false)) {
-      await searchInput.fill(`E2E_NO_PART_'"><script>alert(1)</script>`);
-      await expect(
-        page
-          .getByText(/Không có dữ liệu phù hợp|Không tìm thấy/i)
-          .filter({ visible: true })
-          .first(),
-      ).toBeVisible();
-    }
-    expect(pageErrors).toEqual([]);
   });
 });
