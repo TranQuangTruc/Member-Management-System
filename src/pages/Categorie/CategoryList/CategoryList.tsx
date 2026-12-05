@@ -228,6 +228,7 @@ function CategoryList({
             <label className={styles["search-label"]}>Tìm kiếm</label>
 
             <Search
+              className={styles.search}
               value={searchInput}
               onChange={setSearchInput}
               placeholder={searchPlaceholder}

@@ -179,26 +179,42 @@
 }
 
 /* Mobile */
-@media (max-width: 600px) {
+@media (max-width: 767px) {
+  .page {
+    min-height: var(--mobile-content-min-h, auto);
+  }
+
   .toolbar {
     flex-direction: column;
     align-items: stretch;
     gap: var(--sp-16);
   }
 
-  .filters {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: var(--sp-16);
-  }
-
-  .search {
+  .toolbar .search {
     order: -1;
     flex: 0 0 auto;
     width: 100%;
     min-width: 0;
     margin-left: 0;
+  }
+
+  .table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .pagination {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: var(--sp-16);
   }
 
   .statusFilter {
@@ -213,21 +229,5 @@
 
   .statusFilter > div > button {
     width: 100%;
-  }
-}
-
-@media (max-width: 767px) {
-  .page {
-    min-height: var(--mobile-content-min-h, auto);
-  }
-
-  .table {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-
-  .pagination {
-    margin-top: auto;
   }
 }
