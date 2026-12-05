@@ -90,7 +90,8 @@
     flex: 1;
   }
 
-  .search-wrapper {
+  .search-wrapper,
+  .search-wrapper .search {
     width: 100%;
   }
 
