@@ -19,6 +19,7 @@ import type {
 import { searchItems } from "../../utils/search";
 import { usePermission } from "../../hooks/usePermission";
 import useTableParams from "../../hooks/useTableParams";
+import { usePageSize } from "../../context/PageSizeContext";
 import {
   getListDocument,
   addDocument,
@@ -39,7 +40,6 @@ type ArchiveFile = {
 };
 
 const DEFAULT_FILTERS = { format: "" };
-const FILE_ARCHIVE_PAGE_SIZE = 6;
 
 const formatOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
@@ -52,6 +52,7 @@ const formatOptions: FilterOption[] = [
 const FileArchive: React.FC = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const [files, setFiles] = useState<ArchiveFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,7 +127,7 @@ const FileArchive: React.FC = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredFiles.length / FILE_ARCHIVE_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredFiles.length / pageSize)),
   );
 
   useEffect(() => {
@@ -136,10 +137,10 @@ const FileArchive: React.FC = () => {
   const pagedFiles = useMemo(
     () =>
       filteredFiles.slice(
-        (currentPage - 1) * FILE_ARCHIVE_PAGE_SIZE,
-        currentPage * FILE_ARCHIVE_PAGE_SIZE,
+        (currentPage - 1) * pageSize,
+        currentPage * pageSize,
       ),
-    [filteredFiles, currentPage],
+    [filteredFiles, currentPage, pageSize],
   );
   const handleAddFile = useCallback(
     async (file: File) => {
@@ -242,8 +243,7 @@ const FileArchive: React.FC = () => {
       title: "STT",
       width: "8%",
       align: "center",
-      render: (_, __, index) =>
-        (currentPage - 1) * FILE_ARCHIVE_PAGE_SIZE + index + 1,
+      render: (_, __, index) => (currentPage - 1) * pageSize + index + 1,
     },
     {
       key: "name",
@@ -328,7 +328,7 @@ const FileArchive: React.FC = () => {
           <Pagination
             total={filteredFiles.length}
             currentPage={currentPage}
-            pageSize={FILE_ARCHIVE_PAGE_SIZE}
+            pageSize={pageSize}
             onChange={setPage}
           />
         </div>

@@ -40,6 +40,7 @@ import styles from "./Categorie.module.css";
 import { usePermission } from "../../hooks/usePermission";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import { useCategoryResource } from "../../hooks/useCategoryResource";
+import { usePageSize } from "../../context/PageSizeContext";
 import {
   createField,
   createIndustry,
@@ -119,7 +120,6 @@ type FieldPayload = {
   }>;
 };
 
-const CATEGORY_PAGE_SIZE = 6;
 const industryPath = "/settings/categories";
 const fieldPath = `${industryPath}/fields`;
 
@@ -214,6 +214,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
     simpleCategoryConfig[kind];
 
   const can = useCategoryPermission();
+  const pageSize = usePageSize();
   const listLabel =
     categorieTabs
       .find((tab) => tab.path === path)
@@ -249,7 +250,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
 
   const columns: TableColumn<Industry>[] = [
@@ -259,7 +260,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       width: "12%",
       align: "center",
       render: (_, __, index) =>
-        (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -330,8 +331,8 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
           loading
             ? []
             : filteredRecords.slice(
-                (currentPage - 1) * CATEGORY_PAGE_SIZE,
-                currentPage * CATEGORY_PAGE_SIZE,
+                (currentPage - 1) * pageSize,
+                currentPage * pageSize,
               )
         }
         rowKey="code"
@@ -342,7 +343,7 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
-        pageSize={CATEGORY_PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
         className={styles.pagination}
       />
@@ -384,6 +385,7 @@ export const FieldList = () => {
   } = fieldResource;
 
   const can = useCategoryPermission();
+  const pageSize = usePageSize();
   const navigate = useNavigate();
 
   const {
@@ -423,7 +425,7 @@ export const FieldList = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / CATEGORY_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
 
   useEffect(() => {
@@ -448,7 +450,7 @@ export const FieldList = () => {
       width: "7%",
       align: "center",
       render: (_, __, index) =>
-        (currentPage - 1) * CATEGORY_PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
     },
     { key: "code", title: "Mã lĩnh vực", dataIndex: "code", width: "13%" },
     { key: "name", title: "Tên lĩnh vực", dataIndex: "name", width: "21%" },
@@ -526,8 +528,8 @@ export const FieldList = () => {
           loading
             ? []
             : filteredRecords.slice(
-                (currentPage - 1) * CATEGORY_PAGE_SIZE,
-                currentPage * CATEGORY_PAGE_SIZE,
+                (currentPage - 1) * pageSize,
+                currentPage * pageSize,
               )
         }
         rowKey="code"
@@ -538,7 +540,7 @@ export const FieldList = () => {
       <Pagination
         total={filteredRecords.length}
         currentPage={currentPage}
-        pageSize={CATEGORY_PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
         className={styles.pagination}
       />

@@ -31,8 +31,7 @@ import {
   getListPartner,
 } from "../../../../services/apiPartner";
 import { Partner as PartnerType, PartnerType as PartnerKind } from "../../../../types/typesPartner";
-
-const PAGE_SIZE = 6;
+import { usePageSize } from "../../../../context/PageSizeContext";
 
 type PartnerRow = {
   loginCode: string;
@@ -92,6 +91,7 @@ const Partner = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   // Tạo danh sách mục menu hành động cho đối tác.
   const getMenuItems = (
@@ -164,7 +164,7 @@ const Partner = () => {
       try {
         const list = await getListPartner({
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
           isEnterprise: filters.type,
           isInternational: filters.category,
           searchText: search,
@@ -184,7 +184,7 @@ const Partner = () => {
         }
       }
     },
-    [page, filters.type, filters.category, search],
+    [page, pageSize, filters.type, filters.category, search],
   );
 
   // Tải tổng số lượng đối tác theo bộ lọc từ API.
@@ -222,6 +222,18 @@ const Partner = () => {
       controller.abort();
     };
   }, [fetchCount]);
+
+  const prevPageSizeRef = useRef(pageSize);
+  useEffect(() => {
+    if (prevPageSizeRef.current === pageSize) return;
+    prevPageSizeRef.current = pageSize;
+    if (total > 0) {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
+    }
+  }, [pageSize, total, page, setPage]);
 
   // Xóa đối tác theo mã đối tác.
   const handleConfirmDelete = async () => {
@@ -343,7 +355,7 @@ const Partner = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -434,7 +446,7 @@ const Partner = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>

@@ -14,6 +14,7 @@ import type {
 import { searchItems } from "../../../utils/search";
 
 import { useTableParams } from "../../../hooks/useTableParams";
+import { usePageSize } from "../../../context/PageSizeContext";
 import infoIcon from "../../../assets/icons/fi_info.svg";
 import deleteIcon from "../../../assets/icons/ant-design_delete-outlined.svg";
 
@@ -60,11 +61,13 @@ function CategoryList({
   searchPlaceholder,
   codeTitle,
   nameTitle,
-  pageSize = 6,
+  pageSize: propPageSize,
   canCreate = true,
   canView = true,
   canDelete = true,
 }: CategoryListProps) {
+  const defaultPageSize = usePageSize();
+  const pageSize = propPageSize ?? defaultPageSize;
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
 

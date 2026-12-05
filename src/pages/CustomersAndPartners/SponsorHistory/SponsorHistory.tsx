@@ -10,6 +10,7 @@ import history from "../../../assets/icons/history.svg";
 import { SponsorAttachmentLinks } from "../../../features/Sponsor/SponsorModal";
 import { useTableParams } from "../../../hooks/useTableParams";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { usePageSize } from "../../../context/PageSizeContext";
 import { isAbortError } from "../../../services/apiHelper";
 import { getErrorMessage } from "../../../utils/errorMessage";
 import {
@@ -28,7 +29,6 @@ import { searchItems } from "../../../utils/search";
 import { toast } from "../../../utils/toast";
 import styles from "./SponsorHistory.module.css";
 
-const PAGE_SIZE = 6;
 const FULL_RANGE_FROM = "0001-01-01T00:00:00Z";
 const FULL_RANGE_TO = "9999-12-31T23:59:59.9999999Z";
 const DEFAULT_RECIPIENT = "Ban Thư ký HCA";
@@ -136,6 +136,7 @@ const handleDownloadAttachment = async (sponsorId: string, fileName: string) => 
 const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   const { id } = useParams<{ id: string }>();
   const goBack = useSafeBack(listPathByType[type]);
+  const pageSize = usePageSize();
 
   const {
     page,
@@ -196,7 +197,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         }
 
         const allRecords: SponsorRecord[] = [];
-        const fetchPageSize = Math.max(count, PAGE_SIZE);
+        const fetchPageSize = Math.max(count, 6);
         let pageNumber = 1;
 
         while (allRecords.length < count) {
@@ -284,7 +285,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     [filteredData],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filteredData.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / pageSize));
   const currentPage = Math.min(page, totalPages);
 
   useEffect(() => {
@@ -294,9 +295,9 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
   }, [requestState.status, page, totalPages, setPage]);
 
   const pagedData = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filteredData.slice(start, start + PAGE_SIZE);
-  }, [filteredData, currentPage]);
+    const start = (currentPage - 1) * pageSize;
+    return filteredData.slice(start, start + pageSize);
+  }, [filteredData, currentPage, pageSize]);
 
   // Cấu hình các cột của bảng.
   const columns: TableColumn<SponsorHistoryRecord>[] = useMemo(
@@ -307,7 +308,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         width: "3.85%",
         align: "center",
         render: (_value, _record, index) =>
-          (currentPage - 1) * PAGE_SIZE + index + 1,
+          (currentPage - 1) * pageSize + index + 1,
       },
       {
         key: "date",
@@ -409,7 +410,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         },
       },
     ],
-    [currentPage],
+    [currentPage, pageSize],
   );
 
   const isLoading =
@@ -506,7 +507,7 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
         className={styles.pagination}
         total={filteredData.length}
         currentPage={currentPage}
-        pageSize={PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
       />
     </main>

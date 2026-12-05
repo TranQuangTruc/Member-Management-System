@@ -16,6 +16,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { usePermission } from "../../hooks/usePermission";
 import { useTableParams } from "../../hooks/useTableParams";
+import { usePageSize } from "../../context/PageSizeContext";
 import {
   formatMembershipFeeAmount,
   membershipFeeStatusLabels,
@@ -30,8 +31,6 @@ import { downloadCsv } from "../../utils/downloadCsvCustomer";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import styles from "./MembershipFee.module.css";
-
-const MEMBERSHIP_FEE_PAGE_SIZE = 6;
 
 const statusOptions: FilterOption[] = [
   { label: "Tất cả", value: "" },
@@ -51,6 +50,7 @@ const getPaymentStatus = (amount: number): "pending" | "completed" =>
 const MembershipFee = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const {
     page,
@@ -154,7 +154,7 @@ const MembershipFee = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filteredRecords.length / MEMBERSHIP_FEE_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
 
   const tableRows: ListRow[] =
@@ -162,8 +162,8 @@ const MembershipFee = () => {
       ? [
           ...filteredRecords
             .slice(
-              (currentPage - 1) * MEMBERSHIP_FEE_PAGE_SIZE,
-              currentPage * MEMBERSHIP_FEE_PAGE_SIZE,
+              (currentPage - 1) * pageSize,
+              currentPage * pageSize,
             )
             .map((fee): ListRow => ({ kind: "fee", fee })),
           { kind: "total", amount: total },
@@ -266,7 +266,7 @@ const MembershipFee = () => {
       align: "center",
       render: (_, row, index) =>
         row.kind === "fee"
-          ? (currentPage - 1) * MEMBERSHIP_FEE_PAGE_SIZE + index + 1
+          ? (currentPage - 1) * pageSize + index + 1
           : "",
     },
     {
@@ -383,7 +383,7 @@ const MembershipFee = () => {
         total={filteredRecords.length}
         currentPage={currentPage}
         onChange={setPage}
-        pageSize={MEMBERSHIP_FEE_PAGE_SIZE}
+        pageSize={pageSize}
         className={styles.pagination}
       />
 

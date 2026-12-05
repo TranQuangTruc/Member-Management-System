@@ -37,8 +37,7 @@ import { toast } from "../../../../utils/toast";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
-
-const PAGE_SIZE = 6;
+import { usePageSize } from "../../../../context/PageSizeContext";
 
 type IndividualRow = {
   loginCode: string;
@@ -91,6 +90,7 @@ const IndividualCustomer = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   // Tạo danh sách mục menu hành động cho khách hàng cá nhân.
   const getMenuItems = (loginCode: string): ActionMenuOption[] => {
@@ -172,7 +172,7 @@ const IndividualCustomer = () => {
       try {
         const list = await getListIndividual({
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
           industry: filters.industry,
           field: filters.field,
           boardTitle: filters.boardTitle,
@@ -193,7 +193,7 @@ const IndividualCustomer = () => {
         }
       }
     },
-    [page, filters.industry, filters.field, filters.boardTitle, search],
+    [page, pageSize, filters.industry, filters.field, filters.boardTitle, search],
   );
 
   // Tải tổng số lượng khách hàng cá nhân theo bộ lọc từ API.
@@ -232,6 +232,18 @@ const IndividualCustomer = () => {
       controller.abort();
     };
   }, [fetchCount]);
+
+  const prevPageSizeRef = useRef(pageSize);
+  useEffect(() => {
+    if (prevPageSizeRef.current === pageSize) return;
+    prevPageSizeRef.current = pageSize;
+    if (total > 0) {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
+    }
+  }, [pageSize, total, page, setPage]);
 
   // Xóa khách hàng cá nhân theo mã.
   const handleConfirmDelete = async () => {
@@ -360,7 +372,7 @@ const IndividualCustomer = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -469,7 +481,7 @@ const IndividualCustomer = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>

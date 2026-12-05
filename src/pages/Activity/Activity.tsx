@@ -22,6 +22,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import { toast } from "../../utils/toast";
 import { usePermission } from "../../hooks/usePermission";
+import { usePageSize } from "../../context/PageSizeContext";
 import { formatDateTime, getStatus, pageNumber, statusLabels } from "./helpers";
 import editIcon from "../../assets/icons/fi_edit.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
@@ -30,7 +31,6 @@ import inputStyles from "../../components/Input/Input.module.css";
 import styles from "./Activity.module.css";
 
 type ActivityRow = ActivityRecord & { startLabel: string; endLabel: string };
-const pageSize = 6;
 const SEARCH_DELAY_MS = 300;
 const statusTypes = {
   upcoming: "warning",
@@ -66,6 +66,7 @@ const Activity = () => {
   );
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
   const [records, setRecords] = useState<ActivityRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -153,7 +154,7 @@ const Activity = () => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [period, page, searchText, reload]);
+  }, [period, page, pageSize, searchText, reload]);
 
   const currentPage = pageNumber(total, page, pageSize);
   const rows: ActivityRow[] = records.map((activity) => ({

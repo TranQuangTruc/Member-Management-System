@@ -18,6 +18,7 @@ import { searchItems } from "../../utils/search";
 import { downloadCsv } from "../../utils/downloadCsvCustomer";
 
 import { useTableParams } from "../../hooks/useTableParams";
+import { usePageSize } from "../../context/PageSizeContext";
 import { toast } from "../../utils/toast";
 import { getErrorMessage } from "../../utils/errorMessage";
 import styles from "./Club.module.css";
@@ -53,7 +54,6 @@ type ListProps<T> = {
   children?: ReactNode;
   tableClass?: string;
 };
-const CLUB_PAGE_SIZE = 6;
 
 // Khung danh sách dùng chung tìm kiếm, CSV, phân trang và xác nhận xóa trong Club.
 const ClubList = <T extends object>({
@@ -83,6 +83,7 @@ const ClubList = <T extends object>({
 }: ListProps<T>) => {
   const { setActions } = useOutletContext<MainContext>();
   const navigate = useNavigate();
+  const pageSize = usePageSize();
 
   const defaultFilters = useMemo(() => {
     const init: Record<string, string> = {};
@@ -121,7 +122,7 @@ const ClubList = <T extends object>({
   );
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filtered.length / CLUB_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filtered.length / pageSize)),
   );
   useEffect(() => {
     if (!loading && page !== currentPage) setPage(currentPage);
@@ -167,7 +168,7 @@ const ClubList = <T extends object>({
       width: "calc(75px * var(--s))",
       align: "center",
       render: (_value, _record, index) =>
-        (currentPage - 1) * CLUB_PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
     },
     ...columns,
     {
@@ -219,8 +220,8 @@ const ClubList = <T extends object>({
             loading={loading}
             emptyText={error ? "Không thể tải dữ liệu." : "Không có dữ liệu phù hợp"}
             data={loading ? [] : filtered.slice(
-              (currentPage - 1) * CLUB_PAGE_SIZE,
-              currentPage * CLUB_PAGE_SIZE,
+              (currentPage - 1) * pageSize,
+              currentPage * pageSize,
             )}
             rowKey={rowKey}
             className={tableClass}
@@ -231,7 +232,7 @@ const ClubList = <T extends object>({
         <Pagination
           total={filtered.length}
           currentPage={currentPage}
-          pageSize={CLUB_PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>}

@@ -37,8 +37,7 @@ import {
 import { EnterpriseFormValues } from "../../../../types/typesCustomer";
 import { usePermission } from "../../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
-
-const PAGE_SIZE = 6;
+import { usePageSize } from "../../../../context/PageSizeContext";
 
 type EnterpriseRow = {
   loginCode: string;
@@ -89,6 +88,7 @@ const EnterpriseCustomer = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   // Tạo danh sách mục menu hành động cho khách hàng doanh nghiệp.
   const getMenuItems = (loginCode: string): ActionMenuOption[] => {
@@ -173,7 +173,7 @@ const EnterpriseCustomer = () => {
       try {
         const list = await getListEnterprise({
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
           field: filters.field,
           market: filters.market,
           targetCustomer: filters.target,
@@ -197,6 +197,7 @@ const EnterpriseCustomer = () => {
     },
     [
       page,
+      pageSize,
       filters.field,
       filters.market,
       filters.target,
@@ -242,6 +243,18 @@ const EnterpriseCustomer = () => {
       controller.abort();
     };
   }, [fetchCount]);
+
+  const prevPageSizeRef = useRef(pageSize);
+  useEffect(() => {
+    if (prevPageSizeRef.current === pageSize) return;
+    prevPageSizeRef.current = pageSize;
+    if (total > 0) {
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        setPage(lastPage);
+      }
+    }
+  }, [pageSize, total, page, setPage]);
 
   // Xóa khách hàng doanh nghiệp theo mã.
   const handleConfirmDelete = async () => {
@@ -367,7 +380,7 @@ const EnterpriseCustomer = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_value, _record, index) => (page - 1) * PAGE_SIZE + index + 1,
+      render: (_value, _record, index) => (page - 1) * pageSize + index + 1,
     },
     {
       key: "code",
@@ -477,7 +490,7 @@ const EnterpriseCustomer = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
         />
       </div>

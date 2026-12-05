@@ -15,7 +15,6 @@ import useTableParams from "../../hooks/useTableParams";
 import {
   channelFilterOptions,
   channelLabel,
-  NOTIFICATION_PAGE_SIZE,
   notificationRoutes,
   notificationStatusLabel,
   notificationStatusType,
@@ -38,6 +37,7 @@ import type {
 } from "../../layouts/MainScreen/MainScreen";
 import type { NotificationItem } from "../../types/typesNotification";
 import { usePermission } from "../../hooks/usePermission";
+import { usePageSize } from "../../context/PageSizeContext";
 import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import editIcon from "../../assets/icons/fi_edit.svg";
@@ -47,6 +47,7 @@ const Notification: React.FC = () => {
   const navigate = useNavigate();
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
 
   const [now, setNow] = useState(Date.now);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -145,11 +146,11 @@ const Notification: React.FC = () => {
 
   const currentPage = Math.min(
     page,
-    Math.max(1, Math.ceil(filtered.length / NOTIFICATION_PAGE_SIZE)),
+    Math.max(1, Math.ceil(filtered.length / pageSize)),
   );
   const rows = filtered.slice(
-    (currentPage - 1) * NOTIFICATION_PAGE_SIZE,
-    currentPage * NOTIFICATION_PAGE_SIZE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
 
   const handleDelete = async () => {
@@ -175,8 +176,7 @@ const Notification: React.FC = () => {
       title: "STT",
       width: "6%",
       align: "center",
-      render: (_v, _r, index) =>
-        (currentPage - 1) * NOTIFICATION_PAGE_SIZE + index + 1,
+      render: (_v, _r, index) => (currentPage - 1) * pageSize + index + 1,
     },
     { key: "title", title: "Tiêu đề", width: "18%", dataIndex: "title" },
     {
@@ -309,7 +309,7 @@ const Notification: React.FC = () => {
       <Pagination
         total={filtered.length}
         currentPage={currentPage}
-        pageSize={NOTIFICATION_PAGE_SIZE}
+        pageSize={pageSize}
         onChange={setPage}
       />
 

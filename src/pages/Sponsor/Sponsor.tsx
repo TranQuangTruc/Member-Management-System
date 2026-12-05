@@ -36,8 +36,8 @@ import { toast } from "../../utils/toast";
 import infoIcon from "../../assets/icons/fi_info.svg";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import styles from "./Sponsor.module.css";
+import { usePageSize } from "../../context/PageSizeContext";
 
-const PAGE_SIZE = 6;
 const defaultFilters = { memberCode: "" };
 type SponsorRow = SponsorDisplayRecord & { total?: boolean };
 
@@ -45,6 +45,7 @@ type SponsorRow = SponsorDisplayRecord & { total?: boolean };
 const Sponsor = () => {
   const { setActions } = useOutletContext<MainContext>();
   const { hasPermission } = usePermission();
+  const pageSize = usePageSize();
   const canRead = hasPermission("9.1");
   const canAdd = canRead && hasPermission("9.3");
   const canDelete = canRead && hasPermission("9.2");
@@ -164,7 +165,7 @@ const Sponsor = () => {
         const response = await getListSponsor({
           ...params,
           pageNumber: page,
-          pageSize: PAGE_SIZE,
+          pageSize,
         });
         if (!signal.aborted) {
           setRecords(response);
@@ -182,7 +183,7 @@ const Sponsor = () => {
         if (!signal.aborted) setLoading(false);
       }
     },
-    [memberCode, from, to, search, page, canRead],
+    [memberCode, from, to, search, page, pageSize, canRead],
   );
 
   // Tải số bản ghi và tổng tiền theo bộ lọc, không gọi lại khi chỉ đổi trang.
@@ -228,9 +229,9 @@ const Sponsor = () => {
   // Đưa trang hiện tại về giới hạn khi đã biết tổng số bản ghi.
   useEffect(() => {
     if (total === null) return;
-    const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const lastPage = Math.max(1, Math.ceil(total / pageSize));
     if (page > lastPage) setPage(lastPage);
-  }, [page, total, setPage]);
+  }, [page, pageSize, total, setPage]);
 
   // Xuất toàn bộ tài trợ theo bộ lọc hiện tại, không phụ thuộc trang đang xem.
   const handleExport = useCallback(async () => {
@@ -367,7 +368,7 @@ const Sponsor = () => {
       width: "5%",
       align: "center",
       render: (_value, record, index) =>
-        record.total ? "" : (page - 1) * PAGE_SIZE + index + 1,
+        record.total ? "" : (page - 1) * pageSize + index + 1,
     },
     {
       key: "customer",
@@ -495,7 +496,7 @@ const Sponsor = () => {
         <Pagination
           total={total}
           currentPage={page}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           onChange={setPage}
           className={styles.pagination}
         />
