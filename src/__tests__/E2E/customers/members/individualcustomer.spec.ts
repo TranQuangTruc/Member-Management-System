@@ -56,7 +56,7 @@ test.describe("Hội viên Cá nhân & Negative Validation (E2E-HUONG-04 -> E2E-
     createdRecords = [];
 
     for (const target of targets) {
-      // Ưu tiên gọi thẳng API DELETE theo ID (chạy được trên cả Desktop & Mobile trong <0.5s)
+      // 1. Ưu tiên gọi thẳng API DELETE theo ID
       if (target.id && target.apiOrigin) {
         const delRes = await page.request
           .delete(`${target.apiOrigin}/api/Individual/${target.id}`)
@@ -64,32 +64,61 @@ test.describe("Hội viên Cá nhân & Negative Validation (E2E-HUONG-04 -> E2E-
         if (delRes && delRes.ok()) continue;
       }
 
-      // Fallback xóa qua UI trên Desktop nếu response POST không trả về id
-      if (isMobile) continue;
-
+      // 2. Fallback xóa qua UI giống hệt thao tác tay
       await page.goto("/customers/individual");
+
       const searchInput = page.getByPlaceholder("Từ khóa");
+      await expect(searchInput).toBeVisible();
       await searchInput.fill(target.name);
+
       await Promise.all([
-        page.waitForResponse(
-          (res) =>
-            res.url().includes("/api/Individual") &&
-            res.request().method() === "GET",
-        ),
+        page
+          .waitForResponse(
+            (res) =>
+              res.url().includes("/api/Individual") &&
+              res.request().method() === "GET",
+            { timeout: 5000 },
+          )
+          .catch(() => null),
         searchInput.press("Enter"),
       ]);
 
-      const actionButtons = page
-        .getByRole("row", { name: new RegExp(escapeRegExp(target.name)) })
-        .getByRole("button", { name: "Mở menu hành động" });
+      const targetRow = page.getByRole("row", {
+        name: new RegExp(escapeRegExp(target.name)),
+      });
 
-      if (await actionButtons.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await actionButtons.dispatchEvent("click");
-        await page
+      const actionButton = isMobile
+        ? page.getByRole("button", { name: "Mở menu hành động" }).last()
+        : targetRow.getByRole("button", { name: "Mở menu hành động" });
+
+      if (await actionButton.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await actionButton.dispatchEvent("click");
+        await expect(actionButton).toHaveAttribute("aria-expanded", "true");
+
+        const deleteMenuBtn = page
           .getByRole("button", { name: "Xóa", exact: true })
-          .dispatchEvent("click");
-        await page.getByRole("button", { name: "Đồng ý", exact: true }).click();
-        await expect(actionButtons).toHaveCount(0);
+          .last();
+        await expect(deleteMenuBtn).toBeVisible();
+        await deleteMenuBtn.click();
+
+        const confirmBtn = page
+          .getByRole("dialog")
+          .getByRole("button", { name: /^(Đồng ý|Xác nhận|Xóa)$/i });
+        await expect(confirmBtn).toBeVisible();
+
+        await Promise.all([
+          page
+            .waitForResponse(
+              (res) =>
+                res.url().includes("/api/Individual") &&
+                res.request().method() === "DELETE",
+              { timeout: 5000 },
+            )
+            .catch(() => null),
+          confirmBtn.click(),
+        ]);
+
+        await expect(actionButton).toHaveCount(0);
       }
     }
   });

@@ -74,12 +74,24 @@ test.describe("Hội viên Doanh nghiệp (E2E-HUONG-01 -> E2E-HUONG-03)", () =>
       if (delRes && delRes.ok()) return;
     }
 
-    // 2. Fallback xóa qua UI nếu API chưa trả về id
+    // 2. Fallback xóa qua UI giống hệt thao tác tay
     await page.goto("/customers/enterprise");
 
     const searchInput = page.getByPlaceholder("Từ khóa");
+    await expect(searchInput).toBeVisible();
     await searchInput.fill(target.name);
-    await searchInput.press("Enter");
+
+    await Promise.all([
+      page
+        .waitForResponse(
+          (res) =>
+            res.url().includes("/api/EnterpriseCustomer") &&
+            res.request().method() === "GET",
+          { timeout: 5000 },
+        )
+        .catch(() => null),
+      searchInput.press("Enter"),
+    ]);
 
     const targetRow = page.getByRole("row", {
       name: new RegExp(escapeRegExp(target.name)),
@@ -90,9 +102,31 @@ test.describe("Hội viên Doanh nghiệp (E2E-HUONG-01 -> E2E-HUONG-03)", () =>
         name: "Mở menu hành động",
       });
       await actionButton.dispatchEvent("click");
+      await expect(actionButton).toHaveAttribute("aria-expanded", "true");
 
-      await page.getByRole("button", { name: "Xóa", exact: true }).click();
-      await page.getByRole("button", { name: "Đồng ý", exact: true }).click();
+      const deleteMenuBtn = page.getByRole("button", {
+        name: "Xóa",
+        exact: true,
+      });
+      await expect(deleteMenuBtn).toBeVisible();
+      await deleteMenuBtn.click();
+
+      const confirmBtn = page
+        .getByRole("dialog")
+        .getByRole("button", { name: /^(Đồng ý|Xác nhận|Xóa)$/i });
+      await expect(confirmBtn).toBeVisible();
+
+      await Promise.all([
+        page
+          .waitForResponse(
+            (res) =>
+              res.url().includes("/api/EnterpriseCustomer") &&
+              res.request().method() === "DELETE",
+            { timeout: 5000 },
+          )
+          .catch(() => null),
+        confirmBtn.click(),
+      ]);
 
       await expect(targetRow).toHaveCount(0);
     }
