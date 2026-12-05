@@ -38,7 +38,9 @@
 }
 
 .detail {
-  height: calc(608px * var(--s));
+  width: calc(1456px * var(--s));
+  min-height: min(calc(596px * var(--s)), calc(100dvh - 2 * var(--sp-24)));
+  height: auto;
 }
 
 .title {
@@ -516,6 +518,11 @@
     width: calc(100vw - 2 * var(--sp-12));
     max-width: calc(100vw - 2 * var(--sp-12));
     max-height: calc(100dvh - 2 * var(--sp-12));
+  }
+
+  .detail {
+    min-height: calc(100dvh - 2 * var(--sp-12));
+    height: auto;
   }
 
   .dialogContent {
