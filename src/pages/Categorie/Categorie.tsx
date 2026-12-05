@@ -256,6 +256,13 @@ export const CategoryList = ({ kind }: { kind: SimpleCategoryKind }) => {
     Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
 
+  // Tự động đồng bộ URL về trang hợp lệ khi xóa dòng cuối của trang hoặc đổi pageSize.
+  useEffect(() => {
+    if (!loading && page !== currentPage) {
+      setPage(currentPage);
+    }
+  }, [loading, page, currentPage, setPage]);
+
   const columns: TableColumn<Industry>[] = [
     {
       key: "index",
@@ -430,6 +437,13 @@ export const FieldList = () => {
     page,
     Math.max(1, Math.ceil(filteredRecords.length / pageSize)),
   );
+
+  // Tự động đồng bộ URL về trang hợp lệ khi xóa dòng cuối của trang hoặc đổi pageSize.
+  useEffect(() => {
+    if (!loading && page !== currentPage) {
+      setPage(currentPage);
+    }
+  }, [loading, page, currentPage, setPage]);
 
   useEffect(() => {
     const actions: PageAction[] = [];

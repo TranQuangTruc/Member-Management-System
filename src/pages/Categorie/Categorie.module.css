@@ -325,6 +325,15 @@
 
 /* Cùng mốc tablet với Activity/Club; chỉ bảng cuộn, không kéo rộng cả trang. */
 @media (max-width: 1199px) {
+  .searchGroup {
+    align-items: stretch;
+  }
+
+  .searchGroup .search {
+    width: 100%;
+    max-width: 100%;
+  }
+
   .page table {
     min-width: 900px;
   }

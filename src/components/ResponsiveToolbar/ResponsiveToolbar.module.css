@@ -48,191 +48,16 @@
 }
 
 /* ==========================================================================
-  TABLET / IPAD (768px - 1199px) — PHƯƠNG ÁN A
-  1 bộ lọc: nằm gọn 1 hàng ngang cùng Search căn sát 2 mép bảng.
-  >= 2 bộ lọc: Search full 100% hàng trên + Grid bộ lọc chia đều hàng dưới.
+  TABLET & MOBILE (<= 1199px) — PHƯƠNG ÁN B ĐỒNG NHẤT
+  1 hàng gồm Search full rộng + nút Bộ lọc (có badge đếm) + chip lọc nhanh khi đóng.
+  Khi không có bộ lọc (VD: Câu lạc bộ > Đối tác), Search tự giãn full 100% cân đối.
   ========================================================================== */
-@media screen and (min-width: 768px) and (max-width: 1199px) {
-  .toolbar {
-    margin: var(--sp-16) 0 var(--sp-16);
-    gap: 12px 16px;
-  }
-
-  /* Mẫu 1: 1 Filter hoặc 1 DateRangePicker + Search nằm gọn trên 1 hàng */
-  .tabletSingle {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  .tabletSingle .filtersPanel {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
-  .tabletSingle .filtersInner {
-    flex-wrap: nowrap;
-    gap: 12px;
-  }
-
-  .tabletSingle .filtersInner :global([class*="dateField"]) {
-    flex: 1 1 136px;
-    width: auto;
-    min-width: 126px;
-    max-width: 170px;
-  }
-
-  .tabletSingle .filtersInner :global([class*="datePicker"]) {
-    padding-inline: 10px;
-    gap: 6px;
-  }
-
-  .tabletSingle .searchRow {
-    flex: 1 1 220px;
-    max-width: 340px;
-    margin-left: auto;
-  }
-
-  .tabletSingle .searchSlot,
-  .tabletSingle .searchSlot > * {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  /* Mẫu 2..7: >= 2 bộ lọc → Search full 100% hàng 1 + Grid chia đều hàng 2 */
-  .tabletGrid2,
-  .tabletGrid3,
-  .tabletGrid4,
-  .tabletGrid5,
-  .tabletDateAndFilter,
-  .tabletFilterAndDate {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .tabletGrid2 .searchRow,
-  .tabletGrid3 .searchRow,
-  .tabletGrid4 .searchRow,
-  .tabletGrid5 .searchRow,
-  .tabletDateAndFilter .searchRow,
-  .tabletFilterAndDate .searchRow {
-    order: -1;
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .tabletGrid2 .searchSlot,
-  .tabletGrid3 .searchSlot,
-  .tabletGrid4 .searchSlot,
-  .tabletGrid5 .searchSlot,
-  .tabletDateAndFilter .searchSlot,
-  .tabletFilterAndDate .searchSlot,
-  .tabletGrid2 .searchSlot > *,
-  .tabletGrid3 .searchSlot > *,
-  .tabletGrid4 .searchSlot > *,
-  .tabletGrid5 .searchSlot > *,
-  .tabletDateAndFilter .searchSlot > *,
-  .tabletFilterAndDate .searchSlot > * {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .tabletGrid2 .filtersPanel,
-  .tabletGrid3 .filtersPanel,
-  .tabletGrid4 .filtersPanel,
-  .tabletGrid5 .filtersPanel,
-  .tabletDateAndFilter .filtersPanel,
-  .tabletFilterAndDate .filtersPanel {
-    width: 100%;
-  }
-
-  .tabletGrid2 .filtersInner,
-  .tabletGrid3 .filtersInner,
-  .tabletGrid4 .filtersInner,
-  .tabletGrid5 .filtersInner,
-  .tabletDateAndFilter .filtersInner,
-  .tabletFilterAndDate .filtersInner {
-    display: grid;
-    align-items: end;
-    gap: 12px 14px;
-    width: 100%;
-  }
-
-  .tabletGrid2 .filtersInner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tabletGrid3 .filtersInner,
-  .tabletGrid5 .filtersInner {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .tabletGrid4 .filtersInner {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .tabletDateAndFilter .filtersInner {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  }
-
-  .tabletFilterAndDate .filtersInner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
-  }
-
-  .tabletGrid2 .filtersInner > *,
-  .tabletGrid3 .filtersInner > *,
-  .tabletGrid4 .filtersInner > *,
-  .tabletGrid5 .filtersInner > *,
-  .tabletDateAndFilter .filtersInner > *,
-  .tabletFilterAndDate .filtersInner > *,
-  .tabletGrid2 .filtersInner :global([class*="filter-select-wrapper"]),
-  .tabletGrid3 .filtersInner :global([class*="filter-select-wrapper"]),
-  .tabletGrid4 .filtersInner :global([class*="filter-select-wrapper"]),
-  .tabletGrid5 .filtersInner :global([class*="filter-select-wrapper"]),
-  .tabletDateAndFilter .filtersInner :global([class*="filter-select-wrapper"]),
-  .tabletFilterAndDate .filtersInner :global([class*="filter-select-wrapper"]),
-  .tabletDateAndFilter .filtersInner :global([class*="dateFilter"]),
-  .tabletDateAndFilter .filtersInner :global([class*="dateRange"]),
-  .tabletFilterAndDate .filtersInner :global([class*="dateFilter"]),
-  .tabletFilterAndDate .filtersInner :global([class*="dateRange"]) {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .tabletDateAndFilter .filtersInner :global([class*="dateField"]),
-  .tabletFilterAndDate .filtersInner :global([class*="dateField"]) {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-  }
-
-  .tabletDateAndFilter .filtersInner :global([class*="datePicker"]),
-  .tabletFilterAndDate .filtersInner :global([class*="datePicker"]) {
-    padding-inline: 10px;
-    gap: 6px;
-  }
-}
-
-/* 4-5 bộ lọc ở iPad Mini / hẹp (768px - 959px) chia lưới 2 cột cân đối thay vì chật */
-@media screen and (min-width: 768px) and (max-width: 959px) {
-  .tabletGrid4 .filtersInner,
-  .tabletGrid5 .filtersInner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ==========================================================================
-  MOBILE (<= 767px) — PHƯƠNG ÁN B
-  1 hàng gồm Search + nút Bộ lọc (có badge đếm) + chip lọc nhanh khi đóng.
-  ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 1199px) {
   .toolbar {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
-    margin: var(--sp-12) 0 var(--sp-12);
+    margin: var(--sp-16) 0 var(--sp-16);
   }
 
   .searchRow {
@@ -240,7 +65,7 @@
     display: flex;
     width: 100%;
     margin-left: 0;
-    gap: 8px;
+    gap: 10px;
     align-items: stretch;
   }
 
@@ -266,7 +91,7 @@
     gap: 6px;
     flex: 0 0 auto;
     min-height: calc(44px * var(--s));
-    padding: 0 12px;
+    padding: 0 14px;
     border-radius: var(--r-08);
     border: 1px solid var(--color-gray-200, #c2c2c2);
     background: var(--color-white, #fff);
@@ -369,18 +194,35 @@
     align-items: stretch;
     gap: 12px;
     width: 100%;
-    padding: 12px;
+    padding: 14px;
     border-radius: var(--r-12);
     border: 1px solid var(--color-orange-200, #ffc89b);
     background: var(--color-orange-50, #fff2e7);
   }
 
   .filtersPanelOpen .filtersInner {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px 14px;
     width: 100%;
+  }
+
+  .tabletSingle .filtersPanelOpen .filtersInner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tabletGrid3 .filtersPanelOpen .filtersInner,
+  .tabletGrid5 .filtersPanelOpen .filtersInner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tabletDateAndFilter .filtersPanelOpen .filtersInner {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  }
+
+  .tabletFilterAndDate .filtersPanelOpen .filtersInner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
   }
 
   .filtersPanelOpen .filtersInner > *,
@@ -439,5 +281,41 @@
 
   .collapseIcon {
     flex-shrink: 0;
+  }
+}
+
+@media screen and (max-width: 959px) {
+  .tabletGrid3 .filtersPanelOpen .filtersInner,
+  .tabletGrid5 .filtersPanelOpen .filtersInner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .toolbar {
+    margin: var(--sp-12) 0 var(--sp-12);
+  }
+
+  .searchRow {
+    gap: 8px;
+  }
+
+  .filterToggleBtn {
+    padding: 0 12px;
+  }
+
+  .filtersPanelOpen {
+    padding: 12px;
+  }
+
+  .filtersPanelOpen .filtersInner,
+  .tabletGrid3 .filtersPanelOpen .filtersInner,
+  .tabletGrid5 .filtersPanelOpen .filtersInner,
+  .tabletDateAndFilter .filtersPanelOpen .filtersInner,
+  .tabletFilterAndDate .filtersPanelOpen .filtersInner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
   }
 }

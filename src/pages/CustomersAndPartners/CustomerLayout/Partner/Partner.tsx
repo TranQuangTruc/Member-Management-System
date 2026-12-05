@@ -239,14 +239,20 @@ const Partner = () => {
 
   // Xóa đối tác theo mã đối tác.
   const handleConfirmDelete = async () => {
-    // Xóa đối tác theo mã đối tác và tải lại danh sách.
+    // Xóa đối tác theo mã đối tác và tải lại danh sách (tự lùi trang nếu xóa dòng cuối).
     if (!deleteCode || deleting) return;
     const targetPartner = partners.find((p) => p.loginCode === deleteCode);
     setDeleting(true);
     try {
       const deleted = await deletePartnerApi(deleteCode, targetPartner?.partnerType);
       if (deleted) {
-        await Promise.all([fetchList(), fetchCount()]);
+        const isLastItemOnPage = partners.length === 1 && page > 1;
+        if (isLastItemOnPage) {
+          setPage(page - 1);
+          await fetchCount();
+        } else {
+          await Promise.all([fetchList(), fetchCount()]);
+        }
       }
     } catch (err) {
       console.error("Lỗi xóa đối tác:", err);

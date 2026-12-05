@@ -114,6 +114,12 @@ function CategoryList({
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
 
+  useEffect(() => {
+    if (!loading && currentPage !== safePage) {
+      setCurrentPage(safePage);
+    }
+  }, [loading, currentPage, safePage, setCurrentPage]);
+
   const paginatedItems = useMemo(() => {
     const startIndex = (safePage - 1) * pageSize;
     return filteredItems.slice(startIndex, startIndex + pageSize);

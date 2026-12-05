@@ -265,11 +265,12 @@ const EnterpriseCustomer = () => {
     try {
       await deleteEnterpriseCustomer(deleteCode);
       const isLastItemOnPage = enterprises.length === 1 && page > 1;
-      const targetPage = isLastItemOnPage ? page - 1 : page;
       if (isLastItemOnPage) {
-        setPage(targetPage);
+        setPage(page - 1);
+        await fetchCount();
+      } else {
+        await Promise.all([fetchList(), fetchCount()]);
       }
-      await Promise.all([fetchList(), fetchCount()]);
     } catch (err) {
       console.error("Lỗi xóa khách hàng doanh nghiệp:", err);
     } finally {

@@ -19,7 +19,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: var(--sp-08);
+  gap: var(--sp-12);
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -66,6 +66,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 120px;
+  }
+
+  .page :global([class*="Table_td"]:last-child) {
+    max-width: none;
+    overflow: visible;
   }
 }
 
