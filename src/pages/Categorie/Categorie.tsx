@@ -10,6 +10,9 @@ import TabNavigation from "../../components/TabNavigation/TabNavigation";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Filter, { type FilterOption } from "../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Pagination from "../../components/Pagination/Pagination";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import Input from "../../components/Input/Input";
@@ -504,23 +507,42 @@ export const FieldList = () => {
     },
   ];
 
+  const activeFilters: ActiveFilterChip[] = filters.industry
+    ? [
+        {
+          key: "industry",
+          label: "Ngành",
+          valueLabel:
+            industryNames.get(filters.industry) ?? filters.industry,
+          onRemove: () => setFilter("industry", ""),
+        },
+      ]
+    : [];
+
   return (
     <div className={styles.list}>
-      <div className={styles.fieldToolbar}>
-        <Filter
-          label="Ngành"
-          options={industryOptions}
-          value={filters.industry}
-          onChange={(value) => setFilter("industry", value)}
-        />
-
-        <Search
-          className={styles.search}
-          value={searchInput}
-          placeholder="Tìm bằng mã/tên lĩnh vực"
-          onChange={setSearchInput}
-        />
-      </div>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles.fieldToolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() => setFilter("industry", "")}
+        filters={
+          <Filter
+            label="Ngành"
+            options={industryOptions}
+            value={filters.industry}
+            onChange={(value) => setFilter("industry", value)}
+          />
+        }
+        search={
+          <Search
+            className={styles.search}
+            value={searchInput}
+            placeholder="Tìm bằng mã/tên lĩnh vực"
+            onChange={setSearchInput}
+          />
+        }
+      />
 
       <Table
         columns={columns}

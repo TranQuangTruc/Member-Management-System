@@ -4,6 +4,9 @@ import Button from "../../../components/Button/Button";
 import DateRangePicker from "../../../components/DateRangePicker/DateRangePicker";
 import LoadingState from "../../../components/LoadingState/LoadingState";
 import Pagination from "../../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../../components/Search/Search";
 import Table, { type TableColumn } from "../../../components/Table/Table";
 import history from "../../../assets/icons/history.svg";
@@ -450,6 +453,23 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
     );
   }
 
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.startDate || filters.endDate) {
+    const startLabel = formatSponsorDate(filters.startDate);
+    const endLabel = formatSponsorDate(filters.endDate);
+    activeFilters.push({
+      key: "date",
+      label: "Ngày đóng góp",
+      valueLabel:
+        startLabel && endLabel
+          ? `${startLabel} - ${endLabel}`
+          : startLabel
+            ? `Từ ${startLabel}`
+            : `Đến ${endLabel}`,
+      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
+    });
+  }
+
   return (
     <main className={`${styles.container} common content`}>
       <h1 className={`common h1 ${styles.title}`}>Lịch sử tài trợ</h1>
@@ -473,25 +493,34 @@ const SponsorHistory = ({ type }: SponsorHistoryProps) => {
       </section>
 
       {/* Bộ lọc ngày và tìm kiếm */}
-      <section className={styles.toolbar}>
-        <DateRangePicker
-          label="Ngày đóng góp"
-          value={{ startDate: filters.startDate, endDate: filters.endDate }}
-          onChange={(value) =>
-            setMultipleFilters({
-              startDate: value.startDate,
-              endDate: value.endDate,
-            })
-          }
-        />
-
-        <Search
-          value={searchInput}
-          onChange={setSearchInput}
-          placeholder="Từ khóa"
-          className={styles.search}
-        />
-      </section>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() =>
+          setMultipleFilters({ startDate: "", endDate: "" })
+        }
+        filters={
+          <DateRangePicker
+            label="Ngày đóng góp"
+            value={{ startDate: filters.startDate, endDate: filters.endDate }}
+            onChange={(value) =>
+              setMultipleFilters({
+                startDate: value.startDate,
+                endDate: value.endDate,
+              })
+            }
+          />
+        }
+        search={
+          <Search
+            value={searchInput}
+            onChange={setSearchInput}
+            placeholder="Từ khóa"
+            className={styles.search}
+          />
+        }
+      />
 
       {/* Bảng lịch sử tài trợ */}
       <div className={styles.tableContainer}>

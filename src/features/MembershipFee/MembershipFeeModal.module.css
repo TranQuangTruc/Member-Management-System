@@ -512,6 +512,25 @@
   outline-offset: 2px;
 }
 
+@media (max-width: 959px) {
+  .add {
+    height: auto;
+  }
+
+  .dialogContent {
+    padding: var(--sp-24);
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
+  }
+
+  .title {
+    margin-bottom: var(--sp-24);
+  }
+}
+
 @media (max-width: 767px) {
   .dialog {
     width: calc(100vw - 2 * var(--sp-12));

@@ -17,6 +17,9 @@ import type { TableColumn } from "../../../components/Table/Table";
 import Pagination from "../../../components/Pagination/Pagination";
 import ConfirmModal from "../../../components/ConfirmModal/ConfirmModal";
 import Filter, { FilterOption } from "../../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Status from "../../../components/Status/Status";
 import Search from "../../../components/Search/Search";
 import useTableParams from "../../../hooks/useTableParams";
@@ -64,6 +67,7 @@ function AdminAccount() {
     setSearchInput,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       status: "",
@@ -315,35 +319,64 @@ function AdminAccount() {
     },
   ];
 
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.status) {
+    activeFilters.push({
+      key: "status",
+      label: "Trạng thái hoạt động",
+      valueLabel:
+        STATUS_OPTIONS.find((opt) => opt.value === filters.status)?.label ||
+        filters.status,
+      onRemove: () => setFilter("status", ""),
+    });
+  }
+  if (filters.role) {
+    activeFilters.push({
+      key: "role",
+      label: "Vai trò",
+      valueLabel:
+        roleOptions.find((opt) => opt.value === filters.role)?.label ||
+        filters.role,
+      onRemove: () => setFilter("role", ""),
+    });
+  }
+
   return (
     <>
       <div className="frame">
-        <div className={styles.toolbarArea}>
-          <div className={styles.filters}>
-            <Filter
-              label="Trạng thái hoạt động"
-              options={STATUS_OPTIONS}
-              value={filters.status}
-              onChange={(val) => setFilter("status", val)}
-              className={styles.filterItem}
-            />
+        <ResponsiveToolbar
+          tabletLayout="grid-2"
+          className={styles.toolbarArea}
+          activeFilters={activeFilters}
+          onClearFilters={() => setMultipleFilters({ status: "", role: "" })}
+          filters={
+            <>
+              <Filter
+                label="Trạng thái hoạt động"
+                options={STATUS_OPTIONS}
+                value={filters.status}
+                onChange={(val) => setFilter("status", val)}
+                className={styles.filterItem}
+              />
 
-            <Filter
-              label="Vai trò"
-              options={roleOptions}
-              value={filters.role}
-              onChange={(val) => setFilter("role", val)}
-              className={styles.filterItem}
+              <Filter
+                label="Vai trò"
+                options={roleOptions}
+                value={filters.role}
+                onChange={(val) => setFilter("role", val)}
+                className={styles.filterItem}
+              />
+            </>
+          }
+          search={
+            <Search
+              className={styles.searchBox}
+              value={searchInput}
+              onChange={setSearchInput}
+              placeholder="Từ khóa"
             />
-          </div>
-
-          <Search
-            className={styles.searchBox}
-            value={searchInput}
-            onChange={setSearchInput}
-            placeholder="Từ khóa"
-          />
-        </div>
+          }
+        />
 
         <Table<AdminAccountRow>
           columns={columns}

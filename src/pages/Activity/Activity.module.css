@@ -22,11 +22,7 @@
 }
 
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--sp-24);
+  margin: 0;
 }
 
 .search-control {
@@ -476,10 +472,6 @@
     padding: 0;
   }
 
-  .toolbar {
-    align-items: stretch;
-  }
-
   .table-scroll {
     display: flex;
     flex-direction: column;
@@ -494,20 +486,6 @@
   .info-link {
     width: 36px;
     height: 36px;
-  }
-
-  .search-control {
-    order: -1;
-    width: 100%;
-  }
-
-  .period-control {
-    width: 100%;
-  }
-
-  .period-control .dateField {
-    flex: 1 1 0;
-    width: auto;
   }
 
   .people-content .filter-select-wrapper {

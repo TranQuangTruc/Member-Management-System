@@ -6,6 +6,9 @@ import DateRangePicker, {
   type DateRangeValue,
 } from "../../components/DateRangePicker/DateRangePicker";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import SponsorModal from "../../features/Sponsor/SponsorModal";
@@ -455,6 +458,29 @@ const Sponsor = () => {
     ? "Bạn không có quyền xem tài trợ."
     : undefined;
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (dateRange.startDate || dateRange.endDate) {
+    const label =
+      dateRange.startDate && dateRange.endDate
+        ? `${formatShortDate(dateRange.startDate)} – ${formatShortDate(dateRange.endDate)}`
+        : dateRange.startDate
+          ? `Từ ${formatShortDate(dateRange.startDate)}`
+          : `Đến ${formatShortDate(dateRange.endDate)}`;
+    activeFilters.push({
+      key: "dateRange",
+      label: "Ngày tài trợ",
+      valueLabel: label,
+      onRemove: () => {
+        setDateRange({ startDate: "", endDate: "" });
+        setPage(1);
+      },
+    });
+  }
+
   return (
     <section
       className={"content " + styles.page}
@@ -463,25 +489,36 @@ const Sponsor = () => {
       <h1 id="sponsor-title" className="h1">
         Danh sách tài trợ
       </h1>
-      <div className={styles.toolbar}>
-        <DateRangePicker
-          label="Ngày tài trợ"
-          value={dateRange}
-          onChange={(value) => {
-            setDateRange(value);
-            setPage(1);
-          }}
-        />
-        <Search
-          value={searchInput}
-          placeholder="Từ khóa"
-          className={styles.search}
-          onChange={setSearchInput}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") flushSearch();
-          }}
-        />
-      </div>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() => {
+          setDateRange({ startDate: "", endDate: "" });
+          setPage(1);
+        }}
+        filters={
+          <DateRangePicker
+            label="Ngày tài trợ"
+            value={dateRange}
+            onChange={(value) => {
+              setDateRange(value);
+              setPage(1);
+            }}
+          />
+        }
+        search={
+          <Search
+            value={searchInput}
+            placeholder="Từ khóa"
+            className={styles.search}
+            onChange={setSearchInput}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") flushSearch();
+            }}
+          />
+        }
+      />
       <Table
         columns={columns}
         data={loading ? [] : rows}

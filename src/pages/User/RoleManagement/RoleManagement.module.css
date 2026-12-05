@@ -103,7 +103,6 @@
 @media screen and (min-width: 768px) and (max-width: 1199px) {
   .table {
     overflow-x: auto;
-    scrollbar-gutter: stable;
   }
 
   .table table {

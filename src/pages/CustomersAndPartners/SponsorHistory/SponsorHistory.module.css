@@ -72,20 +72,12 @@
 
 /* Thanh cong cu: loc ngay va tim kiem */
 .toolbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-16);
-  width: 100%;
-  min-width: 0;
-  margin-bottom: var(--sp-16);
+  margin: 0 0 var(--sp-16);
 }
 
 /* Search component dung chung */
 .search {
-  flex: 0 1 calc(350px * var(--s));
-  width: calc(350px * var(--s));
-  min-width: calc(180px * var(--s));
+  max-width: 100%;
 }
 
 /* Bang lich su tai tro */
@@ -214,12 +206,6 @@
 }
 
 /* Man hinh nho */
-@media (max-width: 1400px) {
-  .search {
-    flex-basis: calc(280px * var(--s));
-  }
-}
-
 @media (max-width: 1024px) {
   .container {
     padding: var(--sp-16);
@@ -283,78 +269,5 @@
 
   .summaryAmount {
     font-size: var(--fs-20);
-  }
-}
-
-/* Bộ lọc ngày và ô tìm kiếm xuống 2 dòng (tìm kiếm ở trên) khi không đủ chỗ cho 1 hàng */
-@media (min-width: 1600px) {
-  @container (max-width: 775px) {
-    .toolbar {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-
-    .toolbar > :first-child {
-      width: 100%;
-    }
-
-    .toolbar > :first-child > div:not([role="dialog"]) > div {
-      flex: 1 1 0;
-      width: auto;
-    }
-
-    .toolbar .search {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1599px) {
-  @container (max-width: 620px) {
-    .toolbar {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-
-    .toolbar > :first-child {
-      width: 100%;
-    }
-
-    .toolbar > :first-child > div:not([role="dialog"]) > div {
-      flex: 1 1 0;
-      width: auto;
-    }
-
-    .toolbar .search {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
-  }
-}
-
-@media (max-width: 767px) {
-  @container (max-width: 695px) {
-    .toolbar {
-      flex-direction: column-reverse;
-      align-items: stretch;
-    }
-
-    .toolbar > :first-child {
-      width: 100%;
-    }
-
-    .toolbar > :first-child > div:not([role="dialog"]) > div {
-      flex: 1 1 0;
-      width: auto;
-    }
-
-    .toolbar .search {
-      flex: 0 0 auto;
-      width: 100%;
-      min-width: 0;
-    }
   }
 }

@@ -11,6 +11,9 @@ import Table, { TableColumn } from "../../components/Table/Table";
 import Pagination from "../../components/Pagination/Pagination";
 import Search from "../../components/Search/Search";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import ConfirmModal from "../../components/ConfirmModal/ConfirmModal";
 import type {
   MainContext,
@@ -293,27 +296,47 @@ const FileArchive: React.FC = () => {
     },
   ];
 
+  const activeFilters: ActiveFilterChip[] = filters.format
+    ? [
+        {
+          key: "format",
+          label: "Định dạng",
+          valueLabel:
+            formatOptions.find((opt) => opt.value === filters.format)?.label ||
+            filters.format,
+          onRemove: () => setFilter("format", ""),
+        },
+      ]
+    : [];
+
   return (
     <div className={styles["file-archive"]}>
-      <div className={styles["file-archive-toolbar"]}>
-        <Filter
-          label="Định dạng"
-          options={formatOptions}
-          value={filters.format}
-          onChange={(value) => setFilter("format", value)}
-          className={styles["file-archive-filter"]}
-        />
-
-        <Search
-          value={searchInput}
-          onChange={setSearchInput}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") flushSearch();
-          }}
-          placeholder="Từ khóa"
-          className={styles["file-archive-search"]}
-        />
-      </div>
+      <ResponsiveToolbar
+        tabletLayout="single"
+        className={styles["file-archive-toolbar"]}
+        activeFilters={activeFilters}
+        onClearFilters={() => setFilter("format", "")}
+        filters={
+          <Filter
+            label="Định dạng"
+            options={formatOptions}
+            value={filters.format}
+            onChange={(value) => setFilter("format", value)}
+            className={styles["file-archive-filter"]}
+          />
+        }
+        search={
+          <Search
+            value={searchInput}
+            onChange={setSearchInput}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") flushSearch();
+            }}
+            placeholder="Từ khóa"
+            className={styles["file-archive-search"]}
+          />
+        }
+      />
 
       <Table<ArchiveFile>
         columns={columns}

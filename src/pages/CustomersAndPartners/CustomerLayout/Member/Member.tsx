@@ -27,6 +27,7 @@ import {
   PageAction,
 } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { usePageSize } from "../../../../context/PageSizeContext";
@@ -363,13 +364,31 @@ const Member = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.status) {
+      const label =
+        statusFilterOptions.find((opt) => opt.value === filters.status)
+          ?.label ?? filters.status;
+      chips.push({
+        key: "status",
+        label: "Tình trạng hoạt động",
+        valueLabel: label,
+        onRemove: () => setFilter("status", ""),
+      });
+    }
+    return chips;
+  }, [filters.status, setFilter]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar560}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() => setFilter("status", "")}
         >
           <Filter
             label="Tình trạng hoạt động"

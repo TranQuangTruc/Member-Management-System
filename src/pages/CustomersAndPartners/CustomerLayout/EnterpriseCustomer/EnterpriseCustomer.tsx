@@ -21,6 +21,7 @@ import {
   PageAction,
 } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { addressOptions } from "../../../../constants/options";
 import {
@@ -137,6 +138,7 @@ const EnterpriseCustomer = () => {
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       field: "",
@@ -443,13 +445,63 @@ const EnterpriseCustomer = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.field) {
+      chips.push({
+        key: "field",
+        label: "Lĩnh vực",
+        valueLabel: categoryMeta.field.getLabel(filters.field) || filters.field,
+        onRemove: () => setFilter("field", ""),
+      });
+    }
+    if (filters.market) {
+      chips.push({
+        key: "market",
+        label: "Thị trường",
+        valueLabel: categoryMeta.market.getLabel(filters.market) || filters.market,
+        onRemove: () => setFilter("market", ""),
+      });
+    }
+    if (filters.target) {
+      chips.push({
+        key: "target",
+        label: "Khách hàng mục tiêu",
+        valueLabel: categoryMeta.target.getLabel(filters.target) || filters.target,
+        onRemove: () => setFilter("target", ""),
+      });
+    }
+    if (filters.address) {
+      chips.push({
+        key: "address",
+        label: "Địa chỉ",
+        valueLabel:
+          addressFilterOptions.find((opt) => opt.value === filters.address)
+            ?.label ?? filters.address,
+        onRemove: () => setFilter("address", ""),
+      });
+    }
+    return chips;
+  }, [
+    filters.field,
+    filters.market,
+    filters.target,
+    filters.address,
+    categoryMeta,
+    setFilter,
+  ]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() =>
+            setMultipleFilters({ field: "", market: "", target: "", address: "" })
+          }
         >
           <Filter
             label="Lĩnh vực"

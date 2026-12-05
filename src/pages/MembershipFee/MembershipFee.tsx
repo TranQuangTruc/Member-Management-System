@@ -4,6 +4,9 @@ import DateRangePicker from "../../components/DateRangePicker/DateRangePicker";
 import type { DateRangeValue } from "../../components/DateRangePicker/DateRangePicker";
 import Filter, { FilterOption } from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table from "../../components/Table/Table";
@@ -60,6 +63,7 @@ const MembershipFee = () => {
     setSearchInput,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       status: "",
@@ -332,6 +336,36 @@ const MembershipFee = () => {
     },
   ];
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.startDate || filters.endDate) {
+    const label =
+      filters.startDate && filters.endDate
+        ? `${formatShortDate(filters.startDate)} – ${formatShortDate(filters.endDate)}`
+        : filters.startDate
+          ? `Từ ${formatShortDate(filters.startDate)}`
+          : `Đến ${formatShortDate(filters.endDate)}`;
+    activeFilters.push({
+      key: "dateRange",
+      label: "Thời gian",
+      valueLabel: label,
+      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
+    });
+  }
+  if (filters.status) {
+    activeFilters.push({
+      key: "status",
+      label: "Trạng thái",
+      valueLabel:
+        statusOptions.find((opt) => opt.value === filters.status)?.label ??
+        filters.status,
+      onRemove: () => setFilter("status", ""),
+    });
+  }
+
   return (
     <section
       className={`content ${styles.page}`}
@@ -341,33 +375,44 @@ const MembershipFee = () => {
         Quản lý hội phí
       </h1>
 
-      <div className={styles.toolbar}>
-        <div className={styles.filters}>
-          <DateRangePicker
-            label="Thời gian"
-            value={dateRange}
-            onChange={(val) => {
-              setFilter("startDate", val.startDate);
-              setFilter("endDate", val.endDate);
-            }}
-          />
+      <ResponsiveToolbar
+        tabletLayout="date-and-filter"
+        className={styles.toolbar}
+        activeFilters={activeFilters}
+        onClearFilters={() =>
+          setMultipleFilters({ status: "", startDate: "", endDate: "" })
+        }
+        filters={
+          <>
+            <DateRangePicker
+              label="Thời gian"
+              value={dateRange}
+              onChange={(val) => {
+                setMultipleFilters({
+                  startDate: val.startDate,
+                  endDate: val.endDate,
+                });
+              }}
+            />
 
-          <Filter
-            label="Trạng thái"
-            options={statusOptions}
-            value={filters.status}
-            className={styles.statusFilter}
-            onChange={(val) => setFilter("status", val)}
+            <Filter
+              label="Trạng thái"
+              options={statusOptions}
+              value={filters.status}
+              className={styles.statusFilter}
+              onChange={(val) => setFilter("status", val)}
+            />
+          </>
+        }
+        search={
+          <Search
+            value={searchInput}
+            placeholder="Từ khóa"
+            className={styles.search}
+            onChange={setSearchInput}
           />
-        </div>
-
-        <Search
-          value={searchInput}
-          placeholder="Từ khóa"
-          className={styles.search}
-          onChange={setSearchInput}
-        />
-      </div>
+        }
+      />
 
       <Table
         columns={columns}

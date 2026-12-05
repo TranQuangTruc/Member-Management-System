@@ -3,6 +3,10 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import Search from "../../components/Search/Search";
 import Filter, { type FilterOption } from "../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+  type TabletToolbarLayout,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Pagination from "../../components/Pagination/Pagination";
 import ActionMenu, {
   type ActionMenuOption,
@@ -102,6 +106,7 @@ const ClubList = <T extends object>({
     flushSearch,
     filters: filterValues,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters,
   });
@@ -187,6 +192,33 @@ const ClubList = <T extends object>({
       ) : null,
     },
   ];
+  const tabletLayout: TabletToolbarLayout =
+    filters.length <= 1
+      ? "single"
+      : filters.length === 2
+        ? "grid-2"
+        : filters.length === 3
+          ? "grid-3"
+          : "grid-4";
+
+  const activeFilters: ActiveFilterChip[] = filters.reduce<ActiveFilterChip[]>(
+    (acc, filter) => {
+      const val = filterValues[filter.key] ?? "";
+      if (val) {
+        const optionLabel =
+          filter.options.find((opt) => opt.value === val)?.label || val;
+        acc.push({
+          key: filter.key,
+          label: filter.label,
+          valueLabel: optionLabel,
+          onRemove: () => setFilter(filter.key, ""),
+        });
+      }
+      return acc;
+    },
+    [],
+  );
+
   return (
     <section className={`content ${styles["list-card"]}`}>
       <header className={styles["list-heading"]}>
@@ -195,25 +227,37 @@ const ClubList = <T extends object>({
 
       </header>
       <div className={styles["list-body"]}>
-        <div className={`${styles.toolbar} ${filters.length ? "" : styles["search-toolbar"]}`}>
-          {filters.length > 0 && <div className={styles.filters}>
-            {filters.map((filter) => (
-              <Filter
-                key={filter.key}
-                label={filter.label}
-                options={filter.options}
-                value={filterValues[filter.key] ?? ""}
-                onChange={(value) => setFilter(filter.key, value)}
-              />
-            ))}
-          </div>}
-          <Search
-            value={searchInput}
-            onChange={setSearchInput}
-            onKeyDown={(event) => { if (event.key === "Enter") flushSearch(); }}
-            className={styles["search-control"]}
-          />
-        </div>
+        <ResponsiveToolbar
+          tabletLayout={tabletLayout}
+          hasFilters={filters.length > 0}
+          className={styles["list-toolbar"]}
+          activeFilters={activeFilters}
+          onClearFilters={() => setMultipleFilters(defaultFilters)}
+          filters={
+            filters.length > 0 ? (
+              <>
+                {filters.map((filter) => (
+                  <Filter
+                    key={filter.key}
+                    label={filter.label}
+                    options={filter.options}
+                    value={filterValues[filter.key] ?? ""}
+                    onChange={(value) => setFilter(filter.key, value)}
+                  />
+                ))}
+              </>
+            ) : undefined
+          }
+          search={
+            <Search
+              value={searchInput}
+              onChange={setSearchInput}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") flushSearch();
+              }}
+            />
+          }
+        />
         <div className={styles["table-scroll"]}>
           <Table
             columns={tableColumns}

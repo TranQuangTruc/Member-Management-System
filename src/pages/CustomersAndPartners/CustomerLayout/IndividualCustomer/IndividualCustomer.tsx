@@ -34,6 +34,7 @@ import {
   PageAction,
 } from "../../../../layouts/MainScreen/MainScreen";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { useCategoryOptions } from "../../../../hooks/useCategoryOptions";
@@ -139,6 +140,7 @@ const IndividualCustomer = () => {
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       industry: "",
@@ -441,13 +443,46 @@ const IndividualCustomer = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.industry) {
+      chips.push({
+        key: "industry",
+        label: "Ngành nghề",
+        valueLabel: categoryMeta.industry.getLabel(filters.industry) || filters.industry,
+        onRemove: () => setFilter("industry", ""),
+      });
+    }
+    if (filters.field) {
+      chips.push({
+        key: "field",
+        label: "Lĩnh vực",
+        valueLabel: categoryMeta.field.getLabel(filters.field) || filters.field,
+        onRemove: () => setFilter("field", ""),
+      });
+    }
+    if (filters.boardTitle) {
+      chips.push({
+        key: "boardTitle",
+        label: "Chức danh BCH",
+        valueLabel: boardTitleMeta.getLabel(filters.boardTitle) || filters.boardTitle,
+        onRemove: () => setFilter("boardTitle", ""),
+      });
+    }
+    return chips;
+  }, [filters.industry, filters.field, filters.boardTitle, categoryMeta, setFilter]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() =>
+            setMultipleFilters({ industry: "", field: "", boardTitle: "" })
+          }
         >
           <Filter
             label="Ngành nghề"

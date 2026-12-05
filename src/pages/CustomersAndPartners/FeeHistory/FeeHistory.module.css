@@ -99,11 +99,7 @@
 }
 
 .filterRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--sp-24);
-  margin-top: var(--sp-24);
+  margin: var(--sp-24) 0 0;
 }
 
 /* Filter đã tự có label, gap và chiều rộng 178px */
@@ -236,60 +232,5 @@
   .memberRow strong,
   .memberStatusValue {
     width: 100%;
-  }
-}
-
-/* Bộ lọc và ô tìm kiếm xuống 2 dòng (tìm kiếm ở trên) khi không đủ chỗ cho 1 hàng */
-@media screen and (min-width: 1600px) {
-  @container (max-width: 560px) {
-    .filterRow {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: var(--sp-16);
-    }
-
-    .year > div {
-      width: 100%;
-    }
-
-    .filterRow .search {
-      width: 100%;
-    }
-  }
-}
-
-@media screen and (min-width: 768px) and (max-width: 1599px) {
-  @container (max-width: 450px) {
-    .filterRow {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: var(--sp-16);
-    }
-
-    .year > div {
-      width: 100%;
-    }
-
-    .filterRow .search {
-      width: 100%;
-    }
-  }
-}
-
-@media screen and (max-width: 767px) {
-  @container (max-width: 500px) {
-    .filterRow {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: var(--sp-16);
-    }
-
-    .year > div {
-      width: 100%;
-    }
-
-    .filterRow .search {
-      width: 100%;
-    }
   }
 }

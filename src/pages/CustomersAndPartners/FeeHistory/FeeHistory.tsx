@@ -2,6 +2,9 @@ import React, { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import styles from "./FeeHistory.module.css";
 import Filter from "../../../components/Filter/Filter";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../../components/Search/Search";
 import Status from "../../../components/Status/Status";
 import Button from "../../../components/Button/Button";
@@ -251,6 +254,17 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
     );
   }
 
+  const activeFilters: ActiveFilterChip[] = activeYear
+    ? [
+        {
+          key: "year",
+          label: "Năm",
+          valueLabel: activeYear,
+          onRemove: () => setFilter("year", ""),
+        },
+      ]
+    : [];
+
   return (
     <div className={styles.page}>
       <section className={styles.card}>
@@ -285,22 +299,29 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           </section>
         )}
 
-        <div className={styles.filterRow}>
-          <Filter
-            className={styles.year}
-            label="Năm"
-            options={yearOptions}
-            value={activeYear}
-            onChange={(val) => setFilter("year", val)}
-          />
-
-          <Search
-            className={styles.search}
-            value={searchInput}
-            onChange={setSearchInput}
-            placeholder="Từ khóa"
-          />
-        </div>
+        <ResponsiveToolbar
+          tabletLayout="single"
+          className={styles.filterRow}
+          activeFilters={activeFilters}
+          onClearFilters={() => setFilter("year", "")}
+          filters={
+            <Filter
+              className={styles.year}
+              label="Năm"
+              options={yearOptions}
+              value={activeYear}
+              onChange={(val) => setFilter("year", val)}
+            />
+          }
+          search={
+            <Search
+              className={styles.search}
+              value={searchInput}
+              onChange={setSearchInput}
+              placeholder="Từ khóa"
+            />
+          }
+        />
 
         <Table
           className={styles.table}

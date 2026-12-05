@@ -8,6 +8,9 @@ import DateRangePicker, {
 } from "../../components/DateRangePicker/DateRangePicker";
 import Filter from "../../components/Filter/Filter";
 import Pagination from "../../components/Pagination/Pagination";
+import ResponsiveToolbar, {
+  type ActiveFilterChip,
+} from "../../components/ResponsiveToolbar/ResponsiveToolbar";
 import Search from "../../components/Search/Search";
 import Status from "../../components/Status/Status";
 import Table, { type TableColumn } from "../../components/Table/Table";
@@ -262,6 +265,36 @@ const Notification: React.FC = () => {
     },
   ];
 
+  const formatShortDate = (iso: string) => {
+    const parts = iso.split("-");
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+  };
+  const activeFilters: ActiveFilterChip[] = [];
+  if (filters.channel) {
+    activeFilters.push({
+      key: "channel",
+      label: "Hình thức",
+      valueLabel:
+        channelFilterOptions.find((opt) => opt.value === filters.channel)
+          ?.label ?? filters.channel,
+      onRemove: () => setFilter("channel", ""),
+    });
+  }
+  if (filters.startDate || filters.endDate) {
+    const label =
+      filters.startDate && filters.endDate
+        ? `${formatShortDate(filters.startDate)} – ${formatShortDate(filters.endDate)}`
+        : filters.startDate
+          ? `Từ ${formatShortDate(filters.startDate)}`
+          : `Đến ${formatShortDate(filters.endDate)}`;
+    activeFilters.push({
+      key: "dateRange",
+      label: "Thời gian gửi",
+      valueLabel: label,
+      onRemove: () => setMultipleFilters({ startDate: "", endDate: "" }),
+    });
+  }
+
   return (
     <section
       className={`content ${styles.page}`}
@@ -272,31 +305,41 @@ const Notification: React.FC = () => {
       </h1>
 
       <div className="frame" aria-busy={loading}>
-        <div className={styles.toolbar}>
-          <div className={styles.filters}>
-            <Filter
-              label="Hình thức"
-              options={channelFilterOptions}
-              value={filters.channel}
-              onChange={(value) => setFilter("channel", value)}
+        <ResponsiveToolbar
+          tabletLayout="filter-and-date"
+          className={styles.toolbar}
+          activeFilters={activeFilters}
+          onClearFilters={() =>
+            setMultipleFilters({ channel: "", startDate: "", endDate: "" })
+          }
+          filters={
+            <>
+              <Filter
+                label="Hình thức"
+                options={channelFilterOptions}
+                value={filters.channel}
+                onChange={(value) => setFilter("channel", value)}
+              />
+              <DateRangePicker
+                label="Thời gian gửi"
+                value={dateRange}
+                onChange={(value) =>
+                  setMultipleFilters({
+                    startDate: value.startDate,
+                    endDate: value.endDate,
+                  })
+                }
+              />
+            </>
+          }
+          search={
+            <Search
+              value={searchInput}
+              placeholder="Từ khóa"
+              onChange={setSearchInput}
             />
-            <DateRangePicker
-              label="Thời gian gửi"
-              value={dateRange}
-              onChange={(value) =>
-                setMultipleFilters({
-                  startDate: value.startDate,
-                  endDate: value.endDate,
-                })
-              }
-            />
-          </div>
-          <Search
-            value={searchInput}
-            placeholder="Từ khóa"
-            onChange={setSearchInput}
-          />
-        </div>
+          }
+        />
         <Table<NotificationItem>
           columns={columns}
           data={loading ? [] : rows}

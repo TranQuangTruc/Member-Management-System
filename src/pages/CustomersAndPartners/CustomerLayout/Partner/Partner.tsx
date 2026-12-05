@@ -22,6 +22,7 @@ import {
 } from "../../../../layouts/MainScreen/MainScreen";
 import { date, exportTableCsv } from "../../../../utils/downloadCsvCustomer";
 import { toast } from "../../../../utils/toast";
+import type { ActiveFilterChip } from "../../../../components/ResponsiveToolbar/ResponsiveToolbar";
 import useTableParams from "../../../../hooks/useTableParams";
 import { usePermission } from "../../../../hooks/usePermission";
 import { isAbortError } from "../../../../services/apiHelper";
@@ -145,6 +146,7 @@ const Partner = () => {
     flushSearch,
     filters,
     setFilter,
+    setMultipleFilters,
   } = useTableParams({
     defaultFilters: {
       type: "",
@@ -412,13 +414,40 @@ const Partner = () => {
     },
   ];
 
+  const activeFilters = useMemo<ActiveFilterChip[]>(() => {
+    const chips: ActiveFilterChip[] = [];
+    if (filters.type) {
+      chips.push({
+        key: "type",
+        label: "Loại đối tác",
+        valueLabel:
+          partnerTypeOptions.find((opt) => opt.value === filters.type)?.label ??
+          filters.type,
+        onRemove: () => setFilter("type", ""),
+      });
+    }
+    if (filters.category) {
+      chips.push({
+        key: "category",
+        label: "Phân loại",
+        valueLabel:
+          partnerCategoryOptions.find((opt) => opt.value === filters.category)
+            ?.label ?? filters.category,
+        onRemove: () => setFilter("category", ""),
+      });
+    }
+    return chips;
+  }, [filters.type, filters.category, setFilter]);
+
   return (
     <>
-      <div className={`frame ${styles.list} ${styles.toolbar767}`}>
+      <div className={`frame ${styles.list}`}>
         <ListToolbar
           keyword={searchInput}
           onKeywordChange={setSearchInput}
           onKeyDown={(e) => e.key === "Enter" && flushSearch()}
+          activeFilters={activeFilters}
+          onClearFilters={() => setMultipleFilters({ type: "", category: "" })}
         >
           <Filter
             label="Loại đối tác"
