@@ -254,7 +254,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
                   ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
                   : notFoundText}
               </p>
-              <div className={styles.actions}>
+              <div className={`${styles.actions} mobile-sticky-pill`}>
                 <Button
                   text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
                   onClick={() => (memberFailed ? retry() : goBack(listPath))}
@@ -280,7 +280,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
 
   return (
     <div className={styles.page}>
-      <section className={styles.card}>
+      <section className={`${styles.card} mobile-form-surface`}>
         <h1 className="h1">Lịch sử đóng hội phí</h1>
         {memberRequest.member && (
           <section className={styles.member} aria-label="Thông tin hội viên">
@@ -370,7 +370,7 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
           }}
         />
 
-        <div className={styles.actions}>
+        <div className={`${styles.actions} mobile-sticky-pill`}>
           <Button
             text="Đóng"
             primary={false}

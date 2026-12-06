@@ -260,7 +260,7 @@
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
-  /* Đóng / Chỉnh sửa luôn nằm ngang nhau */
+  /* ÄÃ³ng / Chá»‰nh sá»­a luÃ´n náº±m ngang nhau */
   gap: var(--sp-16);
   width: 100%;
   min-width: 0;
@@ -281,11 +281,21 @@
 
 @media (max-width: 767px) {
   .form {
-    margin-top: var(--sp-24);
+    margin-top: var(--sp-12);
+    padding: 0;
   }
 
   .formGrid {
-    padding: var(--sp-12) 0;
+    padding: var(--sp-04) 0;
+    gap: 14px;
+  }
+
+  .formColumn {
+    padding: 16px 14px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
   }
 
   .avatarRow {
@@ -315,7 +325,7 @@
     width: 100%;
   }
 
-  /* Select (Vai trò) */
+  /* Select (Vai trÃ²) */
   .formColumn :global([class*="select-field"]) {
     flex-direction: column;
     align-items: stretch;
@@ -333,7 +343,7 @@
     width: 100%;
   }
 
-  /* Radio (Trạng thái) */
+  /* Radio (Tráº¡ng thÃ¡i) */
   .formColumn :global([class*="radio-field"]) {
     flex-direction: column;
     align-items: stretch;
@@ -351,7 +361,7 @@
     width: 100%;
   }
 
-  /* Lỗi không còn thụt vào theo bề rộng nhãn */
+  /* Lá»—i khÃ´ng cÃ²n thá»¥t vÃ o theo bá» rá»™ng nhÃ£n */
   .roleError,
   .statusError {
     margin-left: 0;

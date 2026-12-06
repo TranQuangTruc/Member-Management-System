@@ -210,7 +210,15 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
   };
 
   return (
-    <div className={styles["profile-form"]}>
+    <div
+      className={[
+        styles["profile-form"],
+        "mobile-form-surface",
+        !isEditing ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div className={styles["profile-form-avatar"]}>
         <div className={styles["profile-form-avatar-wrap"]}>
           <button
@@ -432,7 +440,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       </dialog>
 
       {isEditing && (
-        <div className={styles["profile-form-actions"]}>
+        <div
+          className={`${styles["profile-form-actions"]} mobile-sticky-pill`}
+        >
           <Button
             text="Hủy"
             primary={false}
