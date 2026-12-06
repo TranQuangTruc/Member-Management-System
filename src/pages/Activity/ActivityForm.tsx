@@ -637,15 +637,31 @@ const ActivityForm = ({
                 )
               ) : (
                 <>
-                  <button
-                    id={`${fieldId}-file`}
-                    type="button"
-                    disabled={saving}
-                    className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""}`}
-                    onClick={() => fileInput.current?.click()}
-                  >
-                    {values.attachment?.name || "Tải lên"}
-                  </button>
+                  <div className={styles["file-picker-row"]}>
+                    <button
+                      id={`${fieldId}-file`}
+                      type="button"
+                      disabled={saving}
+                      className={`${styles["file-picker"]} ${!values.attachment ? styles["file-placeholder"] : ""} ${values.attachment ? styles["file-has-clear"] : ""}`}
+                      onClick={() => fileInput.current?.click()}
+                    >
+                      {values.attachment?.name || "Tải lên"}
+                    </button>
+                    {values.attachment && (
+                      <button
+                        type="button"
+                        className={styles["file-clear"]}
+                        disabled={saving}
+                        aria-label="Xóa tệp đính kèm"
+                        onClick={() => {
+                          changeValues({ ...values, attachment: null });
+                          if (fileInput.current) fileInput.current.value = "";
+                        }}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
                   <input
                     ref={fileInput}
                     id={`${fieldId}-file-input`}

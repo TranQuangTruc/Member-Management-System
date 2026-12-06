@@ -69,6 +69,12 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .radio-option {
+    font-size: max(16px, var(--fs-16));
+  }
+}
+
 /* Ẩn input mặc định nhưng vẫn giữ khả năng tương tác */
 .radio-input {
   position: absolute;

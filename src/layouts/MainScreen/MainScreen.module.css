@@ -194,7 +194,8 @@
     padding-bottom: calc(var(--sp-16) + env(safe-area-inset-bottom, 0px));
   }
 
-  .main-body:has(.global-action-bar) .main-content {
+  .main-body:has(.global-action-bar) .main-content,
+  .main-body:has(:global(.mobile-sticky-pill)) .main-content {
     --mobile-content-min-h: 0px;
     padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   }

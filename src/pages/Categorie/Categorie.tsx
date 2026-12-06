@@ -1318,13 +1318,13 @@ const MissingCategory = ({ label, path }: { label: string; path: string }) => {
   const goBack = useSafeBack(path);
 
   return (
-    <section className={`content ${styles.industryForm}`}>
+    <section className="content not-found-card">
       <h1 className="h1">Không tìm thấy {label}</h1>
-      <p role="status" className={styles.statusText}>
+      <p role="status" className="not-found-message">
         Dữ liệu không tồn tại hoặc đã bị xóa.
       </p>
 
-      <div className={styles.formActions}>
+      <div className="not-found-actions">
         <Button text="Đóng" primary={false} onClick={() => goBack(path)} />
       </div>
     </section>

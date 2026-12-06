@@ -319,9 +319,9 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
   // Hien thi thong bao khi khong tim thay vai tro o che do xem hoac sua.
   if (!isCreate && !role) {
     return (
-      <div className={styles.page}>
-        <p>Không tìm thấy vai trò.</p>
-        <div className={styles.footer}>
+      <div className={`${styles.page} not-found-inner`}>
+        <p className="not-found-message">Không tìm thấy vai trò.</p>
+        <div className="not-found-actions">
           <Button
             text="Đóng"
             primary={false}

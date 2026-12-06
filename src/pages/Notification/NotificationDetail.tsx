@@ -93,14 +93,14 @@ const NotificationDetail: React.FC = () => {
     );
   if (error || !item)
     return (
-      <div className={pageStyles.page}>
+      <div className={`${pageStyles.page} not-found-card`}>
         <h1 className="h1">Chi tiết thông báo</h1>
-        <p className={styles.stateMessage} role="alert">
+        <p className="not-found-message" role="alert">
           {error
             ? "Không thể tải thông tin thông báo."
             : "Không tìm thấy thông báo."}
         </p>
-        <div className={styles.stateActions}>
+        <div className="not-found-actions">
           <Button
             text="Quay lại"
             primary={false}

@@ -3,6 +3,12 @@
   padding-bottom: var(--sp-40);
 }
 
+.compactContent:has(:global(.not-found-inner)) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(542px * var(--s));
+}
+
 @media screen and (max-width: 1199px) {
   .compactContent {
     display: flex;
