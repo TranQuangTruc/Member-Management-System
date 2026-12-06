@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import Logo from "../../assets/images/Logo.svg";
@@ -144,7 +144,8 @@ interface SidebarProps {
   onClose?: () => void;
 }
 
-const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
+const Sidebar = forwardRef<HTMLElement, SidebarProps>(
+  ({ className = "", isOpen = false, onClose }, ref) => {
   const location = useLocation();
   const isSettingPath = location.pathname.startsWith("/settings");
   // Mac dinh an menu con khi moi tai trang
@@ -202,6 +203,7 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
 
   return (
     <aside
+      ref={ref}
       className={`${styles.sidebar} ${isOpen ? styles.open : ""} ${className}`}
     >
       <div className={styles["sidebar-top"]}>
@@ -289,6 +291,8 @@ const Sidebar = ({ className = "", isOpen = false, onClose }: SidebarProps) => {
       </div>
     </aside>
   );
-};
+});
+
+Sidebar.displayName = "Sidebar";
 
 export default Sidebar;

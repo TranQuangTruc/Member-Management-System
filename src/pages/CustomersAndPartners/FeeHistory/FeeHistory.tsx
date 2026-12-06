@@ -240,23 +240,29 @@ const FeeHistory: React.FC<FeeHistoryProps> = ({ variant }) => {
   if (memberLoading || memberFailed || memberNotFound) {
     return (
       <div className={styles.page}>
-        <section className={styles.card} aria-busy={memberLoading}>
+        <section
+          className={
+            memberLoading ? styles.card : `${styles.card} not-found-card`
+          }
+          aria-busy={memberLoading}
+        >
           <h1 className="h1">Lịch sử đóng hội phí</h1>
           {memberLoading ? (
             <LoadingState text="Đang tải thông tin hội viên..." />
           ) : (
             <>
               <p
-                className={styles.empty}
+                className="not-found-message"
                 role={memberFailed ? "alert" : "status"}
               >
                 {memberFailed
                   ? "Không thể tải thông tin hội viên. Vui lòng thử lại."
                   : notFoundText}
               </p>
-              <div className={`${styles.actions} mobile-sticky-pill`}>
+              <div className="not-found-actions">
                 <Button
                   text={memberFailed ? "Thử lại" : "Quay lại danh sách"}
+                  primary={false}
                   onClick={() => (memberFailed ? retry() : goBack(listPath))}
                 />
               </div>

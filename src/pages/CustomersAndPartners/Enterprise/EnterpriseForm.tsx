@@ -8,7 +8,6 @@ import Status from "../../../components/Status/Status";
 import ContactFields from "../../../features/Customers/ContactFields/ContactFields";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
@@ -460,18 +459,6 @@ const EnterpriseForm = ({
         locked={readOnly}
         footer={footer}
       >
-        {isMobile && readOnly && (
-          <MobileFormHero
-            name={values.nameVi || values.shortName || ""}
-            code={values.loginCode}
-            subtitle={values.email || values.phone || "Khách hàng doanh nghiệp"}
-            status={{
-              type: values.isActive ? "success" : "error",
-              text: values.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-            }}
-          />
-        )}
-
         {showMobileStepper && (
           <MobileFormStepper
             steps={stepper.enrichedSteps}

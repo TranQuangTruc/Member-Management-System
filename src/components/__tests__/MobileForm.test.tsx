@@ -66,6 +66,74 @@ describe("MobileFormStepper", () => {
     await userEvent.click(tabs[2]);
     expect(onStepChange).toHaveBeenCalledWith(2);
   });
+
+  test("tự động cuộn tab đang chọn vào chính giữa khi đổi bước ở chế độ free", () => {
+    jest.useFakeTimers();
+    try {
+      const onStepChange = jest.fn();
+      const { rerender } = render(
+        <MobileFormStepper
+          steps={THREE_STEPS}
+          activeStep={1}
+          mode="free"
+          onStepChange={onStepChange}
+        />,
+      );
+
+      const tablist = screen.getByRole("tablist");
+      const scrollTo = jest.fn();
+      Object.defineProperty(tablist, "scrollTo", {
+        configurable: true,
+        value: scrollTo,
+      });
+      Object.defineProperty(tablist, "offsetWidth", {
+        configurable: true,
+        value: 200,
+      });
+
+      const tabs = screen.getAllByRole("tab");
+      Object.defineProperty(tabs[1], "offsetLeft", {
+        configurable: true,
+        value: 200,
+      });
+      Object.defineProperty(tabs[1], "offsetWidth", {
+        configurable: true,
+        value: 100,
+      });
+
+      act(() => {
+        jest.advanceTimersByTime(50);
+      });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 150, behavior: "smooth" });
+
+      scrollTo.mockClear();
+      Object.defineProperty(tabs[2], "offsetLeft", {
+        configurable: true,
+        value: 320,
+      });
+      Object.defineProperty(tabs[2], "offsetWidth", {
+        configurable: true,
+        value: 80,
+      });
+
+      rerender(
+        <MobileFormStepper
+          steps={THREE_STEPS}
+          activeStep={2}
+          mode="free"
+          onStepChange={onStepChange}
+        />,
+      );
+
+      act(() => {
+        jest.advanceTimersByTime(50);
+      });
+      expect(scrollTo).toHaveBeenCalledWith({ left: 260, behavior: "smooth" });
+    } finally {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  });
 });
 
 describe("MobileFormHero", () => {

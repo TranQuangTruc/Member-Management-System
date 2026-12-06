@@ -8,8 +8,8 @@
   flex: 1;
   min-width: 0;
   background: var(--color-orange-50, #fff2e7);
-  overflow: hidden;
-  overflow: clip;
+  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Lớp phủ mờ khi mở Sidebar trên Mobile/Tablet */
@@ -194,7 +194,8 @@
     padding-bottom: calc(var(--sp-16) + env(safe-area-inset-bottom, 0px));
   }
 
-  .main-body:has(.global-action-bar) .main-content {
+  .main-body:has(.global-action-bar) .main-content,
+  .main-body:has(:global(.mobile-sticky-pill)) .main-content {
     --mobile-content-min-h: 0px;
     padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   }

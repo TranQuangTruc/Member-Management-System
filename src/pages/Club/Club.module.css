@@ -87,6 +87,11 @@
     text-overflow: ellipsis;
     max-width: 120px;
   }
+
+  .club-table td:has([class*="Status_status"]),
+  .member-table td:has([class*="Status_status"]) {
+    max-width: none;
+  }
 }
 .pagination {
   display: flex;
@@ -230,6 +235,7 @@
 
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
   }
 }
 
@@ -283,7 +289,7 @@
   }
 
   .form-columns {
-    gap: 14px;
+    gap: 12px;
     padding-inline: 0;
   }
 

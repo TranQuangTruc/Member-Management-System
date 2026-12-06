@@ -445,14 +445,16 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
 
   if (!isCreate && !account) {
     return (
-      <div className={styles.notFound}>
-        Không tìm thấy tài khoản.
-        <Button
-          text="Quay lại"
-          primary={false}
-          hover
-          onClick={() => goBack(ACCOUNT_PATH)}
-        />
+      <div className="not-found-inner">
+        <p className="not-found-message">Không tìm thấy tài khoản.</p>
+        <div className="not-found-actions">
+          <Button
+            text="Quay lại"
+            primary={false}
+            hover
+            onClick={() => goBack(ACCOUNT_PATH)}
+          />
+        </div>
       </div>
     );
   }

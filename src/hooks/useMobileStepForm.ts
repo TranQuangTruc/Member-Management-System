@@ -80,6 +80,18 @@ export function useMobileStepForm<
 
   const goNext = useCallback((): boolean => {
     if (validateStep && !validateStep(activeStep)) {
+      if (typeof window !== "undefined") {
+        window.setTimeout(() => {
+          const invalidEl = document.querySelector(
+            '[aria-invalid="true"], [role="alert"]',
+          );
+          if (invalidEl && typeof invalidEl.scrollIntoView === "function") {
+            invalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          } else {
+            scrollToFormTop();
+          }
+        }, 0);
+      }
       return false;
     }
     if (activeStep < steps.length - 1) {

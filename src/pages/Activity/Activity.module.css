@@ -172,6 +172,13 @@
   display: none;
 }
 
+.file-picker-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
 .file-picker,
 .file-readonly {
   display: block;
@@ -184,6 +191,41 @@
   font-size: var(--fs-16);
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+.file-has-clear {
+  padding-right: calc(40px * var(--s));
+}
+
+.file-clear {
+  position: absolute;
+  top: 50%;
+  right: var(--sp-06);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(28px * var(--s));
+  height: calc(28px * var(--s));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-gray-500);
+  font-size: calc(18px * var(--s));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.file-clear:hover:not(:disabled),
+.file-clear:focus-visible:not(:disabled) {
+  background: var(--color-orange-50);
+  color: var(--color-orange-600);
+}
+
+.file-clear:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .file-placeholder {
@@ -388,6 +430,11 @@
     max-width: 120px;
   }
 
+  .activity-table td:has([class*="Status_status"]),
+  .people-table td:has([class*="Status_status"]) {
+    max-width: none;
+  }
+
   .activity-table td:last-child,
   .people-table td:last-child {
     max-width: none;
@@ -407,6 +454,7 @@
 
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
   }
 
   .guest-table {
@@ -416,6 +464,10 @@
 
 @media (max-width: 767px) {
   .card {
+    gap: 12px;
+  }
+
+  .form-columns {
     gap: 12px;
   }
 
