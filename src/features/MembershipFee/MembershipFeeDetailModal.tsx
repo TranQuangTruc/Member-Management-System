@@ -132,9 +132,6 @@ const MembershipFeeDetailModal = ({
           <MobileFormHero
             name={memberName || loginCode || "Hội viên"}
             code={loginCode ?? undefined}
-            subtitle={
-              memberName ? `Mã khách hàng: ${loginCode ?? ""}` : undefined
-            }
           />
 
           {!isLoading && fees.length > 0 && (
