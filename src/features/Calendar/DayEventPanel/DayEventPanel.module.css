@@ -1,7 +1,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  min-height: calc(642px * var(--s));
+  height: calc(642px * var(--s));
   overflow: hidden;
   background: var(--color-orange-50);
   border: 1px solid var(--color-orange-500);
@@ -35,6 +35,11 @@
   flex-direction: column;
   gap: var(--sp-08);
   padding: var(--sp-08);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-orange-300) transparent;
 }
 
 .panel__empty {
@@ -48,6 +53,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: var(--sp-08);
   padding: var(--sp-08) var(--sp-12);
   font-family: var(--font);
@@ -125,7 +131,7 @@
 @media screen and (max-width: 1199px) {
   .panel {
     margin-top: 0;
-    min-height: auto;
+    height: auto;
     border-radius: var(--r-08);
   }
 
@@ -154,7 +160,7 @@
 @media screen and (max-width: 767px) {
   .panel {
     margin-top: 0;
-    min-height: auto;
+    height: auto;
     border-radius: var(--r-08);
   }
 
