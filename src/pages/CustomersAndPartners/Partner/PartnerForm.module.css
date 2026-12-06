@@ -318,6 +318,12 @@
 
   .formGrid {
     flex: 1;
+    gap: 12px;
+  }
+
+  .leftColumn,
+  .rightColumn {
+    gap: 12px;
   }
 
   .title {

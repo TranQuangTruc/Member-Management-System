@@ -18,7 +18,6 @@ import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
 import Button from "../../components/Button/Button";
 import LoadingState from "../../components/LoadingState/LoadingState";
-import MobileFormHero from "../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../components/MobileForm/MobileFormStepper";
 import { useClubs } from "../../hooks/useClubs";
 import { useIsMobile } from "../../hooks/useIsMobile";
@@ -225,14 +224,6 @@ const ClubFields = ({
       }
       className={styles["club-form"]}
     >
-      {isMobile && readOnly && (
-        <MobileFormHero
-          name={values.nameVi || values.shortName || ""}
-          code={values.code}
-          subtitle={values.email || values.phone || "Câu lạc bộ"}
-        />
-      )}
-
       {showMobileStepper && (
         <MobileFormStepper
           steps={stepper.enrichedSteps}

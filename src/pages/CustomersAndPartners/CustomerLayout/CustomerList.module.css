@@ -22,6 +22,10 @@
     text-overflow: ellipsis;
     max-width: 120px;
   }
+
+  .list :global([class*="Table_wrapper"]) table td:has([class*="Status_status"]) {
+    max-width: none;
+  }
 }
 
 .enterpriseTable :global([class*="Table_table"]) th:nth-child(2),

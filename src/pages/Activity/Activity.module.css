@@ -430,6 +430,11 @@
     max-width: 120px;
   }
 
+  .activity-table td:has([class*="Status_status"]),
+  .people-table td:has([class*="Status_status"]) {
+    max-width: none;
+  }
+
   .activity-table td:last-child,
   .people-table td:last-child {
     max-width: none;
@@ -449,6 +454,7 @@
 
   .form-columns {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-24);
   }
 
   .guest-table {
@@ -458,6 +464,10 @@
 
 @media (max-width: 767px) {
   .card {
+    gap: 12px;
+  }
+
+  .form-columns {
     gap: 12px;
   }
 

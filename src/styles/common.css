@@ -213,6 +213,10 @@
     font-weight: 500 !important;
   }
 
+  .mobile-view-cards [class*="select-arrow"] {
+    display: none !important;
+  }
+
   .mobile-view-cards [class*="radio-options"] {
     min-height: 0 !important;
   }

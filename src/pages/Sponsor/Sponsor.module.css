@@ -88,6 +88,10 @@
     max-width: 120px;
   }
 
+  .table td:has([class*="Status_status"]) {
+    max-width: none;
+  }
+
   .table td:last-child {
     max-width: none;
     overflow: visible;

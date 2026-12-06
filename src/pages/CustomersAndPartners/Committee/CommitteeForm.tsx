@@ -7,7 +7,6 @@ import Select from "../../../components/Select/Select";
 import Status from "../../../components/Status/Status";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import Section from "../../../features/Customers/FormSection/FormSection";
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
@@ -337,22 +336,6 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   const content = (
     <>
-      {isMobile && readOnly && (
-        <MobileFormHero
-          name={form.fullName}
-          code={form.loginCode}
-          subtitle={form.position || form.organisationName || "Ban chấp hành"}
-          avatarUrl={avatarPreview || undefined}
-          status={{
-            type: form.activityStatus === "inactive" ? "error" : "success",
-            text:
-              form.activityStatus === "inactive"
-                ? "Ngưng hoạt động"
-                : "Đang hoạt động",
-          }}
-        />
-      )}
-
       {showMobileStepper && (
         <MobileFormStepper
           steps={stepper.enrichedSteps}

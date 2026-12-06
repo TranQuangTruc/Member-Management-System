@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef } from "react";
 import styles from "./MobileFormStepper.module.css";
 
 export interface MobileFormStep {
@@ -29,6 +30,42 @@ const MobileFormStepper = ({
   maxReachedStep,
   className = "",
 }: MobileFormStepperProps) => {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  // Tự động tính và cuộn tab/bước đang chọn vào giữa thanh trượt ngang
+  const centerTab = useCallback((tabElement: HTMLElement, smooth = true) => {
+    const container = trackRef.current;
+    if (!container || !tabElement) return;
+
+    const tabLeft = tabElement.offsetLeft;
+    const tabWidth = tabElement.offsetWidth;
+    const containerWidth = container.offsetWidth;
+    const targetScrollLeft = tabLeft - containerWidth / 2 + tabWidth / 2;
+
+    container.scrollTo?.({
+      left: Math.max(0, targetScrollLeft),
+      behavior: smooth ? "smooth" : "auto",
+    });
+  }, []);
+
+  useEffect(() => {
+    const container = trackRef.current;
+    if (!container) return;
+
+    const timer = setTimeout(() => {
+      const currentContainer = trackRef.current;
+      if (!currentContainer) return;
+      const activeTabElement = currentContainer.querySelector<HTMLElement>(
+        '[role="tab"][aria-selected="true"]',
+      );
+      if (activeTabElement) {
+        centerTab(activeTabElement, true);
+      }
+    }, 50);
+
+    return () => clearTimeout(timer);
+  }, [activeStep, mode, steps.length, centerTab]);
+
   if (steps.length === 0) return null;
 
   const reached = maxReachedStep ?? activeStep;
@@ -38,6 +75,7 @@ const MobileFormStepper = ({
     return (
       <div className={`${styles.stepperCard} ${className}`}>
         <div
+          ref={trackRef}
           className={styles.linearTrack}
           role="tablist"
           aria-label="Các bước nhập thông tin"
@@ -62,7 +100,10 @@ const MobileFormStepper = ({
                 ]
                   .filter(Boolean)
                   .join(" ")}
-                onClick={() => onStepChange(index)}
+                onClick={(e) => {
+                  centerTab(e.currentTarget, true);
+                  onStepChange(index);
+                }}
               >
                 <span className={styles.circle} aria-hidden="true">
                   {isDone ? "✓" : index + 1}
@@ -88,6 +129,7 @@ const MobileFormStepper = ({
   return (
     <div className={`${styles.stepperCard} ${className}`}>
       <div
+        ref={trackRef}
         className={styles.freeRow}
         role="tablist"
         aria-label="Các mục chỉnh sửa"
@@ -109,7 +151,10 @@ const MobileFormStepper = ({
               ]
                 .filter(Boolean)
                 .join(" ")}
-              onClick={() => onStepChange(index)}
+              onClick={(e) => {
+                centerTab(e.currentTarget, true);
+                onStepChange(index);
+              }}
             >
               <span>{step.shortLabel ?? step.label}</span>
               {errorCount > 0 && (

@@ -121,6 +121,10 @@
     text-overflow: ellipsis;
     max-width: 140px;
   }
+
+  .table td:has([class*="Status_status"]) {
+    max-width: none;
+  }
 }
 
 /* Responsive tren dien thoai */

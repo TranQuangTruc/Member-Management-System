@@ -6,7 +6,6 @@ import Radio from "../../../components/Radio/Radio";
 import Select from "../../../components/Select/Select";
 import CustomerFormLayout from "../../../features/Customers/CustomerFormLayout/CustomerFormLayout";
 import FormSection from "../../../features/Customers/FormSection/FormSection";
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
@@ -369,18 +368,6 @@ const IndividualForm = ({
         locked={readOnly}
         footer={footer}
       >
-        {isMobile && readOnly && (
-          <MobileFormHero
-            name={values.fullName}
-            code={values.loginCode}
-            subtitle={values.position || values.unit || "Khách hàng cá nhân"}
-            status={{
-              type: values.isActive ? "success" : "error",
-              text: values.isActive ? "Đang hoạt động" : "Ngưng hoạt động",
-            }}
-          />
-        )}
-
         {showMobileStepper && (
           <MobileFormStepper
             steps={stepper.enrichedSteps}

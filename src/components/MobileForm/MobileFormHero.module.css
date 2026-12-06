@@ -1,12 +1,13 @@
 .heroCard {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 117, 6, 0.22);
-  background: linear-gradient(135deg, var(--color-hero-tint, #fff6ed) 0%, #ffffff 100%);
-  box-shadow: 0 4px 14px rgba(128, 59, 3, 0.06);
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--color-card-border, #f0dfd0);
+  border-left: 3.5px solid var(--color-orange-500, #ff7506);
+  background: var(--color-white, #ffffff);
+  box-shadow: none;
   margin-bottom: 14px;
 }
 

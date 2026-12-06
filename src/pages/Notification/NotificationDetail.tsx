@@ -5,10 +5,8 @@ import pageStyles from "./NotificationPage.module.css";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
 import LoadingState from "../../components/LoadingState/LoadingState";
-import MobileFormHero from "../../components/MobileForm/MobileFormHero";
 import NotificationRecipientTable from "../../features/Notification/NotificationRecipientTable/NotificationRecipientTable";
 import { channelLabel, notificationRoutes } from "../../constants/notification";
-import { useIsMobile } from "../../hooks/useIsMobile";
 import { useSafeBack } from "../../hooks/useSafeBack";
 import { getNotificationRecipients } from "../../services/apiNotificationRecipient";
 import { getNotificationById } from "../../services/apiNotification";
@@ -22,7 +20,6 @@ import type { NotificationItem } from "../../types/typesNotification";
 const NotificationDetail: React.FC = () => {
   const goBack = useSafeBack(notificationRoutes.list);
   const { id = "" } = useParams();
-  const isMobile = useIsMobile();
 
   const [item, setItem] = useState<NotificationItem | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
@@ -115,13 +112,6 @@ const NotificationDetail: React.FC = () => {
       className={`${pageStyles.page} mobile-form-surface mobile-view-cards`}
     >
       <h1 className="h1">Chi tiết thông báo</h1>
-
-      {isMobile && (
-        <MobileFormHero
-          name={item.title}
-          subtitle={`${channelLabel[item.channel]} · ${formatSendTime(item.sendAt)}`}
-        />
-      )}
 
       <div className={styles.info}>
         <div className={styles.row}>

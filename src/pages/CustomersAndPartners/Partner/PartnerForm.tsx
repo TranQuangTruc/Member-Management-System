@@ -32,7 +32,6 @@ import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
 import { useCategoryOptions } from "../../../hooks/useCategoryOptions";
 import { useIndustryFieldSelect } from "../../../hooks/useIndustryFieldSelect";
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
@@ -453,29 +452,6 @@ const PartnerForm = ({
             },
           })}
         >
-          {isMobile && readOnly && (
-            <MobileFormHero
-              name={
-                isIndividual
-                  ? values.personalInfo.fullName
-                  : values.companyNameVi || ""
-              }
-              code={loginCodeForEdit}
-              subtitle={
-                isIndividual
-                  ? values.personalInfo.position || "Đối tác cá nhân"
-                  : values.leaderEmail || "Đối tác doanh nghiệp"
-              }
-              status={{
-                type: values.isActive !== false ? "success" : "error",
-                text:
-                  values.isActive !== false
-                    ? "Đang hoạt động"
-                    : "Ngưng hoạt động",
-              }}
-            />
-          )}
-
           {showMobileStepper && (
             <MobileFormStepper
               steps={stepper.enrichedSteps}
