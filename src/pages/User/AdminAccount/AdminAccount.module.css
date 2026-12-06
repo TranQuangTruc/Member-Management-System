@@ -97,7 +97,7 @@
   flex-shrink: 0;
 }
 
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   .table {
     overflow-x: auto;
   }
@@ -128,7 +128,7 @@
 }
 
 /* Responsive tren dien thoai */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .table :global([class*="Table_cardValue"]) {
     min-width: 0;
   }

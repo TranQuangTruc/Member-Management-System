@@ -96,7 +96,7 @@
   RESPONSIVE TABLET & MOBILE (< 1200px)
   Nút hành động dạng ngang (Pill) trong Floating Bottom Action Bar
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .action-button {
     width: auto;
     min-width: 0;
@@ -174,7 +174,7 @@
   RESPONSIVE MOBILE (< 768px)
   Tinh chỉnh kích thước Pill gọn cho màn hình hẹp (360px - 430px)
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .action-button {
     flex: 0 1 auto;
     min-height: 38px;

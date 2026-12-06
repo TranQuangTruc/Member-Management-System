@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { BREAKPOINTS, MEDIA_QUERIES } from "../constants/breakpoints";
 
-const TABLET_MEDIA_QUERY = "(max-width: 1199px)";
 // Chừa vùng sát rìa trái (0–24px) cho thao tác Vuốt quay lại của hệ điều hành iOS/Android
 const OS_BACK_EDGE_GUARD_PX = 24;
 const LOCK_DISTANCE_PX = 10;
@@ -37,9 +37,9 @@ const clamp = (value: number, min: number, max: number) =>
 const isDrawerViewport = () => {
   if (typeof window === "undefined") return false;
   if (typeof window.matchMedia === "function") {
-    return window.matchMedia(TABLET_MEDIA_QUERY).matches;
+    return window.matchMedia(MEDIA_QUERIES.tabletAndMobile).matches;
   }
-  return window.innerWidth <= 1199;
+  return window.innerWidth <= BREAKPOINTS.tabletMax;
 };
 
 const isSwipeExcludedTarget = (target: EventTarget | null) => {

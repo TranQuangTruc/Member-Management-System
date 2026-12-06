@@ -189,7 +189,7 @@
   color: var(--color-gray-700, #333);
 }
 
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   .hideOnTablet {
     display: none;
   }
@@ -210,7 +210,7 @@
 /* ==========================================================================
   RESPONSIVE MOBILE (< 768px): Tá»° Äá»˜NG CHUYá»‚N TABLE THÃ€NH DANH SÃCH CARD
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .hasCardMode {
     display: flex;
     flex-direction: column;

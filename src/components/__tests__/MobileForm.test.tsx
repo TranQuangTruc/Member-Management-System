@@ -6,6 +6,7 @@ import MobileFormStepper, {
   type MobileFormStep,
 } from "../MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { MEDIA_QUERIES } from "../../constants/breakpoints";
 import { useMobileStepForm } from "../../hooks/useMobileStepForm";
 
 const THREE_STEPS: MobileFormStep[] = [
@@ -185,11 +186,11 @@ describe("useIsMobile", () => {
     expect(result.current).toBe(false);
   });
 
-  test("cập nhật phản hồi khi media query (max-width: 767px) khớp", () => {
+  test("cập nhật phản hồi khi media query (max-width: 767.98px) khớp", () => {
     let listener: (() => void) | null = null;
     const mql = {
       matches: true,
-      media: "(max-width: 767px)",
+      media: MEDIA_QUERIES.mobile,
       addEventListener: (_: string, cb: () => void) => {
         listener = cb;
       },

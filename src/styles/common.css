@@ -65,7 +65,7 @@
   margin-top: calc(48px * var(--s));
 }
 
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .content {
     display: flex;
     flex-direction: column;
@@ -101,7 +101,7 @@
   }
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .h1 {
     font-size: var(--fs-24);
   }
@@ -159,7 +159,8 @@
 
   .mobile-view-cards [class*="input-field"],
   .mobile-view-cards [class*="select-field"],
-  .mobile-view-cards [class*="radio-field"] {
+  .mobile-view-cards [class*="radio-field"],
+  .mobile-view-cards [class*="statusRow"] {
     gap: 4px;
     padding-bottom: 10px;
     border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
@@ -167,19 +168,26 @@
 
   .mobile-view-cards [class*="input-field"]:last-child,
   .mobile-view-cards [class*="select-field"]:last-child,
-  .mobile-view-cards [class*="radio-field"]:last-child {
+  .mobile-view-cards [class*="radio-field"]:last-child,
+  .mobile-view-cards [class*="statusRow"]:last-child {
     padding-bottom: 0;
     border-bottom: 0;
   }
 
   .mobile-view-cards [class*="input-label"],
   .mobile-view-cards [class*="select-label"],
-  .mobile-view-cards [class*="radio-label"] {
+  .mobile-view-cards [class*="radio-label"],
+  .mobile-view-cards [class*="statusLabel"] {
     font-size: 12px !important;
     font-weight: 500 !important;
     color: var(--color-text-muted, #7a8299) !important;
     min-height: 0 !important;
     padding: 0 !important;
+  }
+
+  /* <legend> bên trong <fieldset> không nhận gap của flexbox, cần tạo khoảng cách dưới đồng bộ Input/Select */
+  .mobile-view-cards [class*="radio-label"] {
+    margin-bottom: 6px;
   }
 
   .mobile-view-cards [class*="input-element"],

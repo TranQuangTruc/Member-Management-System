@@ -325,7 +325,7 @@
 }
 
 /* CÃ¹ng má»‘c tablet vá»›i Activity/Club; chá»‰ báº£ng cuá»™n, khÃ´ng kÃ©o rá»™ng cáº£ trang. */
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .searchGroup {
     align-items: stretch;
   }
@@ -356,7 +356,7 @@
 }
 
 /* Khi form cÃ²n nhÃ£n ngang, MÃ´ táº£ vÃ  Select dÃ¹ng cÃ¹ng cá»™t nhÃ£n vá»›i Input. */
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .industryForm {
     box-sizing: border-box;
     width: 100%;
@@ -389,7 +389,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .list {
     flex: 1;
     min-height: 0;

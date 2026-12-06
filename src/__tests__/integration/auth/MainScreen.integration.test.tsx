@@ -8,6 +8,7 @@ import type {
   PageAction,
 } from "../../../layouts/MainScreen/MainScreen";
 import { server } from "../../../mocks/server";
+import { MEDIA_QUERIES } from "../../../constants/breakpoints";
 import { userRoutes } from "../../../routers/userRoutes";
 import type { CurrentUser } from "../../../types/auth";
 import {
@@ -532,7 +533,7 @@ describe("MainScreen: Sidebar thu gọn trên màn hình nhỏ", () => {
   test("vuốt từ trái sang phải bên trong màn hình mở Sidebar và vuốt sang trái để đóng trên Mobile/Tablet", async () => {
     const originalMatchMedia = window.matchMedia;
     window.matchMedia = jest.fn().mockImplementation((query: string) => ({
-      matches: query === "(max-width: 1199px)",
+      matches: query === MEDIA_QUERIES.tabletAndMobile,
       media: query,
       addEventListener: jest.fn(),
       removeEventListener: jest.fn(),
@@ -584,7 +585,7 @@ describe("MainScreen: Sidebar thu gọn trên màn hình nhỏ", () => {
     const originalMatchMedia = window.matchMedia;
     let isSmallViewport = true;
     window.matchMedia = jest.fn().mockImplementation((query: string) => ({
-      matches: isSmallViewport && query === "(max-width: 1199px)",
+      matches: isSmallViewport && query === MEDIA_QUERIES.tabletAndMobile,
       media: query,
       addEventListener: jest.fn(),
       removeEventListener: jest.fn(),

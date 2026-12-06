@@ -41,7 +41,7 @@
   min-width: 0;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .contact-page {
     height: auto;
     min-height: var(--mobile-content-min-h, auto);

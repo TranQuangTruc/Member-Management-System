@@ -79,7 +79,7 @@
   RESPONSIVE TABLET (768px - 1199px)
   Sidebar chuyển thành Drawer, giải phóng không gian cho Main
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .profile-screen .button {
     min-height: 40px;
   }
@@ -134,7 +134,7 @@
 }
 
 /* Thanh hành động nổi (Floating Pill Bar) ở đáy cho Tablet / iPad (768px - 1199px) */
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   .global-action-bar {
     position: fixed;
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -161,7 +161,7 @@
   RESPONSIVE MOBILE (< 768px)
   Toàn bộ chiều ngang dành cho Main Content; Action Bar chuyển xuống Bottom Bar
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .header-main {
     position: sticky;
     top: 0;
