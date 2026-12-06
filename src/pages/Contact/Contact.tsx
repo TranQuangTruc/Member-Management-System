@@ -57,7 +57,7 @@ const Contact = () => {
   };
 
   return (
-    <div className={`content ${styles["contact-page"]}`}>
+    <div className={`content ${styles["contact-page"]} mobile-form-surface mobile-view-cards`}>
       <h1 className="h1">Liên hệ</h1>
 
       <section className={styles["contact-card"]}>

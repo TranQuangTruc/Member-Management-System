@@ -304,7 +304,7 @@
     min-height: var(--sp-36);
   }
 
-  /* Bottom Sheet cho Chi tiết tài trợ trên Mobile */
+  /* Bottom Sheet cho Chi tiáº¿t tÃ i trá»£ trÃªn Mobile */
   .detailSheet {
     margin: auto auto 0;
     width: 100vw;
@@ -312,12 +312,49 @@
     max-height: 88dvh;
     padding: 10px 14px 16px;
     border-radius: 24px 24px 0 0;
-    background: #fffbf7;
+    background: var(--color-white, #fff);
     box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
+  }
+
+  .detailSheet[open] {
+    animation: sponsorSheetSlideUp var(--duration-modal, 300ms)
+      var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
   }
 
   .detailSheet::backdrop {
     background: rgb(29 36 51 / 45%);
+  }
+
+  .detailSheet[open]::backdrop {
+    animation: sponsorSheetFadeIn var(--duration-base, 200ms)
+      var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  }
+
+  @keyframes sponsorSheetSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sponsorSheetFadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .detailSheet[open],
+    .detailSheet[open]::backdrop {
+      animation: none;
+    }
   }
 
   .detailSheet .sheetGrabber {
@@ -325,7 +362,7 @@
     width: 42px;
     height: 4px;
     border-radius: 999px;
-    background: #d6c8ba;
+    background: var(--color-sheet-grabber, #d6c8ba);
     margin: 0 auto 10px;
   }
 
@@ -349,7 +386,7 @@
     flex-direction: column;
     gap: 10px;
     padding: 14px;
-    border: 1px solid #f0dfd0;
+    border: 1px solid var(--color-card-border, #f0dfd0);
     border-radius: 16px;
     background: var(--color-white);
     box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
@@ -360,7 +397,7 @@
     flex-direction: column;
     gap: 2px;
     padding-bottom: 8px;
-    border-bottom: 1px dashed #f0e3d6;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
   }
 
   .mobileKv:last-child {
@@ -370,13 +407,13 @@
 
   .mobileK {
     font-size: 12px;
-    color: #7a8299;
+    color: var(--color-text-muted, #7a8299);
     font-weight: 500;
   }
 
   .mobileV {
     font-size: 14px;
-    color: #1d2433;
+    color: var(--color-text-strong, #1d2433);
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
@@ -417,6 +454,38 @@
 
   .detailSheet .sheetActions > button {
     flex: 1 1 0;
+    height: 40px;
+    border-radius: 999px;
+  }
+
+  .detailSheet.add .body {
+    gap: 10px;
+  }
+
+  .detailSheet.add .column {
+    padding: 12px;
+    border: 1px solid var(--color-card-border, #f0dfd0);
+    border-radius: 16px;
+    background: var(--color-white, #fff);
+    box-shadow: 0 2px 8px rgb(128 59 3 / 4%);
+    gap: 10px;
+  }
+
+  .detailSheet.add .actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: 6px;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 117 6 / 22%);
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 8px 20px rgb(128 59 3 / 14%);
+    gap: 8px;
+  }
+
+  .detailSheet.add .actions > button {
+    flex: 1 1 0;
+    width: auto;
     height: 40px;
     border-radius: 999px;
   }

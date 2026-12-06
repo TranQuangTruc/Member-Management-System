@@ -6,7 +6,6 @@ import Input from "../../../components/Input/Input";
 import Checkbox from "../../../components/Checkbox/Checkbox";
 import Button from "../../../components/Button/Button";
 import LoadingState from "../../../components/LoadingState/LoadingState";
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { createFormKeyDown } from "../../../utils/handleFormEnter";
 import { systemPermissionGroups } from "../../../constants/permissions";
@@ -340,14 +339,6 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
         .filter(Boolean)
         .join(" ")}
     >
-      {isMobile && isView && (
-        <MobileFormHero
-          name={values.name}
-          code={values.code}
-          subtitle={`${values.permissionIds.length} quyền được cấp`}
-        />
-      )}
-
       {showMobileStepper && (
         <MobileFormStepper
           steps={stepper.enrichedSteps}

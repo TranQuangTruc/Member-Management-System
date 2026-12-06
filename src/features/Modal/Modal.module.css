@@ -52,6 +52,8 @@
     align-items: flex-end;
     padding: 0;
     background: rgb(29 36 51 / 45%);
+    animation: modalSheetFadeIn var(--duration-base, 200ms)
+      var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   }
 
   .sheetModal.sheetModal {
@@ -61,15 +63,44 @@
     padding: 10px 14px 16px;
     gap: 12px;
     border-radius: 24px 24px 0 0;
-    background: #fffbf7;
+    background: var(--color-white, #fff);
     box-shadow: 0 -10px 30px rgb(0 0 0 / 20%);
+    animation: modalSheetSlideUp var(--duration-modal, 300ms)
+      var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
+  }
+
+  @keyframes modalSheetSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes modalSheetFadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheetOverlay,
+    .sheetModal.sheetModal {
+      animation: none;
+    }
   }
 
   .sheetGrabber {
     width: 42px;
     height: 4px;
     border-radius: 999px;
-    background: #d6c8ba;
+    background: var(--color-sheet-grabber, #d6c8ba);
     margin: 0 auto 2px;
     flex-shrink: 0;
   }

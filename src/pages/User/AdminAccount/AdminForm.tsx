@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMatches, useNavigate, useParams } from "react-router-dom";
 import type { ChangeEvent } from "react";
 
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
@@ -464,25 +463,6 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
         .filter(Boolean)
         .join(" ")}
     >
-      {isMobile && isView && (
-        <MobileFormHero
-          name={values.fullName || account?.username || ""}
-          code={account?.username}
-          subtitle={
-            roles.find((item) => item.id === Number(values.roleId))?.name ||
-            values.email
-          }
-          avatarUrl={avatar || undefined}
-          status={{
-            type: values.status === "active" ? "success" : "error",
-            text:
-              values.status === "active"
-                ? "Đang hoạt động"
-                : "Ngưng hoạt động",
-          }}
-        />
-      )}
-
       {showMobileStepper && (
         <MobileFormStepper
           steps={stepper.enrichedSteps}

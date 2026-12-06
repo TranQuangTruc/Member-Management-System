@@ -2,7 +2,6 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
-import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 
 import styles from "./CategoryForm.module.css";
@@ -63,21 +62,17 @@ function CategoryForm({
     >
       <h2 className={styles["form-title"]}>{title}</h2>
 
-      {isMobile && isReadOnly && (
-        <MobileFormHero
-          name={values.name}
-          code={values.code}
-          subtitle={itemName ? `Danh mục ${itemName}` : undefined}
-        />
-      )}
-
       <form
         className={styles["category-form"]}
         onSubmit={onSubmit}
         onKeyDown={onKeyDown}
         noValidate
       >
-        <div className={styles["form-fields"]}>
+        <div
+          className={`${styles["form-fields"]} ${
+            isMobile && isReadOnly ? styles["detail-card"] : ""
+          }`}
+        >
           <div className={styles["form-left"]}>
             <Input
               label={`Tên ${itemName}`}
@@ -110,15 +105,24 @@ function CategoryForm({
               Mô tả
             </label>
 
-            <textarea
-              id="category-description"
-              name="description"
-              className={styles["description-input"]}
-              value={values.description}
-              onChange={(event) => onChange("description", event.target.value)}
-              placeholder={isReadOnly ? "-" : "Nhập mô tả"}
-              readOnly={isReadOnly || submitting}
-            />
+            {isMobile && isReadOnly ? (
+              <p
+                id="category-description"
+                className={styles["description-readonly"]}
+              >
+                {values.description || "-"}
+              </p>
+            ) : (
+              <textarea
+                id="category-description"
+                name="description"
+                className={styles["description-input"]}
+                value={values.description}
+                onChange={(event) => onChange("description", event.target.value)}
+                placeholder={isReadOnly ? "-" : "Nhập mô tả"}
+                readOnly={isReadOnly || submitting}
+              />
+            )}
           </div>
         </div>
 

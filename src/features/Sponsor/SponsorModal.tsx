@@ -753,7 +753,7 @@ const SponsorModal = ({
   onSubmit,
 }: SponsorModalProps) => {
   const isMobile = useIsMobile();
-  const useBottomSheet = isMobile && Boolean(record);
+  const useBottomSheet = isMobile;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const titleId = useId();

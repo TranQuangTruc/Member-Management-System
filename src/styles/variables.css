@@ -167,6 +167,16 @@
   --duration-fast: 150ms;
   --duration-base: 200ms;
   --duration-modal: 300ms;
+
+  /* MOBILE / CARD SURFACE TOKENS */
+  --color-card-border: #f0dfd0;
+  --color-card-divider: #f0e3d6;
+  --color-hero-tint: #fff6ed;
+  --color-select-bar-bg: #fff8f1;
+  --color-select-bar-border: #ffd8b5;
+  --color-sheet-grabber: #d6c8ba;
+  --color-text-muted: #7a8299;
+  --color-text-strong: #1d2433;
 }
 
 /* ==========================================================================

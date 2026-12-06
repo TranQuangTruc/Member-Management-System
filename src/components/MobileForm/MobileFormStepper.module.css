@@ -1,6 +1,6 @@
 .stepperCard {
   background: var(--color-white, #ffffff);
-  border: 1px solid #f0dfd0;
+  border: 1px solid var(--color-card-border, #f0dfd0);
   border-radius: 16px;
   padding: 12px 14px;
   box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
@@ -35,7 +35,7 @@
   cursor: not-allowed;
 }
 
-/* Đường nối giữa các bước */
+/* ÄÆ°á»ng ná»‘i giá»¯a cÃ¡c bÆ°á»›c */
 .linearItem:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -110,7 +110,7 @@
 .stepCaption {
   margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px dashed #f0e3d6;
+  border-top: 1px dashed var(--color-card-divider, #f0e3d6);
   display: flex;
   align-items: center;
   justify-content: space-between;

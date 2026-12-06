@@ -62,7 +62,7 @@
   }
 
   .mobile-form-surface {
-    background-color: #fffbf7;
+    background-color: var(--color-white, #fff);
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
@@ -107,7 +107,7 @@
   .mobile-view-cards [class*="radio-field"] {
     gap: 4px;
     padding-bottom: 10px;
-    border-bottom: 1px dashed #f0e3d6;
+    border-bottom: 1px dashed var(--color-card-divider, #f0e3d6);
   }
 
   .mobile-view-cards [class*="input-field"]:last-child,
@@ -122,7 +122,7 @@
   .mobile-view-cards [class*="radio-label"] {
     font-size: 12px !important;
     font-weight: 500 !important;
-    color: #7a8299 !important;
+    color: var(--color-text-muted, #7a8299) !important;
     min-height: 0 !important;
     padding: 0 !important;
   }
@@ -135,8 +135,8 @@
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
-    color: #1d2433 !important;
-    -webkit-text-fill-color: #1d2433 !important;
+    color: var(--color-text-strong, #1d2433) !important;
+    -webkit-text-fill-color: var(--color-text-strong, #1d2433) !important;
     font-size: 14px !important;
     font-weight: 500 !important;
     box-shadow: none !important;
@@ -153,7 +153,7 @@
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
-    color: #1d2433 !important;
+    color: var(--color-text-strong, #1d2433) !important;
     font-size: 14px !important;
     font-weight: 500 !important;
   }
