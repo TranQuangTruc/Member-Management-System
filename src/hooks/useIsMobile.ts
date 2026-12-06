@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BREAKPOINTS } from "../constants/breakpoints";
 
 const getMatches = (maxWidth: number): boolean => {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -11,7 +12,7 @@ const getMatches = (maxWidth: number): boolean => {
  * Theo dõi breakpoint di động theo matchMedia.
  * Mặc định trả về false trong môi trường JSDOM/SSR để giữ nguyên DOM desktop cho test.
  */
-export function useIsMobile(maxWidth = 767): boolean {
+export function useIsMobile(maxWidth: number = BREAKPOINTS.mobileMax): boolean {
   const [isMobile, setIsMobile] = useState<boolean>(() => getMatches(maxWidth));
 
   useEffect(() => {

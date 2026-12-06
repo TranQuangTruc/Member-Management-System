@@ -128,7 +128,7 @@
   RESPONSIVE TABLET (768px - 1199px)
   DayEventPanel nằm dưới lưới lịch với chiều rộng đầy đủ và chiều cao linh hoạt
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .panel {
     margin-top: 0;
     height: auto;
@@ -157,7 +157,7 @@
   RESPONSIVE MOBILE (< 768px)
   DayEventPanel hiển thị dạng danh sách thẻ chi tiết ngay dưới lưới lịch
   ========================================================================== */
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 767.98px) {
   .panel {
     margin-top: 0;
     height: auto;

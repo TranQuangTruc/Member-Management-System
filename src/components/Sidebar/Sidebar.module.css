@@ -272,7 +272,7 @@
 /* ==========================================================================
   RESPONSIVE: DRAWER TRƯỢT HIỆN ĐẠI TRÊN TABLET VÀ MOBILE (< 1200px)
   ========================================================================== */
-@media screen and (max-width: 1199px) {
+@media screen and (max-width: 1199.98px) {
   .sidebar {
     position: fixed;
     top: 0;
@@ -388,7 +388,7 @@
   }
 }
 
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199.98px) {
   .sidebar {
     width: min(296px, 42vw);
     padding: 24px 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;

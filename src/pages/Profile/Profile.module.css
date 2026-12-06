@@ -280,7 +280,7 @@
   margin-top: calc(90px * var(--s));
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .profile-form-camera,
   .profile-avatar-dialog-close {
     min-width: 40px;
@@ -326,7 +326,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .profile-content {
     display: flex;
     flex-direction: column;

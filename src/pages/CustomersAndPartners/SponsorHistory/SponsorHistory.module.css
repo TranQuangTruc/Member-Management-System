@@ -267,14 +267,14 @@
 }
 
 /* Man hinh nho */
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .container {
     flex: 0 0 auto;
     min-height: calc(542px * var(--s));
   }
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .memberCard {
     width: 100%;
     padding: var(--sp-16) var(--sp-20);
@@ -291,7 +291,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .tableContainer {
     overflow-x: visible;
   }

@@ -279,7 +279,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .form {
     margin-top: var(--sp-12);
     padding: 0;

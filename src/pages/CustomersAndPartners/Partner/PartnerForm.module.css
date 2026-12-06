@@ -234,7 +234,7 @@
 }
 
 /* Tablet trá»Ÿ xuá»‘ng: khÃ´ng chá»«a khoáº£ng trá»‘ng bÃªn pháº£i */
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .container {
     margin-right: 0;
   }
@@ -299,7 +299,7 @@
   display: block;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .container {
     display: flex;
     flex-direction: column;

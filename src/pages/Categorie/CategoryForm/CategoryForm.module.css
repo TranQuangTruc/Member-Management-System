@@ -113,7 +113,7 @@
   padding-top: calc(48px * var(--s));
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1199.98px) {
   .form-page {
     height: auto;
     min-height: calc(438px * var(--s));
@@ -133,7 +133,7 @@
   }
 }
 
-@media (min-width: 768px) and (max-width: 1199px) {
+@media (min-width: 768px) and (max-width: 1199.98px) {
   .form-page {
     box-sizing: border-box;
     width: 100%;
@@ -149,7 +149,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   .form-page {
     display: flex;
     flex-direction: column;
