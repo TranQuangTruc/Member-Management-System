@@ -275,12 +275,13 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
 
         {/* Nội dung */}
         <div className={styles.row}>
-          <label className={styles.label} htmlFor="notification-content">
+          <span id="notification-content-label" className={styles.label}>
             Nội dung
-          </label>
+          </span>
           <div className={styles.control}>
             <RichTextEditor
               id="notification-content"
+              aria-labelledby="notification-content-label"
               value={values.content}
               error={errors.content}
               onChange={(html) => setField("content", html)}

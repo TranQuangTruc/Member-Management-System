@@ -334,16 +334,28 @@ const ActivityForm = ({
     const dateField = key === "startsAt" || key === "endsAt";
     return (
       <div className={styles.field} key={key}>
-        <label
-          id={`${fieldId}-${key}-label`}
-          htmlFor={`${fieldId}-${key}`}
-          className={styles["field-label"]}
-        >
-          {label}
-          {key === "name" && (
-            <span className={inputStyles["input-required"]}> *</span>
-          )}
-        </label>
+        {readOnly ? (
+          <span
+            id={`${fieldId}-${key}-label`}
+            className={styles["field-label"]}
+          >
+            {label}
+            {key === "name" && (
+              <span className={inputStyles["input-required"]}> *</span>
+            )}
+          </span>
+        ) : (
+          <label
+            id={`${fieldId}-${key}-label`}
+            htmlFor={`${fieldId}-${key}`}
+            className={styles["field-label"]}
+          >
+            {label}
+            {key === "name" && (
+              <span className={inputStyles["input-required"]}> *</span>
+            )}
+          </label>
+        )}
         <div
           className={
             dateField && !readOnly
@@ -400,12 +412,16 @@ const ActivityForm = ({
           {renderText("location", "Địa điểm", "Nhập địa điểm")}
           {renderText("content", "Nội dung hoạt động", "Nhập nội dung")}
           <div className={styles.field}>
-            <label
-              htmlFor={`${fieldId}-file`}
-              className={styles["field-label"]}
-            >
-              File đính kèm
-            </label>
+            {readOnly ? (
+              <span className={styles["field-label"]}>File đính kèm</span>
+            ) : (
+              <label
+                htmlFor={`${fieldId}-file`}
+                className={styles["field-label"]}
+              >
+                File đính kèm
+              </label>
+            )}
             <div className={inputStyles["input-control"]}>
               {readOnly ? (
                 fileHref ? (
@@ -439,6 +455,8 @@ const ActivityForm = ({
                   </button>
                   <input
                     ref={fileInput}
+                    id={`${fieldId}-file-input`}
+                    name="attachment"
                     type="file"
                     hidden
                     onChange={(event) => {
@@ -474,16 +492,23 @@ const ActivityForm = ({
               errors.audience ? `${fieldId}-audience-error` : undefined
             }
           >
-            <label
-              id={`${fieldId}-audience-label`}
-              htmlFor={`${fieldId}-audience`}
-              className={styles["field-label"]}
-            >
-              Đối tượng được tham gia
-              {!readOnly && (
+            {readOnly ? (
+              <span
+                id={`${fieldId}-audience-label`}
+                className={styles["field-label"]}
+              >
+                Đối tượng được tham gia
+              </span>
+            ) : (
+              <label
+                id={`${fieldId}-audience-label`}
+                htmlFor={`${fieldId}-audience`}
+                className={styles["field-label"]}
+              >
+                Đối tượng được tham gia
                 <span className={inputStyles["input-required"]}> *</span>
-              )}
-            </label>
+              </label>
+            )}
             <div className={styles["field-control"]}>
               {readOnly ? (
                 <Input
