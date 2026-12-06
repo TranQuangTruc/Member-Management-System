@@ -354,6 +354,7 @@
     flex: 0 0 auto;
     width: 100%;
     padding-top: 0;
+    margin-bottom: var(--sp-04);
   }
 
   .formColumn :global([class*="radio-control"]) {

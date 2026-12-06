@@ -326,6 +326,11 @@
     gap: 12px;
   }
 
+  .sectionGroup,
+  .typeBlock {
+    gap: 10px;
+  }
+
   .title {
     margin-bottom: var(--sp-12);
     font-size: 20px;
