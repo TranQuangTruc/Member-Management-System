@@ -432,7 +432,9 @@ const ProfileForm: React.FC<ProfileFormProps> = ({
       </dialog>
 
       {isEditing && (
-        <div className={styles["profile-form-actions"]}>
+        <div
+          className={`${styles["profile-form-actions"]} mobile-sticky-pill`}
+        >
           <Button
             text="Hủy"
             primary={false}

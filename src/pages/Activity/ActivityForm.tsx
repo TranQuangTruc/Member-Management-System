@@ -1,9 +1,13 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Button from "../../components/Button/Button";
 import Input from "../../components/Input/Input";
+import MobileFormHero from "../../components/MobileForm/MobileFormHero";
+import MobileFormStepper from "../../components/MobileForm/MobileFormStepper";
 import Select from "../../components/Select/Select";
 import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../hooks/useMobileStepForm";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import type {
@@ -236,6 +240,52 @@ const ActivityForm = ({
   const [fileHref, setFileHref] = useState("");
   const selectedFile = values.attachment?.file;
   const allSelected = values.audience.length === audienceValues.length;
+  const isMobile = useIsMobile();
+
+  const steps = useMemo(
+    () => [
+      { key: "info", shortLabel: "Thông tin", label: "1. Thông tin hoạt động" },
+      {
+        key: "participants",
+        shortLabel: "Tham dự",
+        label: "2. Đối tượng & Khách mời",
+      },
+    ],
+    [],
+  );
+
+  const getStepForField = (field: string) => {
+    if (field === "audience" || field.startsWith("guests.")) return 1;
+    return 0;
+  };
+
+  const stepper = useMobileStepForm({
+    mode,
+    steps,
+    errors,
+    getStepForField,
+    validateStep: (stepIndex) => {
+      const nextErrors = validateActivity(values, mode === "create");
+      const stepErrors: ActivityErrors = {};
+      Object.entries(nextErrors).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) delete next[key];
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
 
   // Chọn tất cả hoặc bỏ từng nhóm qua Select multiple sẵn có, không sửa component chung.
   const changeAudience = (next: string | string[]) => {
@@ -291,7 +341,10 @@ const ActivityForm = ({
     if (readOnly || savePending.current) return;
     const nextErrors = validateActivity(values, mode === "create");
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
+    if (Object.keys(nextErrors).length) {
+      if (isMobile) stepper.focusFirstErrorStep(nextErrors);
+      return;
+    }
     savePending.current = true;
     setSaving(true);
     try {
@@ -395,7 +448,14 @@ const ActivityForm = ({
 
   return (
     <form
-      className={`content ${styles.card}`}
+      className={[
+        "content",
+        styles.card,
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       onSubmit={(event) => {
@@ -404,7 +464,30 @@ const ActivityForm = ({
       }}
     >
       <h1 className="h1">{titles[mode]}</h1>
+
+      {isMobile && readOnly && (
+        <MobileFormHero
+          name={values.name}
+          subtitle={
+            [values.location, formatDateTime(values.startsAt)]
+              .filter(Boolean)
+              .join(" · ") || "Hoạt động"
+          }
+        />
+      )}
+
+      {showMobileStepper && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode={mode === "create" ? "linear" : "free"}
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
       <div className={styles["form-columns"]}>
+        {showStep(0) && (
         <div className={styles["form-panel"]}>
           {renderText("name", "Tên hoạt động", "Nhập tên hoạt động")}
           {renderText("startsAt", "Thời gian bắt đầu", "Chọn ngày giờ bắt đầu")}
@@ -483,6 +566,8 @@ const ActivityForm = ({
             </div>
           </div>
         </div>
+        )}
+        {showStep(1) && (
         <div className={styles["form-panel"]}>
           <div
             className={styles.field}
@@ -561,7 +646,9 @@ const ActivityForm = ({
             />
           )}
         </div>
+        )}
       </div>
+      {showStep(1) && (
       <GuestTable
         guests={values.guests}
         errors={errors}
@@ -590,20 +677,45 @@ const ActivityForm = ({
           )
         }
       />
-      <div className={`${styles.footer} ${styles["form-footer"]}`}>
-        <Button
-          text={readOnly ? "Đóng" : "Hủy"}
-          primary={false}
-          disabled={!readOnly && saving}
-          onClick={onClose}
-        />
-        {!readOnly && (
-          <Button
-            text={mode === "create" ? "Thêm" : "Cập nhật"}
-            type="submit"
-            loading={saving}
-            className={mode === "edit" ? styles["update-button"] : undefined}
-          />
+      )}
+      <div className={`${styles.footer} ${styles["form-footer"]} mobile-sticky-pill`}>
+        {showMobileStepper && mode === "create" ? (
+          <>
+            <Button
+              text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+              primary={false}
+              disabled={saving}
+              onClick={() =>
+                stepper.isFirstStep ? onClose() : stepper.goPrev()
+              }
+            />
+            {stepper.isLastStep ? (
+              <Button text="Thêm" type="submit" loading={saving} />
+            ) : (
+              <Button
+                text="Tiếp theo →"
+                type="button"
+                onClick={() => stepper.goNext()}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <Button
+              text={readOnly ? "Đóng" : "Hủy"}
+              primary={false}
+              disabled={!readOnly && saving}
+              onClick={onClose}
+            />
+            {!readOnly && (
+              <Button
+                text={mode === "create" ? "Thêm" : "Cập nhật"}
+                type="submit"
+                loading={saving}
+                className={mode === "edit" ? styles["update-button"] : undefined}
+              />
+            )}
+          </>
         )}
       </div>
     </form>

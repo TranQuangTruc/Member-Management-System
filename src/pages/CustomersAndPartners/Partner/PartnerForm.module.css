@@ -321,16 +321,18 @@
   }
 
   .title {
-    margin-bottom: var(--sp-16);
+    margin-bottom: var(--sp-12);
+    font-size: 20px;
   }
 
   .sectionCard,
   .typeSection {
     min-height: 0;
-    padding: var(--sp-12) 0 0;
-    border: 0;
-    border-top: 1px solid var(--color-gray-100);
-    border-radius: 0;
+    padding: 16px 14px;
+    border: 1px solid #f0dfd0;
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: 0 2px 10px rgba(128, 59, 3, 0.04);
   }
 
   .sectionCard :global(.input-position-left .input-label),

@@ -214,6 +214,7 @@ type ShellProps = {
   onSave?: () => string | undefined | Promise<string | undefined>;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
   className?: string;
   saveLabel?: string;
 };
@@ -226,6 +227,7 @@ export const FormShell = ({
   onSave,
   onClose,
   children,
+  footer,
   className = "",
   saveLabel = "Thêm",
 }: ShellProps) => {
@@ -244,7 +246,15 @@ export const FormShell = ({
   };
   return (
     <form
-      className={`content ${styles["form-card"]} ${className}`}
+      className={[
+        "content",
+        styles["form-card"],
+        "mobile-form-surface",
+        readOnly ? "mobile-view-cards" : "",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       noValidate
       onKeyDown={createFormKeyDown({ validateField })}
       aria-busy={saving}
@@ -277,14 +287,18 @@ export const FormShell = ({
     >
       <h1 className="h1">{title}</h1>
       {children}
-      <div className={styles["form-footer"]}>
-        <Button
-          text={readOnly ? "Đóng" : "Hủy"}
-          primary={false}
-          onClick={onClose}
-          disabled={saving}
-        />
-        {!readOnly && <Button text={saveLabel} type="submit" loading={saving} />}
+      <div className={`${styles["form-footer"]} mobile-sticky-pill`}>
+        {footer ?? (
+          <>
+            <Button
+              text={readOnly ? "Đóng" : "Hủy"}
+              primary={false}
+              onClick={onClose}
+              disabled={saving}
+            />
+            {!readOnly && <Button text={saveLabel} type="submit" loading={saving} />}
+          </>
+        )}
       </div>
     </form>
   );

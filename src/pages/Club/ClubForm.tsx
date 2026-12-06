@@ -16,8 +16,13 @@ import { useSafeBack } from "../../hooks/useSafeBack";
 import { toast } from "../../utils/toast";
 import { ClubContacts, FormFields, FormShell, type Field } from "./FormFields";
 import ClubNotice from "./ClubNotice";
+import Button from "../../components/Button/Button";
 import LoadingState from "../../components/LoadingState/LoadingState";
+import MobileFormHero from "../../components/MobileForm/MobileFormHero";
+import MobileFormStepper from "../../components/MobileForm/MobileFormStepper";
 import { useClubs } from "../../hooks/useClubs";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useMobileStepForm } from "../../hooks/useMobileStepForm";
 import styles from "./Club.module.css";
 
 const basicFields: Field[] = [
@@ -50,6 +55,25 @@ const ClubFields = ({
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Errors>({});
   const readOnly = mode !== "create";
+  const isMobile = useIsMobile();
+
+  const steps = [
+    { key: "basic", shortLabel: "Thông tin", label: "1. Thông tin cơ bản" },
+    {
+      key: "industry",
+      shortLabel: "Ngành & TT",
+      label: "2–3. Ngành & Thị trường",
+    },
+    { key: "contacts", shortLabel: "Liên hệ", label: "4. Phụ trách kết nối" },
+  ];
+
+  const getStepForField = (field: string) => {
+    if (field === "industry" || field === "field" || field === "market") {
+      return 1;
+    }
+    if (field.startsWith("contacts")) return 2;
+    return 0;
+  };
   const { industries, fields: fieldOptions, markets, loading: categoriesLoading } = useCategoryOptions({
     industries: true,
     fields: true,
@@ -98,6 +122,34 @@ const ClubFields = ({
     return next;
   };
   // Chỉ thông báo thành công khi GET xác nhận mã vừa gửi đã được lưu.
+  const stepper = useMobileStepForm({
+    mode: "create",
+    steps,
+    errors,
+    getStepForField,
+    validateStep: (stepIndex) => {
+      const { submit, ...checked } = validate();
+      const stepErrors: Errors = {};
+      Object.entries(checked).forEach(([key, msg]) => {
+        if (msg && getStepForField(key) === stepIndex) {
+          stepErrors[key] = msg;
+        }
+      });
+      setErrors((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (getStepForField(key) === stepIndex) delete next[key];
+        });
+        return { ...next, ...stepErrors };
+      });
+      return Object.keys(stepErrors).length === 0;
+    },
+  });
+
+  const showMobileStepper = isMobile && !readOnly;
+  const showStep = (stepIndex: number) =>
+    !showMobileStepper || stepper.activeStep === stepIndex;
+
   const save = async () => {
     if (!hasAllPermissions(["2.1", "2.5"])) throw new Error("Bạn không có quyền thêm câu lạc bộ.");
     const controller = new AbortController();
@@ -141,13 +193,58 @@ const ClubFields = ({
       validate={validate}
       onClose={() => goBack("/clubs")}
       onSave={save}
+      footer={
+        showMobileStepper ? (
+          <>
+            <Button
+              text={stepper.isFirstStep ? "Hủy" : "← Quay lại"}
+              primary={false}
+              onClick={() =>
+                stepper.isFirstStep ? goBack("/clubs") : stepper.goPrev()
+              }
+            />
+            {stepper.isLastStep ? (
+              <Button text="Thêm" type="submit" />
+            ) : (
+              <Button
+                text="Tiếp theo →"
+                type="button"
+                onClick={() => stepper.goNext()}
+              />
+            )}
+          </>
+        ) : undefined
+      }
       className={styles["club-form"]}
     >
+      {isMobile && readOnly && (
+        <MobileFormHero
+          name={values.nameVi || values.shortName || ""}
+          code={values.code}
+          subtitle={values.email || values.phone || "Câu lạc bộ"}
+        />
+      )}
+
+      {showMobileStepper && (
+        <MobileFormStepper
+          steps={stepper.enrichedSteps}
+          activeStep={stepper.activeStep}
+          maxReachedStep={stepper.maxReachedStep}
+          mode="linear"
+          onStepChange={stepper.selectStep}
+        />
+      )}
+
       <div className={styles["form-columns"]}>
+        {showStep(0) && (
         <FormSection title="1. Thông tin cơ bản">
           {fields(basicFields)}
         </FormSection>
+        )}
+        {(showStep(1) || showStep(2)) && (
         <div className={styles.column}>
+          {showStep(1) && (
+          <>
           <FormSection title="2. Ngành - Lĩnh vực">
             {fields([
               {
@@ -180,6 +277,9 @@ const ClubFields = ({
               },
             ])}
           </FormSection>
+          </>
+          )}
+          {showStep(2) && (
           <ClubContacts
             title="4. Phụ trách kết nối"
             values={values.contacts.length ? values.contacts : [emptyContact()]}
@@ -187,7 +287,9 @@ const ClubFields = ({
             readOnly={readOnly}
             onChange={changeContacts}
           />
+          )}
         </div>
+        )}
       </div>
     </FormShell>
   );

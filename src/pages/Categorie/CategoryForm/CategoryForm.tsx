@@ -2,6 +2,8 @@ import type { FormEvent, KeyboardEvent } from "react";
 
 import Input from "../../../components/Input/Input";
 import Button from "../../../components/Button/Button";
+import MobileFormHero from "../../../components/MobileForm/MobileFormHero";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 import styles from "./CategoryForm.module.css";
 
@@ -47,10 +49,27 @@ function CategoryForm({
 }: CategoryFormProps) {
   const isReadOnly = mode === "detail";
   const isEdit = mode === "edit";
+  const isMobile = useIsMobile();
 
   return (
-    <section className={styles["form-page"]}>
+    <section
+      className={[
+        styles["form-page"],
+        "mobile-form-surface",
+        isReadOnly ? "mobile-view-cards" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <h2 className={styles["form-title"]}>{title}</h2>
+
+      {isMobile && isReadOnly && (
+        <MobileFormHero
+          name={values.name}
+          code={values.code}
+          subtitle={itemName ? `Danh mục ${itemName}` : undefined}
+        />
+      )}
 
       <form
         className={styles["category-form"]}
@@ -103,7 +122,7 @@ function CategoryForm({
           </div>
         </div>
 
-        <div className={styles["form-actions"]}>
+        <div className={`${styles["form-actions"]} mobile-sticky-pill`}>
           <Button
             text={isReadOnly ? "Đóng" : "Hủy"}
             primary={false}
