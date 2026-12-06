@@ -209,6 +209,10 @@ const IndividualForm = ({
 
   // Kiểm tra dữ liệu, nếu hợp lệ thì thêm/cập nhật khách hàng rồi chuyển sang trang chi tiết.
   const handleSubmit = async () => {
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateIndividual(values, mode);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -319,9 +323,15 @@ const IndividualForm = ({
           }
         />
         {stepper.isLastStep ? (
-          <Button type="submit" text="Thêm" loading={loading} />
+          <Button
+            key="mobile-step-submit"
+            type="submit"
+            text="Thêm"
+            loading={loading}
+          />
         ) : (
           <Button
+            key="mobile-step-next"
             type="button"
             text="Tiếp theo →"
             onClick={() => stepper.goNext()}

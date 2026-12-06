@@ -184,6 +184,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (isMobile && !isEdit && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     if (submitting) return;
     const errs = validateAll();
     setErrors(errs);
@@ -398,9 +402,15 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
               }
             />
             {stepper.isLastStep ? (
-              <Button text="Gửi" type="submit" loading={submitting} />
+              <Button
+                key="mobile-step-submit"
+                text="Gửi"
+                type="submit"
+                loading={submitting}
+              />
             ) : (
               <Button
+                key="mobile-step-next"
                 text="Tiếp theo →"
                 type="button"
                 onClick={() => stepper.goNext()}

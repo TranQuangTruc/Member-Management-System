@@ -192,6 +192,13 @@ const ClubFields = ({
       setErrors={setErrors}
       validate={validate}
       onClose={() => goBack("/clubs")}
+      onBeforeSubmit={() => {
+        if (showMobileStepper && !stepper.isLastStep) {
+          stepper.goNext();
+          return false;
+        }
+        return true;
+      }}
       onSave={save}
       footer={
         showMobileStepper ? (
@@ -204,9 +211,10 @@ const ClubFields = ({
               }
             />
             {stepper.isLastStep ? (
-              <Button text="Thêm" type="submit" />
+              <Button key="mobile-step-submit" text="Thêm" type="submit" />
             ) : (
               <Button
+                key="mobile-step-next"
                 text="Tiếp theo →"
                 type="button"
                 onClick={() => stepper.goNext()}

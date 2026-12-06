@@ -260,6 +260,10 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
 
   const handleSubmit = async () => {
     if (readOnly) return;
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateCommittee(form, mode);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -292,6 +296,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
         />
         {stepper.isLastStep ? (
           <Button
+            key="mobile-step-submit"
             text="Thêm"
             hover
             type="submit"
@@ -299,6 +304,7 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
           />
         ) : (
           <Button
+            key="mobile-step-next"
             text="Tiếp theo →"
             hover
             type="button"

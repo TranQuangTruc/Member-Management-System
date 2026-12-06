@@ -322,6 +322,10 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (isMobile && !isEdit && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     if (submitting) return;
     const errs = validateMeetingForm(values, mode, kind);
     setErrors(errs);
@@ -493,9 +497,15 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
               }
             />
             {stepper.isLastStep ? (
-              <Button text="Thêm" type="submit" loading={submitting} />
+              <Button
+                key="mobile-step-submit"
+                text="Thêm"
+                type="submit"
+                loading={submitting}
+              />
             ) : (
               <Button
+                key="mobile-step-next"
                 text="Tiếp theo →"
                 type="button"
                 onClick={() => stepper.goNext()}

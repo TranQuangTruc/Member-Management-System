@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import Status, { type StatusType } from "../Status/Status";
 import styles from "./MobileFormHero.module.css";
 
@@ -13,18 +14,9 @@ export interface MobileFormHeroProps {
   className?: string;
 }
 
-const getInitials = (name: string): string => {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (parts.length === 0) return "HC";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
-
 /**
  * Thẻ tóm tắt đầu trang trên Mobile khi xem chi tiết (Phương án A: Hero + Section Cards).
+ * Chỉ hiển thị vòng tròn ảnh đại diện khi có avatarUrl hợp lệ; nếu không có thì ẩn để tránh hiện chữ viết tắt.
  */
 const MobileFormHero = ({
   name,
@@ -35,17 +27,27 @@ const MobileFormHero = ({
   className = "",
 }: MobileFormHeroProps) => {
   const displayName = name.trim() || "Thông tin chi tiết";
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [avatarUrl]);
+
+  const showAvatar = Boolean(avatarUrl && !imgFailed);
 
   return (
     <div className={`${styles.heroCard} ${className}`}>
       <div className={styles.topRow}>
-        <div className={styles.avatar} aria-hidden="true">
-          {avatarUrl ? (
-            <img src={avatarUrl} alt="" className={styles.avatarImg} />
-          ) : (
-            getInitials(displayName)
-          )}
-        </div>
+        {showAvatar && (
+          <div className={styles.avatar} aria-hidden="true">
+            <img
+              src={avatarUrl}
+              alt=""
+              className={styles.avatarImg}
+              onError={() => setImgFailed(true)}
+            />
+          </div>
+        )}
 
         <div className={styles.identity}>
           <h2 className={styles.title}>{displayName}</h2>

@@ -69,7 +69,7 @@ describe("MobileFormStepper", () => {
 });
 
 describe("MobileFormHero", () => {
-  test("hiển thị viết tắt tên, mã, mô tả phụ và trạng thái hoạt động", () => {
+  test("ẩn vòng tròn chữ cái khi không có avatar và hiển thị mã cùng trạng thái", () => {
     render(
       <MobileFormHero
         name="Nguyễn Hải Yến"
@@ -79,11 +79,27 @@ describe("MobileFormHero", () => {
       />,
     );
 
-    expect(screen.getByText("NY")).toBeInTheDocument();
+    expect(screen.queryByText("NY")).not.toBeInTheDocument();
+    const icons = screen.queryAllByRole("presentation", { hidden: true });
+    expect(icons).toHaveLength(1);
+    expect(icons[0]).toHaveAttribute("src", expect.stringContaining("status"));
     expect(screen.getByText("Nguyễn Hải Yến")).toBeInTheDocument();
     expect(screen.getByText("Trưởng phòng kinh doanh")).toBeInTheDocument();
     expect(screen.getByText("Mã: BCH13")).toBeInTheDocument();
     expect(screen.getByText("Đang hoạt động")).toBeInTheDocument();
+  });
+
+  test("hiển thị ảnh đại diện khi có avatarUrl", () => {
+    render(
+      <MobileFormHero
+        name="Nguyễn Hải Yến"
+        code="BCH13"
+        avatarUrl="https://example.com/avatar.jpg"
+      />,
+    );
+
+    const img = screen.getByRole("presentation", { hidden: true });
+    expect(img).toHaveAttribute("src", "https://example.com/avatar.jpg");
   });
 });
 

@@ -339,6 +339,10 @@ const ActivityForm = ({
   // Kiểm tra dữ liệu trước khi chuyển cho page thêm hoặc cập nhật cùng nguồn mock.
   const handleSave = async () => {
     if (readOnly || savePending.current) return;
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateActivity(values, mode === "create");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
@@ -690,9 +694,15 @@ const ActivityForm = ({
               }
             />
             {stepper.isLastStep ? (
-              <Button text="Thêm" type="submit" loading={saving} />
+              <Button
+                key="mobile-step-submit"
+                text="Thêm"
+                type="submit"
+                loading={saving}
+              />
             ) : (
               <Button
+                key="mobile-step-next"
                 text="Tiếp theo →"
                 type="button"
                 onClick={() => stepper.goNext()}

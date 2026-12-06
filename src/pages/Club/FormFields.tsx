@@ -213,6 +213,7 @@ type ShellProps = {
   validate: () => Errors;
   onSave?: () => string | undefined | Promise<string | undefined>;
   onClose: () => void;
+  onBeforeSubmit?: () => boolean;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
@@ -226,6 +227,7 @@ export const FormShell = ({
   validate,
   onSave,
   onClose,
+  onBeforeSubmit,
   children,
   footer,
   className = "",
@@ -261,6 +263,7 @@ export const FormShell = ({
       onSubmit={async (event) => {
         event.preventDefault();
         if (readOnly || submitting.current) return;
+        if (onBeforeSubmit && !onBeforeSubmit()) return;
         const { submit, ...checked } = validate();
         setErrors(checked);
         if (submit) toast.error(submit);

@@ -315,6 +315,10 @@ const EnterpriseForm = ({
 
   // handleSubmit
   const handleSubmit = async () => {
+    if (showMobileStepper && mode === "create" && !stepper.isLastStep) {
+      stepper.goNext();
+      return;
+    }
     const nextErrors = validateEnterprise(values, mode);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -404,9 +408,15 @@ const EnterpriseForm = ({
           }}
         />
         {stepper.isLastStep ? (
-          <Button type="submit" text="Thêm" loading={loading} />
+          <Button
+            key="mobile-step-submit"
+            type="submit"
+            text="Thêm"
+            loading={loading}
+          />
         ) : (
           <Button
+            key="mobile-step-next"
             type="button"
             text="Tiếp theo →"
             onClick={() => stepper.goNext()}
