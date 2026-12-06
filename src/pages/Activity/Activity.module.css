@@ -227,6 +227,11 @@
   white-space: nowrap;
 }
 
+/* Bảng người ngoài hệ thống trong form không cần giữ min-height 240px khi trống. */
+.guest-table {
+  min-height: 0;
+}
+
 /* Căn trên các ô đang nhập để lỗi chỉ tăng chiều cao xuống dưới, không kéo Input lên. */
 .editable-guests td {
   vertical-align: top;
