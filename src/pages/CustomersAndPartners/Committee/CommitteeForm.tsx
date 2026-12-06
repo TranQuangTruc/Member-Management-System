@@ -16,7 +16,6 @@ import { formatPhoneInput } from "../../../utils/formatCustomer";
 import { emptyCommitteeMemberForm } from "../../../constants/initialValues";
 import {
   committeeMemberActivityOptions as activityOptions,
-  committeeMemberAttendanceOptions as attendanceOptions,
   committeeMemberTermOptions as termOptions,
 } from "../../../constants/options";
 import styles from "./CommitteeForm.module.css";
@@ -451,13 +450,6 @@ const CommitteeForm = ({ mode, id, initialValues, onSubmit }: FormProps) => {
                     )}
                   </div>
                 </div>
-                <Radio
-                  label="Quyền điểm danh"
-                  name="attendanceRight"
-                  options={attendanceOptions}
-                  value={form.attendanceRight}
-                  onChange={(value) => updateField("attendanceRight", value)}
-                />
               </>
             )}
           </Section>
