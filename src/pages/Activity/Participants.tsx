@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext, useParams } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import Filter from "../../components/Filter/Filter";
@@ -65,25 +65,28 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
   );
 
   // Xuất toàn bộ dòng đang lọc, gồm STT và đúng dữ liệu của hoạt động hiện tại.
-  const exportCsv = () =>
-    downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
-      [
-        "STT",
-        "Mã Khách hàng",
-        "Tên Khách hàng",
-        "Email",
-        "Trạng thái tham gia",
-        "Thời gian tham gia",
-      ],
-      ...filtered.map((person, index) => [
-        String(index + 1),
-        person.code,
-        person.name,
-        person.email,
-        participantStatus(activity, person).label,
-        participantTime(activity, person),
+  const exportCsv = useCallback(
+    () =>
+      downloadCsv(`khach-hang-tham-gia-${activity.id}.csv`, [
+        [
+          "STT",
+          "Mã Khách hàng",
+          "Tên Khách hàng",
+          "Email",
+          "Trạng thái tham gia",
+          "Thời gian tham gia",
+        ],
+        ...filtered.map((person, index) => [
+          String(index + 1),
+          person.code,
+          person.name,
+          person.email,
+          participantStatus(activity, person).label,
+          participantTime(activity, person),
+        ]),
       ]),
-    ]);
+    [activity, filtered],
+  );
 
   useEffect(() => {
     if (isMobile) {
@@ -99,7 +102,7 @@ const ParticipantList = ({ activity }: { activity: ActivityRecord }) => {
     }
     setActions(actions);
     return () => setActions([]);
-  }, [activity, filtered, setActions, hasPermission, isMobile]);
+  }, [exportCsv, setActions, hasPermission, isMobile]);
 
   const columns: TableColumn<ParticipantRow>[] = [
     {
