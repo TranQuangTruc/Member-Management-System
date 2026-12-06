@@ -212,7 +212,7 @@
     gap: var(--sp-04);
   }
 
-  .infoBox :global(label[class*="input-label"]) {
+  .infoBox :global([class*="input-label"]) {
     flex: 0 0 auto;
     width: 100%;
     padding-top: 0;

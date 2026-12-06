@@ -141,18 +141,26 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .radio-field {
-    /* flex-wrap: wrap; */
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .radio-label {
-    flex: 0 0 100%;
+    float: none;
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+
+  .radio-control {
+    flex: 0 0 auto;
     width: 100%;
   }
 
   .radio-options {
+    flex-wrap: wrap;
     gap: var(--sp-16);
   }
 }

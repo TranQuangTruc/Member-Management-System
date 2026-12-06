@@ -115,10 +115,17 @@ const LevelForm = ({
     label: string,
   ) => (
     <div className={styles.field}>
-      <label htmlFor={`${fieldId}-${key}`}>{label}</label>
+      {readOnly ? (
+        <span id={`${fieldId}-${key}-label`} className={styles["field-label"]}>
+          {label}
+        </span>
+      ) : (
+        <label htmlFor={`${fieldId}-${key}`}>{label}</label>
+      )}
       <div className={styles.control}>
         <Input
           id={`${fieldId}-${key}`}
+          aria-labelledby={readOnly ? `${fieldId}-${key}-label` : undefined}
           name={key}
           inputMode={key === "name" ? undefined : "numeric"}
           value={values[key]}

@@ -415,6 +415,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="username"
               label="Tên đăng nhập"
+              autoComplete="off"
               value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
               placeholder={isCreate ? "Nhập tên đăng nhập" : ""}
@@ -426,6 +427,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="fullName"
               label="Tên người dùng"
+              autoComplete="off"
               value={values.fullName}
               onChange={(value) => updateField("fullName", value)}
               placeholder={!isView ? "Nhập tên người dùng" : ""}
@@ -438,6 +440,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="email"
               label="Email người dùng"
               type="email"
+              autoComplete="off"
               value={values.email}
               onChange={(value) => updateField("email", value)}
               placeholder={!isView ? "Nhập email người dùng" : ""}
@@ -481,6 +484,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="phone"
               label="Số điện thoại"
               type="tel"
+              autoComplete="off"
               value={values.phone}
               onChange={(value) => updateField("phone", value)}
               placeholder={!isView ? "Vui lòng nhập số điện thoại" : ""}

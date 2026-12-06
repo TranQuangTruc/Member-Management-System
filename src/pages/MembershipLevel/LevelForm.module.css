@@ -75,7 +75,8 @@
   grid-template-columns: calc(144px * var(--s)) minmax(0, 1fr);
 }
 
-.field > label {
+.field > label,
+.field > .field-label {
   padding-top: var(--sp-10);
   color: var(--color-gray-600);
   font-size: var(--fs-16);
