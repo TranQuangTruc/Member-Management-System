@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import styles from "./NotificationForm.module.css";
+import inputStyles from "../../../components/Input/Input.module.css";
 import Input from "../../../components/Input/Input";
 import Radio from "../../../components/Radio/Radio";
 import Button from "../../../components/Button/Button";
@@ -250,6 +251,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         <div className={styles.row}>
           <label className={styles.label} htmlFor="notification-title">
             Tiêu đề
+            <span className={inputStyles["input-required"]} aria-hidden="true">
+              {" "}
+              *
+            </span>
           </label>
           <div className={styles.control}>
             <Input
@@ -268,6 +273,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         <div className={styles.row}>
           <label className={styles.label} htmlFor="notification-program">
             Chương trình
+            <span className={inputStyles["input-required"]} aria-hidden="true">
+              {" "}
+              *
+            </span>
           </label>
           <div className={styles.control}>
             <Input
@@ -358,6 +367,10 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
         <div className={styles.row}>
           <span id="notification-content-label" className={styles.label}>
             Nội dung
+            <span className={inputStyles["input-required"]} aria-hidden="true">
+              {" "}
+              *
+            </span>
           </span>
           <div className={styles.control}>
             <RichTextEditor
@@ -375,7 +388,15 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
       {/* Người nhận */}
       {showStep(1) && (
       <div className={styles.recipients}>
-        <h2 className={styles.section}>Người nhận</h2>
+        <div className={styles["recipients-header"]}>
+          <h2 className={styles.section}>Người nhận</h2>
+          <span
+            className={`${styles["selected-count"]} ${values.recipientIds.length ? styles["selected-count-active"] : ""}`}
+            aria-live="polite"
+          >
+            {`Đã chọn ${values.recipientIds.length}`}
+          </span>
+        </div>
         <RecipientPicker
           attendees={knownRecipients}
           serverPagination={serverPagination}

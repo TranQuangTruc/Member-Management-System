@@ -289,7 +289,11 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
   const steps = useMemo(
     () => [
       { key: "info", shortLabel: "Thông tin", label: "1. Thông tin lịch" },
-      { key: "attendees", shortLabel: "Người tham dự", label: "2. Người tham dự" },
+      {
+        key: "attendees",
+        shortLabel: "Người tham dự",
+        label: "2. Người tham dự",
+      },
     ],
     [],
   );
@@ -371,92 +375,108 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
       )}
 
       {showStep(0) && (
-      <div className={styles["form__grid"]}>
-        {/* Cột trái */}
-        <div className={styles["form__col"]}>
-          <Input
-            label={text.host}
-            name="host"
-            placeholder={text.host}
-            value={values.host}
-            error={errors.host}
-            onChange={(v) => handleChange("host", v)}
-          />
-          <Input
-            label="Tiêu đề"
-            name="title"
-            placeholder="Nhập tiêu đề"
-            value={values.title}
-            error={errors.title}
-            onChange={(v) => handleChange("title", v)}
-            onKeyDown={isEdit ? focusContentOnEnter : undefined}
-          />
-          {/* Nội dung: textarea (chưa có component chung) */}
-          <div className={styles.field}>
-            <label className={styles["field__label"]} htmlFor="meeting-content">
-              {text.content}
-            </label>
-            <textarea
-              ref={contentRef}
-              id="meeting-content"
-              name="content"
-              className={styles["field__textarea"]}
-              placeholder={`Nhập ${text.content.toLowerCase()}`}
-              value={values.content}
-              onChange={(e) => handleChange("content", e.target.value)}
+        <div className={styles["form__grid"]}>
+          {/* Cột trái */}
+          <div className={styles["form__col"]}>
+            <Input
+              label={text.host}
+              name="host"
+              required
+              placeholder={text.host}
+              value={values.host}
+              error={errors.host}
+              onChange={(v) => handleChange("host", v)}
             />
-          </div>
-        </div>
-
-        {/* Cột phải */}
-        <div className={styles["form__col"]}>
-          <Input
-            label="Địa điểm"
-            name="location"
-            placeholder="Nhập địa điểm"
-            value={values.location}
-            error={errors.location}
-            onChange={(v) => handleChange("location", v)}
-          />
-          <TimeField
-            label="Thời gian bắt đầu"
-            prefix="start"
-            hour={values.startHour}
-            minute={values.startMinute}
-            date={values.startDate}
-            hourError={errors.startHour}
-            minuteError={errors.startMinute}
-            error={errors.startDate}
-            onChange={handleChange}
-          />
-          <TimeField
-            label="Thời gian kết thúc"
-            prefix="end"
-            hour={values.endHour}
-            minute={values.endMinute}
-            date={values.endDate}
-            hourError={errors.endHour}
-            minuteError={errors.endMinute}
-            error={errors.endDate}
-            onChange={handleChange}
-          />
-          {isEdit && hasPermission("11.2") && (
-            <div className={styles["form__cancel-meeting"]}>
-              <Button
-                text="Hủy lịch"
-                disabled={submitting}
-                onClick={onCancelMeeting}
-                className={styles["form__danger"]}
+            <Input
+              label="Tiêu đề"
+              name="title"
+              required
+              placeholder="Nhập tiêu đề"
+              value={values.title}
+              error={errors.title}
+              onChange={(v) => handleChange("title", v)}
+              onKeyDown={isEdit ? focusContentOnEnter : undefined}
+            />
+            {/* Nội dung: textarea (chưa có component chung) */}
+            <div className={styles.field}>
+              <label
+                className={styles["field__label"]}
+                htmlFor="meeting-content"
+              >
+                {text.content}
+              </label>
+              <textarea
+                ref={contentRef}
+                id="meeting-content"
+                name="content"
+                className={styles["field__textarea"]}
+                placeholder={`Nhập ${text.content.toLowerCase()}`}
+                value={values.content}
+                onChange={(e) => handleChange("content", e.target.value)}
               />
             </div>
-          )}
+          </div>
+
+          {/* Cột phải */}
+          <div className={styles["form__col"]}>
+            <Input
+              label="Địa điểm"
+              name="location"
+              required
+              placeholder="Nhập địa điểm"
+              value={values.location}
+              error={errors.location}
+              onChange={(v) => handleChange("location", v)}
+            />
+            <TimeField
+              label="Thời gian bắt đầu"
+              prefix="start"
+              required
+              hour={values.startHour}
+              minute={values.startMinute}
+              date={values.startDate}
+              hourError={errors.startHour}
+              minuteError={errors.startMinute}
+              error={errors.startDate}
+              onChange={handleChange}
+            />
+            <TimeField
+              label="Thời gian kết thúc"
+              prefix="end"
+              required
+              hour={values.endHour}
+              minute={values.endMinute}
+              date={values.endDate}
+              hourError={errors.endHour}
+              minuteError={errors.endMinute}
+              error={errors.endDate}
+              onChange={handleChange}
+            />
+            {isEdit && hasPermission("11.2") && (
+              <div className={styles["form__cancel-meeting"]}>
+                <Button
+                  text="Hủy lịch"
+                  disabled={submitting}
+                  onClick={onCancelMeeting}
+                  className={styles["form__danger"]}
+                />
+              </div>
+            )}
+          </div>
         </div>
-      </div>
       )}
 
       {showStep(1) && (
       <div className={styles["form__attendees"]}>
-        <h2 className={styles["form__section"]}>Người tham dự</h2>
+        <div className={styles["form__attendees-header"]}>
+          <h2 className={styles["form__section"]}>Người tham dự</h2>
+          <span
+            className={`${styles["selected-count"]} ${values.attendeeIds.length ? styles["selected-count-active"] : ""}`}
+            aria-live="polite"
+          >
+            {`Đã chọn ${values.attendeeIds.length}`}
+          </span>
+        </div>
         <AttendeeFilter
           options={filterOptions}
           filters={filters}

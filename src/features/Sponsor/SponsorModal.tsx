@@ -263,6 +263,7 @@ const SponsorForm = ({
             <MemberSelect
               memberType={0}
               label="Người tài trợ (Tên Khách hàng)"
+              required
               value={values.loginCode}
               selected={selectedCustomer ? { loginCode: selectedCustomer.code, memberName: selectedCustomer.name, email: selectedCustomer.email } : undefined}
               placeholder="Chọn người tài trợ"
