@@ -490,6 +490,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="username"
               label="Tên đăng nhập"
+              required={isCreate}
               autoComplete="off"
               value={isCreate ? values.username : (account?.username ?? "")}
               onChange={(value) => updateField("username", value)}
@@ -502,6 +503,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
             <Input
               name="fullName"
               label="Tên người dùng"
+              required={!isView}
               autoComplete="off"
               value={values.fullName}
               onChange={(value) => updateField("fullName", value)}
@@ -515,6 +517,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="email"
               label="Email người dùng"
               type="email"
+              required={!isView}
               autoComplete="off"
               value={values.email}
               onChange={(value) => updateField("email", value)}
@@ -530,6 +533,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                   id="admin-password"
                   name="password"
                   label={isCreate ? "Mật khẩu" : "Mật khẩu mới"}
+                  required={isCreate}
                   value={values.password}
                   onChange={(value) => updateField("password", value)}
                   placeholder={isCreate ? "Nhập mật khẩu" : "Nhập mật khẩu mới"}
@@ -540,6 +544,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                   id="admin-confirm-password"
                   name="confirmPassword"
                   label={isCreate ? "Xác nhận mật khẩu" : "Nhập lại mật khẩu"}
+                  required={isCreate}
                   value={values.confirmPassword}
                   onChange={(value) => updateField("confirmPassword", value)}
                   placeholder={
@@ -561,6 +566,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               name="phone"
               label="Số điện thoại"
               type="tel"
+              required={!isView}
               autoComplete="off"
               value={values.phone}
               onChange={(value) => updateField("phone", value)}
@@ -574,6 +580,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               {!isView ? (
                 <Select
                   label="Vai trò"
+                  required
                   options={roleOptions}
                   value={values.roleId}
                   onChange={(value) =>
@@ -607,6 +614,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 <>
                   <Radio
                     label="Trạng thái"
+                    required
                     name="account-status"
                     options={STATUS_OPTIONS}
                     value={values.status}
