@@ -459,42 +459,50 @@ const MeetingForm: React.FC<MeetingFormProps> = ({
       )}
 
       {showStep(1) && (
-        <div className={styles["form__attendees"]}>
+      <div className={styles["form__attendees"]}>
+        <div className={styles["form__attendees-header"]}>
           <h2 className={styles["form__section"]}>Người tham dự</h2>
-          <AttendeeFilter
-            options={filterOptions}
-            filters={filters}
-            keyword={searchInput}
-            onFilterChange={setFilter}
-            onClearFilters={() => setMultipleFilters(emptyFilters)}
-            onKeywordChange={setSearchInput}
-            onKeywordKeyDown={handleSearchKeyDown}
-          />
-          <AttendeeTable
-            mode="select"
-            attendees={tableItems}
-            loading={attendeesLoading}
-            startIndex={startIndex}
-            pagination={
-              <Pagination
-                total={totalAttendees}
-                currentPage={page}
-                pageSize={ATTENDEE_PAGE_SIZE}
-                onChange={setPage}
-              />
-            }
-            selectedIds={values.attendeeIds}
-            onToggle={toggleAttendee}
-            onToggleAll={toggleAll}
-            extra={
-              <EmailList
-                emails={values.extraEmails}
-                error={errors.extraEmails}
-                onChange={setEmails}
-              />
-            }
-          />
+          <span
+            className={`${styles["selected-count"]} ${values.attendeeIds.length ? styles["selected-count-active"] : ""}`}
+            aria-live="polite"
+          >
+            {`Đã chọn ${values.attendeeIds.length}`}
+          </span>
         </div>
+        <AttendeeFilter
+          options={filterOptions}
+          filters={filters}
+          keyword={searchInput}
+          onFilterChange={setFilter}
+          onClearFilters={() => setMultipleFilters(emptyFilters)}
+          onKeywordChange={setSearchInput}
+          onKeywordKeyDown={handleSearchKeyDown}
+        />
+        <AttendeeTable
+          mode="select"
+          attendees={tableItems}
+          loading={attendeesLoading}
+          startIndex={startIndex}
+          pagination={
+            <Pagination
+              total={totalAttendees}
+              currentPage={page}
+              pageSize={ATTENDEE_PAGE_SIZE}
+              onChange={setPage}
+            />
+          }
+          selectedIds={values.attendeeIds}
+          onToggle={toggleAttendee}
+          onToggleAll={toggleAll}
+          extra={
+            <EmailList
+              emails={values.extraEmails}
+              error={errors.extraEmails}
+              onChange={setEmails}
+            />
+          }
+        />
+      </div>
       )}
 
       <div className={`${styles["form__actions"]} mobile-sticky-pill`}>
