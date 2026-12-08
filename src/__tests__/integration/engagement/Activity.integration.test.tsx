@@ -766,6 +766,11 @@ describe("IT-ACT-02 – CRUD, validation and mutation races", () => {
     const { router } = mountActivity("/activities/new");
     await fillCreate();
     await userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Đồng ý",
+      }),
+    );
     await screen.findByRole(
       "heading",
       { name: "Danh sách hoạt động", level: 1 },

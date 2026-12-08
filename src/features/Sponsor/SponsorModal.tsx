@@ -10,6 +10,7 @@ import inputStyles from "../../components/Input/Input.module.css";
 import ToastContainer from "../../components/ToastContainer/ToastContainer";
 import { useBottomSheetDrag } from "../../hooks/useBottomSheetDrag";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import type {
   SponsorCustomer,
   SponsorDisplayRecord,
@@ -115,6 +116,14 @@ const SponsorForm = ({
     ...initialValues,
     loginCode: memberCode ?? "",
   }));
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot({ ...initialValues, loginCode: memberCode ?? "" }),
+  );
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: onClose,
+    portal: false,
+  });
   const [errors, setErrors] = useState<Errors>({});
   const submitting = useRef(false);
   const formActive = useRef(false);
@@ -487,10 +496,11 @@ const SponsorForm = ({
           text="Hủy"
           primary={false}
           disabled={pending}
-          onClick={onClose}
+          onClick={requestCancel}
         />
         <Button text="Thêm" loading={pending} onClick={handleSubmit} />
       </div>
+      {cancelModal}
     </div>
   );
 };

@@ -634,6 +634,8 @@ describe("Quản lý vai trò: thêm vai trò", () => {
     userEvent.type(nameInput(), "Vai trò nháp");
 
     userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    const confirmDialog = await screen.findByRole("dialog");
+    userEvent.click(within(confirmDialog).getByRole("button", { name: "Đồng ý" }));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(USERS_PATH),
@@ -824,6 +826,8 @@ describe("Quản lý vai trò: chỉnh sửa vai trò", () => {
     userEvent.type(nameInput(), "Tên chưa lưu");
 
     userEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    const confirmDialog = await screen.findByRole("dialog");
+    userEvent.click(within(confirmDialog).getByRole("button", { name: "Đồng ý" }));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`${USERS_PATH}/roles/2`),

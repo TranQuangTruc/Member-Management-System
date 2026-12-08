@@ -6,6 +6,7 @@ import Button from "../../../components/Button/Button";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import RichTextEditor from "../RichTextEditor/RichTextEditor";
 import { mergeNotificationRecipients } from "../../../utils/notificationRecipients";
 import RecipientPicker from "../RecipientPicker/RecipientPicker";
@@ -75,8 +76,15 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
   const [values, setValues] = useState<NotificationFormValues>(
     initialValues ?? createEmptyNotificationForm(),
   );
+  const [initialSnapshot] = useState(() =>
+    toFormSnapshot(initialValues ?? createEmptyNotificationForm()),
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false); // chặn bấm / Enter nhiều lần
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: onCancel,
+  });
 
   const isNow = values.sendMode === "now"; // "Ngay lập tức": giờ/ngày chỉ để xem, không sửa
   // Enter trên ô bắt buộc: để trống/không hợp lệ thì hiện lỗi tại ô, giữ focus, không sang ô kế tiếp
@@ -398,7 +406,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
               primary={false}
               disabled={submitting}
               onClick={() =>
-                stepper.isFirstStep ? onCancel() : stepper.goPrev()
+                stepper.isFirstStep ? requestCancel() : stepper.goPrev()
               }
             />
             {stepper.isLastStep ? (
@@ -423,7 +431,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
               text="Huỷ"
               primary={false}
               disabled={submitting}
-              onClick={onCancel}
+              onClick={requestCancel}
             />
             <Button
               text={isEdit ? "Lưu" : "Gửi"}
@@ -433,6 +441,7 @@ const NotificationForm: React.FC<NotificationFormProps> = ({
           </>
         )}
       </div>
+      {cancelModal}
     </form>
   );
 };
