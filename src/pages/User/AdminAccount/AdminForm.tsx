@@ -5,6 +5,7 @@ import type { ChangeEvent } from "react";
 import MobileFormStepper from "../../../components/MobileForm/MobileFormStepper";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 
 import type { AdminAccount as AdminAccountModel } from "../../../types/typesAdminAccount";
 import type { Role } from "../../../types/typesRole";
@@ -354,6 +355,19 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
       )}`,
     );
   };
+
+  const baselineValues = isCreate ? INITIAL_VALUES : savedValues;
+  const baselineAvatar = isCreate ? "" : savedAvatar;
+  const isDirty =
+    !isView &&
+    (Boolean(avatarFile) ||
+      avatar !== baselineAvatar ||
+      toFormSnapshot(values) !== toFormSnapshot(baselineValues));
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty,
+    onConfirmCancel: () =>
+      isEdit ? handleCancelEdit() : goBack(ACCOUNT_PATH),
+  });
 
   // Lưu tài khoản mới qua API hoặc cập nhật tài khoản hiện tại.
   const handleSave = async () => {
@@ -737,7 +751,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 hover
                 disabled={submitting}
                 onClick={() =>
-                  stepper.isFirstStep ? goBack(ACCOUNT_PATH) : stepper.goPrev()
+                  stepper.isFirstStep ? requestCancel() : stepper.goPrev()
                 }
               />
               {stepper.isLastStep ? (
@@ -762,7 +776,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
                 primary={false}
                 hover
                 disabled={submitting}
-                onClick={() => goBack(ACCOUNT_PATH)}
+                onClick={requestCancel}
               />
               <Button
                 text="Thêm"
@@ -779,7 +793,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
               primary={false}
               hover
               disabled={submitting}
-              onClick={handleCancelEdit}
+              onClick={requestCancel}
             />
             <Button
               text="Lưu"
@@ -802,6 +816,7 @@ function AdminForm({ mode: modeProp }: AdminFormProps = {}) {
           </>
         )}
       </div>
+      {cancelModal}
     </div>
   );
 }

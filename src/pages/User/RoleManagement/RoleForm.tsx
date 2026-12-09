@@ -13,6 +13,7 @@ import { useIsMobile } from "../../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../../hooks/useMobileStepForm";
 import { usePermission } from "../../../hooks/usePermission";
 import { useSafeBack } from "../../../hooks/useSafeBack";
+import { useUnsavedCancel, toFormSnapshot } from "../../../hooks/useUnsavedCancel";
 import { toast } from "../../../utils/toast";
 import { isAbortError } from "../../../services/apiHelper";
 import { getRole, postRole, putRole } from "../../../services/apiRole";
@@ -209,6 +210,18 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
     }
     goBack("/settings/users");
   };
+
+  const baselineValues = useMemo(
+    () => (isCreate || !role ? getEmptyValues() : getRoleValues(role)),
+    [isCreate, role],
+  );
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty:
+      !isView &&
+      !loading &&
+      toFormSnapshot(values) !== toFormSnapshot(baselineValues),
+    onConfirmCancel: handleCancel,
+  });
 
   // Kiểm tra thông tin bắt buộc trước khi lưu.
   const buildErrors = (): RoleErrors => {
@@ -507,7 +520,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
               primary={false}
               hover
               disabled={submitting}
-              onClick={handleCancel}
+              onClick={requestCancel}
             />
             <Button
               text="Lưu"
@@ -527,7 +540,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                 hover
                 disabled={submitting}
                 onClick={() =>
-                  stepper.isFirstStep ? handleCancel() : stepper.goPrev()
+                  stepper.isFirstStep ? requestCancel() : stepper.goPrev()
                 }
               />
               {stepper.isLastStep ? (
@@ -554,7 +567,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
                 primary={false}
                 hover
                 disabled={submitting}
-                onClick={handleCancel}
+                onClick={requestCancel}
               />
               <Button
                 text="Thêm"
@@ -566,6 +579,7 @@ function RoleForm({ mode = "create" }: RoleFormProps) {
             </>
           ))}
       </div>
+      {cancelModal}
     </div>
   );
 }

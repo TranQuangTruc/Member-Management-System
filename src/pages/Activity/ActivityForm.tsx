@@ -9,6 +9,7 @@ import Pagination from "../../components/Pagination/Pagination";
 import Table, { type TableColumn } from "../../components/Table/Table";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useMobileStepForm } from "../../hooks/useMobileStepForm";
+import { useUnsavedCancel, toFormSnapshot } from "../../hooks/useUnsavedCancel";
 import deleteIcon from "../../assets/icons/ant-design_delete-outlined.svg";
 import { createFormKeyDown } from "../../utils/handleFormEnter";
 import type {
@@ -239,7 +240,12 @@ const ActivityForm = ({
     ...initialValues,
     guests: initialValues.guests.map((guest) => ({ ...guest })),
   }));
+  const [initialSnapshot] = useState(() => toFormSnapshot(initialValues));
   const [errors, setErrors] = useState<ActivityErrors>({});
+  const { requestCancel, cancelModal } = useUnsavedCancel({
+    isDirty: !readOnly && toFormSnapshot(values) !== initialSnapshot,
+    onConfirmCancel: onClose,
+  });
   const [fileHref, setFileHref] = useState("");
   const selectedFile = values.attachment?.file;
   const allSelected = values.audience.length === audienceValues.length;
@@ -837,7 +843,7 @@ const ActivityForm = ({
               primary={false}
               disabled={saving}
               onClick={() =>
-                stepper.isFirstStep ? onClose() : stepper.goPrev()
+                stepper.isFirstStep ? requestCancel() : stepper.goPrev()
               }
             />
             {stepper.isLastStep ? (
@@ -862,7 +868,7 @@ const ActivityForm = ({
               text={readOnly ? "Đóng" : "Hủy"}
               primary={false}
               disabled={!readOnly && saving}
-              onClick={onClose}
+              onClick={readOnly ? onClose : requestCancel}
             />
             {isMobileView && onParticipants && (
               <Button text="Danh sách KH" onClick={onParticipants} />
@@ -880,6 +886,7 @@ const ActivityForm = ({
           </>
         )}
       </div>
+      {cancelModal}
     </form>
   );
 };
